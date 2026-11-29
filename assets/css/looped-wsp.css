@@ -1,0 +1,446 @@
+/* Looped Weight-Space Programming — Interactive Lab & Empirical Figures
+   Follows the site's clean editorial aesthetic (Thinking Machines / Ciechanowski):
+   pure paper ground, crisp hairlines, tabular numerals, responsive full-bleed wide
+   figures, and automatic light/dark compatibility via main.css tokens. */
+
+.wsp-fig {
+  position: relative;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.wsp-fig * { box-sizing: border-box; }
+.wsp-fig [hidden] { display: none !important; }
+
+/* Card Shell */
+.wsp-card {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.03);
+}
+
+/* Header Bar */
+.wsp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--subtle) 45%, var(--bg));
+}
+
+.wsp-bar-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wsp-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.wsp-badge.good { background: var(--good-soft); color: var(--good); }
+.wsp-badge.bad { background: var(--bad-soft); color: var(--bad); }
+.wsp-badge.amber { background: var(--amber-soft); color: var(--amber); }
+
+/* Controls & Segmented Pills */
+.wsp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wsp-seg {
+  display: inline-flex;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.wsp-btn {
+  appearance: none;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  color: var(--fg-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 120ms, color 120ms, border-color 120ms;
+  line-height: 1.3;
+}
+.wsp-btn:hover { background: var(--subtle); color: var(--fg); }
+.wsp-btn.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.wsp-btn.primary:hover { filter: brightness(1.08); }
+
+.wsp-seg .wsp-btn {
+  border: none;
+  background: transparent;
+  padding: 3px 9px;
+  border-radius: 5px;
+}
+.wsp-seg .wsp-btn.active {
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  font-weight: 600;
+}
+
+.wsp-select {
+  appearance: none;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  padding: 4px 24px 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--fg-3) 50%), linear-gradient(135deg, var(--fg-3) 50%, transparent 50%);
+  background-position: calc(100% - 12px) 50%, calc(100% - 8px) 50%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+/* Body Padding & Grid Helpers */
+.wsp-body {
+  padding: 16px;
+}
+
+.wsp-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.wsp-grid-gol {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .wsp-grid-2, .wsp-grid-gol {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Sub-panel */
+.wsp-panel {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--subtle) 24%, var(--bg));
+  padding: 12px;
+}
+
+.wsp-panel-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.wsp-panel-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+}
+
+/* KPI Strip */
+.wsp-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 640px) {
+  .wsp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.wsp-kpi {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.wsp-kpi-k {
+  font-size: 10.5px;
+  color: var(--fg-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.wsp-kpi-v {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-top: 2px;
+}
+.wsp-kpi-v.good { color: var(--good); }
+.wsp-kpi-v.bad { color: var(--bad); }
+.wsp-kpi-v.accent { color: var(--accent); }
+
+/* Canvas Containers */
+.wsp-canvas-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.wsp-canvas-wrap canvas {
+  display: block;
+  border-radius: 6px;
+  image-rendering: pixelated;
+  cursor: crosshair;
+  border: 1px solid var(--line-2);
+  max-width: 100%;
+  height: auto;
+}
+
+/* Live GoL Channel Bars */
+.wsp-ch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  margin-top: 8px;
+}
+
+.wsp-ch-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 48px;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-2);
+}
+
+.wsp-ch-bar {
+  position: relative;
+  height: 8px;
+  background: var(--subtle);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.wsp-ch-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.wsp-ch-fill.neg { background: var(--bad); }
+.wsp-ch-fill.good { background: var(--good); }
+
+/* SVG Charts */
+.wsp-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.wsp-svg text {
+  font-family: var(--font-sans);
+  fill: var(--fg-3);
+}
+.wsp-svg .mono {
+  font-family: var(--font-mono);
+}
+
+.wsp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--fg-2);
+}
+
+.wsp-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wsp-leg-sw {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.wsp-leg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Census & Generalization Tables */
+.wsp-table-wrap {
+  max-height: 295px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.wsp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.wsp-table th, .wsp-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.wsp-table th {
+  position: sticky;
+  top: 0;
+  background: color-mix(in srgb, var(--subtle) 80%, var(--bg));
+  font-weight: 600;
+  color: var(--fg-2);
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+}
+.wsp-table td.num, .wsp-table th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+.wsp-table tbody tr:hover {
+  background: var(--accent-soft);
+}
+.wsp-table tr.is-ours {
+  background: color-mix(in srgb, var(--good-soft) 70%, transparent);
+  font-weight: 600;
+}
+.wsp-table tr.is-fail td.status-cell {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* Matrix Heatmap Cells */
+.wsp-hm {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.wsp-hm th, .wsp-hm td {
+  padding: 7px 6px;
+  text-align: center;
+  border: 1px solid var(--line);
+}
+.wsp-hm th {
+  background: color-mix(in srgb, var(--subtle) 65%, var(--bg));
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+.wsp-hm th.row-h {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding-left: 10px;
+}
+.wsp-hm td.pass {
+  background: var(--good-soft);
+  color: var(--good);
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.wsp-hm td.fail {
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.wsp-hm td.warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+/* Scrubber */
+.wsp-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--fg-2);
+}
+.wsp-scrubber input[type="range"] {
+  flex: 1 1 auto;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Tooltip */
+.wsp-tip {
+  font-size: 11.5px;
+  color: var(--fg-2);
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--subtle);
+  border-left: 3px solid var(--accent);
+  line-height: 1.45;
+}
+
+.wsp-tip.good { border-left-color: var(--good); }
+.wsp-tip.bad { border-left-color: var(--bad); }
+
+/* Footnote / details block */
+.wsp-methods {
+  margin-top: 2rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--subtle) 35%, var(--bg));
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.wsp-methods summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--fg);
+}

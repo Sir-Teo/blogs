@@ -1,0 +1,735 @@
+{
+  "stress_distances": {
+    "official_30": 112,
+    "snake_405": 404,
+    "open_room": 54,
+    "unsolvable": null
+  },
+  "grid_matrix": {
+    "maze_core_19k": {
+      "10": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 7,
+        "expected_o": 7,
+        "R": 200
+      },
+      "15": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 6,
+        "expected_o": 6,
+        "R": 450
+      },
+      "29": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 62,
+        "expected_o": 62,
+        "R": 320
+      },
+      "30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 320
+      },
+      "31": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 35,
+        "expected_o": 35,
+        "R": 320
+      },
+      "40": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 88,
+        "expected_o": 88,
+        "R": 320
+      }
+    },
+    "maze_size_1k": {
+      "10": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 3,
+        "expected_o": 7,
+        "R": 1415
+      },
+      "15": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 6,
+        "R": 1415
+      },
+      "29": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 62,
+        "R": 1415
+      },
+      "30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 1415
+      },
+      "31": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 35,
+        "R": 1415
+      },
+      "40": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 88,
+        "R": 1415
+      }
+    },
+    "maze_size_5k": {
+      "10": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 3,
+        "expected_o": 7,
+        "R": 55
+      },
+      "15": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 6,
+        "R": 120
+      },
+      "29": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 62,
+        "R": 435
+      },
+      "30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 465
+      },
+      "31": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 35,
+        "R": 496
+      },
+      "40": {
+        "status": "bad_len",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "R": 820
+      }
+    },
+    "maze_size_10k": {
+      "10": {
+        "status": "bad_len",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 7,
+        "R": 480
+      },
+      "15": {
+        "status": "bad_len",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 6,
+        "R": 480
+      },
+      "29": {
+        "status": "bad_len",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 62,
+        "R": 480
+      },
+      "30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 480
+      },
+      "31": {
+        "status": "bad_len",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 35,
+        "R": 480
+      },
+      "40": {
+        "status": "bad_len",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 84,
+        "R": 480
+      }
+    },
+    "maze_size_20k": {
+      "10": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 7,
+        "expected_o": 7,
+        "R": 55
+      },
+      "15": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 6,
+        "expected_o": 6,
+        "R": 120
+      },
+      "29": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 62,
+        "expected_o": 62,
+        "R": 435
+      },
+      "30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 465
+      },
+      "31": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 35,
+        "expected_o": 35,
+        "R": 496
+      },
+      "40": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 88,
+        "R": 820
+      }
+    },
+    "maze_size_40k": {
+      "10": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 3,
+        "expected_o": 7,
+        "R": 500
+      },
+      "15": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 6,
+        "R": 500
+      },
+      "29": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 62,
+        "R": 500
+      },
+      "30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 500
+      },
+      "31": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 35,
+        "R": 500
+      },
+      "40": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 0,
+        "expected_o": 88,
+        "R": 500
+      }
+    }
+  },
+  "adv_matrix": {
+    "maze_core_19k": {
+      "official_30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 300
+      },
+      "snake_405": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 403,
+        "expected_o": 403,
+        "R": 900
+      },
+      "open_room": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 53,
+        "expected_o": 53,
+        "R": 300
+      },
+      "unsolvable": {
+        "status": "unsolvable",
+        "clean": true,
+        "o_count": 0,
+        "R": 300
+      }
+    },
+    "maze_size_1k": {
+      "official_30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 1415
+      },
+      "snake_405": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 67,
+        "expected_o": 403,
+        "R": 1415
+      },
+      "open_room": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 53,
+        "expected_o": 53,
+        "R": 1415
+      },
+      "unsolvable": {
+        "status": "unsolvable",
+        "clean": true,
+        "o_count": 0,
+        "R": 1415
+      }
+    },
+    "maze_size_5k": {
+      "official_30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 465
+      },
+      "snake_405": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 60,
+        "expected_o": 403,
+        "R": 465
+      },
+      "open_room": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 53,
+        "expected_o": 53,
+        "R": 465
+      },
+      "unsolvable": {
+        "status": "unsolvable",
+        "clean": true,
+        "o_count": 0,
+        "R": 465
+      }
+    },
+    "maze_size_10k": {
+      "official_30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 480
+      },
+      "snake_405": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 75,
+        "expected_o": 403,
+        "R": 480
+      },
+      "open_room": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 53,
+        "expected_o": 53,
+        "R": 480
+      },
+      "unsolvable": {
+        "status": "unsolvable",
+        "clean": true,
+        "o_count": 0,
+        "R": 480
+      }
+    },
+    "maze_size_20k": {
+      "official_30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 465
+      },
+      "snake_405": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 60,
+        "expected_o": 403,
+        "R": 465
+      },
+      "open_room": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 53,
+        "expected_o": 53,
+        "R": 465
+      },
+      "unsolvable": {
+        "status": "unsolvable",
+        "clean": true,
+        "o_count": 0,
+        "R": 465
+      }
+    },
+    "maze_size_40k": {
+      "official_30": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 111,
+        "expected_o": 111,
+        "R": 500
+      },
+      "snake_405": {
+        "status": "ok",
+        "valid": false,
+        "shortest": false,
+        "tie_break": false,
+        "o_count": 95,
+        "expected_o": 403,
+        "R": 500
+      },
+      "open_room": {
+        "status": "ok",
+        "valid": true,
+        "shortest": true,
+        "tie_break": true,
+        "o_count": 53,
+        "expected_o": 53,
+        "R": 500
+      },
+      "unsolvable": {
+        "status": "unsolvable",
+        "clean": true,
+        "o_count": 0,
+        "R": 500
+      }
+    }
+  },
+  "snake_1k_r1850": {
+    "status": "ok",
+    "valid": true,
+    "shortest": true,
+    "tie_break": true,
+    "o_count": 403,
+    "expected_o": 403,
+    "R": 1850
+  },
+  "loop_dynamics": {
+    "first_exact_loop": 224,
+    "fixed_at_4x": true,
+    "snapshots": [
+      {
+        "loop": 1,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 10,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 25,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 50,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 75,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 100,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 110,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 111,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 112,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 113,
+        "o_count": 0,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 120,
+        "o_count": 7,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 140,
+        "o_count": 27,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 160,
+        "o_count": 47,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 180,
+        "o_count": 67,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 200,
+        "o_count": 87,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 220,
+        "o_count": 107,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 221,
+        "o_count": 108,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 222,
+        "o_count": 109,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 223,
+        "o_count": 110,
+        "valid": false,
+        "exact": false,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 240,
+        "o_count": 111,
+        "valid": true,
+        "exact": true,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 260,
+        "o_count": 111,
+        "valid": true,
+        "exact": true,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 444,
+        "o_count": 111,
+        "valid": true,
+        "exact": true,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 666,
+        "o_count": 111,
+        "valid": true,
+        "exact": true,
+        "h_norm_max": 1682.0
+      },
+      {
+        "loop": 900,
+        "o_count": 111,
+        "valid": true,
+        "exact": true,
+        "h_norm_max": 1682.0
+      }
+    ]
+  }
+}
