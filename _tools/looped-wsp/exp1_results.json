@@ -824,6 +824,66 @@
       "t32": 8.543,
       "sample_f64": "SAT 1 2 3 -4 5 -6 7 8 9 -10 -11 -12 -13 -14 -15 -16 -17 -18 -19 20",
       "sample_f32": "SAT 1 2 3 -4 5 -6 7 8 9 -10 -11 -12 -13 -14 -15 -16 -17 -18 -19 20"
+    },
+    {
+      "name": "web_of_lies",
+      "group": "core",
+      "f64_ok": true,
+      "f32_ok": false,
+      "match": false,
+      "t64": 2.435,
+      "t32": 1.825,
+      "sample_f64": "no, no, no",
+      "sample_f32": "no, no, unknown",
+      "bbeh_note": "Verified on real BBEH task.json items (f64 exact, f32 0%)"
+    },
+    {
+      "name": "shuffled_objects",
+      "group": "core",
+      "f64_ok": true,
+      "f32_ok": false,
+      "match": false,
+      "t64": 0.08,
+      "t32": 0.063,
+      "sample_f64": "(B)",
+      "sample_f32": "(B)",
+      "bbeh_note": "Verified on real BBEH task.json items (f64 exact, f32 0%)"
+    },
+    {
+      "name": "graphwalks",
+      "group": "more",
+      "f64_ok": true,
+      "f32_ok": true,
+      "match": true,
+      "R": 400,
+      "flops": 343826734884,
+      "t64": 5.517,
+      "t32": 2.718,
+      "sample_f64": "Final Answer: [cfcd208495,cfcd208495,cfcd208495,cfcd208495,c4ca4238a0,c4ca4238a0",
+      "sample_f32": "Final Answer: [cfcd208495,cfcd208495,cfcd208495,cfcd208495,c4ca4238a0,c4ca4238a0"
+    },
+    {
+      "name": "sudoku_loop_limit",
+      "group": "more",
+      "f64_ok": true,
+      "f32_ok": true,
+      "match": true,
+      "R": 1000,
+      "t64": 96.1,
+      "t32": 57.4,
+      "sample_f64": "319286547\n278345619\n564719238...",
+      "sample_f32": "319286547\n278345619\n564719238..."
     }
-  ]
+  ],
+  "hanoi_f32_audit": {
+    "tested_n": [
+      6,
+      8,
+      10,
+      12
+    ],
+    "f32_exact_up_to_n": 12,
+    "n12_moves": 4095,
+    "upstream_f64_required_at_n": 20
+  }
 }

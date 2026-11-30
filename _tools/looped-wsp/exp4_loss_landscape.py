@@ -5,10 +5,12 @@ Tests:
   4A. 1D loss & accuracy cross-sections L(W* + alpha * u) across parity, chains, graph, and maze_19k,
       comparing dense random directions vs sparse-support-only directions (unit L2 norm).
   4B. Exact analytical BPTT (NumPy reverse-mode autodiff through all R loops) on LoopedWSP's exact
-      parity architecture (d=9, 1L, 1H, d_ff=11, 801 params):
-        - Adam from random Xavier initialization (5 seeds, 400 steps)
-        - Adam recovery from perturbed W* + sigma * eps across sigma in [0.005 .. 1.0] (dense & sparse-support)
-        - Local gradient norm & directional curvature around W*.
+      parity architecture (d=6, 1L, 1H, d_ff=8; 24,766 total / 8,227 nnz; 172 non-embedding core
+      params: 33 nonzero + 139 exact zero isolation walls):
+        - Gradient zero-wall vs active-circuit decomposition at W*
+        - Adam from random Xavier initialization (5 seeds, 300 steps)
+        - Adam recovery from perturbed W* + sigma * eps across sigma in [1e-4 .. 0.5] (dense & sparse-support)
+        - Dense vs sparse-support masked Adam (locking the 139 zero walls) from W* and W* + nz_rel noise.
 """
 import copy
 import json
@@ -246,13 +248,14 @@ def make_parity_batch(dnet, n_bits, count, seed):
     return Ts, np.array(ys, dtype=np.int64)
 
 
-def run_adam(init_params, train_T, train_y, test_T, test_y, R, steps=300, lr=3e-3, grad_clip=5.0):
+def run_adam(init_params, train_T, train_y, test_T, test_y, R, steps=300, lr=3e-3, grad_clip=5.0, sparse_mask=None):
     params = {k: v.copy() for k, v in init_params.items()}
     m = {k: np.zeros_like(v) for k, v in params.items()}
     v = {k: np.zeros_like(v) for k, v in params.items()}
     b1, b2, eps = 0.9, 0.999, 1e-8
     init_loss, init_acc, _ = parity_forward_and_grad(params, test_T, test_y, R)
     best_test_acc = init_acc
+    best_test_loss = init_loss
     history = []
     rng = np.random.default_rng(777)
     N = len(train_T)
@@ -263,6 +266,9 @@ def run_adam(init_params, train_T, train_y, test_T, test_y, R, steps=300, lr=3e-
         bT = [train_T[i] for i in idx]
         by = train_y[idx]
         loss, acc, grads = parity_forward_and_grad(params, bT, by, R)
+        if sparse_mask is not None:
+            for k in grads:
+                grads[k] = grads[k] * sparse_mask[k]
         gnorm = math.sqrt(sum(float(np.sum(g * g)) for g in grads.values()))
         if not math.isfinite(gnorm):
             break
@@ -279,6 +285,7 @@ def run_adam(init_params, train_T, train_y, test_T, test_y, R, steps=300, lr=3e-
         if step in (1, 10, 25, 50, 100, 150, 200, 300) or step == steps:
             tloss, tacc, _ = parity_forward_and_grad(params, test_T, test_y, R)
             best_test_acc = max(best_test_acc, tacc)
+            best_test_loss = min(best_test_loss, tloss)
             history.append({"step": step, "train_loss": round(loss, 4), "test_loss": round(tloss, 4), "test_acc": round(tacc, 4)})
     final_loss, final_acc, _ = parity_forward_and_grad(params, test_T, test_y, R)
     return {
@@ -287,6 +294,7 @@ def run_adam(init_params, train_T, train_y, test_T, test_y, R, steps=300, lr=3e-
         "final_loss": round(final_loss, 4),
         "final_acc": round(final_acc, 4),
         "best_test_acc": round(best_test_acc, 4),
+        "best_test_loss": round(best_test_loss, 4),
         "history": history,
     }
 
@@ -390,19 +398,37 @@ def main():
         out["loss_slices_1d"]["maze_19k"][mode] = curve
         print(f"  {'maze_19k':8s} [{mode:11s}]: " + " ".join(f"{c['alpha']:.0e}:L={c['loss']:.2f}({c['acc']*100:.0f}%)" for c in curve[::2]), flush=True)
 
-    # 4B. Exact BPTT + Adam on Parity (16-bit strings, R=9 loops -> exact parity circuit)
-    print("\n=== 4B: EXACT BPTT & ADAM ON PARITY (n=16, R=9, 801 params) ===", flush=True)
+    # 4B. Exact BPTT + Adam on Parity (16-bit strings, d=6, 1L, 1H, d_ff=8: 172 core = 33 nz + 139 zero walls)
+    print("\n=== 4B: EXACT BPTT & ADAM ON PARITY (n=16, d=6, 172 core = 33 nz + 139 zero walls) ===", flush=True)
     dnet_p = densify_core(core_run.load("parity"))
     p_star = dnet_to_parity_params(dnet_p)
-    R_p = core_run.loops(dnet_p["cfg"]["loops"], 18, 18)  # 16 bits + BOS/Q? check actual len
     train_T, train_y = make_parity_batch(dnet_p, 16, 128, seed=11)
     test_T, test_y = make_parity_batch(dnet_p, 16, 64, seed=22)
     R_p = core_run.loops(dnet_p["cfg"]["loops"], len(train_T[0]), len(train_T[0]))
 
-    # Sanity check: verify W* gets 100% accuracy and finite-diff checks out
+    # Sanity check & exact zero-wall vs active-circuit gradient decomposition at W*
     l0, acc0, g0 = parity_forward_and_grad(p_star, test_T, test_y, R_p)
+    core_keys = ("Wq", "Wk", "Wv", "Wo", "W1", "b1", "W2", "b2", "W_out", "b_out")
     gnorm0 = math.sqrt(sum(float(np.sum(v * v)) for v in g0.values()))
-    print(f"  At W* (R={R_p}): loss={l0:.6e}, acc={acc0*100:.1f}%, ||grad||={gnorm0:.6e}", flush=True)
+    zero_sq = sum(float(np.sum((g0[k] * (p_star[k] == 0.0)) ** 2)) for k in core_keys)
+    nz_sq = sum(float(np.sum((g0[k] * (p_star[k] != 0.0)) ** 2)) for k in core_keys)
+    w1_zero_sq = float(np.sum((g0["W1"] * (p_star["W1"] == 0.0)) ** 2))
+    out["parity_grad_decomposition"] = {
+        "total_params": int(sum(v.size for v in p_star.values())),
+        "total_nnz": int(sum(int(np.count_nonzero(v)) for v in p_star.values())),
+        "core_params": int(sum(p_star[k].size for k in core_keys)),
+        "core_nnz": int(sum(int(np.count_nonzero(p_star[k])) for k in core_keys)),
+        "core_zeros": int(sum(int(np.sum(p_star[k] == 0.0)) for k in core_keys)),
+        "loss_at_wstar": round(float(l0), 5),
+        "acc_at_wstar": round(float(acc0), 4),
+        "grad_norm_total": round(float(gnorm0), 4),
+        "grad_norm_zero_walls": round(math.sqrt(zero_sq), 4),
+        "grad_norm_active_nz": round(math.sqrt(nz_sq), 4),
+        "w1_zero_norm": round(math.sqrt(w1_zero_sq), 4),
+        "w1_zero_energy_pct": round(100.0 * w1_zero_sq / max(1e-18, gnorm0 ** 2), 4),
+        "zero_to_nz_ratio": round(math.sqrt(zero_sq) / max(1e-18, math.sqrt(nz_sq)), 1),
+    }
+    print(f"  At W* (R={R_p}): loss={l0:.5f}, acc={acc0*100:.1f}%, ||g||={gnorm0:.4f} (zero_walls={math.sqrt(zero_sq):.4f}, active_nz={math.sqrt(nz_sq):.4f}, W1_zeros={100*w1_zero_sq/gnorm0**2:.2f}% energy)", flush=True)
 
     # Finite-difference gradient check at a slightly perturbed point
     rng_fd = np.random.default_rng(123)
@@ -494,6 +520,40 @@ def main():
             rows.append(row)
             print(f"    recovery [{mode:9s}] sigma={s:.0e}: init={row['init_acc']*100:5.1f}% -> final={row['final_acc']*100:5.1f}% (best={row['best_acc']*100:5.1f}%, L={row['final_loss']:.3f})", flush=True)
         out["parity_adam_recovery"][mode] = rows
+
+    # Dense vs Sparse-Support-Masked Adam from W* and W* + nz_rel noise
+    print("  Testing Dense vs Sparse-Support-Masked Adam around W*...", flush=True)
+    nz_mask_p = {k: (v != 0.0).astype(np.float64) for k, v in p_star.items()}
+    sd_specs = [
+        ("W* exact, dense Adam lr=3e-3", 0.0, 3e-3, False),
+        ("W* exact, dense Adam lr=1e-4", 0.0, 1e-4, False),
+        ("W* exact, sparse-grad Adam lr=3e-3", 0.0, 3e-3, True),
+        ("W* + 5% nz_rel, dense Adam lr=3e-3", 0.05, 3e-3, False),
+        ("W* + 5% nz_rel, sparse-grad Adam lr=3e-3", 0.05, 3e-3, True),
+        ("W* + 10% nz_rel, sparse-grad Adam lr=3e-3", 0.10, 3e-3, True),
+        ("W* + 20% nz_rel, sparse-grad Adam lr=3e-3", 0.20, 3e-3, True),
+        ("W* + 30% nz_rel, sparse-grad Adam lr=3e-3", 0.30, 3e-3, True),
+    ]
+    sd_rows = []
+    for label, sig, lr_u, sp_flag in sd_specs:
+        rng = np.random.default_rng(9100)
+        p_init = {}
+        for k, v in p_star.items():
+            a = v.copy()
+            if sig > 0.0:
+                nz = v != 0.0
+                a[nz] = a[nz] * (1.0 + rng.normal(0, sig, size=int(nz.sum())))
+            p_init[k] = a
+        res = run_adam(p_init, train_T, train_y, test_T, test_y, R_p, steps=200, lr=lr_u,
+                       sparse_mask=(nz_mask_p if sp_flag else None))
+        sd_rows.append({
+            "label": label, "sigma": sig, "lr": lr_u, "sparse_grad": sp_flag,
+            "init_loss": res["init_loss"], "init_acc": res["init_acc"],
+            "final_loss": res["final_loss"], "final_acc": res["final_acc"],
+            "best_loss": res["best_test_loss"], "best_acc": res["best_test_acc"],
+        })
+        print(f"    {label:42s}: {res['init_acc']*100:5.1f}% -> {res['final_acc']*100:5.1f}% (L: {res['init_loss']:.4f}->{res['final_loss']:.4f})", flush=True)
+    out["parity_sparse_vs_dense_adam"] = sd_rows
 
     out_path = os.path.join(os.path.dirname(__file__), "exp4_results.json")
     with open(out_path, "w") as f:

@@ -208,6 +208,41 @@ def cast_sparse_f32(net):
 
 def test_precision():
     results = []
+    wol_bbeh = (
+        "In this question, assume each person either always tells the truth or always lies. "
+        "Liam is at the botanical garden. The person at the hotel says the person at the airport lies. "
+        "The person at the barbershop says the person at the botanical garden tells the truth. "
+        "Soren is at the restaurant. The person at the zoo says the person at the art gallery tells the truth. "
+        "The person at the airport says the person at the skate park lies. The person at the aquarium tells the truth. "
+        "The person at the restaurant tells the truth. Ayaan is at the barbershop. Anika is at the art gallery. "
+        "Kehinde is at the museum. Charlie is at the school. The person at the observatory says the person at the zoo lies. "
+        "The person at the botanical garden says the person at the airport tells the truth. The person at the zoo tells the truth. "
+        "Zara is at the aquarium. The person at the airport says the person at the observatory tells the truth. "
+        "Devika is at the airport. The person at the museum tells the truth. Ethan is at the campground. "
+        "Luna is at the skate park. The person at the campground says the person at the zoo tells the truth. "
+        "Theo is at the observatory. Farid is at the zoo. Grace is at the hotel. The person at the school tells the truth. "
+        "Does the person at the botanical garden tell the truth? Does the person at the airport tell the truth? "
+        "Does the person at the observatory tell the truth? "
+        "Your answer should be a list of three words, yes or no (for example, yes, no, yes)."
+    )
+    shuf_bbeh = (
+        "Alice, Bob, Claire, Dave, Eve, Fred, and Gertrude are friends and avid readers who occasionally trade books. "
+        "At the start of the semester, they each buy one new book: Alice gets Moby Dick, Bob gets The Odyssey, "
+        "Claire gets Ulysses, Dave gets The Fellowship of the Ring, Eve gets Lolita, Fred gets The Pearl, and Gertrude gets Catch-22.\n"
+        "As the semester proceeds, they start trading around the new books. First, Dave and Claire swap books. "
+        "Then, nothing happens for a while (let's call it Action 1). Then, Alice and Dave swap books (let's call it Action 2). "
+        "Then, Alice and Dave discuss something (let's call it Action 3). Then, Action 2 repeats. "
+        "Then, Fred and Claire swap books (let's call it Action 4). Then, Claire and Bob swap books (let's call it Action 5). "
+        "Then, Bob and Eve swap books (let's call it Action 6). Then, Eve and Bob swap books. Then, Bob and Claire swap books. "
+        "Then, Action 1 repeats. Then, Claire and Gertrude swap books. Then, Gertrude and Eve swap books. "
+        "Then, Eve and Gertrude swap books. Then, Gertrude and Claire swap books. Then, Claire and Alice swap books. "
+        "Then, Alice and Dave swap books. Then, Dave and Alice swap books. Then, Alice and Claire swap books. "
+        "Then, Action 2 repeats. Then, Eve and Dave swap books. Then, Dave and Eve swap books. "
+        "Then, Fred and Dave swap books. Then, Dave and Fred swap books. Then, Fred and Claire swap books. "
+        "Then, Claire and Fred swap books. Then, Gertrude and Fred swap books. Then, Fred and Gertrude swap books. "
+        "Finally, Bob and Eve swap books. At the end of the semester, Claire has\n"
+        "Options:\n(A) Moby Dick\n(B) The Odyssey\n(C) Ulysses\n(D) The Fellowship of the Ring\n(E) Lolita\n(F) The Pearl\n(G) Catch-22"
+    )
     core_tests = [
         ("parity", "10110101100111010010110101110010"),
         ("chains", "x3 = 7; x5 = x3 + 4; x9 = x5 - 2; x12 = x9 + 8; x1 = x12 - 5; x20 = x1 + 9; ? x20"),
@@ -216,6 +251,8 @@ def test_precision():
         ("checker", "4"),
         ("boolean_expressions", "( ( not False ) and ( True or False ) ) or ( not ( True and True ) ) is"),
         ("dyck_languages", "Complete the rest of the sequence, making sure that the parentheses are closed properly. Input: [ { [ ( ) ] } < ( [ { } ]"),
+        ("web_of_lies", wol_bbeh),
+        ("shuffled_objects", shuf_bbeh),
     ]
     ex_maze30 = open(os.path.join(WSP_ROOT, "more_networks/maze_size_1k/example_input.txt"), encoding="utf-8", newline="").read()
 
@@ -272,7 +309,7 @@ def test_precision():
         "maze_size_1k", "maze_size_5k", "maze_size_10k", "maze_size_20k", "maze_size_40k",
         "clrs_lcs_length", "clrs_mst_prim", "clrs_scc",
         "planbench_blocksworld", "planbench_mystery_blocksworld", "planbench_logistics",
-        "satlib",
+        "satlib", "graphwalks", "sudoku_loop_limit",
     ]
     for name in more_names:
         d = os.path.join(WSP_ROOT, "more_networks", name)

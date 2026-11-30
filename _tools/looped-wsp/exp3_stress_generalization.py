@@ -231,6 +231,33 @@ def main():
     snake_1k_r1850 = run_more_maze(net1k, tok1k, snake30, 30, R_override=1850)
     print(f"  maze_size_1k on snake_405 with R=1850 override: {snake_1k_r1850}", flush=True)
 
+    # 2b. Forensic check: maze_size_10k newline readout bug on non-30x30 grids
+    # When input '\n' positions are excluded from maze_check, maze_size_10k solves 10x10, 15x15, 29x29 100% exact!
+    print("\n=== MAZE_SIZE_10K STRIPPED-NEWLINE FORENSIC CHECK ===", flush=True)
+    net10k, tok10k = more_nets["maze_size_10k"]
+    maze_10k_newline_audit = {}
+    for n in (10, 15, 29, 30, 31):
+        mz = ex30 if n == 30 else make_random_maze(n, seed=100 + n)
+        T = more_run.tokens(net10k, tok10k, mz)
+        R = more_run.loops(net10k["cfg"]["loops"], len(T))
+        raw_out = more_run.emit(net10k, more_run.forward_numpy(net10k, T, R, np.float64))
+        q_clean = mz.replace("\n", "")
+        masked_out = "".join(ch for i, ch in enumerate(raw_out) if i < len(mz) and mz[i] != "\n")
+        if len(masked_out) == n * n:
+            v, s, sm = core_run.maze_check(q_clean, masked_out, n)
+        else:
+            v, s, sm = False, False, False
+        nl_as_hash = sum(1 for i, ch in enumerate(mz) if ch == "\n" and i < len(raw_out) and raw_out[i] == "#")
+        maze_10k_newline_audit[str(n)] = {
+            "raw_len": len(raw_out.replace("\n", "")),
+            "expected_len": n * n,
+            "newlines_emitted_as_hash": nl_as_hash,
+            "masked_valid": bool(v),
+            "masked_shortest": bool(s),
+            "masked_tie_break": bool(sm),
+        }
+        print(f"  maze_size_10k {n}x{n}: raw_len={len(raw_out.replace(chr(10), ''))} (nl->#: {nl_as_hash}), masked_exact={sm}", flush=True)
+
     # 3. Loop dynamics trace of core maze (19,936 weights)
     print("\n=== LOOP DYNAMICS TRACE (maze_core_19k) ===", flush=True)
     dyn = trace_loop_dynamics(core_net, ex30)
@@ -246,6 +273,7 @@ def main():
         "grid_matrix": grid_matrix,
         "adv_matrix": adv_matrix,
         "snake_1k_r1850": snake_1k_r1850,
+        "maze_10k_newline_audit": maze_10k_newline_audit,
         "loop_dynamics": dyn,
     }
     out_path = os.path.join(os.path.dirname(__file__), "exp3_results.json")

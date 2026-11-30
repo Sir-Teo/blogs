@@ -1183,5 +1183,92 @@
       "best_loss": 0.7104,
       "best_acc": 0.4766
     }
-  ]
+  ],
+  "parity_grad_decomposition": {
+    "total_params": 24766,
+    "total_nnz": 8227,
+    "core_params": 172,
+    "core_nnz": 33,
+    "core_zeros": 139,
+    "loss_at_wstar": 0.31326,
+    "acc_at_wstar": 1.0,
+    "grad_norm_total": 76.4043,
+    "grad_norm_zero_walls": 76.4001,
+    "grad_norm_active_nz": 0.7991,
+    "w1_zero_norm": 76.3391,
+    "w1_zero_energy_pct": 99.8295,
+    "zero_to_nz_ratio": 95.6,
+    "per_tensor": {
+      "Wq": {
+        "size": 12,
+        "nnz": 3,
+        "zeros": 9,
+        "grad_zero": 0.0,
+        "grad_nz": 0.0
+      },
+      "Wk": {
+        "size": 12,
+        "nnz": 2,
+        "zeros": 10,
+        "grad_zero": 0.0,
+        "grad_nz": 0.0
+      },
+      "Wv": {
+        "size": 12,
+        "nnz": 1,
+        "zeros": 11,
+        "grad_zero": 0.0,
+        "grad_nz": 0.0
+      },
+      "Wo": {
+        "size": 12,
+        "nnz": 1,
+        "zeros": 11,
+        "grad_zero": 0.0336,
+        "grad_nz": 0.0
+      },
+      "W1": {
+        "size": 48,
+        "nnz": 12,
+        "zeros": 36,
+        "grad_zero": 76.3391,
+        "grad_nz": 0.4382
+      },
+      "b1": {
+        "size": 8,
+        "nnz": 4,
+        "zeros": 4,
+        "grad_zero": 0.0168,
+        "grad_nz": 0.2971
+      },
+      "W2": {
+        "size": 48,
+        "nnz": 8,
+        "zeros": 40,
+        "grad_zero": 0.0252,
+        "grad_nz": 0.5841
+      },
+      "b2": {
+        "size": 6,
+        "nnz": 0,
+        "zeros": 6,
+        "grad_zero": 0.0252,
+        "grad_nz": 0.0
+      },
+      "W_out": {
+        "size": 12,
+        "nnz": 1,
+        "zeros": 11,
+        "grad_zero": 3.0518,
+        "grad_nz": 0.1303
+      },
+      "b_out": {
+        "size": 2,
+        "nnz": 1,
+        "zeros": 1,
+        "grad_zero": 0.0084,
+        "grad_nz": 0.0084
+      }
+    }
+  }
 }

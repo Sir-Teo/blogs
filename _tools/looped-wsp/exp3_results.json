@@ -731,5 +731,47 @@
         "h_norm_max": 1682.0
       }
     ]
+  },
+  "maze_10k_newline_audit": {
+    "10": {
+      "raw_len": 109,
+      "expected_len": 100,
+      "newlines_emitted_as_hash": 9,
+      "masked_valid": true,
+      "masked_shortest": true,
+      "masked_tie_break": true
+    },
+    "15": {
+      "raw_len": 239,
+      "expected_len": 225,
+      "newlines_emitted_as_hash": 14,
+      "masked_valid": true,
+      "masked_shortest": true,
+      "masked_tie_break": true
+    },
+    "29": {
+      "raw_len": 869,
+      "expected_len": 841,
+      "newlines_emitted_as_hash": 28,
+      "masked_valid": true,
+      "masked_shortest": true,
+      "masked_tie_break": true
+    },
+    "30": {
+      "raw_len": 900,
+      "expected_len": 900,
+      "newlines_emitted_as_hash": 0,
+      "masked_valid": true,
+      "masked_shortest": true,
+      "masked_tie_break": true
+    },
+    "31": {
+      "raw_len": 930,
+      "expected_len": 961,
+      "newlines_emitted_as_hash": 0,
+      "masked_valid": false,
+      "masked_shortest": false,
+      "masked_tie_break": false
+    }
   }
 }

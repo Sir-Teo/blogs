@@ -260,6 +260,77 @@ def build_maze_891_fp32(orig_net, s23=64.0, s4=2048.0, s58_c5=64.0, s58_c8=4096.
     return n2
 
 
+def build_maze_904_fp32(orig_net, s23=64.0, s4=2048.0, s58_c5=64.0, s58_c8=4096.0):
+    """Spec-compliant variant of maze_891_fp32: keeps alphabet[0] == '' (904 dense / 136 nnz)."""
+    n2 = build_maze_891_fp32(orig_net, s23=s23, s4=s4, s58_c5=s58_c5, s58_c8=s58_c8)
+    n2["cfg"]["alphabet"] = list(orig_net["cfg"]["alphabet"])
+    n2["W_out"] = orig_net["W_out"].copy()
+    n2["b_out"] = orig_net["b_out"].copy()
+    return n2
+
+
+def build_maze_half_fix(orig_net, s23=64.0, s4=2048.0, s58_c5=64.0, s58_c8=4096.0):
+    """Intermediate diagnostic: Fix 1 ONLY (16x scale shrink) while keeping decimal [-0.6,-0.4,0.4,0.6] trapezoid."""
+    n2 = copy.deepcopy(orig_net)
+    L2 = n2["layers"][0]
+    L2["W1"][5, 2] = s23; L2["W1"][6, 2] = s23; L2["W1"][8, 2] = -s23
+    L2["b1"][2] = -(945.0 * s23 + s23 + 1.0)
+    L2["W1"][5, 3] = s23; L2["W1"][6, 3] = s23 - 1.0; L2["W1"][8, 3] = -s23
+    L2["b1"][3] = -(945.0 * s23 + s23 + 1.0)
+    L2["W1"][5, 4] = s4; L2["W1"][6, 4] = s4; L2["W1"][8, 4] = -s4
+    L2["b1"][4] = -(945.0 * s4 + s4 + 938.0)
+    for k, (off, w2v) in enumerate([(-0.6, 5.0), (-0.4, -5.0), (0.4, -5.0), (0.6, 5.0)]):
+        j = 5 + k
+        L2["W1"][5, j] = s58_c5
+        L2["W1"][8, j] = s58_c8
+        L2["b1"][j] = -(945.0 * s58_c5 + s58_c8 + off)
+        L2["W2"][j, 8] = w2v
+    return n2
+
+
+def trace_rescue_loops(net, tok_fn, text, dtype, R_stop=1065, snap_start=1054):
+    """Record exact channel-11, trapezoid bump height, and traced cell count across loops 1054..1065."""
+    T = more_run.tokens(net, tok_fn, text)
+    h = sum(net["emb"][f][T[:, f]] for f in range(T.shape[1])).astype(dtype)
+    n = len(T)
+    cmask = np.triu(np.full((n, n), -np.inf, dtype=dtype), 1)
+    layers = [{k: (v.astype(dtype) if isinstance(v, np.ndarray) else v) for k, v in L.items()} for L in net["layers"]]
+    Wout = net["W_out"].astype(dtype); bout = net["b_out"].astype(dtype)
+    zero = dtype(0.0)
+    snaps = []
+    for t in range(1, R_stop + 1):
+        for l_idx, L in enumerate(layers):
+            if L["heads"]:
+                Q = h @ L["Wq"]; K = h @ L["Wk"]; V = h @ L["Wv"]
+                outs, q0, v0 = [], 0, 0
+                for hd in L["heads"]:
+                    dk, dv = hd["dk"], hd["dv"]
+                    s = ((Q[:, q0:q0+dk] @ K[:, q0:q0+dk].T) * dtype(1.0 / math.sqrt(dk))) if dtype == np.float32 else ((Q[:, q0:q0+dk] / math.sqrt(dk)) @ K[:, q0:q0+dk].T)
+                    if hd.get("mask") == "causal":
+                        s = s + cmask
+                    s -= s.max(axis=-1, keepdims=True)
+                    np.exp(s, out=s)
+                    s /= s.sum(axis=-1, keepdims=True)
+                    outs.append(s @ V[:, v0:v0+dv])
+                    q0 += dk; v0 += dv
+                h = h + (np.hstack(outs) @ L["Wo"])
+            z = h @ L["W1"] + L["b1"]
+            u = np.maximum(z, zero)
+            if t >= snap_start and l_idx == 0:
+                trap_all = u[:, 5:9] @ L["W2"][5:9, 8]
+                max_trap = float(np.max(trap_all))
+            h = h + (u @ L["W2"] + L["b2"])
+        if t >= snap_start:
+            out_s = more_run.emit(net, h @ Wout + bout)
+            snaps.append({
+                "t": t,
+                "o": int(out_s.count("o")),
+                "trap": round(max_trap, 6),
+                "c11": round(float(np.max(h[:, 11])), 4),
+            })
+    return snaps
+
+
 def count_params_more(net):
     core_arrs = [net["W_out"], net["b_out"]]
     for L in net["layers"]:
@@ -403,14 +474,26 @@ def main():
         cliff_891.append({"bits": b, "exact": ok, "o_count": r.count("o")})
     print("  maze_891_fp32 mantissa cliff: " + " ".join(f"{x['bits']}b:{'OK' if x['exact'] else 'FAIL'}" for x in cliff_891), flush=True)
 
+    # 4-stage loop-1054..1065 surgical rescue trace
+    net904 = build_maze_904_fp32(net1k)
+    net_half = build_maze_half_fix(net1k)
+    rescue_trace = {
+        "orig_f64": trace_rescue_loops(net1k, tok1k, ex30, np.float64),
+        "orig_f32": trace_rescue_loops(net1k, tok1k, ex30, np.float32),
+        "half_fix_f32": trace_rescue_loops(net_half, tok1k, ex30, np.float32),
+        "maze_891_f32": trace_rescue_loops(net891, tokenize_maze_891, ex30, np.float32),
+    }
+
     out["maze_891_fp32"] = {
         "orig_stats": stats_orig,
+        "spec_904_stats": count_params_more(net904),
         "ours_stats": stats_891,
         "f64_exact": f"{f64_pass}/{len(mazes30)}",
         "f32_exact": f"{f32_pass}/{len(mazes30)}",
         "orig_f32_exact": f"{orig_f32_pass}/{len(mazes30)}",
         "details": maze_details,
         "mantissa_cliff": cliff_891,
+        "rescue_trace": rescue_trace,
     }
 
     out_path = os.path.join(os.path.dirname(__file__), "exp5_results.json")
