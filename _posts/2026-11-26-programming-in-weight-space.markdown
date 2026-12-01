@@ -1,24 +1,22 @@
 ---
 layout: post
-title: "Dissecting looped weight-space programs—and rescuing the 928-weight maze in float32"
+title: "Inside looped weight-space programs"
 description: >-
-  An empirical dissection of MBZUAI's 25 hand-written looped transformers:
-  the sharp 2^24 float32 ceiling, exact zeros as wire insulation, why 99.99%
-  of parity's gradient hits zero walls, a live 338-weight Game of Life
-  transformer, and an 891-weight float32-safe maze solver.
+  How hand-written looped transformers execute algorithms in weight space, an
+  audit of all 29 MBZUAI LoopedWSP networks, why exact zeros act as wire
+  insulation and break Adam, an 891-weight float32 maze rescue, and a live
+  338-weight Game of Life transformer.
 image: /assets/social/programming-in-weight-space.png
 date: 2026-11-26 10:00:00 -0500
 excerpt: >-
-  Claude Opus analytically wrote the weights of 25 looped transformers down to
-  928 parameters with zero gradient descent. I audited 24 of them in native
-  float32, mapped why zeros act as insulation and break Adam, built a 338-weight
-  Game of Life transformer running live in this tab, and rescued the 928-weight
-  maze in float32 while trimming it to 891 weights.
+  Claude Opus analytically wrote the weights of 29 looped transformers with zero
+  gradient descent. I visualized how the loop computes, audited all 29 models in
+  NumPy and PyTorch, tested why Adam breaks them, rescued the 928-weight maze
+  in float32, and built a 338-weight Game of Life transformer running live in
+  this tab.
 links:
   - title: LoopedWSP repo
     url: https://github.com/mbzuai-oryx/LoopedWSP
-  - title: Reddit thread
-    url: https://www.reddit.com/r/ClaudeCode/comments/1y46ywx/claude_directly_wrote_the_weights_of_a/
   - title: Experiment scripts
     url: https://github.com/Sir-Teo/blogs/tree/main/_tools/looped-wsp
 styles:
@@ -27,162 +25,111 @@ scripts:
   - /assets/js/looped-wsp.js
 ---
 
-Earlier this month, MBZUAI released [LoopedWSP](https://github.com/mbzuai-oryx/LoopedWSP): 25 looped transformers whose weights were written analytically by Claude Opus with **zero gradient descent**. No training data, no optimizer—just standard attention and ReLU layers run in a loop $$R$$ times. The smallest solver finds shortest paths in $$30\times 30$$ mazes using **928 dense parameters** (136 nonzeros).
+Earlier this month, MBZUAI released [LoopedWSP](https://github.com/mbzuai-oryx/LoopedWSP): 29 transformers whose weights were written analytically by Claude Opus with zero gradient descent. No training data and no optimizer, just standard attention and ReLU layers. The smallest maze solver uses 928 weights; four newer ones play chess up to 3,009 Elo with 161,000 active parameters.
 
-Hand-compiled neural networks often hide fragile shortcuts: oversized weights that quietly require `float64`, hardcoded input sizes, or razor-thin numerical margins. I cloned all 25 models to test how real they are—and built two of my own: a **338-core-weight Conway’s Game of Life transformer** running live below, and **`maze_891_fp32`**, which fixes `maze_size_1k` in native `float32` while cutting 37 dead weights.
+Hand-compiled neural networks are easy to distrust. They often hide oversized constants that break in `float32`, hardcoded input shapes, or margins too thin to survive a gradient step. I cloned all 29 networks to see how a looped transformer computes, re-ran every audit in NumPy and PyTorch, and built two circuits of my own.
 
-<div class="wsp-hero-strip" role="navigation" aria-label="Headline experimental findings">
-  <a class="wsp-hero-card" href="#wsp-census" data-fig="wsp-census" data-cmd='{"view":"wall","filter":"all","select":"maze_size_1k"}'>
-    <span class="wsp-hero-k">Native Float32 Audit</span>
-    <span class="wsp-hero-v bad">20 / 24</span>
-    <span class="wsp-hero-d">19/19 pass below 2²⁴; 4/5 fail above</span>
-  </a>
-  <a class="wsp-hero-card" href="#wsp-gol-lab" data-fig="wsp-gol-lab" data-cmd='{"preset":"r_pentomino_16x16","prec":"bf16"}'>
-    <span class="wsp-hero-k">Live Transformer</span>
-    <span class="wsp-hero-v good">338 / 42</span>
-    <span class="wsp-hero-d">Dense / nonzero GoL · runs in FP16 &amp; BF16</span>
-  </a>
-  <a class="wsp-hero-card" href="#wsp-landscape" data-fig="wsp-landscape" data-cmd='{"panel":"grad"}'>
-    <span class="wsp-hero-k">Parity W* Gradient</span>
-    <span class="wsp-hero-v bad">99.99%</span>
-    <span class="wsp-hero-d">Squared energy on W₁ exact zeros (76.3 vs 0.8)</span>
-  </a>
-  <a class="wsp-hero-card" href="#wsp-rescue" data-fig="wsp-rescue" data-cmd='{"stage":"half_fix_f32"}'>
-    <span class="wsp-hero-k">Maze FP32 Rescue</span>
-    <span class="wsp-hero-v good">928 → 891</span>
-    <span class="wsp-hero-d">Dyadic trapezoid fixes loop-1057 deadlock · 7/7</span>
-  </a>
-</div>
+## How a looped transformer computes
 
----
+A standard transformer stacks $$L$$ different blocks in depth, so deeper work costs more weights. A looped transformer keeps one small block and feeds its output back into itself $$R$$ times (the same idea behind [Inkling 2 Mini]({{ '/2026/11/23/inside-inkling-2-mini/' | relative_url }}), stretched from three passes to hundreds).
 
-## First, watch one run: Game of Life in 338 weights
+Each loop acts like one clock cycle. Residual channels serve as named registers, attention reads from neighbors, and the ReLU layer updates local state. Press **Play** below to watch LoopedWSP's 33-nonzero `parity` circuit walk a running XOR across an editable bit string, or open the <a class="act" href="#lt-how" data-fig="lt-how" data-cmd='{"mode":"maze","t":140}'>4-head maze solver</a> to watch BFS expand from the goal and trace back from the start.
 
-The quickest way to grasp weight-space programming is to watch a tiny program execute live. Below is a **1-layer, 1-head** looped transformer (**338 dense core weights, 42 nonzero**, $$d_{\text{model}} = 10$$) running its literal matrix multiplies in JavaScript. Each loop computes one exact generation of Conway’s Game of Life on a wrapped $$16\times 16$$ torus.
-
-<figure class="fig wide wsp-fig" id="wsp-gol-lab" data-src="{{ '/assets/data/looped-wsp/data.json' | relative_url }}" style="--reserve: 475px;">
+<figure class="fig wide lt-fig" id="lt-how" data-src="{{ '/assets/data/looped-wsp/data.json' | relative_url }}" style="--reserve: 630px;">
   <figcaption>
-    <strong>Live in-browser transformer execution.</strong> <em>Step</em> and <em>Play</em> run the unmodified <code>gol_338_core</code> weights in JavaScript and check all 256 cells against exact Game of Life. Click any cell to inspect its 3×3 attention map, or switch to <em>Draw</em> to paint your own pattern.
+    <strong>Inside a looped transformer.</strong> <em>Tab 1</em> runs LoopedWSP's exact 33-nonzero <code>parity</code> weights in JavaScript — drag to orbit, morph between <em>Looped (1×6)</em> and <em>Standard (6×)</em>, or flip input bits live. <em>Tab 2</em> renders <code>maze_core_19k</code> as a 3D voxel labyrinth; drag to orbit and click open tiles to probe the four compass heads.
   </figcaption>
 </figure>
 
-The whole algorithm takes two clean steps per loop:
-
-1. **Attention counts the 8 neighbors.** Each cell carries 8 sinusoidal torus coordinates plus its alive bit $$a_i \in \{0,1\}$$. The query-key dot product scores row and column distance with a flat-topped cosine kernel,
-   $$f(\Delta) = \Bigl(1 + \cos\tfrac{2\pi}{H}\Bigr)\cos\tfrac{2\pi\Delta}{H} - \tfrac{1}{2}\cos\tfrac{4\pi\Delta}{H},$$
-   which ties **exactly** at $$\Delta \in \{-1, 0, +1\}$$ and drops strictly below for $$\lvert\Delta\rvert \ge 2$$. Softmax therefore puts uniform $$1/9$$ weight on the $$3\times 3$$ Moore neighborhood (wrapping across edges) and writes the local average $$s_i = \tfrac{1}{9}(a_i + N_i)$$ into channel 9.
-2. **Four ReLUs apply Conway’s rule.** Birth (`N = 3`) and survival (`a = 1, N ∈ {2,3}`) collapse into one number: $$u_i = 9s_i - \tfrac{1}{2}a_i = N_i + \tfrac{1}{2}a_i$$. The cell lives next turn iff $$u_i \in \{2.5, 3.0, 3.5\}$$. Four ReLUs form a flat trapezoid bump over $$[2.375, 3.625]$$ (see the green plot in Figure 1) that snaps channel 8 cleanly back to `0` or `1` every generation.
-
-Because every threshold is an exact binary fraction and $$\max\lvert w\rvert = 32.07$$, this transformer runs identically in `float64`, `float32`, `FP16`, and even <a class="act" href="#wsp-gol-lab" data-fig="wsp-gol-lab" data-cmd='{"preset":"r_pentomino_16x16","prec":"bf16","steps":20}'>8-bit BF16 on R-pentomino</a>. Try <a class="act" href="#wsp-gol-lab" data-fig="wsp-gol-lab" data-cmd='{"preset":"r_pentomino_16x16","prec":"b10","steps":12}'>dropping to 10-bit mantissa</a> or <a class="act" href="#wsp-gol-lab" data-fig="wsp-gol-lab" data-cmd='{"preset":"glider_16x16","prec":"dense_1e4","steps":10}'>injecting σ = 10⁻⁴ dense noise</a> to watch quantization and cross-channel leakage corrupt the board live.
-
----
+In `parity`, one head scores position $$j$$ from position $$i$$ via $$-50\bigl(j - (i-1)\bigr)^2$$, copying left-neighbor parity `c2` into scratch register `c3`; eight ReLUs compute `c1 ⊕ c3` and clear `c3`, shifting the answer one token right per loop. In `maze_core_19k`, four heads point straight down, left, right, and up. One loop advances the BFS wave by one step, and after reaching `S` the shortest path traces back until the state locks onto a fixed point at loop 224 (unchanged out to loop 900).
 
 ## The 2²⁴ float32 wall
 
-Now let’s audit MBZUAI’s 25 networks. I inspected every weight file and ran **24 of the 25** end-to-end in both `float64` and native `float32` (including `web_of_lies` and `shuffled_objects` on real `google-deepmind/bbeh` prompts; only 40,000-loop `sudoku_extreme` was skipped on CPU).
+I audited all 29 weight files and ran all 25 algorithmic models end-to-end in `float64` and native `float32`, including `sudoku_extreme` (verified to 10,000 loops in PyTorch) and five real `google-deepmind/bbeh` prompts each for `web_of_lies` and `shuffled_objects`, plus a 5-loop sparse check on 471M-parameter `chess_v16`.
 
-<figure class="fig wide wsp-fig" id="wsp-census" style="--reserve: 475px;">
+<figure class="fig wide lt-fig" id="lt-audit" style="--reserve: 540px;">
   <figcaption>
-    <strong>All 25 LoopedWSP networks + our 2 constructions.</strong> Toggle <em>2²⁴ Float32 Wall</em> vs. <em>Sparsity</em>, hover dots or table rows for linked brushing, and click headers to sort.
+    <strong>All 29 LoopedWSP networks plus our two constructions.</strong> Hover any dot in the <em>2²⁴ Float32 Wall</em> to inspect its exact 32-bit IEEE-754 bit strip below, check binary-searched limits in <em>Exact Mantissa Floors</em>, or sort all 31 rows.
   </figcaption>
 </figure>
 
-The scatter plot splits into a remarkably clean rule:
+A 32-bit float has 24 mantissa bits; past $$2^{24} = 16{,}777{,}216$$, the gap between representable floats (`ULP`) jumps to 2 and odd integers vanish. Every tested network below $$2^{24}$$ passes native `float32` (20 of 20 algorithmic models, and `chess_v16` drifts by just $$2.8\times 10^{-13}$$). Above $$2^{24}$$, <a class="act" href="#lt-audit" data-fig="lt-audit" data-cmd='{"view":"wall","filter":"fail"}'>four of five fail</a>: `clrs_mst_prim` ($$2.0\times 10^{10}$$), `web_of_lies` (0 of 5 on BBEH), `shuffled_objects` (passes 200-token toys yet fails 0 of 5 on full 3,000-token BBEH prompts), and `maze_size_1k` (outputs zero path cells). Only `dyck_languages` survives because its huge weights sit in unused tail positions.
 
-- **Most weights are exact zeros.** 23 of 25 networks are **85.3%–99.9% zero** (`checker` packs 10M dense params into just 11,062 nonzeros drawn from 7 unique floats).
-- **Native `float32` breaks right at $$2^{24} = 16{,}777{,}216$$.** A 32-bit float only has 24 mantissa bits; past $$2^{24}$$, the gap between adjacent floats (`ULP`) jumps to `2`, so odd integers vanish. **19 of 19** networks below $$2^{24}$$ pass `float32` identically (even `parity`, sitting at $$4095^2 = 16{,}769{,}025$$!). Above $$2^{24}$$, **4 of 5** fail—<a class="act" href="#wsp-census" data-fig="wsp-census" data-cmd='{"view":"wall","filter":"fail"}'>filter to all four failures</a>:
+Switch to <a class="act" href="#lt-audit" data-fig="lt-audit" data-cmd='{"view":"floors"}'>Exact Mantissa Floors</a> to see each circuit's binary-searched limit: `maze_core_19k` stays exact down to 9 bits (below FP16), while `maze_size_1k` requires 38 bits.
 
-| Network | $$\max\lvert w\rvert$$ | `float64` | Native `float32` | Failure cause |
-| :--- | ---: | :--- | :--- | :--- |
-| `clrs_mst_prim` | `2.00e+10` | exact (`1105`) | wrong (`3164`) | $$10^{10}$$ weights crush tie-breaking |
-| `web_of_lies` | `1.46e+09` | **5 / 5** (BBEH) | **0 / 5** (BBEH) | position table exceeds $$2^{24}$$ |
-| `shuffled_objects` | `8.57e+08` | **4 / 4** (BBEH) | **0 / 4** (BBEH) | passes 3-person toy, fails 7-person BBEH |
-| `maze_size_1k` | `3.10e+07` | exact (`111` cells) | **0 cells** | `−30,998,529` bias rounds by `ULP = 2` |
+## Exact zeros are wire insulation
 
-The sole survivor above $$2^{24}$$ (`dyck_languages`) only passes short prompts because its huge entries live in unused tail positions. And `shuffled_objects` is a great warning against toy smoke tests: it passes a 3-person check in `float32` yet scores `0/4` on real 7-person prompts.
+Almost every parameter across the 29 models is an exact `0.0`, reaching 99.97% on `chess_v16` (160,878 active weights inside 470.6 million). Those zeros are wire insulation. When one residual channel carries $$i^2$$ up to 16.8 million beside a 1-volt logic bit, exact zeros in the weight matrices keep high-voltage wires from shorting into logic neurons on every pass.
 
----
+To test that causally, I compared adding noise **only to exact zeros** (active weights frozen) against perturbing **only active nonzeros** (exact zeros intact).
 
-## Exact zeros are wire insulation, not dead weight
-
-Think of a looped transformer’s residual stream as a **bundle of copper wires**—one channel for coordinates, one for BFS distance, one for the loop clock. An exact `0.0` in a weight matrix is the **rubber insulation** keeping a `10,000`-volt gate wire from shorting into a `1`-volt logic wire on every iteration.
-
-To test that picture, I added tiny Gaussian noise $$\sigma$$ in two ways: **`dense_add`** perturbs *every* weight (puncturing the zero insulation), while **`nz_rel`** scales *only the nonzero weights* (keeping every `0.0` intact).
-
-<figure class="fig wide wsp-fig" id="wsp-basin" style="--reserve: 425px;">
+<figure class="fig wide lt-fig" id="lt-zeros" style="--reserve: 560px;">
   <figcaption>
-    <strong>Noise survival &amp; IEEE-754 mantissa cliffs.</strong> <em>Left:</em> Puncturing exact zeros (<code>dense_add</code>, red) kills circuits 30×–1,000× earlier than perturbing active weights (<code>nz_rel</code>, blue). <em>Right:</em> Hover the legend to isolate each circuit’s exact mantissa floor.
+    <strong>Exact zeros as circuit insulation.</strong> <em>Left:</em> high-voltage <code>c5 (i²)</code> rail crossing <code>parity</code>'s 6×8 <code>W₁</code> dielectric shield (toggle <em>Puncture Zeros</em> vs. <em>Jitter Active</em> and scrub σ below). <em>Right:</em> causal accuracy sweep and compounding <em>Loop-by-Loop Drift</em>.
   </figcaption>
 </figure>
 
-The insulation gap is huge everywhere: on <a class="act" href="#wsp-basin" data-fig="wsp-basin" data-cmd='{"model":"chains"}'>`chains`</a> and <a class="act" href="#wsp-basin" data-fig="wsp-basin" data-cmd='{"model":"graph"}'>`graph`</a>, `dense_add` collapses at $$\sigma = 10^{-8}$$ while `nz_rel` holds 100% through $$10^{-5}$$—a **1,000×** gap. On the mantissa cliff (right), `maze_19k` and our `gol_338` both stay exact down to **11-bit FP16**, whereas `maze_928` (`maze_size_1k`) dies above **36 bits**.
+Puncturing only the exact zeros kills circuits 100× to 1,000× earlier than jittering the active weights. In <a class="act" href="#lt-zeros" data-fig="lt-zeros" data-cmd='{"mode":"drift","model":"chains"}'>Loop-by-Loop Drift</a> on `chains` at $$\sigma = 10^{-6}$$, noise inside the zeros compounds across 17 loops to a deviation of 37.0 versus 0.051 for active-only noise (a 727× gap, and 6,400× on <a class="act" href="#lt-zeros" data-fig="lt-zeros" data-cmd='{"mode":"drift","model":"graph"}'>`graph`</a>).
 
----
+## Why Adam rejects these weights
 
-## Real algorithms vs. baked-in shortcuts
+To see why gradient descent neither finds nor keeps hand-written solutions $$W^{\star}$$, I ported `parity` to PyTorch (0.0 logit difference from NumPy) and ran exact backpropagation through all 16 loops.
 
-Do the maze solvers actually run breadth-first search, or did compression hardcode the $$30\times 30$$ benchmark? I tested all six maze models across six grid sizes (`10×10` to `40×40`) plus three stress cases: **`open_room`** ($$1.9\times 10^{15}$$ tied shortest paths), **`unsolvable`** (sealed wall), and **`snake_405`** (a valid 404-step serpentine corridor).
-
-<figure class="fig wide wsp-fig" id="wsp-generalization" style="--reserve: 480px;">
+<figure class="fig wide lt-fig" id="lt-train" style="--reserve: 560px;">
   <figcaption>
-    <strong>Maze generalization matrix, 30×30 wavefront scrubber, and loop-budget rescue.</strong> Toggle <em>Mask '\n'</em> in the matrix, scrub the live BFS/traceback wavefront, or compare <code>snake_405</code> at <code>R=1,415</code> vs. <code>R=1,850</code>.
+    <strong>PyTorch BPTT around W*.</strong> <em>Tab 1:</em> drag-to-orbit real 29×29 loss canyon around W* with live Adam replay and OOD length bars (16 → 64 bits). Switch tabs for <em>3D Gradient Skyscrapers</em> (<code>|∂L/∂W₁|</code>) and the <em>Recovery Basin</em>.
   </figcaption>
 </figure>
 
-Three surprises stood out:
+Three findings stand out. First, in <a class="act" href="#lt-train" data-fig="lt-train" data-cmd='{"view":"grad"}'>Gradient Anatomy</a>, 99.995% of squared gradient energy at $$W^{\star}$$ hits exact zeros (norm 64.5 versus 0.45 on all 33 active weights combined) because the $$i^2$$ wire sits beside active XOR neurons in `W1`.
 
-1. **`maze_size_10k` generalizes to smaller grids—only its newline token breaks.** Under raw string matching it looks hardcoded to `30×30`, yet every path cell on `10×10`, `15×15`, and `29×29` is 100% exact; its output head just emits `#` instead of `\n` whenever `col ≠ 30`. Toggle <a class="act" href="#wsp-generalization" data-fig="wsp-generalization" data-cmd='{"tab":"matrix","masknl":true}'>Mask `\n` ON</a> to see all three flip green. Meanwhile `maze_core_19k` solves every grid from `10×10` to `40×40`, and <a class="act" href="#wsp-generalization" data-fig="wsp-generalization" data-cmd='{"tab":"wavefront"}'>its wavefront</a> locks onto an exact fixed point at $$2d = 224$$ loops.
-2. **Zero hallucinations or tie-break glitches.** Every model breaks ties deterministically across $$1.9\times 10^{15}$$ equal paths in `open_room` and leaves `unsolvable` untouched.
-3. **`snake_405` fails purely because the clock runs out.** `maze_size_1k` runs for a fixed `R = 1,415` loops: **945** to boot up coordinates, **403** for BFS, leaving just **67** loops for traceback—so it stops cleanly at `67/403` cells. <a class="act" href="#wsp-generalization" data-fig="wsp-generalization" data-cmd='{"tab":"snake"}'>Raising `R` to `1,850`</a> with **zero weight changes** recovers all `403/403` cells.
+Second, Adam's adaptive normalization turns even tiny loss into collapse. Scaling `W_out` by 10× drops cross-entropy to 0.0000, yet dense Adam still crashes accuracy from 100% to 55% because dividing by $$\sqrt{\hat{v}}$$ blows any tiny nonzero gradient into a full step through the zero wall. Lowering the learning rate to $$10^{-4}$$ hides the damage on 16-bit strings (100%), until you test 32 bits: the 0.028 leak into `W1`'s zeros gets multiplied by a 4× larger $$i^2$$ and accuracy collapses to 48%.
 
----
+Third, freeze the 139 zeros and Adam improves smoothly, cutting loss from 0.313 to 0.048 while holding 100% accuracy across 16, 32, and 64 bits. In <a class="act" href="#lt-train" data-fig="lt-train" data-cmd='{"view":"basin"}'>Recovery Basin</a>, masked Adam even heals damaged active weights from 82% back to 100% at $$\sigma = 0.001$$ before the basin vanishes at $$\sigma = 0.002$$. From random weights, a wide 8,642-parameter Pre-LN looped transformer trained with AdamW never clears 67% on 4-bit strings.
 
-## Why Adam immediately blows them up
+## Shortcuts, clocks, and rescuing the 928-weight maze
 
-If exact algorithms $$W^{\star}$$ live right inside normal transformer weight space, why can’t gradient descent find—or even *hold onto*—them? I measured 1D loss slices around $$W^{\star}$$ and ran exact analytical BPTT + Adam directly on `parity`’s 172-parameter recurrent core (**33 active nonzeros, 139 exact zeros**).
+To check whether the six maze models run real BFS or memorized 30×30 shortcuts, I tested three random mazes at each of seven sizes (10×10 to 40×40) plus `open_room` ($$1.9\times 10^{15}$$ tied paths), `unsolvable`, and `snake_405` (a 404-step corridor).
 
-<figure class="fig wide wsp-fig" id="wsp-landscape" style="--reserve: 415px;">
+<figure class="fig wide lt-fig" id="lt-maze" style="--reserve: 495px;">
   <figcaption>
-    <strong>1D loss slices, Adam collapse, and gradient anatomy at W*.</strong> Switch the right pane between <em>Adam Runs</em> and <em>Gradient Anatomy</em> to see why 36 zero weights inside <code>W₁</code> absorb 99.99% of squared gradient energy.
+    <strong>Float32 surgical rescue, 7-size generalization matrix, and snake loop budget.</strong> Step through the four rescue stages and scrub the live <code>Math.fround()</code> trapezoid, inspect the generalization matrix, or compare <code>snake_405</code> at 1,415 vs. 1,850 loops.
   </figcaption>
 </figure>
 
-The mechanism is strikingly intuitive once you inspect the gradient at $$W^{\star}$$:
+In the <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":false}'>Generalization tab</a>, `maze_core_19k` solves all 21 mazes from 10×10 to 40×40, and every model handles ties and unsolvable grids cleanly. `maze_size_10k` looks stuck on 30×30 until you toggle <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":true}'>Mask `\n`</a>: it solves 12 of 12 smaller grids, and only its newline readout breaks off 30 columns. On <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"snake"}'>`snake_405`</a>, `maze_size_1k` stops at 67 of 403 cells only because its 1,415-loop budget spends 945 loops booting coordinates and 403 on BFS; raising $$R$$ to 1,850 with zero weight edits solves all 403 cells.
 
-- **$$W^{\star}$$ is not a flat minimum.** Its hand-written logits are finite, so even at **100% accuracy** cross-entropy is `0.313`—giving a massive gradient norm $$\lVert\nabla \mathcal{L}(W^{\star})\rVert_2 = 76.4$$.
-- **99.99% of that push hits the zero insulation.** <a class="act" href="#wsp-landscape" data-fig="wsp-landscape" data-cmd='{"panel":"grad"}'>In Gradient Anatomy</a>, the 139 zeros carry $$\lVert g_{\text{zero}}\rVert = 76.40$$ while all 33 real weights combined carry just `0.80` (a **95.6×** ratio). Huge $$-i^2$$ positional channels sit right next to active FFN neurons, separated only by `0.0` walls in $$W_1$$—so the very first gradient step blasts straight through those walls.
-- **Locking the zeros flips collapse into improvement.** <a class="act" href="#wsp-landscape" data-fig="wsp-landscape" data-cmd='{"panel":"adam"}'>In Adam Runs</a>, dense Adam initialized *at exact $$W^{\star}$$* instantly crashes from **100% → 50.8%** (and random Xavier starts stall at 31%–48%). Freeze the 139 zeros and optimize only the 33 active weights, and Adam glides smoothly to **100% accuracy** with loss dropping from `0.313 → 0.075`.
+Fixing `maze_size_1k` in native `float32` revealed two stacked traps. First, a boot-up bias of −30,998,529 exceeds $$2^{24}$$ (`ULP = 2`), so traceback never starts (0 of 20 mazes). Shrinking that gate 16× fixes boot-up, yet <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"half_fix_f32"}'>Fix 1 only</a> starts traceback on loop 1057 (`o = 1`) and freezes forever. Near bias 64,576 (`ULP = 1/256`), decimal trapezoid knots ±0.4 and ±0.6 round off-grid, lifting the plateau from 1.000000 to 1.015625 (+1/64), which a 1000× gate blows into +15.625 one loop later.
 
----
+Swapping in binary fractions ±0.25 and ±0.75 (with `W2 = ±2`) lands every knot on the 1/256 grid and drops the mantissa floor from 38 bits to 20 bits. Trimming two unused hash rows yields `maze_904_fp32` (spec-compatible), and removing the unused empty-string logit yields <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"maze_891_f32"}'>`maze_891_fp32`</a> (891 dense, 135 nonzero). Both solve **20 of 20** test mazes plus `open_room`, `unsolvable`, and `snake_405` ($$R = 1{,}850$$) in native NumPy and PyTorch `float32`.
 
-## Rescuing the 928-weight maze in float32 (and trimming it to 891)
+## Game of Life in 338 weights
 
-Finally, why did `maze_size_1k` emit zero path cells in `float32`? Tracing all 12 channels loop by loop revealed **two stacked floating-point traps**—and the second only appears once you fix the first:
+Applying those rules from scratch, I wrote a 1-layer, 1-head looped transformer (338 core weights, 42 nonzero, $$d = 10$$) that runs exact Conway's Game of Life on a 16×16 torus, one generation per loop.
 
-1. **Trap 1 — Boot-up scale overflow.** The FFN gates the solve phase behind the 945-loop clock using bias **`−30,998,529`**. Past $$2^{24}$$, `float32` rounds by `ULP = 2.0`, breaking the clock so traceback never starts (`o = 0`).
-2. **Trap 2 — The decimal-knot deadlock at loop `1057`.** Shrinking that gate by $$16\times$$ (`−1,938,346`) fixes boot-up completely—traceback starts on loop `1057` (`o = 1`) and then **freezes forever**. Why? A 4-ReLU trapezoid around `c8 = 1.0` adds **decimal offsets `±0.4, ±0.6`** to a large bias (`64,576`, where `float32` ticks in steps of `1/256`). Because `0.4` and `0.6` don’t terminate in binary, rounding overshoots the trapezoid height from `1.000000` to **`1.015625` (`+1/64`)**. One loop later, a `1000×` downstream gate blows `+1/64` into `+15.625`, jamming the circuit permanently.
-
-<figure class="fig wide wsp-fig" id="wsp-rescue" style="--reserve: 525px;">
+<figure class="fig wide lt-fig" id="lt-gol" style="--reserve: 540px;">
   <figcaption>
-    <strong>Float32 Surgical Rescue Workbench (loops 1054 → 1065).</strong> Step from <a class="act" href="#wsp-rescue" data-fig="wsp-rescue" data-cmd='{"stage":"orig_f32"}'>Orig FP32</a> (dead at boot-up) to <a class="act" href="#wsp-rescue" data-fig="wsp-rescue" data-cmd='{"stage":"half_fix_f32"}'>Fix 1 only</a> (<code>+1/64</code> overshoot freezes at <code>o=1</code>) to <a class="act" href="#wsp-rescue" data-fig="wsp-rescue" data-cmd='{"stage":"maze_891_f32"}'>Fix 1+2 (891 dyadic)</a>, or scrub the live <code>Math.fround()</code> trapezoid on the right.
+    <strong>Live 338-weight Conway's Game of Life transformer.</strong> Executes the unmodified matrices in JavaScript on a drag-to-orbit 3D torus and checks all 256 cells every loop against exact Life. Click tiles to inspect the wrapping 3×3 Moore kernel, or switch to <em>Flat 16×16 / Draw</em> to paint.
   </figcaption>
 </figure>
 
-Replacing `±0.4, ±0.6` with **exact binary fractions `±0.25, ±0.75`** (and `W2 = ±2`) snaps every knot onto the `1/256` grid (`trap = 1.000000` exact), dropping the mantissa floor from **>36 bits down to 20 bits**—4 bits of headroom below `float32`.
+Each cell embeds eight toroidal harmonics plus its alive bit $$a_i \in \{0,1\}$$. Attention scores row and column offset $$\Delta$$ with a flat-topped cosine kernel,
 
-With `float32` solved, trimming dead slots yields two smaller models: **`maze_904_fp32`** replaces the 7-bucket input hash (2 empty rows) with a 5-bucket bitwise hash `(ord(ch) ^ (ord(ch) >> 4)) % 5` (**−24 params**, 100% spec-compatible), and **`maze_891_fp32`** also drops the never-emitted empty-string logit (**−13 params**):
+$$
+f(\Delta) = \Bigl(1 + \cos\tfrac{2\pi}{H}\Bigr)\cos\tfrac{2\pi\Delta}{H} - \tfrac{1}{2}\cos\tfrac{4\pi\Delta}{H},
+$$
 
-| Variant | Dense | Nonzero | $$\max\lvert w\rvert$$ | Mantissa floor | 7× $$30\times 30$$ mazes (`float32`) |
-| :--- | ---: | ---: | ---: | :--- | :--- |
-| Original `maze_size_1k` | 928 | 136 | `30,999,466` | fails at **36 bits** | **0 / 7** (`o = 0`) |
-| Fix 1 only (`16×` shrink) | 928 | 136 | `1,938,346` | fails at **24 bits** | **0 / 7** (stuck at `o = 1`) |
-| **Our `maze_904_fp32` (spec)** | **904** | 136 | **`1,938,346`** | **exact to 20 bits** | **7 / 7 exact** |
-| **Our `maze_891_fp32` (compact)** | **891** | **135** | **`1,938,346`** | **exact to 20 bits** | **7 / 7 exact** |
+which ties on $$\Delta \in \{-1, 0, +1\}$$ and drops strictly below for $$\lvert\Delta\rvert \ge 2$$. Softmax averages the 3×3 Moore neighborhood into channel 9, and four ReLUs apply a dyadic trapezoid over $$u_i = 9s_i - \tfrac{1}{2}a_i \in [2.375, 3.625]$$ to snap channel 8 back to 0 or 1.
 
-Looped weight-space programs are genuine, tiny digital machines—not fragile parlor tricks. Twenty of twenty-four run natively in `float32`, `maze_core_19k` solves $$40\times 40$$ mazes in 11-bit FP16, and a 338-weight Game of Life transformer runs cleanly in BF16 right in this browser tab. They only obey two unforgiving engineering rules: **exact zeros insulate wires, and every threshold inside a loop must land on IEEE-754’s binary grid below $$2^{24}$$.** Respect both, and even an 891-weight maze solver runs without losing a single bit.
+Because every threshold is a binary fraction and $$\max\lvert w\rvert = 32.07$$, the live matrices stay exact across `FP64`, `FP32`, `FP16`, and 50 chaotic generations of <a class="act" href="#lt-gol" data-fig="lt-gol" data-cmd='{"preset":"r_pentomino_16x16","prec":"bf16","steps":20}'>R-pentomino in 8-bit BF16</a>. Switch to <a class="act" href="#lt-gol" data-fig="lt-gol" data-cmd='{"preset":"r_pentomino_16x16","prec":"b10","steps":12}'>10-bit clip</a> or <a class="act" href="#lt-gol" data-fig="lt-gol" data-cmd='{"preset":"glider_16x16","prec":"zleak","steps":10}'>Zero leak</a> to watch rounding and cross-channel leakage corrupt the board live.
 
-<details class="wsp-methods" markdown="1">
+Hand-written looped transformers turn out to be real, compact digital machines rather than fragile 64-bit curiosities. Twenty of twenty models below $$2^{24}$$ pass native `float32`, `maze_core_19k` survives 9-bit mantissas, and 338 weights run a Turing-complete automaton in BF16 right inside a browser tab. What still separates them from learned networks is the zero-wall barrier: clean algorithmic circuits depend on sharp isolation between wires, while standard optimizers smear updates across every coordinate. Finding optimizers or routing priors that can discover isolated circuits on their own remains open.
+
+<details class="lt-methods" markdown="1">
   <summary>Reproducibility &amp; experimental methodology</summary>
 
-All 25 networks were audited from [`mbzuai-oryx/LoopedWSP`](https://github.com/mbzuai-oryx/LoopedWSP) in NumPy 2.5.5 (`float64` and native `float32`); 24 of 25 were run end-to-end (`web_of_lies` and `shuffled_objects` on `google-deepmind/bbeh` prompts; `hanoi` through $$N=12$$; `sudoku_extreme` omitted on CPU due to its 40,000-loop budget). All scripts, raw JSON results, and `build_data.py` live under [`_tools/looped-wsp/`](https://github.com/Sir-Teo/blogs/tree/main/_tools/looped-wsp). Figure 1 executes the literal `gol_338_core` weights in JavaScript with exact IEEE-754 mantissa masking via `DataView`.
+All 29 models from [`mbzuai-oryx/LoopedWSP`](https://github.com/mbzuai-oryx/LoopedWSP) (10 core, 15 algorithmic `more_networks`, 4 chess models `chess_v13`–`chess_v16`) were audited in NumPy 2.4.6 and PyTorch 2.12.0. All 25 algorithmic models ran end-to-end (`web_of_lies` and `shuffled_objects` on 5 real `google-deepmind/bbeh` tasks each; `sudoku_extreme` verified to 10,000 loops in PyTorch `float32`; `chess_v16` checked across 5 sparse loops, `rel_l2_diff = 2.84e-13`). Mantissa floors were binary-searched over bits 5–53 via IEEE-754 uint64 bit-masking (`gol_338_core` is exact down to 11 bits monotonically and also at 8-bit BF16).
+
+PyTorch BPTT matched LoopedWSP's NumPy `parity` logits to `0.000e+00`. Maze generalization tested 3 random mazes per size across 7 sizes plus `open_room`, `unsolvable`, and `snake_405`. Float32 rescue was validated across 20 diverse 30×30 mazes in PyTorch `float32` (with 5-maze NumPy `float32` cross-check) plus `open_room`, `unsolvable`, and `snake_405` at `R = 1,850`. Scripts live in [`_tools/looped-wsp/`](https://github.com/Sir-Teo/blogs/tree/main/_tools/looped-wsp) and compile to [`assets/data/looped-wsp/data.json`]({{ '/assets/data/looped-wsp/data.json' | relative_url }}).
+
 </details>
