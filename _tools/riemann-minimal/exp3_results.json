@@ -1,0 +1,2370 @@
+{
+  "cancellations": [
+    {
+      "step": 1,
+      "id": "stirling_cs",
+      "title": "Stirling & Chowla\u2013Selberg",
+      "lean": "Data.heightPerRow_le (excess)",
+      "left": "jetSize(a) = log(a!) + a log(g\u00b7rd_E / (2\u03c0 \u03a9))",
+      "right": "mainAsk = a(log a \u2212 1 \u2212 \u2113_d \u2212 w\u0304)",
+      "cancels": "a log a \u2212 a \u2212 a \u2113_d",
+      "leaves": "a(w\u0304 + G) + O(log a)"
+    },
+    {
+      "step": 2,
+      "id": "level_N",
+      "title": "Level prime N pays m lift excesses",
+      "lean": "Data.heightPerRow_le (level)",
+      "left": "m \u00b7 a(w\u0304 + G)  (m iterated lifts)",
+      "right": "a \u00b7 log N  (prime level N in window)",
+      "cancels": "m \u00b7 a(w\u0304 + G)",
+      "leaves": "O(f \u00b7 a \u00b7 log\u00b3 b)  (= budget \ud835\udcd1)"
+    },
+    {
+      "step": 3,
+      "id": "prime_logs",
+      "title": "Main prime asymptotics",
+      "lean": "Data.remainder_eq",
+      "left": "\u2211_{\u03c4 \u2208 tops} primeSum(a, \u03c4)",
+      "right": "#tops \u00b7 mainAsk",
+      "cancels": "log x, log x\u2081, and \u22121 \u2212 \u2113_d",
+      "leaves": "rem = a(#thick(R_{N\u2080}(x) \u2212 R_{N\u2080}(x\u2081)) + #tops\u00b7R\u2081(x\u2081))"
+    },
+    {
+      "step": 4,
+      "id": "h_main",
+      "title": "Main covolume cancels (A+B vs C)",
+      "lean": "star_inequality (New/Main.lean)",
+      "left": "Lower jaw (Thm C): h_main \u2212 3L",
+      "right": "Upper jaw (Thms A+B): h_main \u2212 m\u00b7rem + L",
+      "cancels": "h_main = m \u00b7 k \u00b7 \ud835\uddb4",
+      "leaves": "m \u00b7 rem \u2264 f \u00b7 a \u00b7 log\u2075 b  (\u22c6)"
+    }
+  ],
+  "exponents": [
+    {
+      "edition": "Original (Nov 20)",
+      "lines": "17.4M",
+      "epsCoeff": 9,
+      "bound": "x^(\u22121/2 + 9\u03b5)",
+      "howX1": "Windowed Gamma (CoreGm 5-step rational budget)",
+      "marginDiv": 9
+    },
+    {
+      "edition": "grh-compact / OneLineRH",
+      "lines": "76k / 1 line",
+      "epsCoeff": 8,
+      "bound": "x^(\u22121/2 + 8\u03b5)",
+      "howX1": "25-line window dodge (no PNT); log\u2076 b / \u221ax + slack",
+      "marginDiv": 51
+    },
+    {
+      "edition": "Readable grh/",
+      "lines": "300k",
+      "epsCoeff": 6,
+      "bound": "C \u00b7 x^(\u22121/2 + 6\u03b5)",
+      "howX1": "PNT in arithmetic progressions; sharp log\u2076 b / \u221ax",
+      "marginDiv": 100
+    }
+  ],
+  "productFormula": [
+    {
+      "label": "35/12",
+      "num": 35,
+      "den": 12,
+      "logArch": 1.070441,
+      "padics": [
+        {
+          "p": 2,
+          "val": -2,
+          "logNorm": 1.386294
+        },
+        {
+          "p": 3,
+          "val": -1,
+          "logNorm": 1.098612
+        },
+        {
+          "p": 5,
+          "val": 1,
+          "logNorm": -1.609438
+        },
+        {
+          "p": 7,
+          "val": 1,
+          "logNorm": -1.94591
+        }
+      ],
+      "sum": 0.0
+    },
+    {
+      "label": "5040/1",
+      "num": 5040,
+      "den": 1,
+      "logArch": 8.525161,
+      "padics": [
+        {
+          "p": 2,
+          "val": 4,
+          "logNorm": -2.772589
+        },
+        {
+          "p": 3,
+          "val": 2,
+          "logNorm": -2.197225
+        },
+        {
+          "p": 5,
+          "val": 1,
+          "logNorm": -1.609438
+        },
+        {
+          "p": 7,
+          "val": 1,
+          "logNorm": -1.94591
+        }
+      ],
+      "sum": 0.0
+    },
+    {
+      "label": "1/18480",
+      "num": 1,
+      "den": 18480,
+      "logArch": -9.824444,
+      "padics": [
+        {
+          "p": 2,
+          "val": -4,
+          "logNorm": 2.772589
+        },
+        {
+          "p": 3,
+          "val": -1,
+          "logNorm": 1.098612
+        },
+        {
+          "p": 5,
+          "val": -1,
+          "logNorm": 1.609438
+        },
+        {
+          "p": 7,
+          "val": -1,
+          "logNorm": 1.94591
+        },
+        {
+          "p": 11,
+          "val": -1,
+          "logNorm": 2.397895
+        }
+      ],
+      "sum": 0.0
+    },
+    {
+      "label": "2026/729",
+      "num": 2026,
+      "den": 729,
+      "logArch": 1.022145,
+      "padics": [
+        {
+          "p": 2,
+          "val": 1,
+          "logNorm": -0.693147
+        },
+        {
+          "p": 3,
+          "val": -6,
+          "logNorm": 6.591674
+        },
+        {
+          "p": 1013,
+          "val": 1,
+          "logNorm": -6.920672
+        }
+      ],
+      "sum": 0.0
+    }
+  ],
+  "covering": {
+    "0.02": {
+      "D": 120,
+      "k": 12,
+      "eta": 0.02,
+      "targetDim": 110.4,
+      "targetFrac": 0.92,
+      "budgetDims": 2359.1,
+      "budgetSteps": 196.59,
+      "advStepsNeeded": 62,
+      "advTrajectory": [
+        {
+          "step": 0,
+          "dim": 0.0,
+          "phi": 0.0,
+          "psi": 2359.095,
+          "used": 0,
+          "lyapunov": 2359.095
+        },
+        {
+          "step": 1,
+          "dim": 5.76,
+          "phi": 0.048,
+          "psi": 2330.174,
+          "used": 12,
+          "lyapunov": 2342.174
+        },
+        {
+          "step": 2,
+          "dim": 11.232,
+          "phi": 0.0936,
+          "psi": 2301.344,
+          "used": 24,
+          "lyapunov": 2325.344
+        },
+        {
+          "step": 3,
+          "dim": 16.43,
+          "phi": 0.1369,
+          "psi": 2272.61,
+          "used": 36,
+          "lyapunov": 2308.61
+        },
+        {
+          "step": 4,
+          "dim": 21.369,
+          "phi": 0.1781,
+          "psi": 2243.976,
+          "used": 48,
+          "lyapunov": 2291.976
+        },
+        {
+          "step": 5,
+          "dim": 26.06,
+          "phi": 0.2172,
+          "psi": 2215.446,
+          "used": 60,
+          "lyapunov": 2275.446
+        },
+        {
+          "step": 6,
+          "dim": 30.517,
+          "phi": 0.2543,
+          "psi": 2187.026,
+          "used": 72,
+          "lyapunov": 2259.026
+        },
+        {
+          "step": 7,
+          "dim": 34.752,
+          "phi": 0.2896,
+          "psi": 2158.719,
+          "used": 84,
+          "lyapunov": 2242.719
+        },
+        {
+          "step": 8,
+          "dim": 38.774,
+          "phi": 0.3231,
+          "psi": 2130.532,
+          "used": 96,
+          "lyapunov": 2226.532
+        },
+        {
+          "step": 9,
+          "dim": 42.595,
+          "phi": 0.355,
+          "psi": 2102.468,
+          "used": 108,
+          "lyapunov": 2210.468
+        },
+        {
+          "step": 10,
+          "dim": 46.226,
+          "phi": 0.3852,
+          "psi": 2074.535,
+          "used": 120,
+          "lyapunov": 2194.535
+        },
+        {
+          "step": 11,
+          "dim": 49.674,
+          "phi": 0.414,
+          "psi": 2046.736,
+          "used": 132,
+          "lyapunov": 2178.736
+        },
+        {
+          "step": 12,
+          "dim": 52.951,
+          "phi": 0.4413,
+          "psi": 2019.079,
+          "used": 144,
+          "lyapunov": 2163.079
+        },
+        {
+          "step": 13,
+          "dim": 56.063,
+          "phi": 0.4672,
+          "psi": 1991.568,
+          "used": 156,
+          "lyapunov": 2147.568
+        },
+        {
+          "step": 14,
+          "dim": 59.02,
+          "phi": 0.4918,
+          "psi": 1964.209,
+          "used": 168,
+          "lyapunov": 2132.209
+        },
+        {
+          "step": 15,
+          "dim": 61.829,
+          "phi": 0.5152,
+          "psi": 1937.01,
+          "used": 180,
+          "lyapunov": 2117.01
+        },
+        {
+          "step": 16,
+          "dim": 64.497,
+          "phi": 0.5375,
+          "psi": 1909.976,
+          "used": 192,
+          "lyapunov": 2101.976
+        },
+        {
+          "step": 17,
+          "dim": 67.033,
+          "phi": 0.5586,
+          "psi": 1883.114,
+          "used": 204,
+          "lyapunov": 2087.114
+        },
+        {
+          "step": 18,
+          "dim": 69.441,
+          "phi": 0.5787,
+          "psi": 1856.431,
+          "used": 216,
+          "lyapunov": 2072.431
+        },
+        {
+          "step": 19,
+          "dim": 71.729,
+          "phi": 0.5977,
+          "psi": 1829.933,
+          "used": 228,
+          "lyapunov": 2057.933
+        },
+        {
+          "step": 20,
+          "dim": 73.902,
+          "phi": 0.6159,
+          "psi": 1803.627,
+          "used": 240,
+          "lyapunov": 2043.627
+        },
+        {
+          "step": 21,
+          "dim": 75.967,
+          "phi": 0.6331,
+          "psi": 1777.521,
+          "used": 252,
+          "lyapunov": 2029.521
+        },
+        {
+          "step": 22,
+          "dim": 77.929,
+          "phi": 0.6494,
+          "psi": 1751.622,
+          "used": 264,
+          "lyapunov": 2015.622
+        },
+        {
+          "step": 23,
+          "dim": 79.792,
+          "phi": 0.6649,
+          "psi": 1725.937,
+          "used": 276,
+          "lyapunov": 2001.937
+        },
+        {
+          "step": 24,
+          "dim": 81.563,
+          "phi": 0.6797,
+          "psi": 1700.474,
+          "used": 288,
+          "lyapunov": 1988.474
+        },
+        {
+          "step": 25,
+          "dim": 83.245,
+          "phi": 0.6937,
+          "psi": 1675.24,
+          "used": 300,
+          "lyapunov": 1975.24
+        },
+        {
+          "step": 26,
+          "dim": 84.842,
+          "phi": 0.707,
+          "psi": 1650.243,
+          "used": 312,
+          "lyapunov": 1962.243
+        },
+        {
+          "step": 27,
+          "dim": 86.36,
+          "phi": 0.7197,
+          "psi": 1625.49,
+          "used": 324,
+          "lyapunov": 1949.49
+        },
+        {
+          "step": 28,
+          "dim": 87.802,
+          "phi": 0.7317,
+          "psi": 1600.99,
+          "used": 336,
+          "lyapunov": 1936.99
+        },
+        {
+          "step": 29,
+          "dim": 89.172,
+          "phi": 0.7431,
+          "psi": 1576.75,
+          "used": 348,
+          "lyapunov": 1924.75
+        },
+        {
+          "step": 30,
+          "dim": 90.474,
+          "phi": 0.7539,
+          "psi": 1552.778,
+          "used": 360,
+          "lyapunov": 1912.778
+        },
+        {
+          "step": 31,
+          "dim": 91.71,
+          "phi": 0.7642,
+          "psi": 1529.082,
+          "used": 372,
+          "lyapunov": 1901.082
+        },
+        {
+          "step": 32,
+          "dim": 92.884,
+          "phi": 0.774,
+          "psi": 1505.669,
+          "used": 384,
+          "lyapunov": 1889.669
+        },
+        {
+          "step": 33,
+          "dim": 94.0,
+          "phi": 0.7833,
+          "psi": 1482.548,
+          "used": 396,
+          "lyapunov": 1878.548
+        },
+        {
+          "step": 34,
+          "dim": 95.06,
+          "phi": 0.7922,
+          "psi": 1459.725,
+          "used": 408,
+          "lyapunov": 1867.725
+        },
+        {
+          "step": 35,
+          "dim": 96.067,
+          "phi": 0.8006,
+          "psi": 1437.208,
+          "used": 420,
+          "lyapunov": 1857.208
+        },
+        {
+          "step": 36,
+          "dim": 97.024,
+          "phi": 0.8085,
+          "psi": 1415.005,
+          "used": 432,
+          "lyapunov": 1847.005
+        },
+        {
+          "step": 37,
+          "dim": 97.933,
+          "phi": 0.8161,
+          "psi": 1393.123,
+          "used": 444,
+          "lyapunov": 1837.123
+        },
+        {
+          "step": 38,
+          "dim": 98.796,
+          "phi": 0.8233,
+          "psi": 1371.568,
+          "used": 456,
+          "lyapunov": 1827.568
+        },
+        {
+          "step": 39,
+          "dim": 99.616,
+          "phi": 0.8301,
+          "psi": 1350.348,
+          "used": 468,
+          "lyapunov": 1818.348
+        },
+        {
+          "step": 40,
+          "dim": 100.395,
+          "phi": 0.8366,
+          "psi": 1329.47,
+          "used": 480,
+          "lyapunov": 1809.47
+        },
+        {
+          "step": 41,
+          "dim": 101.136,
+          "phi": 0.8428,
+          "psi": 1308.939,
+          "used": 492,
+          "lyapunov": 1800.939
+        },
+        {
+          "step": 42,
+          "dim": 101.839,
+          "phi": 0.8487,
+          "psi": 1288.761,
+          "used": 504,
+          "lyapunov": 1792.761
+        },
+        {
+          "step": 43,
+          "dim": 102.507,
+          "phi": 0.8542,
+          "psi": 1268.942,
+          "used": 516,
+          "lyapunov": 1784.942
+        },
+        {
+          "step": 44,
+          "dim": 103.142,
+          "phi": 0.8595,
+          "psi": 1249.488,
+          "used": 528,
+          "lyapunov": 1777.488
+        },
+        {
+          "step": 45,
+          "dim": 103.744,
+          "phi": 0.8645,
+          "psi": 1230.404,
+          "used": 540,
+          "lyapunov": 1770.404
+        },
+        {
+          "step": 46,
+          "dim": 104.317,
+          "phi": 0.8693,
+          "psi": 1211.694,
+          "used": 552,
+          "lyapunov": 1763.694
+        },
+        {
+          "step": 47,
+          "dim": 104.861,
+          "phi": 0.8738,
+          "psi": 1193.361,
+          "used": 564,
+          "lyapunov": 1757.361
+        },
+        {
+          "step": 48,
+          "dim": 105.378,
+          "phi": 0.8782,
+          "psi": 1175.411,
+          "used": 576,
+          "lyapunov": 1751.411
+        },
+        {
+          "step": 49,
+          "dim": 105.869,
+          "phi": 0.8822,
+          "psi": 1157.846,
+          "used": 588,
+          "lyapunov": 1745.846
+        },
+        {
+          "step": 50,
+          "dim": 106.336,
+          "phi": 0.8861,
+          "psi": 1140.669,
+          "used": 600,
+          "lyapunov": 1740.669
+        },
+        {
+          "step": 51,
+          "dim": 106.779,
+          "phi": 0.8898,
+          "psi": 1123.883,
+          "used": 612,
+          "lyapunov": 1735.883
+        },
+        {
+          "step": 52,
+          "dim": 107.2,
+          "phi": 0.8933,
+          "psi": 1107.489,
+          "used": 624,
+          "lyapunov": 1731.489
+        },
+        {
+          "step": 53,
+          "dim": 107.6,
+          "phi": 0.8967,
+          "psi": 1091.488,
+          "used": 636,
+          "lyapunov": 1727.488
+        },
+        {
+          "step": 54,
+          "dim": 107.98,
+          "phi": 0.8998,
+          "psi": 1075.881,
+          "used": 648,
+          "lyapunov": 1723.881
+        },
+        {
+          "step": 55,
+          "dim": 108.341,
+          "phi": 0.9028,
+          "psi": 1060.67,
+          "used": 660,
+          "lyapunov": 1720.67
+        },
+        {
+          "step": 56,
+          "dim": 108.684,
+          "phi": 0.9057,
+          "psi": 1045.852,
+          "used": 672,
+          "lyapunov": 1717.852
+        },
+        {
+          "step": 57,
+          "dim": 109.01,
+          "phi": 0.9084,
+          "psi": 1031.428,
+          "used": 684,
+          "lyapunov": 1715.428
+        },
+        {
+          "step": 58,
+          "dim": 109.319,
+          "phi": 0.911,
+          "psi": 1017.397,
+          "used": 696,
+          "lyapunov": 1713.397
+        },
+        {
+          "step": 59,
+          "dim": 109.613,
+          "phi": 0.9134,
+          "psi": 1003.756,
+          "used": 708,
+          "lyapunov": 1711.756
+        },
+        {
+          "step": 60,
+          "dim": 109.893,
+          "phi": 0.9158,
+          "psi": 990.503,
+          "used": 720,
+          "lyapunov": 1710.503
+        },
+        {
+          "step": 61,
+          "dim": 110.158,
+          "phi": 0.918,
+          "psi": 977.636,
+          "used": 732,
+          "lyapunov": 1709.636
+        },
+        {
+          "step": 62,
+          "dim": 110.41,
+          "phi": 0.9201,
+          "psi": 965.152,
+          "used": 744,
+          "lyapunov": 1709.152
+        }
+      ],
+      "empiricalTrajectory": [
+        {
+          "step": 0,
+          "dim": 0,
+          "phi": 0.0,
+          "psi": 2359.095,
+          "used": 0,
+          "lyapunov": 2359.095
+        },
+        {
+          "step": 1,
+          "dim": 12,
+          "phi": 0.1,
+          "psi": 2297.185,
+          "used": 12,
+          "lyapunov": 2309.185
+        },
+        {
+          "step": 2,
+          "dim": 24,
+          "phi": 0.2,
+          "psi": 2228.143,
+          "used": 24,
+          "lyapunov": 2252.143
+        },
+        {
+          "step": 3,
+          "dim": 36,
+          "phi": 0.3,
+          "psi": 2150.111,
+          "used": 36,
+          "lyapunov": 2186.111
+        },
+        {
+          "step": 4,
+          "dim": 48,
+          "phi": 0.4,
+          "psi": 2060.392,
+          "used": 48,
+          "lyapunov": 2108.392
+        },
+        {
+          "step": 5,
+          "dim": 60,
+          "phi": 0.5,
+          "psi": 1954.858,
+          "used": 60,
+          "lyapunov": 2014.858
+        },
+        {
+          "step": 6,
+          "dim": 72,
+          "phi": 0.6,
+          "psi": 1826.713,
+          "used": 72,
+          "lyapunov": 1898.713
+        },
+        {
+          "step": 7,
+          "dim": 84,
+          "phi": 0.7,
+          "psi": 1663.553,
+          "used": 84,
+          "lyapunov": 1747.553
+        },
+        {
+          "step": 8,
+          "dim": 96,
+          "phi": 0.8,
+          "psi": 1438.737,
+          "used": 96,
+          "lyapunov": 1534.737
+        },
+        {
+          "step": 9,
+          "dim": 108,
+          "phi": 0.9,
+          "psi": 1075.056,
+          "used": 108,
+          "lyapunov": 1183.056
+        },
+        {
+          "step": 10,
+          "dim": 113,
+          "phi": 0.9417,
+          "psi": 819.145,
+          "used": 120,
+          "lyapunov": 939.145
+        },
+        {
+          "step": 11,
+          "dim": 115,
+          "phi": 0.9583,
+          "psi": 675.607,
+          "used": 132,
+          "lyapunov": 807.607
+        },
+        {
+          "step": 12,
+          "dim": 116,
+          "phi": 0.9667,
+          "psi": 588.498,
+          "used": 144,
+          "lyapunov": 732.498
+        },
+        {
+          "step": 13,
+          "dim": 119,
+          "phi": 0.9917,
+          "psi": 208.984,
+          "used": 156,
+          "lyapunov": 364.984
+        },
+        {
+          "step": 14,
+          "dim": 120,
+          "phi": 1.0,
+          "psi": 0.0,
+          "used": 168,
+          "lyapunov": 168.0
+        }
+      ]
+    },
+    "0.04": {
+      "D": 120,
+      "k": 12,
+      "eta": 0.04,
+      "targetDim": 100.8,
+      "targetFrac": 0.84,
+      "budgetDims": 1954.86,
+      "budgetSteps": 162.9,
+      "advStepsNeeded": 48,
+      "advTrajectory": [
+        {
+          "step": 0,
+          "dim": 0.0,
+          "phi": 0.0,
+          "psi": 1954.858,
+          "used": 0,
+          "lyapunov": 1954.858
+        },
+        {
+          "step": 1,
+          "dim": 5.52,
+          "phi": 0.046,
+          "psi": 1927.715,
+          "used": 12,
+          "lyapunov": 1939.715
+        },
+        {
+          "step": 2,
+          "dim": 10.764,
+          "phi": 0.0897,
+          "psi": 1900.739,
+          "used": 24,
+          "lyapunov": 1924.739
+        },
+        {
+          "step": 3,
+          "dim": 15.746,
+          "phi": 0.1312,
+          "psi": 1873.937,
+          "used": 36,
+          "lyapunov": 1909.937
+        },
+        {
+          "step": 4,
+          "dim": 20.479,
+          "phi": 0.1707,
+          "psi": 1847.317,
+          "used": 48,
+          "lyapunov": 1895.317
+        },
+        {
+          "step": 5,
+          "dim": 24.975,
+          "phi": 0.2081,
+          "psi": 1820.884,
+          "used": 60,
+          "lyapunov": 1880.884
+        },
+        {
+          "step": 6,
+          "dim": 29.246,
+          "phi": 0.2437,
+          "psi": 1794.646,
+          "used": 72,
+          "lyapunov": 1866.646
+        },
+        {
+          "step": 7,
+          "dim": 33.304,
+          "phi": 0.2775,
+          "psi": 1768.61,
+          "used": 84,
+          "lyapunov": 1852.61
+        },
+        {
+          "step": 8,
+          "dim": 37.158,
+          "phi": 0.3097,
+          "psi": 1742.784,
+          "used": 96,
+          "lyapunov": 1838.784
+        },
+        {
+          "step": 9,
+          "dim": 40.82,
+          "phi": 0.3402,
+          "psi": 1717.174,
+          "used": 108,
+          "lyapunov": 1825.174
+        },
+        {
+          "step": 10,
+          "dim": 44.299,
+          "phi": 0.3692,
+          "psi": 1691.789,
+          "used": 120,
+          "lyapunov": 1811.789
+        },
+        {
+          "step": 11,
+          "dim": 47.604,
+          "phi": 0.3967,
+          "psi": 1666.635,
+          "used": 132,
+          "lyapunov": 1798.635
+        },
+        {
+          "step": 12,
+          "dim": 50.744,
+          "phi": 0.4229,
+          "psi": 1641.721,
+          "used": 144,
+          "lyapunov": 1785.721
+        },
+        {
+          "step": 13,
+          "dim": 53.727,
+          "phi": 0.4477,
+          "psi": 1617.055,
+          "used": 156,
+          "lyapunov": 1773.055
+        },
+        {
+          "step": 14,
+          "dim": 56.561,
+          "phi": 0.4713,
+          "psi": 1592.643,
+          "used": 168,
+          "lyapunov": 1760.643
+        },
+        {
+          "step": 15,
+          "dim": 59.253,
+          "phi": 0.4938,
+          "psi": 1568.494,
+          "used": 180,
+          "lyapunov": 1748.494
+        },
+        {
+          "step": 16,
+          "dim": 61.81,
+          "phi": 0.5151,
+          "psi": 1544.616,
+          "used": 192,
+          "lyapunov": 1736.616
+        },
+        {
+          "step": 17,
+          "dim": 64.24,
+          "phi": 0.5353,
+          "psi": 1521.016,
+          "used": 204,
+          "lyapunov": 1725.016
+        },
+        {
+          "step": 18,
+          "dim": 66.548,
+          "phi": 0.5546,
+          "psi": 1497.702,
+          "used": 216,
+          "lyapunov": 1713.702
+        },
+        {
+          "step": 19,
+          "dim": 68.74,
+          "phi": 0.5728,
+          "psi": 1474.682,
+          "used": 228,
+          "lyapunov": 1702.682
+        },
+        {
+          "step": 20,
+          "dim": 70.823,
+          "phi": 0.5902,
+          "psi": 1451.964,
+          "used": 240,
+          "lyapunov": 1691.964
+        },
+        {
+          "step": 21,
+          "dim": 72.802,
+          "phi": 0.6067,
+          "psi": 1429.554,
+          "used": 252,
+          "lyapunov": 1681.554
+        },
+        {
+          "step": 22,
+          "dim": 74.682,
+          "phi": 0.6223,
+          "psi": 1407.46,
+          "used": 264,
+          "lyapunov": 1671.46
+        },
+        {
+          "step": 23,
+          "dim": 76.468,
+          "phi": 0.6372,
+          "psi": 1385.689,
+          "used": 276,
+          "lyapunov": 1661.689
+        },
+        {
+          "step": 24,
+          "dim": 78.164,
+          "phi": 0.6514,
+          "psi": 1364.249,
+          "used": 288,
+          "lyapunov": 1652.249
+        },
+        {
+          "step": 25,
+          "dim": 79.776,
+          "phi": 0.6648,
+          "psi": 1343.145,
+          "used": 300,
+          "lyapunov": 1643.145
+        },
+        {
+          "step": 26,
+          "dim": 81.307,
+          "phi": 0.6776,
+          "psi": 1322.385,
+          "used": 312,
+          "lyapunov": 1634.385
+        },
+        {
+          "step": 27,
+          "dim": 82.762,
+          "phi": 0.6897,
+          "psi": 1301.975,
+          "used": 324,
+          "lyapunov": 1625.975
+        },
+        {
+          "step": 28,
+          "dim": 84.144,
+          "phi": 0.7012,
+          "psi": 1281.92,
+          "used": 336,
+          "lyapunov": 1617.92
+        },
+        {
+          "step": 29,
+          "dim": 85.457,
+          "phi": 0.7121,
+          "psi": 1262.226,
+          "used": 348,
+          "lyapunov": 1610.226
+        },
+        {
+          "step": 30,
+          "dim": 86.704,
+          "phi": 0.7225,
+          "psi": 1242.898,
+          "used": 360,
+          "lyapunov": 1602.898
+        },
+        {
+          "step": 31,
+          "dim": 87.889,
+          "phi": 0.7324,
+          "psi": 1223.941,
+          "used": 372,
+          "lyapunov": 1595.941
+        },
+        {
+          "step": 32,
+          "dim": 89.014,
+          "phi": 0.7418,
+          "psi": 1205.36,
+          "used": 384,
+          "lyapunov": 1589.36
+        },
+        {
+          "step": 33,
+          "dim": 90.084,
+          "phi": 0.7507,
+          "psi": 1187.159,
+          "used": 396,
+          "lyapunov": 1583.159
+        },
+        {
+          "step": 34,
+          "dim": 91.099,
+          "phi": 0.7592,
+          "psi": 1169.341,
+          "used": 408,
+          "lyapunov": 1577.341
+        },
+        {
+          "step": 35,
+          "dim": 92.064,
+          "phi": 0.7672,
+          "psi": 1151.908,
+          "used": 420,
+          "lyapunov": 1571.908
+        },
+        {
+          "step": 36,
+          "dim": 92.981,
+          "phi": 0.7748,
+          "psi": 1134.865,
+          "used": 432,
+          "lyapunov": 1566.865
+        },
+        {
+          "step": 37,
+          "dim": 93.852,
+          "phi": 0.7821,
+          "psi": 1118.213,
+          "used": 444,
+          "lyapunov": 1562.213
+        },
+        {
+          "step": 38,
+          "dim": 94.68,
+          "phi": 0.789,
+          "psi": 1101.954,
+          "used": 456,
+          "lyapunov": 1557.954
+        },
+        {
+          "step": 39,
+          "dim": 95.466,
+          "phi": 0.7955,
+          "psi": 1086.088,
+          "used": 468,
+          "lyapunov": 1554.088
+        },
+        {
+          "step": 40,
+          "dim": 96.212,
+          "phi": 0.8018,
+          "psi": 1070.617,
+          "used": 480,
+          "lyapunov": 1550.617
+        },
+        {
+          "step": 41,
+          "dim": 96.922,
+          "phi": 0.8077,
+          "psi": 1055.541,
+          "used": 492,
+          "lyapunov": 1547.541
+        },
+        {
+          "step": 42,
+          "dim": 97.596,
+          "phi": 0.8133,
+          "psi": 1040.859,
+          "used": 504,
+          "lyapunov": 1544.859
+        },
+        {
+          "step": 43,
+          "dim": 98.236,
+          "phi": 0.8186,
+          "psi": 1026.569,
+          "used": 516,
+          "lyapunov": 1542.569
+        },
+        {
+          "step": 44,
+          "dim": 98.844,
+          "phi": 0.8237,
+          "psi": 1012.672,
+          "used": 528,
+          "lyapunov": 1540.672
+        },
+        {
+          "step": 45,
+          "dim": 99.422,
+          "phi": 0.8285,
+          "psi": 999.165,
+          "used": 540,
+          "lyapunov": 1539.165
+        },
+        {
+          "step": 46,
+          "dim": 99.971,
+          "phi": 0.8331,
+          "psi": 986.045,
+          "used": 552,
+          "lyapunov": 1538.045
+        },
+        {
+          "step": 47,
+          "dim": 100.492,
+          "phi": 0.8374,
+          "psi": 973.31,
+          "used": 564,
+          "lyapunov": 1537.31
+        },
+        {
+          "step": 48,
+          "dim": 100.988,
+          "phi": 0.8416,
+          "psi": 960.955,
+          "used": 576,
+          "lyapunov": 1536.955
+        }
+      ],
+      "empiricalTrajectory": [
+        {
+          "step": 0,
+          "dim": 0,
+          "phi": 0.0,
+          "psi": 1954.858,
+          "used": 0,
+          "lyapunov": 1954.858
+        },
+        {
+          "step": 1,
+          "dim": 12,
+          "phi": 0.1,
+          "psi": 1894.2,
+          "used": 12,
+          "lyapunov": 1906.2
+        },
+        {
+          "step": 2,
+          "dim": 24,
+          "phi": 0.2,
+          "psi": 1826.713,
+          "used": 24,
+          "lyapunov": 1850.713
+        },
+        {
+          "step": 3,
+          "dim": 36,
+          "phi": 0.3,
+          "psi": 1750.662,
+          "used": 36,
+          "lyapunov": 1786.662
+        },
+        {
+          "step": 4,
+          "dim": 48,
+          "phi": 0.4,
+          "psi": 1663.553,
+          "used": 48,
+          "lyapunov": 1711.553
+        },
+        {
+          "step": 5,
+          "dim": 60,
+          "phi": 0.5,
+          "psi": 1561.614,
+          "used": 60,
+          "lyapunov": 1621.614
+        },
+        {
+          "step": 6,
+          "dim": 72,
+          "phi": 0.6,
+          "psi": 1438.737,
+          "used": 72,
+          "lyapunov": 1510.737
+        },
+        {
+          "step": 7,
+          "dim": 84,
+          "phi": 0.7,
+          "psi": 1284.04,
+          "used": 84,
+          "lyapunov": 1368.04
+        },
+        {
+          "step": 8,
+          "dim": 96,
+          "phi": 0.8,
+          "psi": 1075.056,
+          "used": 96,
+          "lyapunov": 1171.056
+        },
+        {
+          "step": 9,
+          "dim": 108,
+          "phi": 0.9,
+          "psi": 751.658,
+          "used": 108,
+          "lyapunov": 859.658
+        },
+        {
+          "step": 10,
+          "dim": 113,
+          "phi": 0.9417,
+          "psi": 539.69,
+          "used": 120,
+          "lyapunov": 659.69
+        },
+        {
+          "step": 11,
+          "dim": 115,
+          "phi": 0.9583,
+          "psi": 428.26,
+          "used": 132,
+          "lyapunov": 560.26
+        },
+        {
+          "step": 12,
+          "dim": 116,
+          "phi": 0.9667,
+          "psi": 363.681,
+          "used": 144,
+          "lyapunov": 507.681
+        },
+        {
+          "step": 13,
+          "dim": 119,
+          "phi": 0.9917,
+          "psi": 113.545,
+          "used": 156,
+          "lyapunov": 269.545
+        },
+        {
+          "step": 14,
+          "dim": 120,
+          "phi": 1.0,
+          "psi": 0.0,
+          "used": 168,
+          "lyapunov": 168.0
+        }
+      ]
+    },
+    "0.08": {
+      "D": 120,
+      "k": 12,
+      "eta": 0.08,
+      "targetDim": 81.6,
+      "targetFrac": 0.68,
+      "budgetDims": 1561.61,
+      "budgetSteps": 130.13,
+      "advStepsNeeded": 33,
+      "advTrajectory": [
+        {
+          "step": 0,
+          "dim": 0.0,
+          "phi": 0.0,
+          "psi": 1561.614,
+          "used": 0,
+          "lyapunov": 1561.614
+        },
+        {
+          "step": 1,
+          "dim": 5.04,
+          "phi": 0.042,
+          "psi": 1537.815,
+          "used": 12,
+          "lyapunov": 1549.815
+        },
+        {
+          "step": 2,
+          "dim": 9.828,
+          "phi": 0.0819,
+          "psi": 1514.296,
+          "used": 24,
+          "lyapunov": 1538.296
+        },
+        {
+          "step": 3,
+          "dim": 14.377,
+          "phi": 0.1198,
+          "psi": 1491.066,
+          "used": 36,
+          "lyapunov": 1527.066
+        },
+        {
+          "step": 4,
+          "dim": 18.698,
+          "phi": 0.1558,
+          "psi": 1468.132,
+          "used": 48,
+          "lyapunov": 1516.132
+        },
+        {
+          "step": 5,
+          "dim": 22.803,
+          "phi": 0.19,
+          "psi": 1445.501,
+          "used": 60,
+          "lyapunov": 1505.501
+        },
+        {
+          "step": 6,
+          "dim": 26.703,
+          "phi": 0.2225,
+          "psi": 1423.181,
+          "used": 72,
+          "lyapunov": 1495.181
+        },
+        {
+          "step": 7,
+          "dim": 30.408,
+          "phi": 0.2534,
+          "psi": 1401.179,
+          "used": 84,
+          "lyapunov": 1485.179
+        },
+        {
+          "step": 8,
+          "dim": 33.927,
+          "phi": 0.2827,
+          "psi": 1379.502,
+          "used": 96,
+          "lyapunov": 1475.502
+        },
+        {
+          "step": 9,
+          "dim": 37.271,
+          "phi": 0.3106,
+          "psi": 1358.158,
+          "used": 108,
+          "lyapunov": 1466.158
+        },
+        {
+          "step": 10,
+          "dim": 40.447,
+          "phi": 0.3371,
+          "psi": 1337.152,
+          "used": 120,
+          "lyapunov": 1457.152
+        },
+        {
+          "step": 11,
+          "dim": 43.465,
+          "phi": 0.3622,
+          "psi": 1316.492,
+          "used": 132,
+          "lyapunov": 1448.492
+        },
+        {
+          "step": 12,
+          "dim": 46.332,
+          "phi": 0.3861,
+          "psi": 1296.183,
+          "used": 144,
+          "lyapunov": 1440.183
+        },
+        {
+          "step": 13,
+          "dim": 49.055,
+          "phi": 0.4088,
+          "psi": 1276.231,
+          "used": 156,
+          "lyapunov": 1432.231
+        },
+        {
+          "step": 14,
+          "dim": 51.642,
+          "phi": 0.4304,
+          "psi": 1256.641,
+          "used": 168,
+          "lyapunov": 1424.641
+        },
+        {
+          "step": 15,
+          "dim": 54.1,
+          "phi": 0.4508,
+          "psi": 1237.42,
+          "used": 180,
+          "lyapunov": 1417.42
+        },
+        {
+          "step": 16,
+          "dim": 56.435,
+          "phi": 0.4703,
+          "psi": 1218.571,
+          "used": 192,
+          "lyapunov": 1410.571
+        },
+        {
+          "step": 17,
+          "dim": 58.653,
+          "phi": 0.4888,
+          "psi": 1200.098,
+          "used": 204,
+          "lyapunov": 1404.098
+        },
+        {
+          "step": 18,
+          "dim": 60.761,
+          "phi": 0.5063,
+          "psi": 1182.006,
+          "used": 216,
+          "lyapunov": 1398.006
+        },
+        {
+          "step": 19,
+          "dim": 62.763,
+          "phi": 0.523,
+          "psi": 1164.298,
+          "used": 228,
+          "lyapunov": 1392.298
+        },
+        {
+          "step": 20,
+          "dim": 64.665,
+          "phi": 0.5389,
+          "psi": 1146.978,
+          "used": 240,
+          "lyapunov": 1386.978
+        },
+        {
+          "step": 21,
+          "dim": 66.471,
+          "phi": 0.5539,
+          "psi": 1130.047,
+          "used": 252,
+          "lyapunov": 1382.047
+        },
+        {
+          "step": 22,
+          "dim": 68.188,
+          "phi": 0.5682,
+          "psi": 1113.507,
+          "used": 264,
+          "lyapunov": 1377.507
+        },
+        {
+          "step": 23,
+          "dim": 69.818,
+          "phi": 0.5818,
+          "psi": 1097.361,
+          "used": 276,
+          "lyapunov": 1373.361
+        },
+        {
+          "step": 24,
+          "dim": 71.368,
+          "phi": 0.5947,
+          "psi": 1081.608,
+          "used": 288,
+          "lyapunov": 1369.608
+        },
+        {
+          "step": 25,
+          "dim": 72.839,
+          "phi": 0.607,
+          "psi": 1066.25,
+          "used": 300,
+          "lyapunov": 1366.25
+        },
+        {
+          "step": 26,
+          "dim": 74.237,
+          "phi": 0.6186,
+          "psi": 1051.287,
+          "used": 312,
+          "lyapunov": 1363.287
+        },
+        {
+          "step": 27,
+          "dim": 75.565,
+          "phi": 0.6297,
+          "psi": 1036.718,
+          "used": 324,
+          "lyapunov": 1360.718
+        },
+        {
+          "step": 28,
+          "dim": 76.827,
+          "phi": 0.6402,
+          "psi": 1022.541,
+          "used": 336,
+          "lyapunov": 1358.541
+        },
+        {
+          "step": 29,
+          "dim": 78.026,
+          "phi": 0.6502,
+          "psi": 1008.756,
+          "used": 348,
+          "lyapunov": 1356.756
+        },
+        {
+          "step": 30,
+          "dim": 79.164,
+          "phi": 0.6597,
+          "psi": 995.36,
+          "used": 360,
+          "lyapunov": 1355.36
+        },
+        {
+          "step": 31,
+          "dim": 80.246,
+          "phi": 0.6687,
+          "psi": 982.351,
+          "used": 372,
+          "lyapunov": 1354.351
+        },
+        {
+          "step": 32,
+          "dim": 81.274,
+          "phi": 0.6773,
+          "psi": 969.725,
+          "used": 384,
+          "lyapunov": 1353.725
+        },
+        {
+          "step": 33,
+          "dim": 82.25,
+          "phi": 0.6854,
+          "psi": 957.48,
+          "used": 396,
+          "lyapunov": 1353.48
+        }
+      ],
+      "empiricalTrajectory": [
+        {
+          "step": 0,
+          "dim": 0,
+          "phi": 0.0,
+          "psi": 1561.614,
+          "used": 0,
+          "lyapunov": 1561.614
+        },
+        {
+          "step": 1,
+          "dim": 12,
+          "phi": 0.1,
+          "psi": 1503.316,
+          "used": 12,
+          "lyapunov": 1515.316
+        },
+        {
+          "step": 2,
+          "dim": 24,
+          "phi": 0.2,
+          "psi": 1438.737,
+          "used": 24,
+          "lyapunov": 1462.737
+        },
+        {
+          "step": 3,
+          "dim": 36,
+          "phi": 0.3,
+          "psi": 1366.36,
+          "used": 36,
+          "lyapunov": 1402.36
+        },
+        {
+          "step": 4,
+          "dim": 48,
+          "phi": 0.4,
+          "psi": 1284.04,
+          "used": 48,
+          "lyapunov": 1332.04
+        },
+        {
+          "step": 5,
+          "dim": 60,
+          "phi": 0.5,
+          "psi": 1188.601,
+          "used": 60,
+          "lyapunov": 1248.601
+        },
+        {
+          "step": 6,
+          "dim": 72,
+          "phi": 0.6,
+          "psi": 1075.056,
+          "used": 72,
+          "lyapunov": 1147.056
+        },
+        {
+          "step": 7,
+          "dim": 84,
+          "phi": 0.7,
+          "psi": 934.887,
+          "used": 84,
+          "lyapunov": 1018.887
+        },
+        {
+          "step": 8,
+          "dim": 96,
+          "phi": 0.8,
+          "psi": 751.658,
+          "used": 96,
+          "lyapunov": 847.658
+        },
+        {
+          "step": 9,
+          "dim": 108,
+          "phi": 0.9,
+          "psi": 486.558,
+          "used": 108,
+          "lyapunov": 594.558
+        },
+        {
+          "step": 10,
+          "dim": 113,
+          "phi": 0.9417,
+          "psi": 328.584,
+          "used": 120,
+          "lyapunov": 448.584
+        },
+        {
+          "step": 11,
+          "dim": 115,
+          "phi": 0.9583,
+          "psi": 251.555,
+          "used": 132,
+          "lyapunov": 383.555
+        },
+        {
+          "step": 12,
+          "dim": 116,
+          "phi": 0.9667,
+          "psi": 208.984,
+          "used": 144,
+          "lyapunov": 352.984
+        },
+        {
+          "step": 13,
+          "dim": 119,
+          "phi": 0.9917,
+          "psi": 59.455,
+          "used": 156,
+          "lyapunov": 215.455
+        },
+        {
+          "step": 14,
+          "dim": 120,
+          "phi": 1.0,
+          "psi": 0.0,
+          "used": 168,
+          "lyapunov": 168.0
+        }
+      ]
+    },
+    "0.12": {
+      "D": 120,
+      "k": 12,
+      "eta": 0.12,
+      "targetDim": 62.4,
+      "targetFrac": 0.52,
+      "budgetDims": 1340.16,
+      "budgetSteps": 111.68,
+      "advStepsNeeded": 23,
+      "advTrajectory": [
+        {
+          "step": 0,
+          "dim": 0.0,
+          "phi": 0.0,
+          "psi": 1340.155,
+          "used": 0,
+          "lyapunov": 1340.155
+        },
+        {
+          "step": 1,
+          "dim": 4.56,
+          "phi": 0.038,
+          "psi": 1319.445,
+          "used": 12,
+          "lyapunov": 1331.445
+        },
+        {
+          "step": 2,
+          "dim": 8.892,
+          "phi": 0.0741,
+          "psi": 1299.085,
+          "used": 24,
+          "lyapunov": 1323.085
+        },
+        {
+          "step": 3,
+          "dim": 13.007,
+          "phi": 0.1084,
+          "psi": 1279.081,
+          "used": 36,
+          "lyapunov": 1315.081
+        },
+        {
+          "step": 4,
+          "dim": 16.917,
+          "phi": 0.141,
+          "psi": 1259.439,
+          "used": 48,
+          "lyapunov": 1307.439
+        },
+        {
+          "step": 5,
+          "dim": 20.631,
+          "phi": 0.1719,
+          "psi": 1240.164,
+          "used": 60,
+          "lyapunov": 1300.164
+        },
+        {
+          "step": 6,
+          "dim": 24.16,
+          "phi": 0.2013,
+          "psi": 1221.261,
+          "used": 72,
+          "lyapunov": 1293.261
+        },
+        {
+          "step": 7,
+          "dim": 27.512,
+          "phi": 0.2293,
+          "psi": 1202.734,
+          "used": 84,
+          "lyapunov": 1286.734
+        },
+        {
+          "step": 8,
+          "dim": 30.696,
+          "phi": 0.2558,
+          "psi": 1184.587,
+          "used": 96,
+          "lyapunov": 1280.587
+        },
+        {
+          "step": 9,
+          "dim": 33.721,
+          "phi": 0.281,
+          "psi": 1166.824,
+          "used": 108,
+          "lyapunov": 1274.824
+        },
+        {
+          "step": 10,
+          "dim": 36.595,
+          "phi": 0.305,
+          "psi": 1149.447,
+          "used": 120,
+          "lyapunov": 1269.447
+        },
+        {
+          "step": 11,
+          "dim": 39.325,
+          "phi": 0.3277,
+          "psi": 1132.46,
+          "used": 132,
+          "lyapunov": 1264.46
+        },
+        {
+          "step": 12,
+          "dim": 41.919,
+          "phi": 0.3493,
+          "psi": 1115.864,
+          "used": 144,
+          "lyapunov": 1259.864
+        },
+        {
+          "step": 13,
+          "dim": 44.383,
+          "phi": 0.3699,
+          "psi": 1099.661,
+          "used": 156,
+          "lyapunov": 1255.661
+        },
+        {
+          "step": 14,
+          "dim": 46.724,
+          "phi": 0.3894,
+          "psi": 1083.852,
+          "used": 168,
+          "lyapunov": 1251.852
+        },
+        {
+          "step": 15,
+          "dim": 48.948,
+          "phi": 0.4079,
+          "psi": 1068.437,
+          "used": 180,
+          "lyapunov": 1248.437
+        },
+        {
+          "step": 16,
+          "dim": 51.06,
+          "phi": 0.4255,
+          "psi": 1053.417,
+          "used": 192,
+          "lyapunov": 1245.417
+        },
+        {
+          "step": 17,
+          "dim": 53.067,
+          "phi": 0.4422,
+          "psi": 1038.791,
+          "used": 204,
+          "lyapunov": 1242.791
+        },
+        {
+          "step": 18,
+          "dim": 54.974,
+          "phi": 0.4581,
+          "psi": 1024.558,
+          "used": 216,
+          "lyapunov": 1240.558
+        },
+        {
+          "step": 19,
+          "dim": 56.785,
+          "phi": 0.4732,
+          "psi": 1010.717,
+          "used": 228,
+          "lyapunov": 1238.717
+        },
+        {
+          "step": 20,
+          "dim": 58.506,
+          "phi": 0.4876,
+          "psi": 997.265,
+          "used": 240,
+          "lyapunov": 1237.265
+        },
+        {
+          "step": 21,
+          "dim": 60.141,
+          "phi": 0.5012,
+          "psi": 984.2,
+          "used": 252,
+          "lyapunov": 1236.2
+        },
+        {
+          "step": 22,
+          "dim": 61.694,
+          "phi": 0.5141,
+          "psi": 971.52,
+          "used": 264,
+          "lyapunov": 1235.52
+        },
+        {
+          "step": 23,
+          "dim": 63.169,
+          "phi": 0.5264,
+          "psi": 959.219,
+          "used": 276,
+          "lyapunov": 1235.219
+        }
+      ],
+      "empiricalTrajectory": [
+        {
+          "step": 0,
+          "dim": 0,
+          "phi": 0.0,
+          "psi": 1340.155,
+          "used": 0,
+          "lyapunov": 1340.155
+        },
+        {
+          "step": 1,
+          "dim": 12,
+          "phi": 0.1,
+          "psi": 1284.04,
+          "used": 12,
+          "lyapunov": 1296.04
+        },
+        {
+          "step": 2,
+          "dim": 24,
+          "phi": 0.2,
+          "psi": 1222.129,
+          "used": 24,
+          "lyapunov": 1246.129
+        },
+        {
+          "step": 3,
+          "dim": 36,
+          "phi": 0.3,
+          "psi": 1153.088,
+          "used": 36,
+          "lyapunov": 1189.088
+        },
+        {
+          "step": 4,
+          "dim": 48,
+          "phi": 0.4,
+          "psi": 1075.056,
+          "used": 48,
+          "lyapunov": 1123.056
+        },
+        {
+          "step": 5,
+          "dim": 60,
+          "phi": 0.5,
+          "psi": 985.337,
+          "used": 60,
+          "lyapunov": 1045.337
+        },
+        {
+          "step": 6,
+          "dim": 72,
+          "phi": 0.6,
+          "psi": 879.802,
+          "used": 72,
+          "lyapunov": 951.802
+        },
+        {
+          "step": 7,
+          "dim": 84,
+          "phi": 0.7,
+          "psi": 751.658,
+          "used": 84,
+          "lyapunov": 835.658
+        },
+        {
+          "step": 8,
+          "dim": 96,
+          "phi": 0.8,
+          "psi": 588.498,
+          "used": 96,
+          "lyapunov": 684.498
+        },
+        {
+          "step": 9,
+          "dim": 108,
+          "phi": 0.9,
+          "psi": 363.681,
+          "used": 108,
+          "lyapunov": 471.681
+        },
+        {
+          "step": 10,
+          "dim": 113,
+          "phi": 0.9417,
+          "psi": 237.698,
+          "used": 120,
+          "lyapunov": 357.698
+        },
+        {
+          "step": 11,
+          "dim": 115,
+          "phi": 0.9583,
+          "psi": 178.827,
+          "used": 132,
+          "lyapunov": 310.827
+        },
+        {
+          "step": 12,
+          "dim": 116,
+          "phi": 0.9667,
+          "psi": 147.073,
+          "used": 144,
+          "lyapunov": 291.073
+        },
+        {
+          "step": 13,
+          "dim": 119,
+          "phi": 0.9917,
+          "psi": 40.284,
+          "used": 156,
+          "lyapunov": 196.284
+        },
+        {
+          "step": 14,
+          "dim": 120,
+          "phi": 1.0,
+          "psi": 0.0,
+          "used": 168,
+          "lyapunov": 168.0
+        }
+      ]
+    }
+  },
+  "behrend": {
+    "sphere3": {
+      "M": 3,
+      "r2": 5,
+      "points": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "midpoint": [
+        1,
+        1,
+        1
+      ],
+      "midpointTriples": [
+        [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            0
+          ]
+        ]
+      ],
+      "midpointSignedHits": 48,
+      "baseSweep": [
+        {
+          "base": 3,
+          "encodings": [
+            5,
+            7,
+            11,
+            15,
+            19,
+            21
+          ],
+          "asymChecks": 120,
+          "asymHits": 4,
+          "signedChecks": 1440,
+          "signedHits": 48,
+          "sampleHit": [
+            7,
+            5,
+            11,
+            -1,
+            2
+          ]
+        },
+        {
+          "base": 4,
+          "encodings": [
+            6,
+            9,
+            18,
+            24,
+            33,
+            36
+          ],
+          "asymChecks": 120,
+          "asymHits": 0,
+          "signedChecks": 1440,
+          "signedHits": 16,
+          "sampleHit": [
+            18,
+            6,
+            24,
+            -2,
+            1
+          ]
+        },
+        {
+          "base": 5,
+          "encodings": [
+            7,
+            11,
+            27,
+            35,
+            51,
+            55
+          ],
+          "asymChecks": 120,
+          "asymHits": 0,
+          "signedChecks": 1440,
+          "signedHits": 8,
+          "sampleHit": [
+            27,
+            11,
+            35,
+            -2,
+            1
+          ]
+        },
+        {
+          "base": 6,
+          "encodings": [
+            8,
+            13,
+            38,
+            48,
+            73,
+            78
+          ],
+          "asymChecks": 120,
+          "asymHits": 0,
+          "signedChecks": 1440,
+          "signedHits": 0,
+          "sampleHit": null
+        },
+        {
+          "base": 8,
+          "encodings": [
+            10,
+            17,
+            66,
+            80,
+            129,
+            136
+          ],
+          "asymChecks": 120,
+          "asymHits": 0,
+          "signedChecks": 1440,
+          "signedHits": 0,
+          "sampleHit": null
+        },
+        {
+          "base": 12,
+          "encodings": [
+            14,
+            25,
+            146,
+            168,
+            289,
+            300
+          ],
+          "asymChecks": 120,
+          "asymHits": 0,
+          "signedChecks": 1440,
+          "signedHits": 0,
+          "sampleHit": null
+        },
+        {
+          "base": 24,
+          "encodings": [
+            26,
+            49,
+            578,
+            624,
+            1153,
+            1176
+          ],
+          "asymChecks": 120,
+          "asymHits": 0,
+          "signedChecks": 1440,
+          "signedHits": 0,
+          "sampleHit": null
+        }
+      ]
+    },
+    "sphere5": {
+      "M": 5,
+      "r2": 17,
+      "count": 9,
+      "points": [
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          1,
+          0,
+          4
+        ],
+        [
+          1,
+          4,
+          0
+        ],
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          4,
+          0,
+          1
+        ],
+        [
+          4,
+          1,
+          0
+        ]
+      ],
+      "base": 40,
+      "signedChecks": 6048,
+      "signedHits": 0
+    }
+  }
+}

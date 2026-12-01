@@ -2,21 +2,20 @@
 layout: post
 title: "Unpacking the one-line Lean proof of the Riemann Hypothesis"
 description: >-
-  An interactive observatory and concise walkthrough of
-  1337isnot1337/riemann-hypothesis-minimal: one 7,279,198-character line of
-  Lean 4 that unpacks into Luke Sernau and Anthropic's 228× compressed,
-  794-module proof of the Riemann Hypothesis and Dirichlet GRH.
+  How a 17.4-million-line Lean proof of the Riemann Hypothesis shrank 228× into
+  76,149 lines and one 7.28-million-character file, audited across four editions
+  and explained through six interactive proof visualizations.
 image: /assets/social/unpacking-the-one-line-lean-proof-of-the-riemann-hypothesis.png
 date: 2026-11-30 01:00:00 -0500
 excerpt: >-
-  Five days after Alpöge's 17.4-million-line Riemann Hypothesis archive, a
-  228× smaller rewrite landed in 76,149 lines of Lean 4—and a day later, all
-  807 files were packed onto a single 7.28-million-character line. Here is the
-  entire line unpacked in one interactive observatory.
+  Six days after Levent Alpöge's 17.4-million-line Riemann Hypothesis archive,
+  a 228× smaller rewrite landed in 76,149 lines of Lean 4, then packed onto one
+  physical line. I unpacked all 807 files, audited every edition, and built six
+  interactive visuals of how the compact proof works.
 links:
   - title: OneLineRH.lean
     url: https://github.com/1337isnot1337/riemann-hypothesis-minimal
-  - title: grh-compact
+  - title: grh-lean
     url: https://github.com/lsernau/grh-lean
   - title: First walkthrough
     url: /blogs/2026/11/21/walking-through-the-lean-proof-of-the-riemann-hypothesis.html
@@ -26,66 +25,128 @@ scripts:
   - /assets/js/riemann-minimal.js
 ---
 
-In our [previous walkthrough]({{ '/2026/11/21/walking-through-the-lean-proof-of-the-riemann-hypothesis.html' | relative_url }}), we mapped Levent Alpöge and Claude's November 20, 2026 proof of the Riemann Hypothesis: 175,187 comment-free Lean files and 17,374,215 lines of code. Five days later, on November 25, Luke Sernau and colleagues at Anthropic—again with Claude—released [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean), rewriting the entire argument from scratch into a clean library (`grh/`) and a hyper-compressed edition (`grh-compact/`) spanning **794 source files and 76,149 lines of Lean 4 code**—a **228× reduction**.
+Six days after Levent Alpöge and Claude released a 17.4-million-line Lean proof of the Riemann Hypothesis, Cinna Davis published [`OneLineRH.lean`](https://github.com/1337isnot1337/riemann-hypothesis-minimal): a single file **one line tall** and **7,279,198 characters wide**.
 
-One day after that, on November 26, Cinna Davis published [`1337isnot1337/riemann-hypothesis-minimal`](https://github.com/1337isnot1337/riemann-hypothesis-minimal): a single file, `OneLineRH.lean`, **one physical line tall** and **7,279,198 characters wide**.
+That headline conflates two feats. One is a clever self-extracting wrapper. The real leap landed a day earlier: Luke Sernau and colleagues at Anthropic with Claude ([`lsernau/grh-lean`](https://github.com/lsernau/grh-lean)) rewrote the proof from scratch into a readable 299,902-line library (`grh/`) and a **76,149-line** compact edition (`grh-compact/`)—a **228× reduction**.
 
-Below is the entire line unpacked directly from commit `a035fea0`. Scrub the top ribbon to jump to any character column across all **807 embedded files**, press <a class="act" href="#ol-mega" data-unpack-demo="1"><code>⇄ Line 1</code></a> to watch all **794 `src/` modules** collapse onto physical line 1 and unfold back into their concentric radial cosmos, or click any star or theorem to trace its **1,398 real `import` edges** and toggle between verbatim Lean 4 and its raw escaped line-1 tuple.
+I unpacked all 807 files from `OneLineRH.lean`, verified every byte against `grh-compact/`, audited both Anthropic editions, and tested the proof's inequalities numerically. Six interactive figures below show how it shrank and how the proof locks every nontrivial zero onto $$\operatorname{Re} s = \tfrac{1}{2}$$.
 
-<figure class="fig wide ol-fig" id="ol-mega" data-atlas="{{ '/assets/data/riemann-minimal/atlas.json' | relative_url }}" style="--reserve: 670px">
-<figcaption>The complete <code>OneLineRH.lean</code> observatory: top, the exact 7,279,198-character physical line across all 807 embedded files; below, all 794 <code>src/</code> Lean modules and 1,398 real <code>import</code> edges arranged into an outer <code>src/Lib/</code> halo (573 files), a dashed zero-backflow wall (0 imports <code>Lib → New</code>, 102 bridges <code>New → Lib</code>), a middle <code>src/New/</code> proof ring (219 files), and 45 inner spine landmarks converging into the 13 lines of <code>src/Main.lean</code>. Click any star, theorem, or ribbon column to inspect its Lean 4 proof and <code>Raw line 1</code> literal; press <code>⇄ Line 1</code> (<code>U</code>) or <code>▶ Cascade</code> (<code>Space</code>).</figcaption>
+## Two compressions, not one
+
+Rewriting the [November 20 archive]({{ '/2026/11/21/walking-through-the-lean-proof-of-the-riemann-hypothesis.html' | relative_url }}) into `grh/` cut 58× by replacing 175,187 comment-free files with 803 clean modules. Shrinking `grh/` to `grh-compact/` cut another 3.94× without dropping a theorem.
+
+Compare the four editions and tactic jumps below, or open the <a class="act" href="#rm-editions" data-fig="rm-editions" data-cmd='{"tab":"xray","cp":"main"}'>Line-1 X-Ray</a> to scrub the physical line and inspect escaped tuples beside their decoded Lean 4 source.
+
+<figure class="fig wide rm-fig" id="rm-editions" data-src="{{ '/assets/data/riemann-minimal/data.json' | relative_url }}" style="--reserve: 495px">
+  <figcaption>
+    <strong>Four editions and the Line-1 microscope.</strong> <em>Tab 1:</em> code lines across all four releases (left) and Lean 4.35 tactic density per 1,000 lines from <code>grh/</code> to <code>grh-compact/</code> (right). <em>Tab 2:</em> all 7,279,198 characters of <code>OneLineRH.lean</code> with live raw-versus-decoded inspection.
+  </figcaption>
 </figure>
 
-## Inside Line 1
+`grh-compact/` packs **more** total `grind` calls (2,713 vs. 1,779) into a quarter as many lines, alongside 13× denser `aesop`, 14× denser `bound`, and 11,141 merged helper lemmas. `OneLineRH.lean` then stores all 807 files as escaped string pairs (2.17% overhead, 807/807 SHA-256 identical) in alphabetical order, placing `src/Lib/` across the first 67%, <a class="act" href="#rm-editions" data-fig="rm-editions" data-cmd='{"tab":"xray","cp":"main"}'>`src/Main.lean`</a> at the hinge (column 4,967,428), and `src/New/` across the final third.
 
-`OneLineRH.lean` does not concatenate 794 modules into one giant Lean namespace—the elaborator would run out of memory long before finishing. It is a **self-extracting Lean 4 archive** (7,663,685 UTF-8 bytes) split into three ranges on line 1: a **260-char header** (`cols 0–259`) declaring `def proofSources : Array (String × String) := #[`, a **7,278,231-char payload** (`cols 260–7,278,490`) holding all **807 `(path, content)` pairs** in lexicographical order with just **2.16% escaping overhead**, and a **707-char `main` trailer** (`cols 7,278,491–7,279,197`) written with brace-delimited `do { ... }` blocks so it needs zero newlines.
+## Counting non-split primes to trap zeros
 
-That alphabetical sort makes the ribbon above an unintended map of the proof: `src/Lib/` occupies columns `85,786–4,967,427` (67.0% of the line), <a class="act" href="#ol-mega" data-mod="Main" data-raw="1"><code>src/Main.lean</code></a> lands right at the hinge (`col 4,967,428`), `src/New/` fills `4,967,976–7,277,744` (31.7%), and the 16-line specification <a class="act" href="#ol-mega" data-mod="Statements" data-raw="1"><code>src/Statements.lean</code></a> sits at the very end (`col 7,277,745`). Running `lean --run OneLineRH.lean grh-compact --build` writes the byte-identical project tree to disk and builds it normally with Lake.
+The proof never hunts for zeros directly. It picks an imaginary quadratic field $$K = \mathbb{Q}(\sqrt{-d})$$ with prime $$d \equiv 7 \pmod 8$$ and tracks a weighted error over prime powers $$\nu \equiv 1 \pmod M$$ that do **not** split in $$K$$:
 
-## How 17.4M lines shrank 228×
+$$
+R_M(x) \;=\; \sum_{\substack{\nu \le x \\ \nu \equiv 1 \pmod M}} \Lambda(\nu)\bigl(1 - \chi_K(\nu)\bigr)\!\left(\frac{1}{\nu} - \frac{1}{x}\right) - \frac{\log x}{\varphi(M)} - c_M.
+$$
 
-Packing 807 files onto one line is neat; shrinking **17,374,215 lines** to **76,149 code lines** is the real breakthrough. Three changes visible directly in the observatory drove the 228× compression:
+Here $$\Lambda(\nu)$$ is $$\log p$$ on prime powers $$p^k$$ (zero elsewhere), $$\chi_K(\nu) = (\nu/d)$$ is the Legendre symbol, and $$c_M$$ is the exact constant offset so $$R_M(x)$$ oscillates around zero.
 
-- **Zero dead code and a one-way wall:** All 794 `src/` modules are reachable from <a class="act" href="#ol-mega" data-lm="main-rh"><code>Main.lean</code></a> in at most **22 hops** (hit <a class="act" href="#ol-mega" data-cascade-demo="1"><code>▶ Cascade</code></a> to watch the graph verify inward). The outer ring—**`src/Lib/`** (573 files, 51,280 code lines, indexed against 196 papers in `REFERENCES.md`)—imports **zero** files from `src/New/`, while the inner ring—**`src/New/`** (219 files, 24,850 code lines)—crosses the dashed wall along exactly **102 bridge imports**. Where the November 20 archive expanded 99,187 files of `AbelianVarietyTheory`, `grh-compact` uses clean modular interfaces.
-- **Lean 4.35 automation:** Modern tactics replace megabytes of hand-built proof terms—`simp` (12,789×), `grind` (2,713×), `grw` (1,330×), `aesop` (1,258×), `fun_prop` (1,166×), `field` (725×), `bound` (581×), and `lia` (349×). Even the most-imported module, <a class="act" href="#ol-mega" data-lm="lib-base"><code>Lib.General.LinearAlgebra.Base</code></a>, exists to tune `simp`/`grind` priorities globally, while <a class="act" href="#ol-mega" data-lm="has-log-bound"><code>HasLogBound</code></a> solves scale-ladder inequalities automatically via typeclass inference.
-- **One surprise survived:** On November 21 we guessed Behrend's 1946 digit sphere would vanish in a rewrite. It didn't—<a class="act" href="#ol-mega" data-lm="behrend"><code>exists_three_term_free</code></a> still uses a Behrend sphere to pick thick infinite places free of short multiplicative relations.
+Try <a class="act" href="#rm-primes" data-fig="rm-primes" data-cmd='{"d":7,"M":4,"beta":0.72,"twistCancels":false}'>injecting an off-line zero at Re ρ = 0.72</a> to watch its growing wave break through the one-sided ceiling $$x^{8\varepsilon - 1/2}$$, then toggle <a class="act" href="#rm-primes" data-fig="rm-primes" data-cmd='{"d":7,"M":4,"beta":0.72,"twistCancels":true}'>Simulate bad d</a> to see a bad quadratic twist erase the spike.
 
-## The spine: A, B, C and `(⋆)`
+<figure class="fig wide rm-fig" id="rm-primes" style="--reserve: 515px">
+  <figcaption>
+    <strong>Prime detector and Landau's one-sided trap.</strong> <em>Left:</em> real sieved $$\sqrt{x}\,R_M(x)$$ up to 500,000 against the ceiling $$x^{8\varepsilon}$$. <em>Right:</em> critical strip showing real zeta zeros, movable $$\rho$$ and $$1-\rho$$, and the zero-free zone $$\operatorname{Re} s > \tfrac{1}{2} + 8\varepsilon$$.
+  </figcaption>
+</figure>
 
-The entire top-level proof now fits in **204 lines** of <a class="act" href="#ol-mega" data-mod="New.Main"><code>src/New/Main.lean</code></a>. It squeezes one positive number—the normalized logarithmic covolume $$(V + 2\delta)/D$$ of a space of automorphic rows of dimension $$D = \operatorname{rowDim}$$—between three pillars:
+Any zero $$\rho = \beta + i\gamma$$ right of $$\tfrac{1}{2}$$ drives a wave growing like $$x^{\beta - 1/2}$$. Setting $$\varepsilon = (\min(\beta, 1) - \tfrac{1}{2})/51$$ puts $$8\varepsilon < \beta - \tfrac{1}{2}$$, letting the wave outrun the ceiling unless the twisted $$L$$-function also vanishes at $$\rho$$ and cancels the pole residue. A zero-density lemma (`exists_entireL_quadTwist_ne_zero`) picks a prime $$d$$ where $$\tilde L(\chi\chi_K, \rho) \neq 0$$, and Landau's lemma finishes the contradiction.
 
-- **Theorem A (<a class="act" href="#ol-mega" data-lm="short-forms"><code>short_forms</code></a>) & Theorem B (<a class="act" href="#ol-mega" data-lm="enough-forms"><code>enough_forms</code></a>):** Combining the $$m$$-step <a class="act" href="#ol-mega" data-lm="seesaw">seesaw identity</a>, local <a class="act" href="#ol-mega" data-lm="col-local">column divisibility</a>, and $$p$$-adic <a class="act" href="#ol-mega" data-lm="jet-div">Schur-jet bounds</a> caps the height of projected Poincaré lifts by $$\exp(h_{\mathrm{main}} - m\cdot\mathrm{rem} + L)$$, while <a class="act" href="#ol-mega" data-lm="filling"><code>FillingTheorem</code></a> and greedy covering (<a class="act" href="#ol-mega" data-lm="few-trans"><code>exists_few_translates</code></a>) select enough independent rows to bound $$(V + 2\delta)/D$$ from above.
-- **Theorem C (<a class="act" href="#ol-mega" data-lm="long-forms"><code>integral_forms_long</code></a>):** For every prime $$\ell$$ and $$\iota : \mathbb{C} \simeq \overline{\mathbb{Q}}_\ell$$, <a class="act" href="#ol-mega" data-lm="fit-twists"><code>exists_isFitFamily</code></a> builds a fit $$m$$-fold twist using <a class="act" href="#ol-mega" data-lm="lib-galois">Galois avatars</a>, <a class="act" href="#ol-mega" data-lm="lib-crys">crystalline limits</a>, <a class="act" href="#ol-mega" data-lm="patching">Taylor–Wiles ties</a>, and <a class="act" href="#ol-mega" data-lm="lib-sha">odd-Sha bounds</a>. Applying the **product formula on $$\mathbb{Q}$$** (<a class="act" href="#ol-mega" data-lm="prod-formula"><code>HeightLe.nonneg</code></a>) forces the matching lower bound $$D(h_{\mathrm{main}} - 3L) \le V + 2\delta$$.
+## The covolume vise: Theorems A, B, and C
 
-Squeezing Theorems A, B, and C inside <a class="act" href="#ol-mega" data-lm="star-ineq"><code>star_inequality</code></a> cancels the towering main term $$h_{\mathrm{main}} = m k \mathfrak{U}$$ identically, leaving
+The top-level proof fits in 204 lines of `src/New/Main.lean`. It squeezes one quantity—the normalized log-covolume $$(V + 2\delta)/D$$ of $$D$$ automorphic target forms ("rows") sent through $$m$$ iterated theta lifts, where $$V$$ bounds Euclidean volume and $$\delta$$ bounds prime denominators—between three theorems:
+
+- **Theorem A (`short_forms`):** An $$m$$-step seesaw identity and $$p$$-adic jet divisibility shrink the lifts, pushing the upper bound down by $$-m\cdot\mathrm{rem}$$.
+- **Theorem B (`enough_forms`):** Translates of those short forms spread across the target space, spanning at least $$(1 - 4/b^2)D$$ independent rows at modest denominator cost.
+- **Theorem C (`integral_forms_long`):** Fit $$m$$-fold twists at every prime $$\ell$$ tie the lifts to Galois representations and Selmer bounds. The **product formula on $$\mathbb{Q}$$** ($$\log\lvert q\rvert_\infty + \sum_p \log\lvert q\rvert_p = 0$$) stops total height from dropping below zero, locking the lower bound at $$h_{\mathrm{main}} - 3L$$.
+
+Press <a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"vise","animate":true}'>▶ Cancel 4 main terms</a> to watch all four shared giants peel away to $$(\star)$$, drag the chain exponent $$a$$ off $$0.50$$ to see where $$\tfrac{1}{2}$$ enters, or open <a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"product","pf":1}'>Product Formula</a> to inspect the exact Archimedean-versus-$$p$$-adic balance.
+
+<figure class="fig wide rm-fig" id="rm-squeeze" style="--reserve: 530px">
+  <figcaption>
+    <strong>Inside <code>star_inequality</code>.</strong> <em>Tab 1:</em> 3D covolume vise clamping $$(V + 2\delta)/D$$ between Theorems A+B and C, alongside the $$m = x^a$$ tug-of-war and 4-step cancellation ledger. <em>Tab 2:</em> exact product-formula balance powering <code>HeightLe.nonneg</code>.
+  </figcaption>
+</figure>
+
+Cancelling the main term $$h_{\mathrm{main}} = m k \mathfrak{U}$$ between the two jaws leaves one line:
 
 $$
 m \cdot \mathrm{rem} \;\le\; f\, a\, (\log b)^5. \tag{$\star$}
 $$
 
-Setting $$m \in [\sqrt{x}, 2\sqrt{x}]$$, dodging the second scale $$x_1$$ inside $$[t, t^2]$$ via <a class="act" href="#ol-mega" data-lm="window-dodge"><code>exists_window_sub_mul_le</code></a>, and dividing by $$m$$ sharpens the November 20 exponent from $$9\varepsilon$$ down to **$$8\varepsilon$$** (<a class="act" href="#ol-mega" data-lm="prime-rpow"><code>eventually_primeError_le_rpow</code></a>):
+Dividing by $$m$$ yields the square-root saving $$x^{-1/2}$$: shorter chains leave too much truncation error ($$x/m$$), longer chains pay too much lift cost ($$m$$), and balancing them locks $$m \in [\sqrt{x}, 2\sqrt{x}]$$.
+
+## Behrend's sphere and greedy covering
+
+Two elementary constructions do heavy structural work inside the rewrite. First, contrary to my November guess, **Behrend's 1946 digit sphere** survived. To pick thick infinite places free of short multiplicative relations $$\varphi(\tau/\sigma)^j = \varphi(\rho/\sigma)^i$$, `exists_three_term_free` places lattice points on a sphere inside a cube and encodes them in a wide base $$B$$. A line meets a sphere at most twice, so no three vectors are collinear, and wide digits prevent carries.
+
+Orbit the 3D sphere below, then try <a class="act" href="#rm-geometry" data-fig="rm-geometry" data-cmd='{"tab":"behrend","lat":3,"addMid":true,"base":24}'>adding the midpoint (1,1,1)</a> or <a class="act" href="#rm-geometry" data-fig="rm-geometry" data-cmd='{"tab":"behrend","lat":3,"addMid":false,"base":3}'>shrinking the base to 3</a> to trigger 48 forbidden collisions. Switch to <a class="act" href="#rm-geometry" data-fig="rm-geometry" data-cmd='{"tab":"covering","eta":0.04}'>Wolsey Greedy Covering</a> to watch Theorem B's 15-line logarithmic potential prove coverage.
+
+<figure class="fig wide rm-fig" id="rm-geometry" style="--reserve: 530px">
+  <figcaption>
+    <strong>Combinatorics inside the proof.</strong> <em>Tab 1:</em> drag-to-orbit 3D Behrend sphere (0/1,440 collisions at base 24; 48 collisions if you break the sphere or shrink to base 3). <em>Tab 2:</em> Theorem B's greedy covering (<code>exists_few_translates</code>), tracking span and the non-increasing Lyapunov sum $$\#t\cdot k + \psi(F_t)$$.
+  </figcaption>
+</figure>
+
+For Theorem B, `exists_few_translates` tracks a single potential, $$\psi(F) = 5D\log\bigl(1 + (1 - \varphi)/\eta\bigr)$$. Because translates are spread, each greedy pick drops $$\psi$$ by at least the source dimension $$k$$, guaranteeing $$(1 - 4\eta)D$$ rows inside $$5D\log(1 + 1/\eta)$$ dimensions. At $$D = 120, k = 12, \eta = 0.04$$, worst-case spread finishes in 48 steps against a 163-step budget; random $$\mathbb{F}_2$$ translates reach 100% in 14 steps.
+
+## How `grh-compact` deleted the Prime Number Theorem
+
+Inequality $$(\star)$$ mixes the prime error at $$x$$ with a much larger scale $$x_1$$:
 
 $$
-R_{N_0}(x) \;\le\; x^{8\varepsilon - 1/2}.
+\mathrm{rem} \;=\; a\Bigl(\#\mathrm{thick}\,\bigl(R_{N_0}(x) - R_{N_0}(x_1)\bigr) + \#\mathrm{tops}\, R_1(x_1)\Bigr).
 $$
 
-Finally, <a class="act" href="#ol-mega" data-lm="new-grh"><code>New.grh</code></a> picks $$\varepsilon = (\min(\operatorname{Re}\rho, 1) - \frac{1}{2})/51$$, twists away from $$\rho$$ (<a class="act" href="#ol-mega" data-lm="lib-qtwist"><code>exists_entireL_quadTwist_ne_zero</code></a>), and hands the one-sided ceiling to <a class="act" href="#ol-mega" data-lm="lib-landau"><code>IsPolar.landau</code></a> for an immediate contradiction.
+To isolate $$R_{N_0}(x)$$, the proof must bound $$R_{N_0}(x_1) - X\, R_1(x_1)$$ where $$X = \#\mathrm{tops}/\#\mathrm{thick}$$. The readable edition `grh/` proves a full Prime Number Theorem in arithmetic progressions across four files (885 code lines), achieving the tightest error exponent of all three proofs: **$$x^{-1/2 + 6\varepsilon}$$**.
 
-## Trust boundary
+`grh-compact/` deletes all 885 lines of PNT and replaces them with a **25-line Gamma-kernel lemma** (`IsPolar.exists_window_sub_mul_le`). For any large $$t$$ and $$X \le e^t$$, it guarantees one point $$u = \log x_1 \in [t, t^2]$$ with $$E(u) - X E'(u) \le e^{-t}$$. Scrub $$t$$ from <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":20}'>t = 20</a> to <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":500}'>t = 500</a> to watch the spotlight $$v^k e^{-3v}$$ lock onto $$[t, t^2]$$ and crush all three integral guards below $$\tfrac{1}{3}$$, or open <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"dips","xIdx":2}'>Real Sieved Dips</a> to inspect actual sieved curves and the $$9\varepsilon \to 8\varepsilon \to 6\varepsilon$$ trade.
 
-Grepping the unpacked archive for `sorry` returns **5 hits**—all inside top-level `Challenge.lean`, which is **not** part of the proof (`src/` has **0 `sorry`** across all 794 files). `Challenge.lean` is the specification stub required by Comparator (`comparator.json`, `enable_nanoda: true`) so the verifier can confirm `Main.lean` proves the exact Mathlib-only signatures in `Statements.lean`.
+<figure class="fig wide rm-fig" id="rm-window" style="--reserve: 510px">
+  <figcaption>
+    <strong>Deleting the Prime Number Theorem.</strong> <em>Tab 1:</em> Gamma spotlight $$v^k e^{-3v}$$ ($$k = \lceil t^2/9\rceil$$) locking onto $$[t, t^2]$$ and closing the three-thirds contradiction past $$t \approx 467$$ at $$R = 3.5$$. <em>Tab 2:</em> real sieved $$E(u) - X E'(u)$$ dipping negative across 63%–77% of the range, plus the three-edition exponent ladder.
+  </figcaption>
+</figure>
 
-Unlike the November 20 archive, `src/` contains **0 `axiom`**, **0 `native_decide`**, **0 `unsafe`**, and **0 `kexactB`/`run_tac`** elaborator shortcuts—every exported theorem depends strictly on `[propext, Classical.choice, Quot.sound]`, checked on Lean `v4.35.0` and Comparator's Rust `nanoda` kernel. In six days, a 17.4-million-line machine artifact shrank into 76,149 readable lines small enough to fit on a single line of Lean 4—and clean enough to explore node by node above.
+If $$E(v) - X E'(v) > e^{-t}$$ held everywhere on $$[t, t^2]$$, two outer exponentials would keep the integrand nonnegative on $$(0, \infty)$$, yet integrating against $$v^k$$ makes all three positive terms fall below $$\tfrac{1}{3}$$ of the negative $$-e^{-t}$$ term. Trading $$6\varepsilon$$ for $$8\varepsilon$$ costs Landau's lemma nothing and deletes an entire analytic chapter.
 
-<details class="rh-methods" markdown="1">
-<summary>Sources, verification audit, and atlas construction</summary>
+## All 794 modules and the trust boundary
 
-Every offset, line tally, tactic count, and import arc in this post was parsed directly from `OneLineRH.lean`:
+Below is the complete compact codebase parsed from `OneLineRH.lean`: all **794 `src/` modules**, **169 directory branches**, **1,398 real `import` edges**, and **45 spine landmarks** converging into the 13 lines of `src/Main.lean`.
 
-- **One-line archive:** Cinna Davis, [`1337isnot1337/riemann-hypothesis-minimal`](https://github.com/1337isnot1337/riemann-hypothesis-minimal) (`a035fea0`, Nov 26, 2026): 1 physical line, 7,279,198 chars (7,663,685 UTF-8 bytes), 807 embedded files (260-char header, 7,278,231-char payload, 707-char `main`, 2.16% escape overhead).
-- **Upstream compact proof:** Luke Sernau and colleagues at Anthropic with Claude, [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) (`72fead10`, `grh-compact/`, Nov 25, 2026): 794 `src/` files (573 `Lib`, 219 `New`, `Main`, `Statements`), 112,827 total lines (76,149 code lines), 7,093 theorems/lemmas, 1,398 internal imports (100% reachable, max depth 22, 0 `Lib → New`, 102 `New → Lib`), Lean `v4.35.0`, Mathlib `56a00585`, Comparator `v4.35.0` (`nanoda`).
-- **Observatory build:** `_tools/riemann-minimal/build_atlas.py` parses `OneLineRH.lean` directly, extracts exact `[col0, col1]` offsets and all 1,398 `import` edges, verifies transitive reachability for all 50 curated spine arcs, and emits the 277 KB JSON atlas. Verbatim Lean 4 files load on demand from `lsernau/grh-lean@72fead10`.
+Every module is reachable from `Main.lean` in at most 22 hops, and the dashed circle enforces a one-way wall: `src/Lib/` (573 background files) imports **zero** files from `src/New/` (219 proof files), while `New/` crosses outward along 102 bridges. Press <a class="act" href="#rm-atlas" data-fig="rm-atlas" data-cmd='{"pack":true}'>⇄ Line 1</a> to collapse the graph onto physical line 1, press <a class="act" href="#rm-atlas" data-fig="rm-atlas" data-cmd='{"cascade":true}'>▶ Cascade</a> to replay verification inward, or click any star and open `{ } Code`.
 
-[Atlas dataset (JSON)]({{ '/assets/data/riemann-minimal/atlas.json' | relative_url }})
+<figure class="fig wide rm-fig" id="rm-atlas" data-atlas="{{ '/assets/data/riemann-minimal/atlas.json' | relative_url }}" style="--reserve: 700px">
+  <figcaption>
+    <strong>The 794-module proof observatory.</strong> Outer ring: 573 background modules in <code>src/Lib/</code> across 12 sectors. Dashed wall: 0 imports <code>Lib → New</code>. Middle ring: 219 proof modules in <code>src/New/</code>. Center: 45 landmarks converging into <code>src/Main.lean</code>. Toggle <code>Cosmos</code>, filter to <code>Spine</code>, or search with <code>/</code>.
+  </figcaption>
+</figure>
+
+Auditing the trust boundary surfaced one easy false alarm. Grepping the unpacked archive for `sorry` returns 5 hits, all inside top-level `Challenge.lean`. Nothing imports `Challenge.lean`; it is the empty specification stub used by Comparator (`comparator.json`) to verify `src/Main.lean` against `src/Statements.lean`. Across all 794 files in `src/`, scans find **0 `sorry`**, **0 `axiom`**, **0 `native_decide`**, **0 `unsafe`**, and **0 elaborator shortcuts** (`kexactB`/`run_tac`), with all five exported theorems resting strictly on `[propext, Classical.choice, Quot.sound]`.
+
+What happened in those six days matters far more than a golfed one-liner. November 20 showed a machine could assemble and kernel-check a 17.4-million-line monument no human could read. Five days later, the same argument compressed into 76,149 dead-code-free lines—small enough to inspect, test numerically, and read spine-first from one 204-line file. No human mathematician has yet verified every lemma in prose, yet the distance between machine-checked truth and human understanding just shrank by two orders of magnitude.
+
+<details class="rm-methods" markdown="1">
+  <summary>Reproducibility, audit scripts, and datasets</summary>
+
+All tallies, offsets, and numerical checks come from four zero-dependency Python scripts in [`_tools/riemann-minimal/`](https://github.com/Sir-Teo/blogs/tree/main/_tools/riemann-minimal):
+
+- **`exp1_editions_audit.py`:** Parsed `OneLineRH.lean` (`1337isnot1337/riemann-hypothesis-minimal@a035fea0`, 7,279,198 chars, 7,663,685 UTF-8 bytes, 2.60 MB zlib-9), verified 807/807 SHA-256 identity against `lsernau/grh-lean@72fead10/grh-compact/`, and audited `grh/` (803 `src/` files, 299,902 code lines, 18,234 theorems, 885 PNT lines) vs. `grh-compact/` (794 `src/` files, 76,149 code lines, 7,093 theorems, 0 PNT lines, 1,398 imports, 100% reachable, max BFS depth 22, max DAG chain 54, 0 `Lib → New`, 102 `New → Lib`, 0 `sorry`/`axiom`/`native_decide`/`unsafe` in `src/`).
+- **`exp2_prime_and_window.py`:** Sieved $$\Lambda(n)$$ up to 500,000, evaluated exact $$L'(1,\psi)/L(1,\psi)$$ via Euler–Maclaurin on Hurwitz zeta for $$d \in \{7, 23, 31, 47\}$$, $$M \in \{1, 4, 8\}$$, cross-checked `primeError_eq_sum` to $$< 10^{-12}$$, computed 60 zeta zeros, and verified the Gamma-kernel three-thirds inequality and sieved $$E(u) - X E'(u)$$ dips.
+- **`exp3_squeeze_and_geometry.py`:** Verified rational product-formula identities, simulated `exists_few_translates` (worst-case `IsSpread` and empirical $$\mathbb{F}_2$$ elimination), and exhaustively tested Behrend spheres in $$\{0,1,2\}^3$$ (1,440 checks) and $$\{0..4\}^3$$ (6,048 checks).
+- **`build_atlas.py` & `build_data.py`:** Emitted [`atlas.json`]({{ '/assets/data/riemann-minimal/atlas.json' | relative_url }}) (281 KB) and [`data.json`]({{ '/assets/data/riemann-minimal/data.json' | relative_url }}) (73 KB).
 
 </details>

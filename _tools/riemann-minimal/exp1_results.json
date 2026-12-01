@@ -1,0 +1,805 @@
+{
+  "oneLine": {
+    "lineChars": 7279198,
+    "lineBytes": 7663685,
+    "zlibBytes": 2599286,
+    "zlibRatio": 2.95,
+    "totalEntries": 807,
+    "sha256Verified": 807,
+    "sha256Total": 807,
+    "headerChars": 260,
+    "payloadChars": 7278231,
+    "trailerChars": 707,
+    "unpackedChars": 7123453,
+    "unpackedBytes": 7507927,
+    "escapeOverheadPct": 2.17,
+    "ranges": {
+      "header": [
+        0,
+        260
+      ],
+      "metaPrefix": [
+        260,
+        89349
+      ],
+      "srcLib": [
+        89349,
+        4967427
+      ],
+      "srcMain": [
+        4967428,
+        4967975
+      ],
+      "srcNew": [
+        4967976,
+        7277744
+      ],
+      "srcStatements": [
+        7277745,
+        7278491
+      ],
+      "trailer": [
+        7278491,
+        7279198
+      ]
+    },
+    "checkpoints": [
+      {
+        "id": "header",
+        "label": "Header (col 0)",
+        "path": "OneLineRH.lean",
+        "col0": 0,
+        "col1": 260,
+        "span": 260,
+        "lines": 1,
+        "rawSnippet": "/- Compact RH proof by Levent Alp\u00f6ge with Claude, rewritten by Luke Sernau and colleagues. Apache-2.0. https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact -/ import Lean def proofSources : Array (String \u00d7 String) := #[",
+        "decodedSnippet": "/- Compact RH proof by Levent Alp\u00f6ge with Claude, rewritten by Luke Sernau and colleagues. Apache-2.0. https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact -/ import Lean def proofSources : Array (String \u00d7 String) := #["
+      },
+      {
+        "id": "challenge",
+        "label": "Challenge.lean",
+        "path": "Challenge.lean",
+        "col0": 31046,
+        "col1": 31699,
+        "span": 653,
+        "lines": 20,
+        "rawSnippet": "(\"Challenge.lean\",\"import Statements\\n\\n/-! The five theorems of `src/Main.lean`, with `sorry` in place of their proofs, for the tool\\nComparator. This file imports only `src/Statements.lean`, which imports only Mathlib. Nothing\\nimports this file. -/\\n\\ntheorem riemannHypothesis : RiemannHypothesis := by\\n  sorry\\n\\ntheorem riemannZeta_eq_zero_re : RiemannZetaZerosOnLine := by\\n  sorry\\n\\ntheorem LFunction_ne_zero_of_half_lt_re : DirichletLNonvanishingRig \u2026",
+        "decodedSnippet": "import Statements\n\n/-! The five theorems of `src/Main.lean`, with `sorry` in place of their proofs, for the tool\nComparator. This file imports only `src/Statements.lean`, which imports only Mathlib. Nothing\nimports this file. -/\n\ntheorem riemannHypothesis : RiemannHypothesis := by\n  sorry\n\ntheorem riemannZeta_eq_zero_re : RiemannZetaZerosOnLine := by\n  sorry\n\ntheorem LFunction_ne_zero_of_half_lt_re : DirichletLNonvanishingRightOfHalf := by\n  sorry\n-- \u2026 (20 lines total)"
+      },
+      {
+        "id": "lib-base",
+        "label": "src/Lib/General/LinearAlgebra/Base.lean",
+        "path": "src/Lib/General/LinearAlgebra/Base.lean",
+        "col0": 2701049,
+        "col1": 2712631,
+        "span": 11582,
+        "lines": 155,
+        "rawSnippet": "(\"src/Lib/General/LinearAlgebra/Base.lean\",\"import Mathlib\\n\\n/-! General lemmas of linear algebra and matrices (textbook or folklore).\\n\\nThis file: Instance priorities, shortcut instances, simp set-up; Mathlib matrix lemmas restated with\\nclassical decidability. -/\\n\\n/-- The proposition that \u03b1 is empty, that is, has no elements; a synonym for `IsEmpty \u03b1`. -/\\ndef IsVoid := IsEmpty\\n@[simp 1001] lemma isEmpty_iff_isVoid \u03b1 : IsEmpty \u03b1 \u2194 IsVoid \u03b1 := .rfl\\n \u2026",
+        "decodedSnippet": "import Mathlib\n\n/-! General lemmas of linear algebra and matrices (textbook or folklore).\n\nThis file: Instance priorities, shortcut instances, simp set-up; Mathlib matrix lemmas restated with\nclassical decidability. -/\n\n/-- The proposition that \u03b1 is empty, that is, has no elements; a synonym for `IsEmpty \u03b1`. -/\ndef IsVoid := IsEmpty\n@[simp 1001] lemma isEmpty_iff_isVoid \u03b1 : IsEmpty \u03b1 \u2194 IsVoid \u03b1 := .rfl\nattribute [instance 20] MonTypeEquivalenceMon.monMonoid\n  CommMonTypeEquivalenceCommMon.commMonCommMonoid GrpTypeEquivalenceGrp.grpGroup\n  IsPurelyInseparable.isIntegral NonUnitalNonAssocSemiring.toAddCommMonoid\n  IsDedekindDomain.toIsDomain SetLike.GradeZero.instCommSemiring SetLike.GradeZero.instMonoid\n-- \u2026 (155 lines total)"
+      },
+      {
+        "id": "main",
+        "label": "src/Main.lean (hinge)",
+        "path": "src/Main.lean",
+        "col0": 4967428,
+        "col1": 4967975,
+        "span": 547,
+        "lines": 13,
+        "rawSnippet": "(\"src/Main.lean\",\"import New.Main\\n-- The proof is Levent Alp\u00f6ge's, with Claude.\\n\\ntheorem riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh\\n\\ntheorem riemannZeta_eq_zero_re : RiemannZetaZerosOnLine := riemannHypothesis\\n\\ntheorem LFunction_ne_zero_of_half_lt_re : DirichletLNonvanishingRightOfHalf := New.grh\\n\\ntheorem LFunction_eq_zero_re : DirichletLZerosOnLine := New.zeros_on_line New.grh\\n\\ntheorem LFunction_eq_zero_re_of_isPrim \u2026",
+        "decodedSnippet": "import New.Main\n-- The proof is Levent Alp\u00f6ge's, with Claude.\n\ntheorem riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh\n\ntheorem riemannZeta_eq_zero_re : RiemannZetaZerosOnLine := riemannHypothesis\n\ntheorem LFunction_ne_zero_of_half_lt_re : DirichletLNonvanishingRightOfHalf := New.grh\n\ntheorem LFunction_eq_zero_re : DirichletLZerosOnLine := New.zeros_on_line New.grh\n\ntheorem LFunction_eq_zero_re_of_isPrimitive : PrimitiveDirichletLZerosOnLine :=\n  fun N _ \u03c7 _ \u21a6 LFunction_eq_zero_re N \u03c7"
+      },
+      {
+        "id": "new-main",
+        "label": "src/New/Main.lean",
+        "path": "src/New/Main.lean",
+        "col0": 6190335,
+        "col1": 6202534,
+        "span": 12199,
+        "lines": 204,
+        "rawSnippet": "(\"src/New/Main.lean\",\"import Statements\\nimport New.Data.DataExist\\nimport New.Endgame.LongForms\\n\\n/-! The inequality (\u22c6), an upper bound for weighted non-split primes. For admissible data with\\nscales x and x\u2081, the product formula and height bounds for twisted volumes show that the normalised\\nerror of the weighted count of non-split primes \u2261 1 mod N\u2080 at x, minus that at x\u2081, plus a weight\\ntimes the error over all classes at x\u2081, is at most x^(\u22121/2+O(\u03b5)), \u2026",
+        "decodedSnippet": "import Statements\nimport New.Data.DataExist\nimport New.Endgame.LongForms\n\n/-! The inequality (\u22c6), an upper bound for weighted non-split primes. For admissible data with\nscales x and x\u2081, the product formula and height bounds for twisted volumes show that the normalised\nerror of the weighted count of non-split primes \u2261 1 mod N\u2080 at x, minus that at x\u2081, plus a weight\ntimes the error over all classes at x\u2081, is at most x^(\u22121/2+O(\u03b5)), and a good choice of x\u2081 gives the\none-sided bound x^(8\u03b5\u22121/2) for the error at x alone. Prime sums bounded by size against divisibility\nare known (Chebyshev-order bounds, conditional CM heights, curves over F_q). Related work: Pritsker,\nThe Gelfond\u2013Schnirelman method in prime number theory, 2005; Granville\u2013Stark, ABC implies no Siegel\nzeros, 2000; Bombieri, Counting points on curves over finite fields, S\u00e9m. Bourbaki 430, 1973; van\nFrankenhuijsen, The Riemann hypothesis for function fields over a finite field, 2008.\n\n-- \u2026 (204 lines total)"
+      },
+      {
+        "id": "window-dodge",
+        "label": "src/New/Endgame/OneSidedCriterion.lean",
+        "path": "src/New/Endgame/OneSidedCriterion.lean",
+        "col0": 5298535,
+        "col1": 5305592,
+        "span": 7057,
+        "lines": 99,
+        "rawSnippet": "(\"src/New/Endgame/OneSidedCriterion.lean\",\"import New.Endgame.PrimeError\\nimport Lib.Analytic.QuadraticTwist.ZeroFreeTwist\\n\\n/-! A good second scale in every long window. If E and E' are O(e^v) and their transforms\\n\u222bE(v)e^((1\u2212s)v)dv continue with no pole in Re s \u2265 1, then for large t and any X in [0, e^t] some u\\nin [t, t\u00b2] has E(u) \u2212 X E'(u) \u2264 e^(\u2212t), which replaces a pointwise prime number theorem in\\nprogressions when the second scale of (\u22c6) is chosen \u2026",
+        "decodedSnippet": "import New.Endgame.PrimeError\nimport Lib.Analytic.QuadraticTwist.ZeroFreeTwist\n\n/-! A good second scale in every long window. If E and E' are O(e^v) and their transforms\n\u222bE(v)e^((1\u2212s)v)dv continue with no pole in Re s \u2265 1, then for large t and any X in [0, e^t] some u\nin [t, t\u00b2] has E(u) \u2212 X E'(u) \u2264 e^(\u2212t), which replaces a pointwise prime number theorem in\nprogressions when the second scale of (\u22c6) is chosen. Localised one-sided bounds and sign changes for\nprime-sum errors are known. Related work: Pintz, On the sign changes of \u03c0(x) \u2212 li(x), 1976\u201378;\nKaczorowski, On sign-changes in the remainder-term of the prime-number formula, 1984.\n\nOne-sided bound for non-split primes gives a zero-free half-plane. If \u03b2 > 1/2 and, for every prime d\nof a unit class mod M forcing d \u2261 7 mod 8, the normalised error at x in the weighted count of\nprimes \u2261 1 mod M not split in Q(\u221a\u2212d) is eventually \u2264 x^(\u03b2\u22121), then L(s,\u03c7) has no zero in Re s > \u03b2\nfor \u03c7 mod M, and this takes (\u22c6) to GRH. It is known that a one-sided bound for a weighted sum over\n-- \u2026 (99 lines total)"
+      },
+      {
+        "id": "behrend",
+        "label": "src/New/Data/DataExist.lean",
+        "path": "src/New/Data/DataExist.lean",
+        "col0": 5183758,
+        "col1": 5190972,
+        "span": 7214,
+        "lines": 108,
+        "rawSnippet": "(\"src/New/Data/DataExist.lean\",\"import New.Endgame.OneSidedCriterion\\nimport New.Seesaw.IndexTypes\\n\\n/-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.\\n\\nKnown result: Behrend's construction for several equations at once. Here all ratios up to a given\\nbound are avoided at once, in a coset of a cyclic group seen through a homomorphism, with the\\nexplicit count of points on a sphere. Source: Shapira, Behren \u2026",
+        "decodedSnippet": "import New.Endgame.OneSidedCriterion\nimport New.Seesaw.IndexTypes\n\n/-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.\n\nKnown result: Behrend's construction for several equations at once. Here all ratios up to a given\nbound are avoided at once, in a coset of a cyclic group seen through a homomorphism, with the\nexplicit count of points on a sphere. Source: Shapira, Behrend-type constructions for sets of linear\nequations, Acta Arith. 2006, Thm 1 (after Behrend, PNAS 32, 1946).\n\nThis file: Admissible data exist for large x; Behrend sets and class-group pigeonhole as inputs. -/\n\n\nopen Finset Behrend Real Filter NumberField ClassGroup NeZero QuadField\n-- \u2026 (108 lines total)"
+      },
+      {
+        "id": "statements",
+        "label": "src/Statements.lean",
+        "path": "src/Statements.lean",
+        "col0": 7277745,
+        "col1": 7278491,
+        "span": 746,
+        "lines": 16,
+        "rawSnippet": "(\"src/Statements.lean\",\"import Mathlib\\n\\ndef RiemannZetaZerosOnLine : Prop :=\\n  \u2200 s : \u2102, riemannZeta s = 0 \u2192 (\u00ac\u2203 n : \u2115, s = -2 * ((n : \u2102) + 1)) \u2192 s \u2260 1 \u2192 s.re = 1 / 2\\n\\ndef DirichletLNonvanishingRightOfHalf : Prop :=\\n  \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N) (s : \u2102),\\n    1 / 2 < s.re \u2192 (\u03c7 \u2260 1 \u2228 s \u2260 1) \u2192 DirichletCharacter.LFunction \u03c7 s \u2260 0\\n\\ndef DirichletLZerosOnLine : Prop :=\\n  \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N) (s : \u2102),\\n  \u2026",
+        "decodedSnippet": "import Mathlib\n\ndef RiemannZetaZerosOnLine : Prop :=\n  \u2200 s : \u2102, riemannZeta s = 0 \u2192 (\u00ac\u2203 n : \u2115, s = -2 * ((n : \u2102) + 1)) \u2192 s \u2260 1 \u2192 s.re = 1 / 2\n\ndef DirichletLNonvanishingRightOfHalf : Prop :=\n  \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N) (s : \u2102),\n    1 / 2 < s.re \u2192 (\u03c7 \u2260 1 \u2228 s \u2260 1) \u2192 DirichletCharacter.LFunction \u03c7 s \u2260 0\n\ndef DirichletLZerosOnLine : Prop :=\n  \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N) (s : \u2102),\n    0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2\n\ndef PrimitiveDirichletLZerosOnLine : Prop :=\n-- \u2026 (16 lines total)"
+      },
+      {
+        "id": "trailer",
+        "label": "main() trailer (end)",
+        "path": "OneLineRH.lean",
+        "col0": 7278491,
+        "col1": 7279198,
+        "span": 707,
+        "lines": 1,
+        "rawSnippet": "] def main (args : List String) : IO UInt32 := do { let destination : System.FilePath := args.headD \"grh-compact\"; let _ : Unit \u2190 (if (\u2190 destination.pathExists) then throw (IO.userError \"Extraction directory already exists\") else pure ()); for entry in proofSources do { let file := destination / entry.1; IO.FS.createDirAll file.parent.get!; IO.FS.writeFile file entry.2 }; if args.contains \"--build\" then (do { let cache \u2190 IO.Process.spawn {cmd := \"lake\", args := #[\"exe\", \"cache\", \"get\"], cwd := some destination}; let status \u2190 cache.wait; if status != 0 then pure status else (do { let build \u2190 IO.Process.spawn {cmd := \"lake\", args := #[\"build\"], cwd := some destination}; build.wait }) }) else pure 0 }",
+        "decodedSnippet": "] def main (args : List String) : IO UInt32 := do { let destination : System.FilePath := args.headD \"grh-compact\"; let _ : Unit \u2190 (if (\u2190 destination.pathExists) then throw (IO.userError \"Extraction directory already exists\") else pure ()); for entry in proofSources do { let file := destination / entry.1; IO.FS.createDirAll file.parent.get!; IO.FS.writeFile file entry.2 }; if args.contains \"--build\" then (do { let cache \u2190 IO.Process.spawn {cmd := \"lake\", args := #[\"exe\", \"cache\", \"get\"], cwd := some destination}; let status \u2190 cache.wait; if status != 0 then pure status else (do { let build \u2190 IO.Process.spawn {cmd := \"lake\", args := #[\"build\"], cwd := some destination}; build.wait }) }) else pure 0 }"
+      }
+    ]
+  },
+  "editions": [
+    {
+      "id": "original",
+      "label": "Original (Nov 20)",
+      "author": "Alp\u00f6ge + Claude",
+      "src_files": 175187,
+      "code_lines": 17374215,
+      "total_lines": 17374215,
+      "theorems": 818755,
+      "physical_lines": 17374215,
+      "exponent": "9\u03b5",
+      "exponent_num": 9,
+      "x1_method": "Windowed Gamma",
+      "comment_pct": 0.0,
+      "lean": "v4.33.1",
+      "reduction": 1.0
+    },
+    {
+      "id": "readable",
+      "label": "Readable grh/ (Nov 25)",
+      "author": "Sernau / Anthropic + Claude",
+      "src_files": 803,
+      "code_lines": 299902,
+      "total_lines": 477124,
+      "theorems": 18234,
+      "physical_lines": 477124,
+      "exponent": "6\u03b5",
+      "exponent_num": 6,
+      "x1_method": "PNT in AP",
+      "comment_pct": 30.66,
+      "lean": "v4.35.0",
+      "reduction": 57.9
+    },
+    {
+      "id": "compact",
+      "label": "Compact grh-compact/ (Nov 25)",
+      "author": "Sernau / Anthropic + Claude",
+      "src_files": 794,
+      "code_lines": 76149,
+      "total_lines": 112827,
+      "theorems": 7093,
+      "physical_lines": 112827,
+      "exponent": "8\u03b5",
+      "exponent_num": 8,
+      "x1_method": "25-line window dodge",
+      "comment_pct": 19.87,
+      "lean": "v4.35.0",
+      "reduction": 228.2
+    },
+    {
+      "id": "oneline",
+      "label": "OneLineRH.lean (Nov 26)",
+      "author": "Cinna Davis (packer)",
+      "src_files": 807,
+      "code_lines": 76149,
+      "total_lines": 1,
+      "theorems": 7093,
+      "physical_lines": 1,
+      "exponent": "8\u03b5",
+      "exponent_num": 8,
+      "x1_method": "Self-extracting archive",
+      "comment_pct": 19.87,
+      "lean": "v4.35.0",
+      "reduction": 228.2
+    }
+  ],
+  "readable": {
+    "name": "grh (readable)",
+    "src_files": 803,
+    "lib_files": 495,
+    "new_files": 306,
+    "root_files": 2,
+    "total_lines": 477124,
+    "nonblank_lines": 432527,
+    "code_lines": 299902,
+    "comment_lines": 132625,
+    "comment_pct": 30.66,
+    "lib_code": 177492,
+    "new_code": 122391,
+    "root_code": 19,
+    "total_chars": 28605259,
+    "mean_code_line_len": 55.6,
+    "theorems": 18234,
+    "defs": 4963,
+    "edges": 1733,
+    "lib_to_new": 0,
+    "new_to_lib": 208,
+    "reachable_from_main": 803,
+    "reachable_pct": 100.0,
+    "bfs_max_depth": 21,
+    "dag_max_depth": 53,
+    "tactics": {
+      "simp": 32415,
+      "grind": 1779,
+      "grw": 1531,
+      "aesop": 388,
+      "fun_prop": 1948,
+      "field": 787,
+      "bound": 161,
+      "linarith": 1147,
+      "lia_omega": 1420,
+      "HasLogBound": 533
+    },
+    "tactics_per_1k_code": {
+      "simp": 108.09,
+      "grind": 5.93,
+      "grw": 5.11,
+      "aesop": 1.29,
+      "fun_prop": 6.5,
+      "field": 2.62,
+      "bound": 0.54,
+      "linarith": 3.82,
+      "lia_omega": 4.73,
+      "HasLogBound": 1.78
+    },
+    "trust_src": {
+      "sorry": 0,
+      "axiom": 0,
+      "native_decide": 0,
+      "unsafe": 0,
+      "metaprog_shortcut": 0
+    },
+    "challenge_sorries": 5,
+    "pnt_files": [
+      "Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean",
+      "Lib/Analytic/PrimeNumberTheorem/Tauberian.lean",
+      "Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion.lean",
+      "New/Reduction/Zeros/PrimeNumberTheorem.lean"
+    ],
+    "pnt_code_lines": 885,
+    "folders": [
+      {
+        "folder": "New/Spanning",
+        "files": 91,
+        "code": 39368,
+        "total": 59251,
+        "thms": 2281
+      },
+      {
+        "folder": "New/Congruences",
+        "files": 53,
+        "code": 22283,
+        "total": 34811,
+        "thms": 1156
+      },
+      {
+        "folder": "New/UpperBound",
+        "files": 55,
+        "code": 21744,
+        "total": 35318,
+        "thms": 1365
+      },
+      {
+        "folder": "Lib/Weil",
+        "files": 59,
+        "code": 20644,
+        "total": 34175,
+        "thms": 1494
+      },
+      {
+        "folder": "Lib/Shimura",
+        "files": 43,
+        "code": 18884,
+        "total": 29422,
+        "thms": 893
+      },
+      {
+        "folder": "Lib/General",
+        "files": 68,
+        "code": 16983,
+        "total": 28299,
+        "thms": 1409
+      },
+      {
+        "folder": "Lib/Adelic",
+        "files": 54,
+        "code": 16465,
+        "total": 27345,
+        "thms": 1322
+      },
+      {
+        "folder": "Lib/DiscreteSeries",
+        "files": 40,
+        "code": 15726,
+        "total": 24620,
+        "thms": 1032
+      },
+      {
+        "folder": "Lib/ClassField",
+        "files": 42,
+        "code": 14573,
+        "total": 23657,
+        "thms": 829
+      },
+      {
+        "folder": "New/Determinant",
+        "files": 33,
+        "code": 13759,
+        "total": 21707,
+        "thms": 709
+      },
+      {
+        "folder": "Lib/Cohomology",
+        "files": 30,
+        "code": 12780,
+        "total": 20590,
+        "thms": 640
+      },
+      {
+        "folder": "Lib/GaloisRep",
+        "files": 31,
+        "code": 12446,
+        "total": 19133,
+        "thms": 517
+      },
+      {
+        "folder": "New/OneLift",
+        "files": 24,
+        "code": 10681,
+        "total": 17323,
+        "thms": 546
+      },
+      {
+        "folder": "Lib/PadicHodge",
+        "files": 24,
+        "code": 10326,
+        "total": 17003,
+        "thms": 704
+      },
+      {
+        "folder": "Lib/SiegelWeil",
+        "files": 27,
+        "code": 9707,
+        "total": 14943,
+        "thms": 543
+      },
+      {
+        "folder": "New/Derivatives",
+        "files": 23,
+        "code": 7669,
+        "total": 12391,
+        "thms": 577
+      },
+      {
+        "folder": "Lib/PadicComparison",
+        "files": 18,
+        "code": 7164,
+        "total": 11766,
+        "thms": 279
+      },
+      {
+        "folder": "Lib/LocalGL",
+        "files": 13,
+        "code": 6025,
+        "total": 9565,
+        "thms": 322
+      },
+      {
+        "folder": "Lib/CM",
+        "files": 16,
+        "code": 5566,
+        "total": 8818,
+        "thms": 514
+      },
+      {
+        "folder": "Lib/GLn",
+        "files": 13,
+        "code": 5063,
+        "total": 8353,
+        "thms": 314
+      },
+      {
+        "folder": "New/Reduction",
+        "files": 17,
+        "code": 3527,
+        "total": 6153,
+        "thms": 285
+      },
+      {
+        "folder": "New/Appendix",
+        "files": 9,
+        "code": 3328,
+        "total": 4979,
+        "thms": 229
+      },
+      {
+        "folder": "Lib/Analytic",
+        "files": 10,
+        "code": 2555,
+        "total": 3545,
+        "thms": 138
+      },
+      {
+        "folder": "Lib/Cyclotomic",
+        "files": 5,
+        "code": 2522,
+        "total": 3760,
+        "thms": 127
+      },
+      {
+        "folder": "Lib",
+        "files": 2,
+        "code": 63,
+        "total": 94,
+        "thms": 2
+      },
+      {
+        "folder": "New",
+        "files": 1,
+        "code": 32,
+        "total": 65,
+        "thms": 2
+      },
+      {
+        "folder": "root",
+        "files": 2,
+        "code": 19,
+        "total": 38,
+        "thms": 5
+      }
+    ]
+  },
+  "compact": {
+    "name": "grh-compact",
+    "src_files": 794,
+    "lib_files": 573,
+    "new_files": 219,
+    "root_files": 2,
+    "total_lines": 112827,
+    "nonblank_lines": 95030,
+    "code_lines": 76149,
+    "comment_lines": 18881,
+    "comment_pct": 19.87,
+    "lib_code": 51280,
+    "new_code": 24850,
+    "root_code": 19,
+    "total_chars": 7036056,
+    "mean_code_line_len": 70.0,
+    "theorems": 7093,
+    "defs": 3171,
+    "edges": 1398,
+    "lib_to_new": 0,
+    "new_to_lib": 102,
+    "reachable_from_main": 794,
+    "reachable_pct": 100.0,
+    "bfs_max_depth": 22,
+    "dag_max_depth": 54,
+    "tactics": {
+      "simp": 19476,
+      "grind": 2713,
+      "grw": 1330,
+      "aesop": 1258,
+      "fun_prop": 1166,
+      "field": 769,
+      "bound": 581,
+      "linarith": 212,
+      "lia_omega": 497,
+      "HasLogBound": 379
+    },
+    "tactics_per_1k_code": {
+      "simp": 255.76,
+      "grind": 35.63,
+      "grw": 17.47,
+      "aesop": 16.52,
+      "fun_prop": 15.31,
+      "field": 10.1,
+      "bound": 7.63,
+      "linarith": 2.78,
+      "lia_omega": 6.53,
+      "HasLogBound": 4.98
+    },
+    "trust_src": {
+      "sorry": 0,
+      "axiom": 0,
+      "native_decide": 0,
+      "unsafe": 0,
+      "metaprog_shortcut": 0
+    },
+    "challenge_sorries": 5,
+    "pnt_files": [],
+    "pnt_code_lines": 0,
+    "folders": [
+      {
+        "folder": "Lib/Shimura",
+        "files": 52,
+        "code": 5972,
+        "total": 8489,
+        "thms": 454
+      },
+      {
+        "folder": "Lib/Weil",
+        "files": 67,
+        "code": 5924,
+        "total": 9502,
+        "thms": 813
+      },
+      {
+        "folder": "Lib/General",
+        "files": 82,
+        "code": 5107,
+        "total": 8382,
+        "thms": 797
+      },
+      {
+        "folder": "New/Filling",
+        "files": 31,
+        "code": 4780,
+        "total": 6497,
+        "thms": 314
+      },
+      {
+        "folder": "Lib/Cohomology",
+        "files": 45,
+        "code": 4687,
+        "total": 7124,
+        "thms": 419
+      },
+      {
+        "folder": "Lib/ClassField",
+        "files": 55,
+        "code": 4383,
+        "total": 6713,
+        "thms": 465
+      },
+      {
+        "folder": "Lib/Adelic",
+        "files": 56,
+        "code": 4336,
+        "total": 7171,
+        "thms": 690
+      },
+      {
+        "folder": "Lib/DiscreteSeries",
+        "files": 50,
+        "code": 3982,
+        "total": 6047,
+        "thms": 438
+      },
+      {
+        "folder": "Lib/PadicHodge",
+        "files": 37,
+        "code": 3792,
+        "total": 5867,
+        "thms": 453
+      },
+      {
+        "folder": "Lib/GaloisRep",
+        "files": 32,
+        "code": 3234,
+        "total": 4321,
+        "thms": 171
+      },
+      {
+        "folder": "New/Selmer",
+        "files": 32,
+        "code": 3054,
+        "total": 4104,
+        "thms": 127
+      },
+      {
+        "folder": "New/Exchange",
+        "files": 31,
+        "code": 3012,
+        "total": 4258,
+        "thms": 177
+      },
+      {
+        "folder": "Lib/PadicComparison",
+        "files": 24,
+        "code": 2366,
+        "total": 3517,
+        "thms": 142
+      },
+      {
+        "folder": "New/RealPlace",
+        "files": 18,
+        "code": 2328,
+        "total": 3117,
+        "thms": 175
+      },
+      {
+        "folder": "Lib/LocalGL",
+        "files": 23,
+        "code": 2265,
+        "total": 3220,
+        "thms": 199
+      },
+      {
+        "folder": "New/Rows",
+        "files": 19,
+        "code": 2252,
+        "total": 3231,
+        "thms": 108
+      },
+      {
+        "folder": "New/Seesaw",
+        "files": 21,
+        "code": 2102,
+        "total": 3143,
+        "thms": 160
+      },
+      {
+        "folder": "Lib/SiegelWeil",
+        "files": 13,
+        "code": 1700,
+        "total": 2312,
+        "thms": 104
+      },
+      {
+        "folder": "New/Lift",
+        "files": 8,
+        "code": 1342,
+        "total": 1873,
+        "thms": 97
+      },
+      {
+        "folder": "Lib/CM",
+        "files": 11,
+        "code": 1249,
+        "total": 1868,
+        "thms": 152
+      },
+      {
+        "folder": "New/Curve",
+        "files": 12,
+        "code": 1106,
+        "total": 1525,
+        "thms": 56
+      },
+      {
+        "folder": "Lib/GLn",
+        "files": 16,
+        "code": 1102,
+        "total": 1740,
+        "thms": 154
+      },
+      {
+        "folder": "New/Columns",
+        "files": 7,
+        "code": 975,
+        "total": 1376,
+        "thms": 77
+      },
+      {
+        "folder": "New/TwistedHecke",
+        "files": 8,
+        "code": 948,
+        "total": 1304,
+        "thms": 46
+      },
+      {
+        "folder": "New/Data",
+        "files": 7,
+        "code": 694,
+        "total": 1233,
+        "thms": 118
+      },
+      {
+        "folder": "Lib/Cyclotomic",
+        "files": 5,
+        "code": 671,
+        "total": 875,
+        "thms": 29
+      },
+      {
+        "folder": "New/DiscreteSeries",
+        "files": 5,
+        "code": 661,
+        "total": 824,
+        "thms": 20
+      },
+      {
+        "folder": "Lib/Analytic",
+        "files": 5,
+        "code": 510,
+        "total": 702,
+        "thms": 36
+      },
+      {
+        "folder": "New/Patching",
+        "files": 2,
+        "code": 334,
+        "total": 422,
+        "thms": 9
+      },
+      {
+        "folder": "New/Endgame",
+        "files": 4,
+        "code": 299,
+        "total": 480,
+        "thms": 18
+      },
+      {
+        "folder": "New/Trace",
+        "files": 4,
+        "code": 290,
+        "total": 481,
+        "thms": 21
+      },
+      {
+        "folder": "New/SiegelWeil",
+        "files": 2,
+        "code": 231,
+        "total": 267,
+        "thms": 8
+      },
+      {
+        "folder": "New/Heights",
+        "files": 2,
+        "code": 137,
+        "total": 226,
+        "thms": 14
+      },
+      {
+        "folder": "New/Forms",
+        "files": 1,
+        "code": 108,
+        "total": 179,
+        "thms": 10
+      },
+      {
+        "folder": "New",
+        "files": 1,
+        "code": 64,
+        "total": 204,
+        "thms": 5
+      },
+      {
+        "folder": "New/Core",
+        "files": 2,
+        "code": 63,
+        "total": 110,
+        "thms": 9
+      },
+      {
+        "folder": "New/GaloisRep",
+        "files": 1,
+        "code": 45,
+        "total": 59,
+        "thms": 2
+      },
+      {
+        "folder": "New/Weil",
+        "files": 1,
+        "code": 25,
+        "total": 35,
+        "thms": 1
+      },
+      {
+        "folder": "root",
+        "files": 2,
+        "code": 19,
+        "total": 29,
+        "thms": 5
+      }
+    ]
+  }
+}
