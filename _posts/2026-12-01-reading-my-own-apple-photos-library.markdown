@@ -1,0 +1,145 @@
+---
+layout: post
+title: "Reading my own Apple Photos library"
+series: exports
+description: >-
+  Inside a 524.9 GB iCloud Photos library whose local Mac copy holds just 2.47 GB
+  of originals: all 24,984 photos embedded with CLIP ViT-B/32, a 230,909-mile
+  time-colored world map, 1,848 time-traveling Sony frames, and an AI critic that
+  scores 7,394 GPS-less camera shots −1.0.
+image: /assets/social/reading-my-own-apple-photos-library.png
+date: 2026-12-01 15:00:00 -0500
+excerpt: >-
+  I opened the 1.22 GB SQLite catalog inside my Mac’s Apple Photos library and
+  embedded all 24,984 photos with CLIP ViT-B/32. 99.53% of the 524.9 GB archive
+  lives only in iCloud, yet the local database and thumbnails expose 14 visual
+  worlds, 230,909 travel miles, 1,848 time-traveling Sony shots, and 21 hidden
+  AI scores.
+styles:
+  - /assets/css/photos.css
+scripts:
+  - /assets/js/photos.js
+---
+
+Unlike [Google]({% post_url 2026-11-24-reading-my-own-google-export %}) or [McDonald’s]({% post_url 2026-11-25-reading-my-own-mcdonalds-export %}), I did not have to file a privacy request to inspect my Apple Photos archive. The entire ledger already sits inside `~/Pictures/Photos Library.photoslibrary`, behind one macOS Full Disk Access prompt. When I opened a read-only APFS clone of its 1.22 GB `Photos.sqlite` catalog, the first surprise was how little of the library actually lives on my laptop: 524.86 GB of originals sit in iCloud across 27,176 active personal assets (24,984 photos and 2,192 videos), yet `originals/` on disk holds just 2.47 GB—1,005 files and zero full-length videos.
+
+Even with 99.53% of original bytes offloaded to iCloud, Apple keeps 15.45 GB of local structure on the SSD: 88,944 cached thumbnails covering every photo, a 3.96 GB Spotlight index, 4.76 million sync-history rows, 1.25 million on-device Vision tags, and 21 hidden machine-learning quality scores per image. Because those local thumbnails cover every single active photo, I also ran `openai/clip-vit-base-patch32` on Apple Silicon over all 24,984 frames to place the entire library into one interactive visual map.
+
+Every figure below runs client-side with zero subsampling on compact static files built from that local clone. No filenames, UUIDs, `ZPERSON` face names, OCR text blobs, or street addresses ever leave my machine.
+
+## Cloud versus disk
+
+<figure class="fig wide ph" id="ph-storage" data-ph="storage" data-src="{{ '/assets/data/photos/overview.json' | relative_url }}" style="--reserve: 350px">
+  <div class="ph-body"></div>
+  <figcaption>Squarified treemap paired with the cloud-versus-SSD iceberg waterline across all 27,176 active personal items. Switch between iCloud Bytes, Asset Count, and On This Mac to watch 4K video invert against photo volume, or open Hidden Overhead.</figcaption>
+</figure>
+
+The archive changes shape completely depending on whether you count items or weigh bytes. Flip from <a class="act" href="#ph-storage" data-do="mode-count">Asset Count</a> to <a class="act" href="#ph-storage" data-do="mode-bytes">iCloud Bytes</a>: videos make up just 8.1% of the library (2,192 clips totaling 23.89 hours), yet they swallow 76.7% of all original storage (402.81 GB). Two iPhone 4K 60fps HEVC presets—902 vertical clips and 678 horizontal clips—eat 62.8% of the half-terabyte vault in fewer than six percent of the tiles.
+
+Select <a class="act" href="#ph-storage" data-do="mode-local">On This Mac</a> to expand that thin 0.47% waterline sliver. The local `.photoslibrary` bundle weighs 17.92 GB, yet 86.2% of that SSD footprint is caches and indexes: 9.14 GB in `resources/`, 3.96 GB in `database/search/`, and 1.22 GB in `Photos.sqlite`, leaving just 2.47 GB of actual originals. Open <a class="act" href="#ph-storage" data-do="toggle-overhead">Hidden Overhead</a> to inspect three storage sinks hiding underneath: 1,576 Live Photos quietly carry 6.11 GB of companion video clips, 2,045 assets sit in duplicate groups totaling 6.29 GB, and my local Luminar catalogs hold another 59.5 GB of exported Sony and Canon JPEGs outside Apple Photos, where only 42 RAW files ever entered.
+
+## The embedding space
+
+<figure class="fig wide ph" id="ph-embedding" data-ph="embedding" data-src="{{ '/assets/data/photos/overview.json' | relative_url }}" style="--reserve: 550px">
+  <div class="ph-body"></div>
+  <figcaption>Interactive 3D/2D WebGL2 photo galaxy embedding all 24,984 photographs with CLIP ViT-B/32 over a two-tier WebP tile pyramid. Morph smoothly on the GPU between 3D Galaxy, 2D Atlas, Color Sphere, Time Helix, and the 200×125 Photo Wall; drag to orbit or pan, scroll to fly in, launch the guided 3D tour, run zero-shot CLIP text search, or <span class="only-hover">hover and click</span><span class="only-touch">tap</span> any photo to trace its four closest cross-day 512-d visual twins.</figcaption>
+</figure>
+
+Running `openai/clip-vit-base-patch32` across all 24,984 thumbnails took 59 seconds on Apple Silicon and produced 512-dimensional visual vectors with no access to EXIF headers, camera models, or timestamps. Lifting those vectors into a 3D galaxy splits eight years of life right down an east–west trench. Drag to orbit or fly straight into the cloud to stream crisp photographs on demand, press <a class="act" href="#ph-embedding" data-do="fly-tour">Fly Tour</a> for a guided 3D flight across six visual worlds, or click any frame (or try <a class="act" href="#ph-embedding" data-do="random-twin">Random Twin</a>) to fire glowing filaments to its four closest cross-day visual soulmates in 512-d space and hop endlessly across years. You can also morph the entire library live on the GPU into a <a class="act" href="#ph-embedding" data-do="mode-sphere">Color Sphere</a>, an eight-loop <a class="act" href="#ph-embedding" data-do="mode-helix">Time Helix</a>, or the zero-overlap <a class="act" href="#ph-embedding" data-do="toggle-mosaic">Photo Wall</a>, and switch lenses to <a class="act" href="#ph-embedding" data-do="lens-time">Time</a> to see eras blend across recurring subjects.
+
+The sharpest boundary in pixel space is not time at all—it is hardware. Flip to <a class="act" href="#ph-embedding" data-do="lens-gear">Camera</a>: in 512-d CLIP space, 95.1% of a dedicated-camera photo’s five nearest visual neighbors are also dedicated-camera frames, and 94.7% of an iPhone photo’s neighbors are other iPhone frames. The western continent belongs to Sony, Canon, and drone wilderness—deserts, alpine peaks, coastlines, and historic arches—while the eastern hemisphere holds everyday iPhone life, spreading 21.7% wider in cosine space (`0.308` versus `0.253`).
+
+Switch to <a class="act" href="#ph-embedding" data-do="lens-aes">Aesthetic</a> and the same hemisphere divide lights up as a clean thermal gradient: <a class="act" href="#ph-embedding" data-do="cluster-overlooks">Scenic Overlooks</a> (`0.621`) and Deserts & Canyons (`0.601`) glow gold in the west, while <a class="act" href="#ph-embedding" data-do="cluster-screenshots">Screenshots & Documents</a> sinks to `0.157` in the east. Because CLIP shares one space for images and text, every button in the search bar runs a live zero-shot spotlight across all 24,984 vectors: try <a class="act" href="#ph-embedding" data-do="probe-milkyway">Milky Way & Stars</a>, <a class="act" href="#ph-embedding" data-do="probe-desert">Deserts & Canyons</a>, <a class="act" href="#ph-embedding" data-do="probe-basketball">Basketball</a> (99.8% iPhone), or press <a class="act" href="#ph-embedding" data-do="replay">Replay</a> to watch eight years rain down chronologically.
+
+## Color and time
+
+<figure class="fig wide ph" id="ph-timeline" data-ph="timeline" data-src="{{ '/assets/data/photos/overview.json' | relative_url }}" style="--reserve: 370px">
+  <div class="ph-body"></div>
+  <figcaption>Top: 96-month stacked camera streamgraph (<span class="only-hover">hover or drag</span><span class="only-touch">tap or drag</span> across any span to sum totals). Bottom: a continuous 24,984-frame chromatic movie barcode toggleable with a Manovich Phototrails 360° polar Hue × Saturation color wheel.</figcaption>
+</figure>
+
+Beneath the 96-month capture stream sits a continuous slit-scan of all 24,984 thumbnails, ordered chronologically left to right and by brightness top to bottom. Jump to <a class="act" href="#ph-timeline" data-do="month-2019-08">August 2019</a> to spot Norway’s glacial slate blues, or <a class="act" href="#ph-timeline" data-do="month-2020-08">August 2020</a> for Western China’s desert ochres. Switch to the Phototrails polar wheel to compare <a class="act" href="#ph-timeline" data-do="view-wheel-ded">Dedicated Cameras</a> against <a class="act" href="#ph-timeline" data-do="view-wheel-iph">iPhone</a>: full-frame and drone frames bloom further outward in saturation (`0.309` versus `0.256`, 21% more vivid) with richer sky tones, while screenshots collapse into a neutral knot at the center.
+
+Inspecting the tallest crest on the streamgraph uncovered my first broken clock. February 2024 looked like my busiest month ever at 1,873 assets—1,644 from my Sony A7 IV—even though my iPhone spent that entire month in New York. Yet CLIP and Apple Vision placed those 1,644 Sony frames squarely inside `Deserts`, `Alpine Peaks`, and `Wilderness`. Comparing shutter dates (`ZDATECREATED`) against iCloud import timestamps (`ZADDEDDATE`) solved the puzzle: all 1,644 frames were imported January 6–18, 2024 during my Chile trip, 31 days before their own February 6–15 shutter stamps. Press <a class="act" href="#ph-timeline" data-do="span-chile-bug">Rewind 1,848 Time-Travel Shots</a> to watch all four +31-day Sony A7 IV batches slide back into their true months, lifting January 2024 Patagonia to 2,166 frames.
+
+## Where I went
+
+<figure class="fig wide ph" id="ph-atlas" data-ph="atlas" data-src="{{ '/assets/data/photos/overview.json' | relative_url }}" style="--reserve: 540px">
+  <div class="ph-body"></div>
+  <figcaption>Natural Earth 1:50m Web Mercator map and toggleable dark 3D globe plotting all 16,672 geotagged photos and videos across 9 countries and 40 US states plus D.C., colored continuously by capture date from 2019 indigo to 2026 rose along true great-circle flight arcs. Drag to pan, scroll to zoom up to 48×, select any year to isolate it, jump to a region, or <span class="only-hover">hover and click</span><span class="only-touch">tap</span> any dot to inspect its real photograph.</figcaption>
+</figure>
+
+Linking chronological iPhone camera pins across hops longer than 50 miles traces 230,909 great-circle miles—96.7% of the distance to the Moon—spanning 114.75 degrees of latitude from <a class="act" href="#ph-atlas" data-do="hub-patagonia">Torres del Paine (−51.73°S)</a> to <a class="act" href="#ph-atlas" data-do="hub-norway">Norway’s western fjords (+63.02°N)</a>. Every one of all 16,672 geotagged assets is plotted live and colored by capture date, turning eight years of travel into a single chronological story. Switch to the <a class="act" href="#ph-atlas" data-do="mode-globe">3D Globe</a> to inspect the polar flight arcs on a sphere, or press <a class="act" href="#ph-atlas" data-do="play-trip">Replay 2019–26</a> to watch the itinerary unfold year by year.
+
+Reading the palette from cool to warm traces the whole arc at a glance: <a class="act" href="#ph-atlas" data-do="hub-tanzania">Tanzania</a> and Norway glow indigo in summer 2019, Mohe (51°N in December) and <a class="act" href="#ph-atlas" data-do="hub-tibet">Eastern Tibet</a> thread across China in cyan and teal through 2020–2021, Atacama and Patagonia blaze gold down the spine of Chile in January 2024, and coast-to-coast US road trips brighten from emerald to rose through <a class="act" href="#ph-atlas" data-do="hub-badlands">South Dakota’s Badlands</a>, Sedona, Lake Tahoe, and Canada.
+
+Toggle <a class="act" href="#ph-atlas" data-do="toggle-blindspot">GPS Blind Spot</a> to see what disappears from Apple’s built-in Places map: 38.7% of the library (10,504 assets) carries no coordinates at all, including 98.4% of my dedicated-camera photographs—7,394 of 7,516 Sony, Canon, and Nikon frames.
+
+## Lenses and light
+
+<figure class="fig wide ph" id="ph-optics" data-ph="optics" data-src="{{ '/assets/data/photos/overview.json' | relative_url }}" style="--reserve: 340px">
+  <div class="ph-body"></div>
+  <figcaption>Left: interactive optical bench showing true 35mm angular field-of-view ray cones, a live 9-blade iris diaphragm, and focal-length counts. Right: all 22,990 individual photo exposures plotted over continuous log₂ shutter × aperture KDE contours and Iso-EV light diagonals (EV +15 Sunny 16 to EV −3 Milky Way). <span class="only-hover">Hover</span><span class="only-touch">Tap</span> either panel to animate the lens and iris.</figcaption>
+</figure>
+
+Move across the focal comb on the left to watch the ray cone narrow from 114° ultrawide down to 28° portrait glass. iPhones pile onto fixed primes—especially <a class="act" href="#ph-optics" data-do="focal-24">24 mm</a> (6,057 frames, led by the iPhone 15 Pro Max’s main lens at 8,258 captures) and 26 mm (3,606 frames)—while my Sony and Canon zooms spread smoothly across `FE 24–70mm f/2.8 GM` (4,917), `FE 35mm f/1.4 GM` (759), and Canon L glass, clustering at <a class="act" href="#ph-optics" data-do="focal-70">70 mm</a> and <a class="act" href="#ph-optics" data-do="focal-85">85 mm</a> where phones barely register.
+
+On the right, the Iso-EV exposure plane separates phone optics from mechanical lenses in one glance. Filter to <a class="act" href="#ph-optics" data-do="exp-iphone15">iPhone 15 Pro Max</a> and the entire cloud collapses onto three razor-thin horizontal stripes locked at `f/1.78`, `f/2.2`, and `f/2.8`. Switch to <a class="act" href="#ph-optics" data-do="exp-sony">Sony Mirrorless</a> or <a class="act" href="#ph-optics" data-do="exp-canon">Canon DSLR</a> and it opens across `f/1.4` to `f/16` along the daylight ridge; filter to <a class="act" href="#ph-optics" data-do="exp-astro">Astrophotography (≥1s)</a> and 232 long exposures—163 of them ten seconds or longer—glow crimson right along the `EV −3` Milky Way line. Import latency splits just as cleanly: iPhone shots hit iCloud in a median of 0.3 seconds, whereas Sony frames arrive 6.7 hours later (with nearly a third landing more than 30 days after capture) through Imaging Edge and AirDrop.
+
+## Broken clocks
+
+<figure class="fig wide ph" id="ph-clocks" data-ph="clocks" data-src="{{ '/assets/data/photos/overview.json' | relative_url }}" style="--reserve: 380px">
+  <div class="ph-body"></div>
+  <figcaption>All 24,984 photos plotted by day of year and local wall-clock hour over annual sunrise and sunset curves. Toggle true astrophotography or midnight screenshots, open the 3 Timezone Bugs tab to animate the clock fix, or switch to Solar Elevation to plot all 14,807 geotagged photos against true sun altitude.</figcaption>
+</figure>
+
+Plotting all 24,984 timestamps over annual sunrise and sunset curves separates normal waking hours from forgotten camera menus immediately. iPhone frames hug the bright daylight belly (peaking at 3 pm, with just 4.3% between midnight and 5 am), screenshots drift late into the night (peaking at 11 pm, right alongside my [Duolingo streak]({% post_url 2026-11-09-reading-my-own-duolingo-export %})), and <a class="act" href="#ph-clocks" data-do="view-astro">true ≥1s astrophotography</a> clusters neatly inside astronomical dark.
+
+Yet <a class="act" href="#ph-clocks" data-do="toggle-drift">360 crimson flares</a> cut straight through the 0–5 am darkness: dedicated-camera shots taken at `ISO ≤ 200` and shutter `≤ 1/250s`—blinding afternoon sun stamped at 2 am. Open <a class="act" href="#ph-clocks" data-do="case-fall2023">Sep–Oct 2023 (+12h)</a> and <a class="act" href="#ph-clocks" data-do="case-aug2020">Aug 2020 (−15h)</a> and click Apply Clock Fix to watch forgotten trans-Pacific Sony clocks slide back onto daylight. A third bug came from Apple itself: in <a class="act" href="#ph-clocks" data-do="case-tibet2021">Mar 2021 Eastern Tibet</a>, 62 DJI Mavic Air 2 drone frames shot inside Yunnan and Tibet (UTC+8) snapped across Apple’s border polygon into `Asia/Kolkata` (UTC+5:30), shifting every timestamp backward by two and a half hours.
+
+Switch to <a class="act" href="#ph-clocks" data-do="view-solar">Solar Elevation</a> to compute true sun altitude from GPS and UTC across 14,807 geotagged photos. Apple’s aesthetic model traces a textbook photography light curve: `0.373` at night (`<−12°`), climbing through Blue Hour (`0.458`) and Golden Hour (`0.478`) to peak at Low Sun 6–20° (`0.487`), before dipping to `0.470` under harsh midday glare.
+
+## What Apple sees
+
+<figure class="fig wide ph" id="ph-vision" data-ph="vision" data-src="{{ '/assets/data/photos/overview.json' | relative_url }}" style="--reserve: 390px">
+  <div class="ph-body"></div>
+  <figcaption>Dual-pole constellation of Apple’s 28 most camera-skewed on-device Vision tags, pulled horizontally by log₂ enrichment and sized by √photo count. Switch to All Enriched Tags to inspect every qualifying Vision label across skew and aesthetic score, or open the 100-cell Library Census waffle.</figcaption>
+</figure>
+
+Decoding Apple’s on-device `PFSceneTaxonomy` across 1,253,559 rows confirms what CLIP discovered from raw pixels. Pulling hard toward the left pole are dedicated-camera worlds: <a class="act" href="#ph-vision" data-do="tag-milkyway">156.8× more Milky Way</a> (152 versus 1), 113.5× more `Constellation`, 37.9× more `Erg` (dune seas), 15.7× more `Medieval Architecture`, and 12.8× more `Mountain`. Orbiting the iPhone pole on the right are everyday errands and notes: <a class="act" href="#ph-vision" data-do="tag-selfie">69.4× more Selfies</a> (426 versus 2), 68.8× more `Airline`, <a class="act" href="#ph-vision" data-do="tag-basketball">52.7× more Basketball</a>, 37.2× more `Document`, 34.9× more `Handwriting`, and 26.6× more `Lunch`.
+
+Open <a class="act" href="#ph-vision" data-do="view-census">Faces, Pets, OCR & Stickers</a> for the 100-cell census waffle. This is a remarkably quiet library: 75.7% of all photos (18,914 frames) contain zero human faces. Across the 24,869 face detections Apple did log—alongside 86 dogs and 48 cats—people smile in 15.3% of frames and blink in 5.8%. Live Text extracted readable text from 6,534 assets (24.0%), and Apple marked 12,066 (44.4%) as liftable stickers.
+
+## Hidden AI scores
+
+<figure class="fig wide ph" id="ph-ai" data-ph="ai" data-src="{{ '/assets/data/photos/overview.json' | relative_url }}" style="--reserve: 370px">
+  <div class="ph-body"></div>
+  <figcaption>View 1: overlapping Apple Aesthetic ridgeline curves paired with a live 7-axis camera sub-model radar against iPhone 15 Pro Max. View 2: crossing human share-versus-edit curves alongside all 24,984 photos plotted on CLIP ViT-B/32 versus Apple AI (r = 0.64). View 3: draggable 3D Aesthetic × Curation × Iconic sculpture plotting all 24,984 photographs.</figcaption>
+</figure>
+
+Inside `ZCOMPUTEDASSETATTRIBUTES`, Apple grades every frame across 21 visual sub-models without surfacing a single number in the app. Select <a class="act" href="#ph-ai" data-do="ai-sony">Sony Mirrorless</a> on the ridgeline plot: the entire density curve of Nikon (`0.633`), Sony (`0.581`), DJI drones (`0.579`, top wallpaper score `0.597`), and Canon (`0.576`, triple the bokeh score) sits dramatically right of every iPhone (`iPhone 15 Pro Max` averages `0.453`, with negative composition, lighting, and bokeh), while screenshots pile against `0.091`.
+
+Switch to <a class="act" href="#ph-ai" data-do="ai-crossing">Human Curves & CLIP r=0.64</a>. Across Apple’s aesthetic deciles, two human habits cross cleanly: my share rate triples (from 12.2% in `0.2–0.3` to 36.5% in `0.8–0.9`, and 100% for the three photos `≥0.90`, shared 7 to 9 times each), while my in-app edit rate falls sevenfold (from 7.4% down to 1.0%). Right beside it, a two-sentence zero-shot `CLIP ViT-B/32` aesthetic probe tracks Apple’s proprietary neural critic at Pearson r = 0.636 (Spearman ρ = 0.621) across all 24,984 photos—even though 68.2% of the archive (18,534 assets) has `ZVIEWCOUNT = 0`, never opened once in Photos.
+
+Open the <a class="act" href="#ph-ai" data-do="ai-cliff">3D Iconic = −1 Cliff</a> to see where Apple’s curation breaks down. Because `ZICONICSCORE` requires GPS coordinates to match known landmarks, zero of my 7,394 GPS-less Sony, Canon, and Nikon frames receive a score: every single one collapses flat onto the crimson `Iconic = −1.0` wall, including <a class="act" href="#ph-ai" data-do="ai-top3">all three ≥0.90 masterpieces</a>, while 10,486 geotagged iPhone frames float above them. Rotate to the <a class="act" href="#ph-ai" data-do="ai-favorites">four Favorites</a> I have ever tapped in eight years (all four on June 27, 2026 on my iPhone): Apple scored them a modest `0.352` to `0.440` aesthetically, then immediately overrode its own model and pinned all four onto the `Curation = 0.75` shelf to honor the heart button.
+
+Reading `Photos.sqlite` alongside a 25,000-photo CLIP atlas turns iCloud Photos from a chronological camera roll into two parallel archives: half a terabyte of 4K video and full-frame landscapes offloaded to remote servers, shadowed locally by a 17.92 GB index that separates my cameras at 95% purity, rewards golden hour, catches every forgotten clock, and leaves two-thirds of my library unopened.
+
+## Full data & appendix
+
+<section class="ph-appendix" id="ph-appendix"></section>
+
+<details class="ph-methods" markdown="1">
+<summary>Data, CLIP & WebGL2 pipeline, privacy firewall, and methods</summary>
+
+The source is a read-only APFS clone of `~/Pictures/Photos Library.photoslibrary/database/Photos.sqlite` (1.22 GB, snapshot December 1, 2026) paired with macOS’s `PFSceneTaxonomyData_99.bz2` / `scenetaxonomy.loctable`, local `.photoslibrary` disk measurements, read-only SQLite counts from `Luminar AI`, `Luminar Neo`, and `Luminar 4` catalogs, and local cached derivative JPEGs (`resources/derivatives/*_1_105_c.jpeg`).
+
+`_tools/photos-demo/run_embeddings.py` embeds all `24,984` active personal photos locally on Apple Silicon MPS using `openai/clip-vit-base-patch32` (512-d L2-normalized vectors), reduces to 50 PCA dimensions (63.9% variance), runs MiniBatchKMeans (`k = 14`) in 512-d space, projects to 2D via Barnes-Hut t-SNE (`perplexity = 42`), computes 8 zero-shot CLIP text cosine probes and a two-sentence CLIP aesthetic axis, and evaluates 5-NN visual purity in 50-d PCA cosine space (`95.1%` dedicated, `94.7%` iPhone).
+
+`_tools/photos-demo/build_tiles.py` sorts all `24,984` photos along a 2D Morton Z-order curve of their t-SNE coordinates, computes a zero-overlap `200×125` KD-partition mosaic grid in 0.09 seconds, and encodes two WebP texture tiers: Tier 0 (`4` sheets of `128×64` `16×16` sprites, `1.47 MB` total, streamed into one WebGL2 `TEXTURE_2D_ARRAY` for a single-draw-call overview) and Tier 1 (`25` spatial Morton tiles of `32×32` `40×40` sprites, `6.67 MB` total, lazy-loaded into a 16-slot WebGL2 LRU cache only when zooming or inspecting a photo). Because Morton indices map by pure bit-shifts (`sheet = i >> 13`, `tile = i >> 10`), zero lookup-table bytes are needed in the shader.
+
+`_tools/photos-demo/build_data.py` enforces a metadata privacy firewall before writing [`overview.json`]({{ '/assets/data/photos/overview.json' | relative_url }}) (`204 KB`), [`atlas25k.bin`]({{ '/assets/data/photos/atlas25k.bin' | relative_url }}) (`829.5 KB`, `34 bytes` × `24,984` photos), [`latent3d.bin`]({{ '/assets/data/photos/latent3d.bin' | relative_url }}) (`292.8 KB`, `12 bytes` × `24,984` photos encoding orthogonal 3D CLIP depth and four exact cross-day 512-d visual twins computed by `_tools/photos-demo/build_latent3d.py`), and [`geo16k.bin`]({{ '/assets/data/photos/geo16k.bin' | relative_url }}) (`227.9 KB`, `14 bytes` × `16,672` geotagged assets quantized to 16-bit latitude/longitude with exact capture day and hub index), paired with a static Natural Earth 1:50m + US states vector basemap ([`world_geo.json`]({{ '/assets/data/photos/world_geo.json' | relative_url }}), `127 KB`, built by `_tools/photos-demo/build_world_geo.py`): `ZPERSON` names, album/memory personal titles, asset descriptions, OCR text blobs, raw filenames, UUIDs, and street addresses never enter git. All Greater Boston suburbs, NYC/NJ, Philadelphia, Santa Barbara, Los Angeles, SF Bay Area, and Guangdong labels in the hub summary tables are folded into coarse metro hubs.
+
+*Active personal scope* filters `ZTRASHEDSTATE = 0` and `ZBUNDLESCOPE = 0` (`27,176` assets: `24,984` photos and `2,192` videos), excluding `1,385` Shared Album assets, `48` Messages/Syndication items, and `27` trashed items (`28,636` total rows). Storage uses decimal gigabytes (`10⁹` bytes). *Great-circle miles* (`230,909 mi`) sum chronological iPhone camera GPS legs `>50 mi` from 2019–2026 after filtering 11 impossible jumps `>650 mph`. Every metric, tile manifest, and privacy assertion is checked by `_tools/photos-demo/verify.py`, and all eight figures plus expandable appendix tables are verified in headless Chrome across desktop and mobile viewports.
+
+</details>

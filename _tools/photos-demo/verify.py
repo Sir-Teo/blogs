@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""
+Verification suite for assets/data/photos/overview.json, atlas25k.bin, and post prose.
+"""
+import json
+import os
+import re
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+DATA_PATH = os.path.join(REPO_ROOT, "assets", "data", "photos", "overview.json")
+BIN_PATH = os.path.join(REPO_ROOT, "assets", "data", "photos", "atlas25k.bin")
+GEO_PATH = os.path.join(REPO_ROOT, "assets", "data", "photos", "geo16k.bin")
+POST_PATH = os.path.join(REPO_ROOT, "_posts", "2026-12-01-reading-my-own-apple-photos-library.markdown")
+
+
+def main():
+    with open(DATA_PATH, "r", encoding="utf-8") as f:
+        D = json.load(f)
+    raw = json.dumps(D, ensure_ascii=False)
+
+    forbidden = [
+        "Medford", "Somerville", "Nahant", "Cambridge", "Brookline", "Malden",
+        "Quincy", "Waltham", "Newton", "Isla Vista", "Goleta", "caffrey",
+        "IMG_", "DSC0", ".jpeg", ".heic", ".mov", "@gmail", "@", "/Users/",
+    ]
+    for tok in forbidden:
+        assert tok.lower() not in raw.lower(), f"PRIVACY VIOLATION: found {tok!r} in overview.json"
+
+    uuid_pat = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+    assert not uuid_pat.search(raw), "PRIVACY VIOLATION: UUID found in overview.json"
+
+    M = D["meta"]
+    assert M["active_personal"] == M["photos"] + M["videos"]
+    assert M["zasset_total"] == M["active_personal"] + M["shared_album_assets"] + M["syndication_assets"] + M["trashed_assets"]
+    assert M["thumbs_sampled"] == M["photos"]
+    assert M["atlas_bin_count"] == M["photos"]
+
+    bin_sz = os.path.getsize(BIN_PATH)
+    assert bin_sz == M["photos"] * 34, f"atlas25k.bin size {bin_sz} != {M['photos']*34}"
+    lat_path = os.path.join(REPO_ROOT, "assets", "data", "photos", "latent3d.bin")
+    assert os.path.isfile(lat_path), "Missing latent3d.bin"
+    assert os.path.getsize(lat_path) == M["photos"] * 12, f"latent3d.bin size mismatch"
+    geo_sz = os.path.getsize(GEO_PATH)
+    assert geo_sz == D["atlas"]["stats"]["gps_count"] * 14, f"geo16k.bin size {geo_sz} != {D['atlas']['stats']['gps_count']*14}"
+    world_path = os.path.join(REPO_ROOT, "assets", "data", "photos", "world_geo.json")
+    assert os.path.isfile(world_path), "Missing world_geo.json"
+    with open(world_path, "r", encoding="utf-8") as wf:
+        WGEO = json.load(wf)
+    assert len(WGEO["land"]) + len(WGEO["visited"]) >= 400, "Expected high-res Natural Earth rings"
+    assert len(WGEO["us_states"]) == 51, f"Expected 51 US state polygons, got {len(WGEO['us_states'])}"
+    assert len(D["atlas"]["years"]) == 8, "Expected 8 year summaries (2019-2026)"
+    assert len(D["vision"]["all_tags"]) >= 120, f"Expected >=120 Vision tags, got {len(D['vision']['all_tags'])}"
+
+    # Verify two-tier Morton WebP sprite pyramid
+    tiles_dir = os.path.join(REPO_ROOT, "assets", "data", "photos", "tiles")
+    t_meta = D["embedding"]["tiles"]
+    t0_tot = 0
+    for s0 in range(t_meta["t0"]["count"]):
+        p = os.path.join(tiles_dir, f"t0_{s0}.webp")
+        assert os.path.isfile(p) and os.path.getsize(p) > 4096, f"Missing/tiny Tier-0 tile {p}"
+        t0_tot += os.path.getsize(p)
+    t1_tot = 0
+    for ti in range(t_meta["t1"]["count"]):
+        p = os.path.join(tiles_dir, f"t1_{ti:02d}.webp")
+        assert os.path.isfile(p) and os.path.getsize(p) > 4096, f"Missing/tiny Tier-1 tile {p}"
+        t1_tot += os.path.getsize(p)
+    pyr_mb = (t0_tot + t1_tot) / (1024 * 1024)
+    assert pyr_mb < 9.5, f"WebP pyramid unexpectedly large: {pyr_mb:.2f} MB"
+    assert len(t_meta["t1"]["bboxes"]) == t_meta["t1"]["count"]
+
+    # Verify full appendix tables
+    APP = D["appendix"]
+    assert len(APP["cameras"]) >= 8
+    assert len(APP["lenses"]) >= 15
+    assert len(APP["vision_top"]) == 60
+    assert len(APP["sqlite_tables"]) == 10
+
+    E = D["embedding"]
+    assert E["n_embedded"] == M["photos"]
+    assert len(E["clusters"]) == 14
+    assert sum(c["count"] for c in E["clusters"]) == M["photos"]
+    assert len(E["probes"]) == 8
+    assert len(E["kde"]) == E["kde_size"] ** 2
+    assert 0.55 < E["clip_vs_apple_r"] < 0.75
+
+    S = D["storage"]
+    assert sum(b["count"] for b in S["media_bars"]) == M["active_personal"]
+    assert abs(sum(b["gb"] for b in S["media_bars"]) - S["cloud_bytes_gb"]) <= 0.1
+    assert abs(sum(b["gb"] for b in S["local_ssd_bars"]) - S["pkg_total_gb"]) <= 0.1
+
+    T = D["timeline"]
+    assert len(T["months"]) == 96
+    assert sum(m["total"] for m in T["months"]) + M["pre_2019_assets"] == M["active_personal"]
+
+    A = D["atlas"]
+    assert A["stats"]["gps_count"] + A["stats"]["no_gps_count"] == M["active_personal"]
+    assert A["stats"]["countries_count"] == 9
+    assert A["stats"]["us_states_count"] == 40 and A["stats"]["has_dc"]
+
+    AI = D["ai"]
+    assert sum(d["n"] for d in AI["deciles"]) == M["photos"]
+    assert AI["engagement"]["never_viewed"] + AI["engagement"]["viewed"] == M["active_personal"]
+    assert len(AI["favorites"]) == 4 and len(AI["top3"]) == 3
+
+    with open(POST_PATH, "r", encoding="utf-8") as f:
+        post_txt = f.read()
+    for tok in ("Medford", "Somerville", "Nahant", "Isla Vista", "Goleta", "caffrey"):
+        assert tok.lower() not in post_txt.lower(), f"POST PRIVACY VIOLATION: {tok!r}"
+    for needle in ["27,176", "24,984", "524.86", "2.47", "17.92", "230,909", "1,848", "1,644", "95.1%", "0.636", "68.2%"]:
+        assert needle in post_txt, f"Expected verified number {needle!r} in post prose"
+
+    print(f"ALL V4 ZERO-SUBSAMPLING CHECKS PASSED ({os.path.getsize(DATA_PATH)/1024:.1f} KB JSON + {bin_sz/1024:.1f} KB BIN + {geo_sz/1024:.1f} KB GEO + {pyr_mb:.2f} MB WEBP).")
+
+
+if __name__ == "__main__":
+    main()

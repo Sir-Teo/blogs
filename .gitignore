@@ -15,3 +15,6 @@ _tools/duolingo-demo/cache/
 
 # Private OpenAI export; only aggregates are published.
 _tools/openai-demo/cache/
+
+# Private Apple Photos raw CLIP & tile caches; only aggregates & compact tiles are published.
+_tools/photos-demo/cache/
