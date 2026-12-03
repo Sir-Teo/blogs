@@ -18,3 +18,8 @@ _tools/openai-demo/cache/
 
 # Private Apple Photos raw CLIP & tile caches; only aggregates & compact tiles are published.
 _tools/photos-demo/cache/
+
+# Local NBA DuckDB lakehouse, raw feeds, virtual env, and exploratory charts; compact JSON is published under assets/data/nba/.
+_tools/nba-analytics/.venv/
+_tools/nba-analytics/data/
+_tools/nba-analytics/charts/

@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-12-02",
+  "duckdb_tables": 71,
+  "duckdb_rows": 2763152,
+  "groups": [
+    {
+      "source_group": "BallDontLie",
+      "status": "HTTP_401",
+      "count": 1
+    },
+    {
+      "source_group": "BasketballRef",
+      "status": "PARSE_EMPTY",
+      "count": 1
+    },
+    {
+      "source_group": "BasketballRef",
+      "status": "SUCCESS",
+      "count": 4
+    },
+    {
+      "source_group": "BillMill_DuckDB",
+      "status": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source_group": "ESPN_Live",
+      "status": "SUCCESS",
+      "count": 4
+    },
+    {
+      "source_group": "HuggingFace",
+      "status": "EMPTY",
+      "count": 1
+    },
+    {
+      "source_group": "HuggingFace",
+      "status": "SUCCESS",
+      "count": 1
+    },
+    {
+      "source_group": "OpenSportVU",
+      "status": "SUCCESS",
+      "count": 1
+    },
+    {
+      "source_group": "PBPStats",
+      "status": "SUCCESS",
+      "count": 10
+    },
+    {
+      "source_group": "Shufinskiy",
+      "status": "SUCCESS",
+      "count": 3
+    },
+    {
+      "source_group": "SportsDataverse",
+      "status": "SUCCESS",
+      "count": 185
+    },
+    {
+      "source_group": "Spotrac",
+      "status": "HTTP_403",
+      "count": 3
+    },
+    {
+      "source_group": "nba_api_direct",
+      "status": "BLOCKED/TIMEOUT",
+      "count": 1
+    }
+  ]
+}

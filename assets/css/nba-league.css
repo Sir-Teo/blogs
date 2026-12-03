@@ -1,0 +1,320 @@
+/* Minimalist zero-box interactive 2D + 3D visualizations for
+   "Reading the whole NBA in 2.76 million rows".
+   Built directly on main.css paper/ink tokens: hairline rules, open paper,
+   draggable 3D canvases, tabular numerals, compact height, zero chrome bloat. */
+
+.nba {
+  --n-blue: var(--brand-cobalt, #0155bf);
+  --n-blue-soft: color-mix(in srgb, var(--n-blue) 12%, var(--bg));
+  --n-teal: var(--brand-emerald, #0e9972);
+  --n-teal-soft: color-mix(in srgb, var(--n-teal) 12%, var(--bg));
+  --n-amber: var(--yellow, #b57614);
+  --n-amber-soft: color-mix(in srgb, var(--n-amber) 14%, var(--bg));
+  --n-gold: #c6840b;
+  --n-red: var(--red, #ad2111);
+  --n-red-soft: color-mix(in srgb, var(--n-red) 12%, var(--bg));
+  --n-slate: #647080;
+  --n-purple: #6d52b3;
+  --n-wood: #faf6ee;
+  --n-wood-line: #dfd5c2;
+
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+.nba-body { display: block; min-height: var(--reserve, 390px); }
+.nba.ready .nba-body { min-height: 0; }
+.nba [hidden] { display: none !important; }
+
+/* ----------------------------------------------------- single hairline header */
+.nba-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nba-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 13px;
+  margin: 0;
+  font: 11.5px/1.4 var(--font-sans, var(--sans));
+  color: var(--fg-3);
+}
+.nba-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.nba-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-3);
+  flex: none;
+}
+.nba-legend .blue i { background: var(--n-blue); }
+.nba-legend .teal i { background: var(--n-teal); }
+.nba-legend .amber i { background: var(--n-amber); }
+.nba-legend .gold i { background: var(--n-gold); transform: rotate(45deg); border-radius: 1.5px; }
+.nba-legend .red i { background: var(--n-red); }
+.nba-legend .purple i { background: var(--n-purple); }
+.nba-legend .slate i { background: var(--n-slate); }
+.nba-legend .ink i { background: var(--fg); }
+.nba-legend .dash i {
+  width: 11px;
+  height: 0;
+  border-radius: 0;
+  background: none;
+  border-top: 1.6px dashed var(--n-red);
+}
+
+.nba-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.nba-actions button {
+  padding: 2px 9.5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg-2);
+  font: 500 11px/1.5 var(--font-sans, var(--sans));
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s, border-color 0.14s, background 0.14s;
+}
+.nba-actions button:hover {
+  color: var(--fg);
+  border-color: var(--line-2);
+  background: var(--subtle);
+}
+.nba-actions button[aria-pressed="true"] {
+  color: var(--fg);
+  border-color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 7%, var(--bg));
+}
+.nba-actions button.accent {
+  color: var(--n-blue);
+  border-color: color-mix(in srgb, var(--n-blue) 36%, var(--line));
+}
+.nba-actions button.accent[aria-pressed="true"] {
+  color: #fff;
+  background: var(--n-blue);
+  border-color: var(--n-blue);
+}
+.nba-actions button:focus-visible,
+.nba-subpills button:focus-visible {
+  outline: 2px solid var(--n-blue);
+  outline-offset: 2px;
+}
+
+/* Whisper-quiet borderless sub-pills (no boxy second toolbar) */
+.nba-subpills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  margin: -2px 0 6px;
+}
+.nba-subpills button {
+  padding: 1.5px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--fg-3);
+  font: 500 11px/1.45 var(--font-sans, var(--sans));
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.13s, border-color 0.13s, background 0.13s;
+}
+.nba-subpills button:hover { color: var(--fg); }
+.nba-subpills button[aria-pressed="true"] {
+  color: var(--fg);
+  border-color: var(--line-2);
+  background: var(--subtle);
+}
+.nba-subpills button.gold-pill {
+  color: var(--n-gold);
+}
+.nba-subpills button.gold-pill[aria-pressed="true"] {
+  color: var(--n-gold);
+  border-color: color-mix(in srgb, var(--n-gold) 45%, var(--line));
+  background: color-mix(in srgb, var(--n-gold) 10%, var(--bg));
+}
+
+/* ----------------------------------------------------- open-paper interactive stages */
+.nba-view {
+  position: relative;
+  width: 100%;
+  outline: none;
+}
+
+.nba-3d-stage {
+  position: relative;
+  width: 100%;
+  height: 368px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.nba-3d-stage:active { cursor: grabbing; }
+.nba-3d-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.nba-hint {
+  position: absolute;
+  right: 2px;
+  bottom: 3px;
+  pointer-events: none;
+  font: 10px/1.25 var(--font-mono, var(--mono));
+  color: var(--fg-3);
+  opacity: 0.72;
+}
+
+.nba-canvas-stage {
+  position: relative;
+  width: 100%;
+  height: 356px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nba-canvas-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ----------------------------------------------------- SVG drafting on open paper */
+.nba-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.nba-chart text {
+  fill: var(--fg-3);
+  font: 10.5px var(--font-sans, var(--sans));
+  font-variant-numeric: tabular-nums;
+}
+.nba-chart text.mono { font: 9.8px var(--font-mono, var(--mono)); fill: var(--fg-3); }
+.nba-chart text.ink { fill: var(--fg-2); }
+.nba-chart text.strong { fill: var(--fg); font-weight: 600; }
+.nba-chart text.blue { fill: var(--n-blue); font-weight: 600; }
+.nba-chart text.teal { fill: var(--n-teal); font-weight: 600; }
+.nba-chart text.amber { fill: var(--n-amber); font-weight: 600; }
+.nba-chart text.red { fill: var(--n-red); font-weight: 600; }
+.nba-chart text.halo {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3.8px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.nba-chart .grid { stroke: var(--line); stroke-width: 0.85; }
+.nba-chart .axis { stroke: var(--line-2); stroke-width: 1; }
+.nba-chart .bench { stroke: var(--fg-3); stroke-width: 0.9; stroke-dasharray: 3 3; opacity: 0.55; }
+.nba-chart .hit { fill: transparent; cursor: crosshair; }
+
+/* ----------------------------------------------------- single-line hairline readout */
+.nba-readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 16px;
+  align-items: baseline;
+  min-height: 1.55em;
+  margin: 7px 0 0 !important;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font: 11.8px/1.48 var(--font-sans, var(--sans));
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+.nba-readout strong { color: var(--fg); font-weight: 600; }
+.nba-readout .mono { font-family: var(--font-mono, var(--mono)); font-size: 11px; }
+.nba-readout .blue { color: var(--n-blue); font-weight: 500; }
+.nba-readout .teal { color: var(--n-teal); font-weight: 500; }
+.nba-readout .amber { color: var(--n-amber); font-weight: 500; }
+.nba-readout .gold { color: var(--n-gold); font-weight: 600; }
+.nba-readout .red { color: var(--n-red); font-weight: 500; }
+.nba-readout .ink { color: var(--fg-2); }
+
+/* ----------------------------------------------------- inline story trigger links */
+a.act {
+  color: var(--n-blue, #0155bf);
+  text-decoration: none;
+  border-bottom: 1px dashed color-mix(in srgb, var(--n-blue, #0155bf) 52%, transparent);
+  padding-bottom: 1px;
+  transition: color 0.12s, background 0.12s, border-color 0.12s;
+}
+a.act:hover {
+  background: color-mix(in srgb, var(--n-blue, #0155bf) 9%, transparent);
+  border-bottom-style: solid;
+}
+
+/* ----------------------------------------------------- collapsible methods footer */
+.nba-methods {
+  margin: 2.2rem 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 0.85rem;
+  font-size: 0.9rem;
+  color: var(--fg-2);
+}
+.nba-methods summary {
+  cursor: pointer;
+  font: 500 0.86rem/1.4 var(--font-sans, var(--sans));
+  color: var(--fg);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.nba-methods summary::-webkit-details-marker { display: none; }
+.nba-methods summary::before {
+  content: "+";
+  font: 600 13px/1 var(--font-mono, var(--mono));
+  color: var(--fg-3);
+  width: 14px;
+}
+.nba-methods[open] summary::before { content: "−"; }
+.nba-methods p { margin: 0.65rem 0; line-height: 1.58; }
+
+.nba-error {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+  font: 13px/1.55 var(--font-sans, var(--sans));
+}
+
+@media (max-width: 640px) {
+  .nba-3d-stage { height: 300px; }
+  .nba-canvas-stage { height: 305px; }
+  .nba-hint { display: none; }
+  .nba-legend { font-size: 10.8px; gap: 3px 9px; }
+  .nba-actions button { font-size: 10.5px; padding: 2px 8px; }
+  .nba-readout { font-size: 11px; }
+}
+@media (pointer: coarse) {
+  .nba-actions button,
+  .nba-subpills button { min-height: 32px; }
+}

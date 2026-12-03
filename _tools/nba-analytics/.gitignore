@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+data/raw/
+data/lakehouse/*.duckdb
+data/lakehouse/*.duckdb.wal
+*.parquet
+*.tar.xz
+*.csv.gz

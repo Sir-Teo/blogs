@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* A local development server for Teo's blog emulating Jekyll's routes and layouts. */
+/* A local development server for Teo's blog emulating Jekyll's routes and
+   the current Thinking Machines editorial layout (_layouts/default.html + post.html + home.html). */
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -34,7 +35,25 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.xml': 'application/xml; charset=utf-8',
   '.csv': 'text/csv; charset=utf-8',
+  '.bin': 'application/octet-stream',
 };
+
+function escHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function slugify(s) {
+  return String(s || '')
+    .replace(/<[^>]+>/g, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'section';
+}
 
 function parseFrontMatter(fileContent) {
   const m = fileContent.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -83,235 +102,282 @@ function parseFrontMatter(fileContent) {
 
 function resolveLiquid(text) {
   return text
+    .replace(/\{\%\s*post_url\s+(\d{4})-(\d{2})-(\d{2})-([^\s%]+)\s*\%\}/g, `${BASEURL}/$1/$2/$3/$4.html`)
     .replace(/\{\{\s*'([^']+)'\s*\|\s*relative_url\s*\}\}/g, `${BASEURL}$1`)
     .replace(/\{\{\s*"([^"]+)"\s*\|\s*relative_url\s*\}\}/g, `${BASEURL}$1`)
     .replace(/\{\{\s*site\.baseurl\s*\}\}/g, BASEURL)
     .replace(/\{\{\s*'([^']+)'\s*\|\s*file_exists\s*\}\}/g, 'true');
 }
 
+function addHeadingIds(html) {
+  const seen = {};
+  return html.replace(/<(h[23])>([\s\S]*?)<\/\1>/g, (_, tag, inner) => {
+    let id = slugify(inner);
+    if (seen[id]) { seen[id] += 1; id = `${id}-${seen[id]}`; } else seen[id] = 1;
+    return `<${tag} id="${id}">${inner}</${tag}>`;
+  });
+}
+
+function listAllPosts() {
+  const dir = path.join(ROOT, '_posts');
+  return fs.readdirSync(dir)
+    .filter(f => f.endsWith('.markdown') || f.endsWith('.md'))
+    .sort()
+    .reverse()
+    .map(file => {
+      const m = file.match(/^(\d{4})-(\d{2})-(\d{2})-(.*)\.(markdown|md)$/);
+      if (!m) return null;
+      const [, yr, mo, da, slug] = m;
+      const fullPath = path.join(dir, file);
+      const raw = fs.readFileSync(fullPath, 'utf8');
+      const { data, content } = parseFrontMatter(raw);
+      return {
+        file, fullPath, yr, mo, da, slug,
+        url: `${BASEURL}/${yr}/${mo}/${da}/${slug}.html`,
+        title: data.title || slug,
+        desc: data.excerpt || data.description || '',
+        deck: data.deck || '',
+        kicker: data.kicker || '',
+        series: data.series || '',
+        dateStr: `${yr}-${mo}-${da}`,
+        data, content,
+      };
+    })
+    .filter(Boolean);
+}
+
+function renderShell({ title, desc, mainClass, headExtra = '', bodyHtml, recentPosts = [] }) {
+  const recentLinks = recentPosts.slice(0, 4)
+    .map(p => `<li><a href="${p.url}">${escHtml(p.title)}</a></li>`).join('\n            ');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>${escHtml(title)}</title>
+  <meta name="description" content="${escHtml(desc)}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='3.5' fill='%23282828'/%3E%3Cpath d='M4.2 4.6h7.6v1.45H8.85V12H7.15V6.05H4.2z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="${BASEURL}/assets/fonts/newsreader-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="${BASEURL}/assets/css/main.css">
+  ${headExtra}
+  <script defer src="${BASEURL}/assets/js/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <a class="site-name" href="${BASEURL}/">Teo's blog</a>
+    <nav class="top-nav" aria-label="Site">
+      <a href="${BASEURL}/" aria-current="page">Writing</a>
+      <a href="${BASEURL}/about/">About</a>
+      <a href="https://github.com/Sir-Teo">GitHub</a>
+      <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
+      <a href="https://teozeng.dev">teozeng.dev</a>
+    </nav>
+    <button class="hamburger" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <div class="mobile-menu-overlay" id="mobile-menu" hidden>
+    <nav class="mobile-nav" aria-label="Mobile">
+      <a href="${BASEURL}/" aria-current="page">Writing</a>
+      <a href="${BASEURL}/about/">About</a>
+      <a href="https://github.com/Sir-Teo">GitHub</a>
+      <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
+      <a href="https://teozeng.dev">teozeng.dev</a>
+    </nav>
+  </div>
+
+  <div id="wrapper">
+    <main id="main" class="${mainClass}">
+      ${bodyHtml}
+    </main>
+
+    <footer id="footer" class="site-footer">
+      <div class="footer-columns">
+        <div class="footer-col">
+          <h2>Writing</h2>
+          <ul>
+            <li><a href="${BASEURL}/">All posts</a></li>
+            <li><a href="${BASEURL}/about/">About</a></li>
+            <li><a href="${BASEURL}/feed.xml">RSS feed</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Recent</h2>
+          <ul>
+            ${recentLinks}
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Connect</h2>
+          <ul>
+            <li><a href="https://teozeng.dev">teozeng.dev</a></li>
+            <li><a href="https://github.com/Sir-Teo">GitHub</a></li>
+            <li><a href="https://www.youtube.com/@teozeng3999">YouTube</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-copyright">Teo's blog &copy; 2026</p>
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
 function renderPost(postPath) {
+  const posts = listAllPosts();
+  const idx = posts.findIndex(p => p.fullPath === postPath);
   const raw = fs.readFileSync(postPath, 'utf8');
   const { data, content: rawBody } = parseFrontMatter(raw);
   const resolvedBody = resolveLiquid(rawBody);
 
-  // Use marked for markdown rendering
-  const htmlContent = marked.parse(resolvedBody, {
-    gfm: true,
-    breaks: false,
-  });
+  // Handle markdown="1" inside <details> cleanly by parsing inner markdown blocks
+  const preProcessed = resolvedBody.replace(
+    /<details([^>]*)markdown="1"([^>]*)>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g,
+    (_, a, b, sum, inner) => {
+      const innerHtml = marked.parse(inner.trim(), { gfm: true, breaks: false });
+      return `<details${a}${b}><summary>${sum}</summary>${innerHtml}</details>`;
+    }
+  );
+
+  const htmlContent = addHeadingIds(marked.parse(preProcessed, { gfm: true, breaks: false }));
 
   const title = data.title || 'Post';
   const desc = data.description || '';
-  const dateStr = data.date ? data.date.slice(0, 10) : '2026-11-09';
+  const dateStr = data.date ? String(data.date).slice(0, 10) : '2026-12-02';
   const dObj = new Date(dateStr + 'T12:00:00Z');
-  const dateFormatted = dObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const dateFormatted = dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-  // Word count & read time
+  const figs = (rawBody.match(/<figure\s+class="fig/g) || []).length;
   const plainWords = rawBody.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   const minutes = Math.max(1, Math.round((plainWords + 115) / 230));
 
   const styles = (data.styles || []).map(s => `<link rel="stylesheet" href="${BASEURL}${s}">`).join('\n  ');
   const scripts = (data.scripts || []).map(s => `<script defer src="${BASEURL}${s}"></script>`).join('\n  ');
 
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem('theme'); } catch (e) {}
-      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <meta name="color-scheme" content="light dark">
-  <title>${title} · Teo's blog</title>
-  <meta name="description" content="${desc.replace(/"/g, '&quot;')}">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cstyle%3Erect%7Bfill:%23171716%7Dpath%7Bfill:%23fcfbf9%7D@media(prefers-color-scheme:dark)%7Brect%7Bfill:%23ededeb%7Dpath%7Bfill:%23111112%7D%7D%3C/style%3E%3Crect x='1' y='1' width='14' height='14' rx='3.5'/%3E%3Cpath d='M4.2 4.6h7.6v1.45H8.85V12H7.15V6.05H4.2z'/%3E%3C/svg%3E">
-  <link rel="preload" as="font" type="font/woff2" href="${BASEURL}/assets/fonts/newsreader-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="${BASEURL}/assets/css/main.css">
+  const prevPost = idx >= 0 && idx < posts.length - 1 ? posts[idx + 1] : null;
+  const nextPost = idx > 0 ? posts[idx - 1] : null;
+
+  const headExtra = `
   <link rel="stylesheet" href="${BASEURL}/assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="${BASEURL}/assets/css/math.css">
   <script defer id="site-math-core" src="${BASEURL}/assets/vendor/katex/katex.min.js"></script>
   <script defer src="${BASEURL}/assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="${BASEURL}/assets/js/math.js"></script>
   ${styles}
-  <script defer src="${BASEURL}/assets/js/site.js"></script>
-  ${scripts}
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <a class="site-name" href="${BASEURL}/">Teo's blog</a>
-    <nav class="site-nav" aria-label="Site">
-      <a href="${BASEURL}/about/">About</a>
-      <a class="nav-github" href="https://github.com/Sir-Teo" aria-label="GitHub" title="GitHub">
-        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><use href="${BASEURL}/assets/icons.svg#icon-github"/></svg>
-        <span class="link-label">GitHub</span>
-      </a>
-      <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 0 0 14z"/></svg>
-      </button>
-    </nav>
-  </header>
+  ${scripts}`;
 
-  <main id="main">
-    <article class="post">
-      <header class="post-head">
-        <h1>${title}</h1>
-        <p class="meta">
-          <time datetime="${dateStr}">${dateFormatted}</time>
-          <span>${minutes} min read</span>
-        </p>
+  const bodyHtml = `
+    <article class="post-article${data.article_class ? ' ' + escHtml(data.article_class) : ''}">
+      <header class="post-heading post-head">
+        ${data.kicker ? `<p class="post-kicker">${escHtml(data.kicker)}</p>` : ''}
+        <h1 class="post-title">${escHtml(title)}</h1>
+        ${data.deck ? `<p class="post-subtitle post-deck">${escHtml(data.deck)}</p>` : ''}
+        <div class="publish-metadata">
+          <p class="post-author">Teo</p>
+          <p class="meta post-date-meta">
+            <time datetime="${dateStr}">${dateFormatted}</time>
+            ${figs > 0 ? `<span>${figs} ${figs === 1 ? 'figure' : 'figures'}</span>` : ''}
+            <span>${minutes} min read</span>
+          </p>
+        </div>
       </header>
-      <div class="post-content">
-        ${htmlContent}
-      </div>
-    </article>
-  </main>
 
-  <footer class="site-footer">
-    <a href="${BASEURL}/about/">About</a>
-    <a href="https://github.com/Sir-Teo"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><use href="${BASEURL}/assets/icons.svg#icon-github"/></svg>GitHub</a>
-    <a href="${BASEURL}/feed.xml"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><use href="${BASEURL}/assets/icons.svg#icon-rss"/></svg>RSS</a>
-  </footer>
-</body>
-</html>`;
+      <div class="post-content-shell">
+        <div class="post-content content">
+          ${htmlContent}
+        </div>
+      </div>
+
+      <nav class="paginator post-nav" aria-label="More posts">
+        <div class="paginator-prev">
+          ${prevPost ? `<a rel="prev" href="${prevPost.url}"><span class="paginator-label">&larr; Previous</span><span class="paginator-title">${escHtml(prevPost.title)}</span></a>` : ''}
+        </div>
+        <div class="paginator-top"><a href="#top">Back to top</a></div>
+        <div class="paginator-next">
+          ${nextPost ? `<a rel="next" href="${nextPost.url}"><span class="paginator-label">Next &rarr;</span><span class="paginator-title">${escHtml(nextPost.title)}</span></a>` : ''}
+        </div>
+      </nav>
+    </article>`;
+
+  return renderShell({
+    title: `${title} · Teo's blog`,
+    desc,
+    mainClass: 'post',
+    headExtra,
+    bodyHtml,
+    recentPosts: posts,
+  });
 }
 
 function renderIndex() {
-  const thumbFile = fs.readFileSync(path.join(ROOT, '_includes/post-thumb.html'), 'utf8');
-  const postFiles = fs.readdirSync(path.join(ROOT, '_posts'))
-    .filter(f => f.endsWith('.markdown') || f.endsWith('.md'))
-    .sort().reverse();
-
-  const items = postFiles.map(file => {
-    const raw = fs.readFileSync(path.join(ROOT, '_posts', file), 'utf8');
-    const { data, content } = parseFrontMatter(raw);
-    const m = file.match(/^(\d{4})-(\d{2})-(\d{2})-(.*)\.(markdown|md)$/);
-    if (!m) return '';
-    const [, yr, mo, da, slug] = m;
-    const url = `${BASEURL}/${yr}/${mo}/${da}/${slug}.html`;
-    const title = data.title || slug;
-    const desc = data.excerpt || data.description || '';
-    const dateFormatted = new Date(`${yr}-${mo}-${da}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    const figs = (content.match(/<figure\s+class="fig/g) || []).length;
-    const plainWords = content.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  const posts = listAllPosts();
+  const items = posts.map(p => {
+    const dObj = new Date(p.dateStr + 'T12:00:00Z');
+    const dateFormatted = dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const figs = (p.content.match(/<figure\s+class="fig/g) || []).length;
+    const plainWords = p.content.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
     const minutes = Math.max(1, Math.round((plainWords + 115) / 230));
-
-    // Extract thumb svg for this slug
-    const reThumb = new RegExp(`when '${slug}'\\s*-%\\}([\\s\\S]*?)(?:\\{%-\\s*when|\\{%-\\s*else|\\{%-\\s*endcase)`, 'm');
-    const tm = thumbFile.match(reThumb);
-    const thumbSvg = tm ? tm[1].trim() : '<svg class="post-thumb" viewBox="0 0 104 68"><rect class="thumb-bg" width="104" height="68" rx="6"/></svg>';
-
-    return `<li>
-      <div class="post-thumb-wrap" aria-hidden="true">
-        ${thumbSvg}
-      </div>
-      <div class="post-index-body">
-        <h2 class="post-index-head">
-          <a class="post-index-link" href="${url}">
-            <span class="post-index-title">${title}</span>
-          </a>
-        </h2>
-        ${desc ? `<p class="post-index-excerpt">${desc}</p>` : ''}
-        <p class="meta post-index-meta">
-          <time datetime="${yr}-${mo}-${da}">${dateFormatted}</time>
-          ${figs > 0 ? `<span class="post-index-figs">${figs} ${figs === 1 ? 'figure' : 'figures'}</span>` : ''}
-          <span>${minutes} min read</span>
-        </p>
-      </div>
-    </li>`;
+    return `
+      <li data-series="${escHtml(p.series || 'standalone')}">
+        <a class="post-item-link post-index-link" href="${p.url}">
+          <time datetime="${p.dateStr}">${dateFormatted}</time>
+          <div class="post-info post-index-body">
+            <h2 class="post-title post-index-title">${escHtml(p.title)}</h2>
+            <p class="author-date post-index-meta">${figs > 0 ? `${figs} ${figs === 1 ? 'figure' : 'figures'} · ` : ''}${minutes} min read</p>
+          </div>
+        </a>
+      </li>`;
   }).join('\n');
 
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem('theme'); } catch (e) {}
-      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <meta name="color-scheme" content="light dark">
-  <title>Teo's blog</title>
-  <meta name="description" content="Things I build, explained with figures you can play with.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cstyle%3Erect%7Bfill:%23171716%7Dpath%7Bfill:%23fcfbf9%7D@media(prefers-color-scheme:dark)%7Brect%7Bfill:%23ededeb%7Dpath%7Bfill:%23111112%7D%7D%3C/style%3E%3Crect x='1' y='1' width='14' height='14' rx='3.5'/%3E%3Cpath d='M4.2 4.6h7.6v1.45H8.85V12H7.15V6.05H4.2z'/%3E%3C/svg%3E">
-  <link rel="preload" as="font" type="font/woff2" href="${BASEURL}/assets/fonts/newsreader-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="${BASEURL}/assets/css/main.css">
-  <script defer src="${BASEURL}/assets/js/site.js"></script>
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <a class="site-name" href="${BASEURL}/">Teo's blog</a>
-    <nav class="site-nav" aria-label="Site">
-      <a href="${BASEURL}/about/">About</a>
-      <a class="nav-github" href="https://github.com/Sir-Teo" aria-label="GitHub" title="GitHub">
-        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><use href="${BASEURL}/assets/icons.svg#icon-github"/></svg>
-        <span class="link-label">GitHub</span>
-      </a>
-      <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 0 0 14z"/></svg>
-      </button>
-    </nav>
-  </header>
-
-  <main id="main">
+  const bodyHtml = `
     <div class="home">
-      <header class="home-head">
-        <h1 class="home-lead">Things I build, explained with figures you can play with.</h1>
-      </header>
-      <ol class="post-index" id="posts" reversed>
+      <ol class="post-group post-index" id="posts" reversed>
         ${items}
       </ol>
-    </div>
-  </main>
+    </div>`;
 
-  <footer class="site-footer">
-    <a href="${BASEURL}/about/">About</a>
-    <a href="https://github.com/Sir-Teo"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><use href="${BASEURL}/assets/icons.svg#icon-github"/></svg>GitHub</a>
-    <a href="${BASEURL}/feed.xml"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><use href="${BASEURL}/assets/icons.svg#icon-rss"/></svg>RSS</a>
-  </footer>
-</body>
-</html>`;
+  return renderShell({
+    title: "Teo's blog",
+    desc: 'Things I build, explained with figures you can play with.',
+    mainClass: 'index list section-blog',
+    bodyHtml,
+    recentPosts: posts,
+  });
 }
 
 function handleRequest(req, res) {
   let urlPath = decodeURIComponent(req.url.split('?')[0]);
 
-  // Handle redirects
   if (urlPath === '/' || urlPath === '/blogs') {
     res.writeHead(302, { Location: `${BASEURL}/` });
     res.end();
     return;
   }
 
-  // Strip BASEURL prefix
   const cleanPath = urlPath.startsWith(BASEURL) ? urlPath.slice(BASEURL.length) || '/' : urlPath;
 
-  // Home page
   if (cleanPath === '/' || cleanPath === '/index.html') {
     res.writeHead(200, { 'Content-Type': MIME['.html'] });
     res.end(renderIndex());
     return;
   }
 
-  // Post pages: /YYYY/MM/DD/slug.html
   const postMatch = cleanPath.match(/^\/(\d{4})\/(\d{2})\/(\d{2})\/([^/]+)\.html$/);
   if (postMatch) {
     const [, yr, mo, da, slug] = postMatch;
-    const postName = `${yr}-${mo}-${da}-${slug}.markdown`;
-    const postPath = path.join(ROOT, '_posts', postName);
+    const postPath = path.join(ROOT, '_posts', `${yr}-${mo}-${da}-${slug}.markdown`);
     const altPath = path.join(ROOT, '_posts', `${yr}-${mo}-${da}-${slug}.md`);
     const target = fs.existsSync(postPath) ? postPath : fs.existsSync(altPath) ? altPath : null;
-
     if (target) {
       res.writeHead(200, { 'Content-Type': MIME['.html'] });
       res.end(renderPost(target));
@@ -319,7 +385,6 @@ function handleRequest(req, res) {
     }
   }
 
-  // Static assets or root files
   const filePath = path.join(ROOT, cleanPath.replace(/^\//, ''));
   if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     const ext = path.extname(filePath);
@@ -328,15 +393,12 @@ function handleRequest(req, res) {
     return;
   }
 
-  // 404
   res.writeHead(404, { 'Content-Type': 'text/plain' });
   res.end('404 Not Found');
 }
 
 const server = http.createServer(handleRequest);
-
 server.listen(PORT, '127.0.0.1', () => {
-  const postUrl = `http://localhost:${PORT}${BASEURL}/2026/11/09/reading-my-own-duolingo-export.html`;
   console.log(`Server running at http://localhost:${PORT}${BASEURL}/`);
-  console.log(`Direct link to post: ${postUrl}`);
+  console.log(`Latest NBA post: http://localhost:${PORT}${BASEURL}/2026/12/02/reading-the-whole-nba-in-2-76-million-rows.html`);
 });
