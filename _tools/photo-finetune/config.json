@@ -1,0 +1,22 @@
+{
+  "experiment": "ming-photo-library-lora-256",
+  "resolution": 256,
+  "seed": 20261209,
+  "epochs": 5,
+  "dataset_repeat": 1,
+  "lora_rank": 32,
+  "learning_rate": 0.0001,
+  "micro_batch_size": 1,
+  "gradient_accumulation_steps": 1,
+  "weight_decay": 0.01,
+  "warmup_steps": 5,
+  "checkpoint_minutes": 20,
+  "minimum_gpu_gib": 21,
+  "supported_gpu_types": ["A100", "RTX PRO 6000", "L4"],
+  "frozen_text_encoder_quantization": "bitsandbytes_nf4",
+  "trainable_image_transformer_precision": "bfloat16",
+  "caption_model": "gpt-6.1-terra",
+  "caption_budget_usd": 70,
+  "caption_output_tokens": 320,
+  "compute_unit_reserve": 5
+}

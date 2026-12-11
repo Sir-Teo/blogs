@@ -1,0 +1,7 @@
+{
+  "samples": 2048,
+  "top1": 1782,
+  "top5": 1978,
+  "changed_first_choice": 138,
+  "median_paired_cosine": 0.945937
+}

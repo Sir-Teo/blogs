@@ -1,0 +1,17 @@
+{
+  "adapter_sha256": "fd46f05b7bd385de456e4f38a8deed22f360333ba70acc456588080e17e53619",
+  "original_files": 2048,
+  "distinct_rgb_images": 2048,
+  "exact_training_rgb_matches": 0,
+  "training_rgb_hashes": 24068,
+  "bundle_sha256": "229cfa655c30cc5e51539e0c771894d826f93f8b0ef854eef32b86515f89533f",
+  "render": {
+    "first_archive_utc": "2026-12-11T14:13:51.018000+00:00",
+    "last_archive_utc": "2026-12-11T15:31:01.788000+00:00",
+    "archive_interval_seconds": 4630.77,
+    "intervals": 255,
+    "median_seconds_per_eight": 18.163,
+    "images_per_minute": 26.432,
+    "estimated_interval_units_at_2_73_per_hour": 3.512
+  }
+}

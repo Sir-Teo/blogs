@@ -1,0 +1,46 @@
+{
+  "snapshot": "0d203f806e99f4979d26ea3d19f60a7bd4f2292b",
+  "shards": 16,
+  "components": {
+    "connector": {
+      "tensors": 338,
+      "bytes": 6174857216,
+      "by_dtype": {
+        "F32": 1543714304
+      },
+      "elements": 1543714304
+    },
+    "mllm": {
+      "tensors": 15283,
+      "bytes": 34002250752,
+      "by_dtype": {
+        "BF16": 17001125376
+      },
+      "elements": 17001125376
+    },
+    "mlp": {
+      "tensors": 8,
+      "bytes": 124836864,
+      "by_dtype": {
+        "F32": 31209216
+      },
+      "elements": 31209216
+    },
+    "transformer": {
+      "tensors": 519,
+      "bytes": 12309802112,
+      "by_dtype": {
+        "BF16": 6154901056
+      },
+      "elements": 6154901056
+    },
+    "vae": {
+      "tensors": 194,
+      "bytes": 253795432,
+      "by_dtype": {
+        "BF16": 126897716
+      },
+      "elements": 126897716
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "seed": 20261209,
+  "steps": 12,
+  "indices": [
+    0,
+    32,
+    64,
+    96,
+    128,
+    160,
+    192,
+    224
+  ],
+  "adapter_sha256": "fd46f05b7bd385de456e4f38a8deed22f360333ba70acc456588080e17e53619",
+  "model": {
+    "repo_id": "inclusionAI/Ming-Image-0.2-Design",
+    "sha": "0d203f806e99f4979d26ea3d19f60a7bd4f2292b",
+    "lastModified": "2026-12-01T13:36:14.000Z",
+    "license": "mit"
+  },
+  "batch": 1
+}
