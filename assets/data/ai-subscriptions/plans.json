@@ -1,0 +1,847 @@
+{
+  "meta": {
+    "snapshotDate": "2026-12-11",
+    "currency": "USD",
+    "weeksPerMonth": 4.3333,
+    "storageRatePerTB": 5.0,
+    "colabRatePaygPer100": 9.99,
+    "colabRateProPlusPer100": 8.33,
+    "veoLiteClipSeconds": 8,
+    "veoLiteApiPerSecond": 0.05,
+    "veoLiteApiPerClip": 0.40,
+    "flowBaseCreditValue": 0.04,
+    "flowUltraCreditValue": 0.08
+  },
+  "providers": {
+    "google": {
+      "id": "google",
+      "name": "Google",
+      "family": "Google AI / Gemini",
+      "color": "#0155bf",
+      "colorDark": "#5aa2ff",
+      "short": "Google"
+    },
+    "anthropic": {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "family": "Claude",
+      "color": "#c05621",
+      "colorDark": "#f08c4b",
+      "short": "Claude"
+    },
+    "openai": {
+      "id": "openai",
+      "name": "OpenAI",
+      "family": "ChatGPT",
+      "color": "#0e9972",
+      "colorDark": "#3ed3a3",
+      "short": "OpenAI"
+    }
+  },
+  "apiRates": [
+    { "provider": "anthropic", "model": "Claude Fable 5.2", "tier": "Frontier", "input": 8.00, "cachedInput": 0.20, "output": 40.00, "notes": "Fast mode $16/$80; cache read 0.025x" },
+    { "provider": "anthropic", "model": "Claude Opus 5.5", "tier": "High", "input": 4.00, "cachedInput": 0.20, "output": 20.00, "notes": "Batch 50% off ($2/$10)" },
+    { "provider": "anthropic", "model": "Claude Sonnet 5.5", "tier": "Workhorse", "input": 2.00, "cachedInput": 0.10, "output": 10.00, "notes": "Default coding workhorse" },
+    { "provider": "anthropic", "model": "Claude Haiku 5.5", "tier": "Fast", "input": 0.10, "cachedInput": 0.01, "output": 0.50, "notes": "Up to 100K context tier" },
+    { "provider": "openai", "model": "GPT-6 Astra", "tier": "Frontier", "input": 10.00, "cachedInput": 1.00, "output": 50.00, "notes": "Flagship Pro reasoning; Batch $5/$25" },
+    { "provider": "openai", "model": "GPT-6.2 Astra", "tier": "Frontier", "input": 8.00, "cachedInput": 0.40, "output": 40.00, "notes": "Short-context flagship reasoning" },
+    { "provider": "openai", "model": "GPT-6.1 Sol", "tier": "Workhorse", "input": 2.00, "cachedInput": 0.10, "output": 10.00, "notes": "Plus & Codex primary reasoning model" },
+    { "provider": "openai", "model": "GPT-6 Luna", "tier": "Fast", "input": 0.10, "cachedInput": 0.01, "output": 0.50, "notes": "Free & ChatGPT Go default model" },
+    { "provider": "google", "model": "Gemini 4 Carbon", "tier": "Frontier", "input": 4.00, "cachedInput": 0.20, "output": 20.00, "notes": "Standard rate from Dec 1, 2026" },
+    { "provider": "google", "model": "Gemini 4 Neon", "tier": "High", "input": 3.00, "cachedInput": 0.15, "output": 15.00, "notes": "1M context; Pro & Antigravity default" },
+    { "provider": "google", "model": "Gemini 4 Hydrogen", "tier": "Workhorse", "input": 1.50, "cachedInput": 0.15, "output": 7.50, "notes": "Google AI Plus primary model" },
+    { "provider": "google", "model": "Gemini 3.8 Flash", "tier": "Fast", "input": 0.75, "cachedInput": 0.075, "output": 3.75, "notes": "Batch 50% off ($0.375/$1.875)" }
+  ],
+  "plans": [
+    {
+      "id": "google-ai-plus",
+      "name": "Google AI Plus",
+      "shortName": "AI Plus",
+      "provider": "google",
+      "bracket": "budget",
+      "bracketLabel": "Budget ($5–$8)",
+      "price": 4.99,
+      "annualMonthly": null,
+      "ads": false,
+      "has5hCap": true,
+      "multiplierLabel": "2× Free",
+      "primaryModel": "Gemini 4 Hydrogen",
+      "contextWindow": "Standard",
+      "codingTool": "Basic Gemini CLI",
+      "apiCreditsRollover": "None",
+      "hard": {
+        "apiCredits": 0.00,
+        "storage": 3.99,
+        "storageTB": 0.4,
+        "storageLegacy": 3.99,
+        "youtube": 0.00,
+        "youtubeLabel": "None",
+        "health": 0.00,
+        "home": 0.00,
+        "homeLabel": "Basic",
+        "colab": 0.00,
+        "colabUnits": 0
+      },
+      "media": {
+        "flowCredits": 200,
+        "flowReal": 8.00,
+        "flowMax": 8.00,
+        "otherReal": 5.00,
+        "otherMax": 20.00,
+        "real": 13.00,
+        "max": 28.00,
+        "videoLabel": "200 Flow cr (20 Veo Lite clips)"
+      },
+      "compute": {
+        "weeklyApiCap": 34.60,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 9.5,
+        "real": 40.00,
+        "max": 150.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 3.99,
+        "real": 56.99,
+        "max": 181.99
+      },
+      "perks": [
+        "400 GB shared Google One cloud storage",
+        "2× free Gemini limits on Gemini 4 Hydrogen",
+        "200 monthly Google Flow video credits",
+        "Gemini in Gmail & Google Vids + Chrome auto-browse (select regions)"
+      ],
+      "caveats": [
+        "No API credits, YouTube Premium, Health/Home Premium, or Colab units",
+        "Cannot purchase one-time AI credit top-ups"
+      ]
+    },
+    {
+      "id": "chatgpt-go",
+      "name": "ChatGPT Go",
+      "shortName": "Go",
+      "provider": "openai",
+      "bracket": "budget",
+      "bracketLabel": "Budget ($5–$8)",
+      "price": 8.00,
+      "annualMonthly": null,
+      "ads": true,
+      "has5hCap": true,
+      "multiplierLabel": "~10× Free (Luna)",
+      "primaryModel": "GPT-6 Luna",
+      "contextWindow": "54K tokens",
+      "codingTool": "Desktop Codex (light)",
+      "apiCreditsRollover": "None",
+      "hard": {
+        "apiCredits": 0.00,
+        "storage": 0.00,
+        "storageTB": 0,
+        "storageLegacy": 0.00,
+        "youtube": 0.00,
+        "youtubeLabel": "None",
+        "health": 0.00,
+        "home": 0.00,
+        "homeLabel": "None",
+        "colab": 0.00,
+        "colabUnits": 0
+      },
+      "media": {
+        "flowCredits": 0,
+        "flowReal": 0.00,
+        "flowMax": 0.00,
+        "otherReal": 10.00,
+        "otherMax": 45.00,
+        "real": 10.00,
+        "max": 45.00,
+        "videoLabel": "None (Sora shut down)"
+      },
+      "compute": {
+        "weeklyApiCap": 5.80,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 15.0,
+        "real": 8.00,
+        "max": 25.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 0.00,
+        "real": 18.00,
+        "max": 70.00
+      },
+      "perks": [
+        "~10× Free message, upload, and GPT Image limits",
+        "54K context window with extended memory & Custom GPTs",
+        "Lightweight desktop Codex with GPT-6 Luna"
+      ],
+      "caveats": [
+        "May display ads in the US and select regions",
+        "Locked to cheap GPT-6 Luna ($0.10/$0.50 per 1M API); no GPT-6 Sol reasoning",
+        "No web/CLI Codex integrations or API credits"
+      ]
+    },
+    {
+      "id": "google-ai-pro",
+      "name": "Google AI Pro",
+      "shortName": "AI Pro",
+      "provider": "google",
+      "bracket": "20",
+      "bracketLabel": "$20 Tier",
+      "price": 19.99,
+      "annualMonthly": 16.67,
+      "ads": false,
+      "has5hCap": true,
+      "multiplierLabel": "4× Free",
+      "primaryModel": "Gemini 4 Neon",
+      "contextWindow": "1M tokens",
+      "codingTool": "Antigravity + Jules + CLI",
+      "apiCreditsRollover": "12-mo rollover",
+      "hard": {
+        "apiCredits": 10.00,
+        "storage": 24.99,
+        "storageTB": 5.0,
+        "storageLegacy": 24.99,
+        "youtube": 7.99,
+        "youtubeLabel": "YouTube Premium Lite",
+        "health": 9.99,
+        "home": 10.00,
+        "homeLabel": "Home Premium Std",
+        "colab": 19.98,
+        "colabUnits": 200
+      },
+      "media": {
+        "flowCredits": 1000,
+        "flowReal": 40.00,
+        "flowMax": 40.00,
+        "otherReal": 25.00,
+        "otherMax": 110.00,
+        "real": 65.00,
+        "max": 150.00,
+        "videoLabel": "1,000 Flow cr + Lyria Music"
+      },
+      "compute": {
+        "weeklyApiCap": 121.00,
+        "weeklyApiAlt": 40.00,
+        "weeklyTokensM": 19.8,
+        "real": 160.00,
+        "max": 524.00,
+        "altMax": 173.00
+      },
+      "totals": {
+        "hard": 82.95,
+        "real": 307.95,
+        "max": 756.95
+      },
+      "perks": [
+        "$10/mo Gemini API credits (valid 12 months; $5 prepay setup)",
+        "5 TB shared Google One storage (up to 6 family members) + 10% Google Store cashback",
+        "YouTube Premium Lite, Google Health Premium, Google Home Premium Standard",
+        "200 Colab GPU units/mo + 1,000 Flow video credits + Flow Music (Lyria)",
+        "Gemini 4 Neon (1M context), Workspace AI (Gmail/Docs/Sheets/Slides/Drive), Antigravity & NotebookLM Pro"
+      ],
+      "caveats": [
+        "Hard retail floor ($82.95) assumes you value the bundled Google services",
+        "Carbon-heavy routing draws a stricter quota weight (~$40/wk vs ~$121/wk on Neon/Hydrogen)"
+      ]
+    },
+    {
+      "id": "claude-pro",
+      "name": "Claude Pro",
+      "shortName": "Claude Pro",
+      "provider": "anthropic",
+      "bracket": "20",
+      "bracketLabel": "$20 Tier",
+      "price": 20.00,
+      "annualMonthly": 17.00,
+      "ads": false,
+      "has5hCap": true,
+      "multiplierLabel": "1× Pro Baseline",
+      "primaryModel": "Opus 5.5 & Sonnet 5.5",
+      "contextWindow": "200K+ tokens",
+      "codingTool": "Claude Code",
+      "apiCreditsRollover": "None",
+      "hard": {
+        "apiCredits": 0.00,
+        "storage": 0.00,
+        "storageTB": 0,
+        "storageLegacy": 0.00,
+        "youtube": 0.00,
+        "youtubeLabel": "None",
+        "health": 0.00,
+        "home": 0.00,
+        "homeLabel": "None",
+        "colab": 0.00,
+        "colabUnits": 0
+      },
+      "media": {
+        "flowCredits": 0,
+        "flowReal": 0.00,
+        "flowMax": 0.00,
+        "otherReal": 0.00,
+        "otherMax": 0.00,
+        "real": 0.00,
+        "max": 0.00,
+        "videoLabel": "None (text & code only)"
+      },
+      "compute": {
+        "weeklyApiCap": 170.00,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 25.9,
+        "real": 200.00,
+        "max": 737.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 0.00,
+        "real": 200.00,
+        "max": 737.00
+      },
+      "perks": [
+        "Highest pure LLM + coding compute cap at $20 (~25.9M uncached tok/wk ≈ $170/wk)",
+        "Full Claude Code terminal & IDE integration on shared subscription quota",
+        "Claude in Chrome, Microsoft 365 (Excel/PowerPoint), Cowork, Projects, Artifacts & MCP Connectors"
+      ],
+      "caveats": [
+        "Zero hard retail perks, zero API credits, zero native image/video/voice generation",
+        "Claude Fable 5.2 is pay-as-you-go only; rolling 5-hour session cap applies"
+      ]
+    },
+    {
+      "id": "chatgpt-plus",
+      "name": "ChatGPT Plus",
+      "shortName": "Plus",
+      "provider": "openai",
+      "bracket": "20",
+      "bracketLabel": "$20 Tier",
+      "price": 20.00,
+      "annualMonthly": null,
+      "ads": false,
+      "has5hCap": true,
+      "multiplierLabel": "1× Plus Baseline",
+      "primaryModel": "GPT-6.1 Sol",
+      "contextWindow": "256K tokens",
+      "codingTool": "Codex + Work",
+      "apiCreditsRollover": "None",
+      "hard": {
+        "apiCredits": 0.00,
+        "storage": 0.00,
+        "storageTB": 0,
+        "storageLegacy": 0.00,
+        "youtube": 0.00,
+        "youtubeLabel": "None",
+        "health": 0.00,
+        "home": 0.00,
+        "homeLabel": "None",
+        "colab": 0.00,
+        "colabUnits": 0
+      },
+      "media": {
+        "flowCredits": 0,
+        "flowReal": 0.00,
+        "flowMax": 0.00,
+        "otherReal": 40.00,
+        "otherMax": 260.00,
+        "real": 40.00,
+        "max": 260.00,
+        "videoLabel": "None (Sora shut down)"
+      },
+      "compute": {
+        "weeklyApiCap": 53.00,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 6.4,
+        "real": 80.00,
+        "max": 230.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 0.00,
+        "real": 120.00,
+        "max": 490.00
+      },
+      "perks": [
+        "GPT-6.1 Sol advanced reasoning (256K context), ad-free",
+        "Full Codex (web, CLI, IDE, iOS) + ChatGPT Work cloud browser",
+        "GPT Image 2.6 generation, Realtime Voice Mode, Deep Research & ChatGPT Health"
+      ],
+      "caveats": [
+        "Tightest coding compute cap at $20 (~6.4M tok/wk ≈ $53/wk, roughly a third of Claude Pro)",
+        "Sora video discontinued in 2026; no bundled storage, API credits, or annual discount"
+      ]
+    },
+    {
+      "id": "google-ai-ultra-5x",
+      "name": "Google AI Ultra 5x",
+      "shortName": "Ultra 5x",
+      "provider": "google",
+      "bracket": "100",
+      "bracketLabel": "$100 Tier",
+      "price": 99.99,
+      "annualMonthly": null,
+      "ads": false,
+      "has5hCap": true,
+      "multiplierLabel": "5× Pro (20× Free)",
+      "primaryModel": "Gemini 4 Carbon",
+      "contextWindow": "1M+ tokens",
+      "codingTool": "Antigravity + Ext. Routing",
+      "apiCreditsRollover": "12-mo rollover",
+      "hard": {
+        "apiCredits": 40.00,
+        "storage": 99.99,
+        "storageTB": 20.0,
+        "storageLegacy": 199.99,
+        "youtube": 26.99,
+        "youtubeLabel": "YouTube Premium Family",
+        "health": 9.99,
+        "home": 20.00,
+        "homeLabel": "Home Premium Adv",
+        "colab": 99.98,
+        "colabUnits": 1000
+      },
+      "media": {
+        "flowCredits": 10000,
+        "flowReal": 400.00,
+        "flowMax": 800.00,
+        "otherReal": 50.00,
+        "otherMax": 150.00,
+        "real": 450.00,
+        "max": 950.00,
+        "videoLabel": "10,000 Flow cr (5-cr Veo disc.)"
+      },
+      "compute": {
+        "weeklyApiCap": 605.00,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 99.0,
+        "real": 750.00,
+        "max": 2620.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 296.95,
+        "real": 1496.95,
+        "max": 3866.95
+      },
+      "perks": [
+        "$40/mo Gemini API credits (12-mo rollover) + 1,000 Colab GPU units/mo",
+        "20 TB shared Google One storage + YouTube Premium Family (6 people incl. YT Music)",
+        "Google Home Premium Advanced ($20/mo) + Google Health Premium ($9.99/mo)",
+        "10,000 monthly Flow credits (Ultra 50% Veo Lite discount = up to 2,000 8s clips)",
+        "Gemini 4 Carbon, Antigravity high limits, Project Mariner/Spark, Project Genie (Genie 4) & NotebookLM Ultra"
+      ],
+      "caveats": [
+        "Only $40/mo in direct API credits vs $100/mo on Claude Max and ChatGPT Pro 100",
+        "Value leans heavily on whether you use 20 TB storage, Colab GPUs, YouTube Family, or Veo video"
+      ]
+    },
+    {
+      "id": "claude-max",
+      "name": "Claude Max",
+      "shortName": "Claude Max",
+      "provider": "anthropic",
+      "bracket": "100",
+      "bracketLabel": "$100 Tier",
+      "price": 100.00,
+      "annualMonthly": null,
+      "ads": false,
+      "has5hCap": true,
+      "multiplierLabel": "5× Pro",
+      "primaryModel": "Fable 5.2 + Opus 5.5",
+      "contextWindow": "200K+ tokens",
+      "codingTool": "Claude Code (5×)",
+      "apiCreditsRollover": "Expires monthly",
+      "hard": {
+        "apiCredits": 100.00,
+        "storage": 0.00,
+        "storageTB": 0,
+        "storageLegacy": 0.00,
+        "youtube": 0.00,
+        "youtubeLabel": "None",
+        "health": 0.00,
+        "home": 0.00,
+        "homeLabel": "None",
+        "colab": 0.00,
+        "colabUnits": 0
+      },
+      "media": {
+        "flowCredits": 0,
+        "flowReal": 0.00,
+        "flowMax": 0.00,
+        "otherReal": 0.00,
+        "otherMax": 0.00,
+        "real": 0.00,
+        "max": 0.00,
+        "videoLabel": "None (text & code only)"
+      },
+      "compute": {
+        "weeklyApiCap": 785.00,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 103.0,
+        "real": 850.00,
+        "max": 3400.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 100.00,
+        "real": 950.00,
+        "max": 3500.00
+      },
+      "perks": [
+        "$100/mo matched Claude Platform API credits (effectively 100% rebate if spent)",
+        "5× Pro usage (~103M uncached tok/wk ≈ $785/wk telemetry) across Chat & Claude Code",
+        "Claude Fable 5.2 included up to 50% of weekly quota + peak priority access"
+      ],
+      "caveats": [
+        "Still enforces a rolling 5-hour session cap (unlike ChatGPT Pro 100)",
+        "API credits expire every month and cannot fund interactive Claude Code sessions"
+      ]
+    },
+    {
+      "id": "chatgpt-pro-100",
+      "name": "ChatGPT Pro 100",
+      "shortName": "Pro 100",
+      "provider": "openai",
+      "bracket": "100",
+      "bracketLabel": "$100 Tier",
+      "price": 100.00,
+      "annualMonthly": null,
+      "ads": false,
+      "has5hCap": false,
+      "multiplierLabel": "~5× Plus (No 5h cap)",
+      "primaryModel": "GPT-6 Astra / Sol Pro",
+      "contextWindow": "400K tokens",
+      "codingTool": "Codex + Work (No 5h)",
+      "apiCreditsRollover": "Expires monthly",
+      "hard": {
+        "apiCredits": 100.00,
+        "storage": 0.00,
+        "storageTB": 0,
+        "storageLegacy": 0.00,
+        "youtube": 0.00,
+        "youtubeLabel": "None",
+        "health": 0.00,
+        "home": 0.00,
+        "homeLabel": "None",
+        "colab": 0.00,
+        "colabUnits": 0
+      },
+      "media": {
+        "flowCredits": 0,
+        "flowReal": 0.00,
+        "flowMax": 0.00,
+        "otherReal": 100.00,
+        "otherMax": 500.00,
+        "real": 100.00,
+        "max": 500.00,
+        "videoLabel": "None (Sora shut down)"
+      },
+      "compute": {
+        "weeklyApiCap": 323.00,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 38.0,
+        "real": 425.00,
+        "max": 1400.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 100.00,
+        "real": 625.00,
+        "max": 2000.00
+      },
+      "perks": [
+        "$100/mo matched OpenAI API credits (100% rebate if used in an API org)",
+        "Removes the 5-hour session cap at the $100 tier (only $100 plan without a 5h wall)",
+        "GPT-6 Astra reasoning (400K context), Maximum Deep Research, Pulse, Realtime Voice & Image"
+      ],
+      "caveats": [
+        "No Ultrafast speed modes (reserved for Pro 200 & Pro 500)",
+        "Lower raw weekly compute than Claude Max ($323/wk est. vs $785/wk); API credits do not roll over"
+      ]
+    },
+    {
+      "id": "google-ai-ultra-20x",
+      "name": "Google AI Ultra 20x",
+      "shortName": "Ultra 20x",
+      "provider": "google",
+      "bracket": "200",
+      "bracketLabel": "$200 Tier",
+      "price": 199.99,
+      "annualMonthly": null,
+      "ads": false,
+      "has5hCap": true,
+      "multiplierLabel": "20× Pro (80× Free)",
+      "primaryModel": "Gemini 4 Carbon",
+      "contextWindow": "1M+ tokens",
+      "codingTool": "Antigravity Max + Ext.",
+      "apiCreditsRollover": "12-mo rollover",
+      "hard": {
+        "apiCredits": 100.00,
+        "storage": 149.99,
+        "storageTB": 30.0,
+        "storageLegacy": 299.99,
+        "youtube": 26.99,
+        "youtubeLabel": "YouTube Premium Family",
+        "health": 9.99,
+        "home": 20.00,
+        "homeLabel": "Home Premium Adv",
+        "colab": 199.96,
+        "colabUnits": 2000
+      },
+      "media": {
+        "flowCredits": 25000,
+        "flowReal": 1000.00,
+        "flowMax": 2000.00,
+        "otherReal": 75.00,
+        "otherMax": 250.00,
+        "real": 1075.00,
+        "max": 2250.00,
+        "videoLabel": "25,000 Flow cr (5-cr Veo disc.)"
+      },
+      "compute": {
+        "weeklyApiCap": 2190.00,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 360.0,
+        "real": 2400.00,
+        "max": 9483.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 506.93,
+        "real": 3981.93,
+        "max": 12239.93
+      },
+      "perks": [
+        "$100/mo Gemini API credits (12-mo rollover) + 2,000 Colab GPU units/mo",
+        "30 TB shared Google One storage + YouTube Premium Family + Home Adv + Health Premium",
+        "25,000 monthly Flow credits ($1,000 base / $2,000 at Ultra 5-cr Veo discount)",
+        "20× Pro Gemini & Antigravity capacity (~$2,190/wk telemetry; ~$330 per 5h window) + external agent routing (Amp, Vercel fx, Hermes, OpenCode, Pi)",
+        "Project Genie (Genie 4 interactive 3D worlds), Mariner/Spark 24/7 agents, Workspace AI & NotebookLM Ultra"
+      ],
+      "caveats": [
+        "Direct API credit grant ($100) is half of Claude Ultra and ChatGPT Pro 200 ($200), though it rolls over 12 months",
+        "Peak 61.2× headline assumes heavy utilization of Flow video, 30 TB storage, Colab GPUs, and Antigravity"
+      ]
+    },
+    {
+      "id": "claude-ultra",
+      "name": "Claude Ultra",
+      "shortName": "Claude Ultra",
+      "provider": "anthropic",
+      "bracket": "200",
+      "bracketLabel": "$200 Tier",
+      "price": 200.00,
+      "annualMonthly": null,
+      "ads": false,
+      "has5hCap": false,
+      "multiplierLabel": "10× Pro (No 5h cap)",
+      "primaryModel": "Fable 5.2 + Opus 5.5",
+      "contextWindow": "200K+ tokens",
+      "codingTool": "Claude Code (No 5h)",
+      "apiCreditsRollover": "Expires monthly",
+      "hard": {
+        "apiCredits": 200.00,
+        "storage": 0.00,
+        "storageTB": 0,
+        "storageLegacy": 0.00,
+        "youtube": 0.00,
+        "youtubeLabel": "None",
+        "health": 0.00,
+        "home": 0.00,
+        "homeLabel": "None",
+        "colab": 0.00,
+        "colabUnits": 0
+      },
+      "media": {
+        "flowCredits": 0,
+        "flowReal": 0.00,
+        "flowMax": 0.00,
+        "otherReal": 0.00,
+        "otherMax": 0.00,
+        "real": 0.00,
+        "max": 0.00,
+        "videoLabel": "None (text & code only)"
+      },
+      "compute": {
+        "weeklyApiCap": 1590.00,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 209.0,
+        "real": 1700.00,
+        "max": 6892.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 200.00,
+        "real": 1900.00,
+        "max": 7092.00
+      },
+      "perks": [
+        "$200/mo matched Claude Platform API credits (100% rebate if used)",
+        "Removes 5-hour session cap for verified accounts — continuous multi-agent Claude Code loops",
+        "10× Pro weekly volume (~209M uncached tok/wk ≈ $1,590/wk) + separate Fable 5.2 weekly quota"
+      ],
+      "caveats": [
+        "Weekly volume is ~10× Pro rather than the legacy 20× branding; the real jump is removing the 5-hour wall",
+        "Zero storage, video, image, or voice bundles; API credits expire every billing cycle"
+      ]
+    },
+    {
+      "id": "chatgpt-pro-200",
+      "name": "ChatGPT Pro 200",
+      "shortName": "Pro 200",
+      "provider": "openai",
+      "bracket": "200",
+      "bracketLabel": "$200 Tier",
+      "price": 200.00,
+      "annualMonthly": null,
+      "ads": false,
+      "has5hCap": false,
+      "multiplierLabel": "10–20× Plus + Fast",
+      "primaryModel": "GPT-6 Astra / 6.2 Sol",
+      "contextWindow": "400K tokens",
+      "codingTool": "Codex Ultrafast",
+      "apiCreditsRollover": "Expires monthly",
+      "hard": {
+        "apiCredits": 200.00,
+        "storage": 0.00,
+        "storageTB": 0,
+        "storageLegacy": 0.00,
+        "youtube": 0.00,
+        "youtubeLabel": "None",
+        "health": 0.00,
+        "home": 0.00,
+        "homeLabel": "None",
+        "colab": 0.00,
+        "colabUnits": 0
+      },
+      "media": {
+        "flowCredits": 0,
+        "flowReal": 0.00,
+        "flowMax": 0.00,
+        "otherReal": 125.00,
+        "otherMax": 600.00,
+        "real": 125.00,
+        "max": 600.00,
+        "videoLabel": "None (Sora shut down)"
+      },
+      "compute": {
+        "weeklyApiCap": 1000.00,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 115.0,
+        "real": 1150.00,
+        "max": 4330.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 200.00,
+        "real": 1475.00,
+        "max": 5130.00
+      },
+      "perks": [
+        "$200/mo matched OpenAI API credits (100% rebate if used)",
+        "Unlocks Codex Ultrafast speeds on GPT-6.2 Sol + zero 5-hour session cap",
+        "~$1,000+/wk telemetry throughput, 400K reasoning context, Deep Research Max, Pulse & Voice"
+      ],
+      "caveats": [
+        "Ultrafast mode drains included quota at 8× standard speed; Astra Ultrafast requires Pro 500",
+        "No consumer storage or video bundle; API credits expire monthly"
+      ]
+    },
+    {
+      "id": "chatgpt-pro-500",
+      "name": "ChatGPT Pro 500",
+      "shortName": "Pro 500",
+      "provider": "openai",
+      "bracket": "500",
+      "bracketLabel": "$500 Tier",
+      "price": 500.00,
+      "annualMonthly": null,
+      "ads": false,
+      "has5hCap": false,
+      "multiplierLabel": "25–50× Plus + 8× Speed",
+      "primaryModel": "GPT-6 Astra Ultrafast",
+      "contextWindow": "400K tokens",
+      "codingTool": "Codex + Work Max",
+      "apiCreditsRollover": "Expires monthly",
+      "hard": {
+        "apiCredits": 500.00,
+        "storage": 0.00,
+        "storageTB": 0,
+        "storageLegacy": 0.00,
+        "youtube": 0.00,
+        "youtubeLabel": "None",
+        "health": 0.00,
+        "home": 0.00,
+        "homeLabel": "None",
+        "colab": 0.00,
+        "colabUnits": 0
+      },
+      "media": {
+        "flowCredits": 0,
+        "flowReal": 0.00,
+        "flowMax": 0.00,
+        "otherReal": 150.00,
+        "otherMax": 750.00,
+        "real": 150.00,
+        "max": 750.00,
+        "videoLabel": "None (Sora shut down)"
+      },
+      "compute": {
+        "weeklyApiCap": 2492.00,
+        "weeklyApiAlt": null,
+        "weeklyTokensM": 285.0,
+        "real": 2600.00,
+        "max": 10800.00,
+        "altMax": null
+      },
+      "totals": {
+        "hard": 500.00,
+        "real": 3250.00,
+        "max": 12050.00
+      },
+      "perks": [
+        "$500/mo matched OpenAI API credits (only $500 consumer tier on the market)",
+        "Full 8× Ultrafast speeds on flagship GPT-6 Astra and GPT-6.1 Sol",
+        "25–50× Plus capacity ceiling, zero 5-hour cap, Maximum Deep Research, Pulse, Voice & Image"
+      ],
+      "caveats": [
+        "Trades ecosystem bundles for raw OpenAI latency and ceiling; Ultrafast burns allowance 8× faster",
+        "Unless you burn near $500/mo in OpenAI API calls, the $500/mo fixed bill is steep"
+      ]
+    }
+  ],
+  "personas": [
+    {
+      "id": "coding-dev",
+      "label": "Pure Coding Engineer",
+      "desc": "Lives in Claude Code / Codex / Antigravity all day, spends $120/mo on APIs, ignores consumer bundles.",
+      "state": { "storageTB": 0, "youtube": "none", "health": false, "home": "none", "colab": 0, "videoNeed": 0, "apiSpend": 120, "voiceImage": 0.25, "coding": 1.0 }
+    },
+    {
+      "id": "family-user",
+      "label": "Family & Everyday",
+      "desc": "Uses 5 TB family cloud storage, YouTube Family, Nest cameras, daily chat & Workspace, light coding.",
+      "state": { "storageTB": 5, "youtube": "family", "health": true, "home": "std", "colab": 0, "videoNeed": 0.2, "apiSpend": 0, "voiceImage": 0.6, "coding": 0.2 }
+    },
+    {
+      "id": "api-founder",
+      "label": "Solo AI Founder",
+      "desc": "Spends $250/mo on production APIs, runs continuous agents, needs 2 TB storage & moderate voice/image.",
+      "state": { "storageTB": 2, "youtube": "lite", "health": false, "home": "none", "colab": 200, "videoNeed": 0.15, "apiSpend": 250, "voiceImage": 0.5, "coding": 0.9 }
+    },
+    {
+      "id": "video-creator",
+      "label": "AI Video & Creative",
+      "desc": "Generates heavy Veo video clips, Lyria music, images, stores 20 TB of footage, uses YouTube Family.",
+      "state": { "storageTB": 20, "youtube": "family", "health": false, "home": "none", "colab": 200, "videoNeed": 1.0, "apiSpend": 20, "voiceImage": 1.0, "coding": 0.3 }
+    },
+    {
+      "id": "student",
+      "label": "Budget Student",
+      "desc": "Needs 400 GB–2 TB storage, NotebookLM/research, light coding, zero API spend, price-sensitive.",
+      "state": { "storageTB": 1, "youtube": "lite", "health": false, "home": "none", "colab": 100, "videoNeed": 0.1, "apiSpend": 0, "voiceImage": 0.4, "coding": 0.35 }
+    },
+    {
+      "id": "max-everything",
+      "label": "Max-Everything Power User",
+      "desc": "Uses every single perk to the full: 30 TB, YT Family, Health, Nest Adv, Colab, Veo, APIs, heavy agents.",
+      "state": { "storageTB": 30, "youtube": "family", "health": true, "home": "adv", "colab": 2000, "videoNeed": 1.0, "apiSpend": 500, "voiceImage": 1.0, "coding": 1.0 }
+    }
+  ]
+}
