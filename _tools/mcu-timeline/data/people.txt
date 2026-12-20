@@ -1,0 +1,577 @@
+# code|name|person, thing or place|1 if it can be followed
+steve|Steve Rogers|person|1
+tony|Tony Stark|person|1
+peter|Peter Parker|person|1
+thor|Thor|person|1
+loki|Loki|person|1
+peggy|Peggy Carter|person|1
+bucky|Bucky Barnes|person|1
+strange|Stephen Strange|person|1
+wanda|Wanda Maximoff|person|1
+bruce|Bruce Banner|person|1
+sam|Sam Wilson|person|1
+nat|Natasha Romanoff|person|1
+fury|Nick Fury|person|1
+charles|Charles Xavier|person|1
+quill|Peter Quill|person|1
+tchalla|T'Challa|person|1
+matt|Matt Murdock|person|1
+thanos|Thanos|person|1
+logan|Logan|person|1
+doom|Victor von Doom|person|1
+coulson|Phil Coulson|person|1
+erik|Magneto|person|1
+clint|Clint Barton|person|1
+carol|Carol Danvers|person|1
+yelena|Yelena Belova|person|1
+vision|Vision|person|1
+scott|Scott Lang|person|1
+nebula|Nebula|person|1
+gamora|Gamora|person|1
+fisk|Wilson Fisk|person|1
+wade|Wade Wilson|person|1
+venom|Venom|person|1
+reed|Reed Richards|person|1
+jean|Jean Grey|person|1
+frank|Frank Castle|person|1
+billy|Billy Maximoff|person|1
+agatha|Agatha Harkness|person|1
+ultron|Ultron|person|1
+sue|Sue Storm|person|1
+rocket|Rocket|person|1
+pym|Hank Pym|person|1
+mobius|Mobius|person|1
+karen|Karen Page|person|1
+kang|Kang and his variants|person|1
+johnny|Johnny Storm|person|1
+groot|Groot|person|1
+shang|Shang-Chi|person|1
+ross|Thaddeus Ross|person|1
+raven|Mystique|person|1
+odin|Odin|person|1
+hope|Hope van Dyne|person|1
+eternals|The Eternals|person|1
+echo|Maya Lopez|person|1
+wong|Wong|person|1
+valkyrie|Valkyrie|person|1
+shuri|Shuri|person|1
+sylvie|Sylvie|person|1
+stark|Howard Stark|person|1
+rhodey|James Rhodes|person|1
+redskull|The Red Skull|person|1
+redguardian|Alexei Shostakov|person|1
+ned|Ned Leeds|person|1
+monica|Monica Rambeau|person|1
+mj|MJ|person|1
+luke|Luke Cage|person|1
+killmonger|Erik Killmonger|person|1
+kamala|Kamala Khan|person|1
+jessica|Jessica Jones|person|1
+happy|Happy Hogan|person|1
+daisy|Daisy Johnson|person|1
+cassie|Cassie Lang|person|1
+kate|Kate Bishop|person|1
+jane|Jane Foster|person|1
+riri|Riri Williams|person|1
+watcher|The Watcher|person|1
+valentina|Valentina Allegra de Fontaine|person|1
+bob|Bob Reynolds|person|1
+yondu|Yondu|person|0
+walker|John Walker|person|0
+slattery|Trevor Slattery|person|0
+skrull|The Skrulls|person|0
+mantis|Mantis|person|0
+janet|Janet van Dyne|person|0
+foggy|Foggy Nelson|person|0
+elektra|Elektra|person|0
+ego|Ego|person|0
+drax|Drax|person|0
+dex|Bullseye|person|0
+vanessaf|Vanessa Fisk|person|0
+tommy|Tommy Maximoff|person|0
+pietro|Pietro Maximoff|person|0
+pepper|Pepper Potts|person|0
+osborn|Norman Osborn|person|0
+namor|Namor|person|0
+khonshu|Khonshu|person|0
+isaiah|Isaiah Bradley|person|0
+hela|Hela|person|0
+gorr|Gorr|person|0
+ghost|Ghost|person|0
+galactus|Galactus|person|0
+danny|Danny Rand|person|0
+damage|Damage Control|person|0
+christine|Christine Palmer|person|0
+ben|Ben Grimm|person|0
+vanessa|Vanessa|person|0
+torres|Joaquin Torres|person|0
+tiamut|Tiamut|person|0
+sterns|Samuel Sterns|person|0
+simon|Simon Williams|person|0
+scott2|Cyclops|person|0
+rio|Rio Vidal|person|0
+ramonda|Queen Ramonda|person|0
+ouroboros|Ouroboros|person|0
+octavius|Otto Octavius|person|0
+nova|Cassandra Nova|person|0
+mordo|Mordo|person|0
+miles|Miles Morales|person|0
+maria|Maria Rambeau|person|0
+laura|Laura, X-23|person|0
+kurt|Nightcrawler|person|0
+karli|Karli Morgenthau|person|0
+kahhori|Kahhori|person|0
+howard|Howard the Duck|person|0
+hank|Beast|person|0
+gwen|Gwen Stacy|person|0
+gambit|Gambit|person|0
+franklin|Franklin Richards|person|0
+evo|The High Evolutionary|person|0
+dillon|Electro|person|0
+dar|Dar-Benn|person|0
+connors|Curt Connors|person|0
+colleen|Colleen Wing|person|0
+blade|Blade|person|0
+blackbolt|Black Bolt|person|0
+america|America Chavez|person|0
+alioth|Alioth|person|0
+adam|Adam Warlock|person|0
+abomination|Emil Blonsky|person|0
+zemo|Helmut Zemo|person|0
+xialing|Xu Xialing|person|0
+trish|Trish Walker|person|0
+toomes|Adrian Toomes|person|0
+tandy|Tandy Bowen|person|0
+talos|Talos|person|0
+spot|The Spot|person|0
+paladin|Paladin|person|0
+okoye|Okoye|person|0
+nico|Nico Minoru|person|0
+natalie|N.A.T.A.L.I.E.|person|0
+muse|Muse|person|0
+miguel|Miguel O'Hara|person|0
+mephisto|Mephisto|person|0
+melina|Melina Vostokoff|person|0
+mbaku|M'Baku|person|0
+may|May Parker|person|0
+marc|Marc Spector|person|0
+love|Love|person|0
+lilia|Lilia Calderu|person|0
+layla|Layla El-Faouly|person|0
+kraven|Kraven|person|0
+klaue|Ulysses Klaue|person|0
+katy|Katy Chen|person|0
+jocasta|Jocasta|person|0
+jen2|Jennifer Kale|person|0
+jen|Jennifer Walters|person|0
+jack|Jack Russell|person|0
+hood|The Hood|person|0
+hill|Maria Hill|person|0
+hector|Hector Ayala|person|0
+heather|Heather Glenn|person|0
+hand|The Hand|person|0
+elsa|Elsa Bloodstone|person|0
+dane|Dane Whitman|person|0
+daimon|Daimon Helstrom|person|0
+clea|Clea|person|0
+claire|Claire Temple|person|0
+cable|Cable|person|0
+bruno|Bruno Carrelli|person|0
+blake|BB Urich|person|0
+beck|Quentin Beck|person|0
+ancient|The Ancient One|person|0
+alice|Alice Wu-Gulliver|person|0
+shield|Captain America's shield|thing|1
+mjolnir|Mjolnir|thing|1
+stones|All six Infinity Stones|thing|1
+space|The Tesseract (Space)|thing|1
+mind|The Mind Stone|thing|1
+time|The Time Stone|thing|1
+reality|The Aether (Reality)|thing|1
+power|The Power Stone|thing|1
+soul|The Soul Stone|thing|1
+tenrings|The Ten Rings|thing|1
+darkhold|The Darkhold|thing|1
+hex|The Hex|thing|0
+sword|S.H.I.E.L.D.|group|1
+wakanda|Wakanda|place|1
+asgard|Asgard|place|1
+talokan|Talokan|place|0
+tva|The TVA|place|0
+stane|Obadiah Stane|person|1
+yinsen|Ho Yinsen|person|1
+raza|Raza|person|1
+jarvis|J.A.R.V.I.S.|person|1
+betty|Betty Ross|person|1
+vanko|Ivan Vanko|person|1
+hammer|Justin Hammer|person|1
+selvig|Erik Selvig|person|1
+darcy|Darcy Lewis|person|1
+frigga|Frigga|person|1
+sif|Sif|person|1
+heimdall|Heimdall|person|1
+laufey|Laufey|person|1
+malekith|Malekith|person|1
+kurse|Algrim, later Kurse|person|1
+zola|Arnim Zola|person|1
+erskine|Abraham Erskine|person|1
+phillips|Chester Phillips|person|1
+dugan|Dum Dum Dugan|person|1
+killian|Aldrich Killian|person|1
+hansen|Maya Hansen|person|1
+harley|Harley Keener|person|1
+ronan|Ronan the Accuser|person|1
+korath|Korath|person|1
+collector|The Collector|person|1
+theother|The Other|person|1
+apierce|Alexander Pierce|person|1
+rumlow|Brock Rumlow|person|1
+sitwell|Jasper Sitwell|person|1
+strucker|Baron Strucker|person|1
+cho|Helen Cho|person|1
+cross|Darren Cross|person|1
+luis|Luis|person|1
+paxton|Jim Paxton|person|1
+darryl|Darryl Jacobson|person|1
+grandmaster|The Grandmaster|person|1
+kaecilius|Kaecilius|person|1
+nakia|Nakia|person|1
+tchaka|King T'Chaka|person|1
+ayesha|Ayesha|person|1
+surtur|Surtur|person|1
+yonrogg|Yon-Rogg|person|1
+marvell|Mar-Vell|person|1
+maw|Ebony Maw|person|1
+liz|Liz Toomes|person|1
+sharon|Sharon Carter|person|1
+kraglin|Kraglin|person|1
+gargan|Mac Gargan|person|1
+dreykov|General Dreykov|person|1
+taskmaster|Taskmaster|person|1
+wenwu|Xu Wenwu|person|1
+yingli|Ying Li|person|1
+sersi|Sersi|person|1
+ikaris|Ikaris|person|1
+ajak|Ajak|person|1
+kro|Kro|person|1
+zeus|Zeus|person|1
+paradox|Mr. Paradox|person|1
+surfer|The Silver Surfer|person|1
+metzger|Bill Metzger|person|1
+jamesr|James Rogers|person|1
+jameson|J. Jonah Jameson|person|1
+negasonic|Negasonic Teenage Warhead|person|1
+colossus|Colossus|person|1
+sabretooth|Sabretooth|person|1
+pyro|Pyro|person|1
+b15|Hunter B-15|person|1
+dewolff|Jean DeWolff|person|1
+sara|Sara Grey|person|1
+renslayer|Ravonna Renslayer|person|1
+ammitgod|Ammit|person|1
+harrow|Arthur Harrow|person|1
+najma|Najma|person|1
+verussa|Verussa Bloodstone|person|1
+ted|Ted, the Man-Thing|person|1
+gravik|Gravik|person|1
+giah|G'iah|person|1
+lowak|Lowak|person|1
+scratch|Nicholas Scratch|person|1
+cherry|Cherry|person|1
+mrcharles|Mr. Charles|person|1
+magnucci|Ma Gnucci|person|1
+zeke|Zeke Stane|person|1
+jim|J.I.M.|person|1
+lisa|Lisa Molinari|person|1
+edith|E.D.I.T.H.|person|1
+aisha|Aisha|person|1
+angela|Angela del Toro|person|1
+batroc|Georges Batroc|person|1
+biscuits|Biscuits|person|1
+bonnie|Bonnie|person|1
+brad|Hunter X-5 (Brad Wolfe)|person|1
+chula|Chula Battiest|person|1
+cleary|Agent Cleary|person|1
+danielb|Daniel Blake|person|1
+deever|Agent Sadie Deever|person|1
+doorman|DeMarr Davis (Doorman)|person|1
+duquesne|Jack Duquesne|person|1
+eleanor|Eleanor Bishop|person|1
+eric|Eric Williams|person|1
+everett|Everett Ross|person|1
+fiona|Fiona Guthrie|person|1
+friday|F.R.I.D.A.Y.|person|1
+hayward|Tyler Hayward|person|1
+henry|Henry Lopez|person|1
+janelle|Janelle Jackson|person|1
+kamran|Kamran|person|1
+kareem|Kareem|person|1
+kovak|Von Kovak|person|1
+lemar|Lemar Hoskins|person|1
+minutes|Miss Minutes|person|1
+ritson|President Ritson|person|1
+sana|Sana Ali|person|1
+sonya|Sonya Falsworth|person|1
+tuklo|Tuklo|person|1
+varra|Varra|person|1
+virgil|Virgil Horton|person|1
+william|William Lopez|person|1
+woo|Jimmy Woo|person|1
+yusuf|Yusuf Khan|person|1
+rogue|Rogue|person|1
+storm|Storm|person|1
+jubilee|Jubilee|person|1
+morph|Morph|person|1
+bishop|Bishop|person|1
+sinister|Mister Sinister|person|1
+apocalypse|Apocalypse|person|1
+madelyne|Madelyne Pryor|person|1
+bastion|Bastion|person|1
+creed|Graydon Creed|person|1
+byrdie|Byrdie|person|1
+noni|Noni|person|1
+tafari|Prince Tafari|person|1
+harry|Harry Osborn|person|1
+lonnie|Lonnie Lincoln|person|1
+aaron|Aaron Davis|person|1
+jeff|Jefferson Davis|person|1
+hobie|Hobie Brown|person|1
+pavitr|Pavitr Prabhakar|person|1
+stacy|Captain George Stacy|person|1
+reilly|Ben Reilly|person|1
+cat|Cat Hardy|person|1
+marko|Flint Marko|person|1
+silvermane|Silvermane|person|1
+robbie|Robbie Robertson|person|1
+janetruiz|Janet Ruiz|person|1
+kelly|Robert Kelly|person|1
+trask|Bolivar Trask|person|1
+richard|Richard Parker|person|1
+uncleben|Ben Parker|person|1
+mjane|Mary Jane Watson|person|1
+gyrich|Henry Gyrich|person|1
+forge|Forge|person|1
+polaris|Polaris|person|1
+lilandra|Lilandra|person|1
+cooper|Valerie Cooper|person|1
+sunspot|Roberto da Costa|person|1
+psylocke|Psylocke|person|1
+angel|Archangel|person|1
+havok|Havok|person|1
+emma|Emma Frost|person|1
+exodus|Exodus|person|1
+deathstrike|Lady Deathstrike|person|1
+kingo|Kingo|person|1
+ejarvis|Edwin Jarvis|person|1
+kilgrave|Kilgrave|person|1
+stick|Stick|person|1
+nobu|Nobu|person|1
+wesley|James Wesley|person|1
+urich|Ben Urich|person|1
+gao|Madame Gao|person|1
+bakuto|Bakuto|person|1
+alexandra|Alexandra Reid|person|1
+russo|Billy Russo|person|1
+micro|David Lieberman|person|1
+madani|Dinah Madani|person|1
+curtis|Curtis Hoyle|person|1
+rawlins|William Rawlins|person|1
+amy|Amy Bendix|person|1
+pilgrim|John Pilgrim|person|1
+dumont|Krista Dumont|person|1
+mariah|Mariah Dillard|person|1
+shades|Shades|person|1
+misty|Misty Knight|person|1
+cottonmouth|Cottonmouth|person|1
+willis|Willis Stryker|person|1
+bushmaster|Bushmaster|person|1
+tilda|Tilda Johnson|person|1
+harold|Harold Meachum|person|1
+wardm|Ward Meachum|person|1
+joy|Joy Meachum|person|1
+davos|Davos|person|1
+mary|Mary Walker|person|1
+alisa|Alisa Jones|person|1
+malus|Karl Malus|person|1
+simpson|Will Simpson|person|1
+jeri|Jeri Hogarth|person|1
+malcolm|Malcolm Ducasse|person|1
+sallinger|Gregory Sallinger|person|1
+gelden|Erik Gelden|person|1
+nadeem|Ray Nadeem|person|1
+maggie|Sister Maggie|person|1
+lantom|Father Lantom|person|1
+everhart|Christine Everhart|person|1
+bettyb|Betty Brant|person|1
+melinda|Melinda May|person|1
+fitz|Leo Fitz|person|1
+simmons|Jemma Simmons|person|1
+mack|Alphonso "Mack" Mackenzie|person|1
+yoyo|Elena "Yo-Yo" Rodriguez|person|1
+ward|Grant Ward|person|1
+garrett|John Garrett|person|1
+raina|Raina|person|1
+peterson|Mike Peterson, Deathlok|person|1
+trip|Antoine Triplett|person|1
+talbot|Glenn Talbot|person|1
+bobbi|Bobbi Morse|person|1
+lhunter|Lance Hunter|person|1
+whitehall|Daniel Whitehall|person|1
+cal|Cal Johnson|person|1
+jiaying|Jiaying|person|1
+lincoln|Lincoln Campbell|person|1
+kara|Kara Palamas|person|1
+malick|Gideon Malick|person|1
+hive|Hive|person|1
+rreyes|Robbie Reyes, Ghost Rider|person|1
+mace|Jeffrey Mace|person|1
+aida|Aida|person|1
+deke|Deke Shaw|person|1
+enoch|Enoch|person|1
+sarge|Sarge|person|1
+izel|Izel|person|1
+fmalick|Wilfred "Freddy" Malick|person|1
+nathaniel|Nathaniel Malick|person|1
+kora|Kora|person|1
+sousa|Daniel Sousa|person|1
+jthompson|Jack Thompson|person|1
+dottie|Dottie Underwood|person|1
+fennhoff|Johann Fennhoff|person|1
+whitney|Whitney Frost|person|1
+wilkes|Jason Wilkes|person|1
+medusa|Medusa|person|1
+maximus|Maximus|person|1
+karnak|Karnak|person|1
+gorgon|Gorgon|person|1
+crystal|Crystal|person|1
+triton|Triton|person|1
+auran|Auran|person|1
+louise|Louise Fisher|person|1
+alexw|Alex Wilder|person|1
+karolina|Karolina Dean|person|1
+chase|Chase Stein|person|1
+gert|Gert Yorkes|person|1
+molly|Molly Hernandez|person|1
+xavin|Xavin|person|1
+leslie|Leslie Dean|person|1
+tina|Tina Minoru|person|1
+robert|Robert Minoru|person|1
+geoffrey|Geoffrey Wilder|person|1
+catherine|Catherine Wilder|person|1
+victor_s|Victor Stein|person|1
+janet_s|Janet Stein|person|1
+dale|Dale Yorkes|person|1
+stacey|Stacey Yorkes|person|1
+jonah|Jonah|person|1
+lefay|Morgan le Fay|person|1
+lace|Old Lace|person|1
+staff|The Staff of One|thing|1
+tyrone|Tyrone Johnson, Cloak|person|1
+brigid|Brigid O'Reilly|person|1
+mayhem|Mayhem|person|1
+dconnors|James Connors|person|1
+adina|Adina Johnson|person|1
+evita|Evita Fusilier|person|1
+mina|Mina Hess|person|1
+ivan|Ivan Hess|person|1
+andre|Andre Deschaine, D'Spayre|person|1
+lia|Lia Dewan|person|1
+ana|Ana Helstrom|person|1
+victoria|Victoria Helstrom|person|1
+gabriella|Gabriella Rosetti|person|1
+hastings|Louise Hastings|person|1
+caretaker|Caretaker|person|1
+yen|Chris Yen|person|1
+basar|Basar|person|1
+kthara|Kthara, called Mother|person|1
+kurios|Marduk Kurios|person|1
+stryker|William Stryker|person|1
+shaw|Sebastian Shaw|person|1
+moira|Moira MacTaggert|person|1
+iceman|Iceman|person|1
+kitty|Kitty Pryde|person|1
+yashida|Ichiro Yashida|person|1
+yukio|Yukio|person|1
+mariko|Mariko Yashida|person|1
+quicksilver|Quicksilver (X-Men)|person|1
+vuk|Vuk|person|1
+ajax|Ajax|person|1
+russell|Russell Collins|person|1
+domino|Domino|person|1
+dani|Dani Moonstar|person|1
+rahne|Rahne Sinclair|person|1
+illyana|Illyana Rasputin|person|1
+reyes|Cecilia Reyes|person|1
+pierce|Donald Pierce|person|1
+x24|X-24|person|1
+karenj|Karen Jenson|person|1
+frost|Deacon Frost|person|1
+whistler|Abraham Whistler|person|1
+nyssa|Nyssa Damaskinos|person|1
+nomak|Jared Nomak|person|1
+damaskinos|Eli Damaskinos|person|1
+dracula|Dracula (Drake)|person|1
+abigail|Abigail Whistler|person|1
+king|Hannibal King|person|1
+abby|Abby Miller|person|1
+kirigi|Kirigi|person|1
+typhoid|Typhoid (Elektra)|person|1
+norrin|The Silver Surfer (2007)|person|1
+juggernaut|Juggernaut|person|1
+caliban|Caliban|person|1
+kayla|Kayla Silverfox|person|1
+eddie|Eddie Brock|person|1
+rhino|Aleksei Sytsevich|person|1
+anne|Anne Weying|person|1
+drake|Carlton Drake|person|1
+mulligan|Patrick Mulligan|person|1
+chen|Mrs. Chen|person|1
+cletus|Cletus Kasady|person|1
+shriek|Frances Barrison|person|1
+knull|Knull|person|1
+strickland|Rex Strickland|person|1
+morbius|Michael Morbius|person|1
+milo|Milo|person|1
+martine|Martine Bancroft|person|1
+nicholas|Emil Nicholas|person|1
+cwebb|Cassandra Webb|person|1
+ezekiel|Ezekiel Sims|person|1
+julia|Julia Cornwall|person|1
+anya|Anya Corazon|person|1
+mattie|Mattie Franklin|person|1
+marypark|Mary Parker|person|1
+dmitri|Dmitri Kravinoff|person|1
+nikolai|Nikolai Kravinoff|person|1
+calypso|Calypso|person|1
+dan|Dan Lewis|person|1
+stroud|Simon Stroud|person|1
+teddy|Teddy Paine|person|1
+sadie|Sadie Christmas|person|1
+riot|Riot|person|1
+carnage|Carnage|person|1
+skirth|Dora Skirth|person|1
+ratha|Rajit Ratha|person|1
+menken|Donald Menken|person|1
+fiers|Gustav Fiers|person|1
+foreigner|The Foreigner|person|1
+constance|Constance Webb|person|1
+santiago|Santiago|person|1
+ham|Spider-Ham|person|1
+riom|Rio Morales|person|1
+haazareth|The Haazareth, Doom's witches|person|1
+carrington|Jo Carrington|person|1
+turk|Turk Barrett|person|1
+marci|Marci Stahl|person|1
+cashman|Buck Cashman|person|1
+kirsten|Kirsten McDuffie|person|1
+dorothy|Dorothy Walker|person|1
+scarfe|Rafael Scarfe|person|1
+comanche|Comanche|person|1
+burstein|Noah Burstein|person|1
+ivanov|Anton Ivanov, the Superior|person|1
+hellfire|J.T. James, Hellfire|person|1
+radcliffe|Holden Radcliffe|person|1
+hale|General Hale|person|1
+lighthouse|The Lighthouse|place|1
+amym|Amy Minoru|person|1
+candra|Candra, the X-Ternal|person|1

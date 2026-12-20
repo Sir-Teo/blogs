@@ -1,0 +1,151 @@
+# id|title|US release|kind|group
+im1|Iron Man|2008-05-02|film|Phase One
+tih|The Incredible Hulk|2008-06-13|film|Phase One
+im2|Iron Man 2|2010-05-07|film|Phase One
+thor|Thor|2011-05-06|film|Phase One
+tfa|Captain America: The First Avenger|2011-07-22|film|Phase One
+av1|The Avengers|2012-05-04|film|Phase One
+im3|Iron Man 3|2013-05-03|film|Phase Two
+tdw|Thor: The Dark World|2013-11-08|film|Phase Two
+tws|Captain America: The Winter Soldier|2014-04-04|film|Phase Two
+g1|Guardians of the Galaxy|2014-08-01|film|Phase Two
+aou|Avengers: Age of Ultron|2015-05-01|film|Phase Two
+am1|Ant-Man|2015-07-17|film|Phase Two
+cw|Captain America: Civil War|2016-05-06|film|Phase Three
+ds1|Doctor Strange|2016-11-04|film|Phase Three
+g2|Guardians of the Galaxy Vol. 2|2017-05-05|film|Phase Three
+smh|Spider-Man: Homecoming|2017-07-07|film|Phase Three
+rag|Thor: Ragnarok|2017-11-03|film|Phase Three
+bp|Black Panther|2018-02-16|film|Phase Three
+iw|Avengers: Infinity War|2018-04-27|film|Phase Three
+am2|Ant-Man and the Wasp|2018-07-06|film|Phase Three
+cm|Captain Marvel|2019-03-08|film|Phase Three
+eg|Avengers: Endgame|2019-04-26|film|Phase Three
+ffh|Spider-Man: Far From Home|2019-07-02|film|Phase Three
+bw|Black Widow|2021-07-09|film|Phase Four
+sc|Shang-Chi and the Legend of the Ten Rings|2021-09-03|film|Phase Four
+et|Eternals|2021-11-05|film|Phase Four
+nwh|Spider-Man: No Way Home|2021-12-17|film|Phase Four
+mom|Doctor Strange in the Multiverse of Madness|2022-05-06|film|Phase Four
+lat|Thor: Love and Thunder|2022-07-08|film|Phase Four
+wf|Black Panther: Wakanda Forever|2022-11-11|film|Phase Four
+qm|Ant-Man and the Wasp: Quantumania|2023-02-17|film|Phase Five
+g3|Guardians of the Galaxy Vol. 3|2023-05-05|film|Phase Five
+tm|The Marvels|2023-11-10|film|Phase Five
+dpw|Deadpool & Wolverine|2024-07-26|film|Phase Five
+bnw|Captain America: Brave New World|2025-02-14|film|Phase Five
+tb|Thunderbolts*|2025-05-02|film|Phase Five
+ff|The Fantastic Four: First Steps|2025-07-25|film|Phase Six
+bnd|Spider-Man: Brand New Day|2026-07-31|film|Phase Six
+egx|Avengers Endgame: Encore|2026-09-25|film|Phase Six
+dd|Avengers: Doomsday|2026-12-18|film|Phase Six
+wv|WandaVision|2021-01-15|series|Phase Four
+tfws|The Falcon and the Winter Soldier|2021-03-19|series|Phase Four
+l1|Loki, season 1|2021-06-09|series|Phase Four
+wi1|What If...?, season 1|2021-08-11|animation|Phase Four
+hk|Hawkeye|2021-11-24|series|Phase Four
+mk|Moon Knight|2022-03-30|series|Phase Four
+msm|Ms. Marvel|2022-06-08|series|Phase Four
+iag|I Am Groot, season 1|2022-08-10|animation|Phase Four
+sh|She-Hulk: Attorney at Law|2022-08-18|series|Phase Four
+wbn|Werewolf by Night|2022-10-07|special|Phase Four
+ghs|The Guardians of the Galaxy Holiday Special|2022-11-25|special|Phase Four
+si|Secret Invasion|2023-06-21|series|Phase Five
+l2|Loki, season 2|2023-10-05|series|Phase Five
+wi2|What If...?, season 2|2023-12-22|animation|Phase Five
+ec|Echo|2024-01-09|series|Phase Five
+x97|X-Men '97, season 1|2024-03-20|animation|Marvel Animation
+aaa|Agatha All Along|2024-09-18|series|Phase Five
+wiis|What If...? An Immersive Story|2024-05-30|special|Phase Five
+wi3|What If...?, season 3|2024-12-22|animation|Phase Five
+yf|Your Friendly Neighborhood Spider-Man|2025-01-29|animation|Marvel Animation
+ba1|Daredevil: Born Again, season 1|2025-03-04|series|Phase Five
+ih|Ironheart|2025-06-24|series|Phase Five
+eow|Eyes of Wakanda|2025-08-01|animation|Phase Six
+mz|Marvel Zombies|2025-09-24|animation|Phase Six
+wm|Wonder Man|2026-01-27|series|Phase Six
+ba2|Daredevil: Born Again, season 2|2026-03-24|series|Phase Six
+pun|The Punisher: One Last Kill|2026-05-12|special|Phase Six
+x972|X-Men '97, season 2|2026-07-01|animation|Marvel Animation
+vq|VisionQuest|2026-10-13|series|Phase Six
+os1|One-Shot: The Consultant|2011-09-13|short|Marvel One-Shots
+os2|One-Shot: A Funny Thing Happened on the Way to Thor's Hammer|2011-10-25|short|Marvel One-Shots
+os3|One-Shot: Item 47|2012-09-25|short|Marvel One-Shots
+os4|One-Shot: Agent Carter|2013-09-03|short|Marvel One-Shots
+os5|One-Shot: All Hail the King|2014-02-04|short|Marvel One-Shots
+nd1|Daredevil, season 1|2015-04-10|series|Defenders Saga
+nj1|Jessica Jones, season 1|2015-11-20|series|Defenders Saga
+nd2|Daredevil, season 2|2016-03-18|series|Defenders Saga
+nl1|Luke Cage, season 1|2016-09-30|series|Defenders Saga
+ni1|Iron Fist, season 1|2017-03-17|series|Defenders Saga
+ndf|The Defenders|2017-08-18|series|Defenders Saga
+np1|The Punisher, season 1|2017-11-17|series|Defenders Saga
+nj2|Jessica Jones, season 2|2018-03-08|series|Defenders Saga
+nl2|Luke Cage, season 2|2018-06-22|series|Defenders Saga
+ni2|Iron Fist, season 2|2018-09-07|series|Defenders Saga
+nd3|Daredevil, season 3|2018-10-19|series|Defenders Saga
+np2|The Punisher, season 2|2019-01-18|series|Defenders Saga
+nj3|Jessica Jones, season 3|2019-06-14|series|Defenders Saga
+s1|Agents of S.H.I.E.L.D., season 1|2013-09-24|series|Marvel Television
+s2|Agents of S.H.I.E.L.D., season 2|2014-09-23|series|Marvel Television
+s3|Agents of S.H.I.E.L.D., season 3|2015-09-29|series|Marvel Television
+s4|Agents of S.H.I.E.L.D., season 4|2016-09-20|series|Marvel Television
+s5|Agents of S.H.I.E.L.D., season 5|2017-12-01|series|Marvel Television
+s6|Agents of S.H.I.E.L.D., season 6|2019-05-10|series|Marvel Television
+s7|Agents of S.H.I.E.L.D., season 7|2020-05-27|series|Marvel Television
+ac1|Agent Carter, season 1|2015-01-06|series|Marvel Television
+ac2|Agent Carter, season 2|2016-01-19|series|Marvel Television
+inh|Inhumans|2017-09-29|series|Marvel Television
+run|Runaways, season 1|2017-11-21|series|Marvel Television
+cd|Cloak & Dagger, season 1|2018-06-07|series|Marvel Television
+hel|Helstrom|2020-10-16|series|Marvel Television
+sm1|Spider-Man|2002-05-03|film|Sony Spider-Man
+sm2|Spider-Man 2|2004-06-30|film|Sony Spider-Man
+sm3|Spider-Man 3|2007-05-04|film|Sony Spider-Man
+as1|The Amazing Spider-Man|2012-07-03|film|Sony Spider-Man
+as2|The Amazing Spider-Man 2|2014-05-02|film|Sony Spider-Man
+v1|Venom|2018-10-05|film|Sony's Spider-Man Universe
+v2|Venom: Let There Be Carnage|2021-10-01|film|Sony's Spider-Man Universe
+mo|Morbius|2022-04-01|film|Sony's Spider-Man Universe
+mw|Madame Web|2024-02-14|film|Sony's Spider-Man Universe
+v3|Venom: The Last Dance|2024-10-25|film|Sony's Spider-Man Universe
+kr|Kraven the Hunter|2024-12-13|film|Sony's Spider-Man Universe
+sn|Spider-Noir|2026-05-25|series|Sony live-action series
+sv1|Spider-Man: Into the Spider-Verse|2018-12-14|animation|Spider-Verse
+sv2|Spider-Man: Across the Spider-Verse|2023-06-02|animation|Spider-Verse
+x1|X-Men|2000-07-14|film|Fox X-Men
+x2|X2|2003-05-02|film|Fox X-Men
+x3|X-Men: The Last Stand|2006-05-26|film|Fox X-Men
+xo|X-Men Origins: Wolverine|2009-05-01|film|Fox X-Men
+xfc|X-Men: First Class|2011-06-03|film|Fox X-Men
+twv|The Wolverine|2013-07-26|film|Fox X-Men
+dfp|X-Men: Days of Future Past|2014-05-23|film|Fox X-Men
+dp1|Deadpool|2016-02-12|film|Fox X-Men
+xap|X-Men: Apocalypse|2016-05-27|film|Fox X-Men
+lg|Logan|2017-03-03|film|Fox X-Men
+dp2|Deadpool 2|2018-05-18|film|Fox X-Men
+dkp|Dark Phoenix|2019-06-07|film|Fox X-Men
+nm|The New Mutants|2020-08-28|film|Fox X-Men
+bl|Blade|1998-08-21|film|Pre-MCU Marvel
+ddm|Daredevil (2003)|2003-02-14|film|Pre-MCU Marvel
+elk|Elektra|2005-01-14|film|Pre-MCU Marvel
+f05|Fantastic Four (2005)|2005-07-08|film|Pre-MCU Marvel
+f07|Fantastic Four: Rise of the Silver Surfer|2007-06-15|film|Pre-MCU Marvel
+tas|X-Men: The Animated Series|1992-10-31|animation|Marvel Animation
+iag2|I Am Groot, season 2|2023-09-06|short|Phase Five
+run2|Runaways, season 2|2018-12-21|series|Marvel Television
+run3|Runaways, season 3|2019-12-13|series|Marvel Television
+cd2|Cloak & Dagger, season 2|2019-04-04|series|Marvel Television
+sling|Agents of S.H.I.E.L.D.: Slingshot|2016-12-13|short|Marvel Television
+whih|WHIH Newsfront|2015-07-02|short|Web shorts
+thor1|Team Thor|2016-08-28|short|Web shorts
+thor2|Team Thor: Part 2|2017-02-14|short|Web shorts
+darryl|Team Darryl|2018-02-20|short|Web shorts
+bugle|The Daily Bugle|2019-09-24|short|Web shorts
+bl2|Blade II|2002-03-22|film|Pre-MCU Marvel
+bl3|Blade: Trinity|2004-12-08|film|Pre-MCU Marvel
+within|The Spider Within: A Spider-Verse Story|2023-06-12|short|Spider-Verse
+spiderham|Spider-Ham: Caught in a Ham|2019-02-26|short|Spider-Verse
+nogood|Deadpool: No Good Deed|2017-03-03|short|Fox X-Men
+ouad|Once Upon a Deadpool|2018-12-12|film|Fox X-Men
+todo|Peter's To-Do List|2019-09-17|short|Web shorts
