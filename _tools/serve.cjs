@@ -322,6 +322,44 @@ function renderPost(postPath) {
   });
 }
 
+function parseSeries() {
+  const file = path.join(ROOT, '_data', 'series.yml');
+  if (!fs.existsSync(file)) return {};
+  const series = {};
+  let cur = null;
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    if (!line.startsWith(' ')) {
+      cur = line.split(':')[0].trim();
+      series[cur] = {};
+    } else if (cur && line.includes(':')) {
+      const idx = line.indexOf(':');
+      series[cur][line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+    }
+  }
+  return series;
+}
+
+function renderSearch(posts) {
+  // Share the input markup with Jekyll and build the series buttons locally.
+  const layout = fs.readFileSync(path.join(ROOT, '_layouts', 'home.html'), 'utf8');
+  const form = resolveLiquid(layout.match(/<form class="post-search"[\s\S]*?<\/form>/)[0])
+    .replace('{{ site.posts.size }}', posts.length);
+  const groups = { all: { title: 'All' }, ...parseSeries(), standalone: { title: 'Standalone' } };
+  const buttons = Object.entries(groups).map(([key, group]) => {
+    const count = posts.filter(p => key === 'all' || (p.series || 'standalone') === key).length;
+    return count ? `<button type="button" data-series="${escHtml(key)}" aria-pressed="${key === 'all'}">${escHtml(group.title)} <span class="tab-count">${count}</span></button>` : '';
+  }).join('');
+  return `<div class="search-drawer" id="search-drawer" hidden>
+    ${form}
+    <div class="post-filters tabs" role="group" aria-label="Filter posts by series">${buttons}</div>
+    <p class="search-status" id="search-status" role="status"></p>
+    <p class="search-empty" hidden>No matching posts. Try another keyword or clear the filter.</p>
+  </div>
+  <script defer src="${BASEURL}/assets/js/search.js"></script>`;
+}
+
 function renderIndex() {
   const posts = listAllPosts();
   const items = posts.map(p => {
@@ -336,6 +374,7 @@ function renderIndex() {
           <time datetime="${p.dateStr}">${dateFormatted}</time>
           <div class="post-info post-index-body">
             <h2 class="post-title post-index-title">${escHtml(p.title)}</h2>
+            <p class="post-index-excerpt" data-excerpt="${escHtml(p.desc)}" hidden></p>
             <p class="author-date post-index-meta">${figs > 0 ? `${figs} ${figs === 1 ? 'figure' : 'figures'} · ` : ''}${minutes} min read</p>
           </div>
         </a>
@@ -350,6 +389,7 @@ function renderIndex() {
           <p>Things I build, explained with figures you can play with.</p>
         </div>
       </header>
+      ${renderSearch(posts)}
       <ol class="post-group post-index" id="posts" reversed>
         ${items}
       </ol>
@@ -378,6 +418,17 @@ function handleRequest(req, res) {
   if (cleanPath === '/' || cleanPath === '/index.html') {
     res.writeHead(200, { 'Content-Type': MIME['.html'] });
     res.end(renderIndex());
+    return;
+  }
+
+  if (cleanPath === '/search.json') {
+    const entries = listAllPosts().map(post => ({
+      url: post.url,
+      keywords: [post.data.tags, post.data.categories].flat().join(' '),
+      content: marked.parse(resolveLiquid(post.content)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '),
+    }));
+    res.writeHead(200, { 'Content-Type': MIME['.json'] });
+    res.end(JSON.stringify(entries));
     return;
   }
 

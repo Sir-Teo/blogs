@@ -1,5 +1,4 @@
-// On-demand index search and series filter. Stays hidden by default so the blog
-// index remains clean and minimal; opens via '/' or ?q= / ?series= URL params.
+// Show the field once search is ready. Load article text on the first query.
 (function () {
   'use strict';
 
@@ -142,7 +141,7 @@
   }
 
   function openDrawer(focusInput) {
-    drawer.hidden = false;
+    drawer.classList.add('is-open');
     if (focusInput) {
       requestAnimationFrame(function () {
         input.focus();
@@ -154,7 +153,8 @@
     input.value = '';
     setSeries('all');
     search(true);
-    drawer.hidden = true;
+    drawer.classList.remove('is-open');
+    if (drawer.contains(document.activeElement)) document.activeElement.blur();
     if (window.location.hash === '#post-search') {
       var url = new URL(window.location.href);
       url.hash = '';
@@ -248,7 +248,7 @@
     if (event.key === '/' && !event.target.isContentEditable && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) {
       event.preventDefault();
       openDrawer(true);
-    } else if (event.key === 'Escape' && !drawer.hidden) {
+    } else if (event.key === 'Escape' && drawer.classList.contains('is-open')) {
       event.preventDefault();
       if (input.value) {
         input.value = '';
@@ -268,6 +268,8 @@
     });
   });
 
+  drawer.hidden = false;
+  input.addEventListener('focus', function () { openDrawer(false); });
   input.addEventListener('input', function () { search(true); });
   form.addEventListener('submit', function (event) {
     event.preventDefault();

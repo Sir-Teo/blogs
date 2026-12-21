@@ -508,13 +508,16 @@ img, svg { max-width: 100%; }
   color: var(--fg4);
 }
 
-/* On-demand search drawer (hidden on load so /blog/ stays spotless) */
+/* Keep the field visible and expand series filters on focus. */
 .search-drawer {
   max-width: var(--col);
   margin-top: 1.4rem;
   font-family: var(--font-sans);
 }
-.search-drawer[hidden] { display: none; }
+.search-drawer[hidden],
+.search-drawer:not(.is-open) :is(.post-filters, .search-close) { display: none; }
+.search-drawer:not(.is-open) .post-search { margin-bottom: 0; }
+.search-drawer .post-search input { font-size: 16px; }
 
 .post-search { margin: 0 0 0.85rem; }
 .post-search-field {
