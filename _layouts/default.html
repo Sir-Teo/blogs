@@ -28,6 +28,10 @@
   <link rel="stylesheet" href="{{ href | relative_url }}">
   {%- endfor %}
   <script defer src="{{ '/assets/js/site.js' | relative_url }}"></script>
+  {%- if page.layout == 'home' or page.layout == 'post' %}
+  <link rel="stylesheet" href="{{ '/assets/css/hunt.css' | relative_url }}">
+  <script defer src="{{ '/assets/js/hunt.js' | relative_url }}"></script>
+  {%- endif %}
   {%- for src in page.scripts %}
   <script defer src="{{ src | relative_url }}"></script>
   {%- endfor %}

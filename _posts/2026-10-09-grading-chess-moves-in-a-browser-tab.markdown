@@ -25,7 +25,7 @@ scripts:
   - /assets/js/web-chess.js
 ---
 
-Putting a chess engine in a Web Worker is the easy half of a browser chess app. The hard half starts once the engine talks. Stockfish reports positions in *centipawns*, hundredths of a pawn, which is the right unit for searching a tree and the wrong one for judging a person. And at full strength it plays at around 3,500 Elo, so a beginner opponent has to be weakened without turning into something that randomly gives away its queen.
+Putting a chess engine in a Web Worker is the easy half of a browser chess app. The hard half starts once the engine talks. Stockfish reports positions in *centipawns*, hundredths of a pawn, which is the right unit for searching a tree and the wrong one for judging a person. And at full strength it plays at around 3,500 Elo, so a beginner opponent has to be weakened without turning into something that randomly gives away its queen.<span data-hunt="chess"></span>
 
 **web-chess** runs Stockfish 18 in the tab for playing, importing, and reviewing games. The figures below run the app's own sizing and grading code, on evaluations recorded from the same Stockfish build in Node.
 

@@ -147,6 +147,7 @@ function listAllPosts() {
 }
 
 function renderShell({ title, desc, mainClass, headExtra = '', bodyHtml, recentPosts = [] }) {
+  const isAbout = mainClass === 'index page-shell';
   const recentLinks = recentPosts.slice(0, 4)
     .map(p => `<li><a href="${p.url}">${escHtml(p.title)}</a></li>`).join('\n            ');
 
@@ -166,6 +167,8 @@ function renderShell({ title, desc, mainClass, headExtra = '', bodyHtml, recentP
   <link rel="stylesheet" href="${BASEURL}/assets/css/main.css">
   ${headExtra}
   <script defer src="${BASEURL}/assets/js/site.js"></script>
+  <link rel="stylesheet" href="${BASEURL}/assets/css/hunt.css">
+  <script defer src="${BASEURL}/assets/js/hunt.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -173,8 +176,8 @@ function renderShell({ title, desc, mainClass, headExtra = '', bodyHtml, recentP
   <header class="site-header" id="site-header">
     <a class="site-name" href="${BASEURL}/">Teo's blog</a>
     <nav class="top-nav" aria-label="Site">
-      <a href="${BASEURL}/" aria-current="page">Writing</a>
-      <a href="${BASEURL}/about/">About</a>
+      <a href="${BASEURL}/"${isAbout ? '' : ' aria-current="page"'}>Writing</a>
+      <a href="${BASEURL}/about/"${isAbout ? ' aria-current="page"' : ''}>About</a>
       <a href="https://github.com/Sir-Teo">GitHub</a>
       <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
       <a href="https://teozeng.dev">teozeng.dev</a>
@@ -188,8 +191,8 @@ function renderShell({ title, desc, mainClass, headExtra = '', bodyHtml, recentP
 
   <div class="mobile-menu-overlay" id="mobile-menu" hidden>
     <nav class="mobile-nav" aria-label="Mobile">
-      <a href="${BASEURL}/" aria-current="page">Writing</a>
-      <a href="${BASEURL}/about/">About</a>
+      <a href="${BASEURL}/"${isAbout ? '' : ' aria-current="page"'}>Writing</a>
+      <a href="${BASEURL}/about/"${isAbout ? ' aria-current="page"' : ''}>About</a>
       <a href="https://github.com/Sir-Teo">GitHub</a>
       <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
       <a href="https://teozeng.dev">teozeng.dev</a>
@@ -341,6 +344,12 @@ function renderIndex() {
 
   const bodyHtml = `
     <div class="home">
+      <header class="blog-header home-head">
+        <h1 class="blog-page-title">Writing</h1>
+        <div class="content blog-intro">
+          <p>Things I build, explained with figures you can play with.</p>
+        </div>
+      </header>
       <ol class="post-group post-index" id="posts" reversed>
         ${items}
       </ol>
@@ -369,6 +378,22 @@ function handleRequest(req, res) {
   if (cleanPath === '/' || cleanPath === '/index.html') {
     res.writeHead(200, { 'Content-Type': MIME['.html'] });
     res.end(renderIndex());
+    return;
+  }
+
+  if (cleanPath === '/about/' || cleanPath === '/about') {
+    const { data, content } = parseFrontMatter(fs.readFileSync(path.join(ROOT, 'about.markdown'), 'utf8'));
+    res.writeHead(200, { 'Content-Type': MIME['.html'] });
+    res.end(renderShell({
+      title: data.title,
+      desc: data.description,
+      mainClass: 'index page-shell',
+      bodyHtml: `<article class="page">
+        <header class="page-heading"><h1 class="blog-page-title">${escHtml(data.title)}</h1></header>
+        <div class="post-content content">${marked.parse(resolveLiquid(content))}</div>
+      </article>`,
+      recentPosts: listAllPosts(),
+    }));
     return;
   }
 

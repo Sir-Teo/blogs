@@ -20,7 +20,7 @@ scripts:
   - /assets/js/mcdonalds.js
 ---
 
-McDonald’s sent me a 259-page Access & Portability PDF and a 674-row Mixpanel log covering four years of my account. Read as a personal diary, the archive reconstructs **71 meals across 36 restaurants in 15 states** — **$657.66** across 70 point-of-sale orders ($667.85 including one Virginia highway stop logged only in Loyalty), **23,812 miles** between consecutive kiosks, and a sharp split between my weekday routine at home and my habits on the road.
+McDonald’s sent me a 259-page Access & Portability PDF and a 674-row Mixpanel log covering four years of my account. Read as a personal diary, the archive reconstructs **71 meals across 36 restaurants in 15 states** — **$657.66** across 70 point-of-sale orders ($667.85 including one Virginia highway stop logged only in Loyalty), **23,812 miles** between consecutive kiosks, and a sharp split between my weekday routine at home and my habits on the road.<span data-hunt="fries"></span>
 
 Every figure runs in the browser on one aggregated file built from the export. My email, birthday, account IDs, device tokens, street addresses, and Greater Boston suburbs never leave my machine.
 
