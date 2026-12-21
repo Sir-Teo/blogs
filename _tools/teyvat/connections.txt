@@ -1,0 +1,55 @@
+1001|1601|The twins tell Paimon how they were separated. Much later, the images Columbina finds on Hiisi Island take us back even further, to the ship they arrived in.
+1002|70141|The poison in Dvalin came from the dragon he fought. The other end of that story lies on Dragonspine, where Durin’s blood still stains the snow.
+1003|2013|Venti is wearing the face of a friend he lost. Watch what he does when he meets a man who has spent most of his life answering to a dead friend’s name.
+1101|2012|To the Traveler he is a dangerous stranger with excellent connections. To Teucer he is a toy salesman. His little brother’s surprise visit forces Childe to live up to both reputations.
+1102|1205|Keep track of the ballista the Traveler repairs while searching for a cocogoat. A fleet armed with weapons of the same design will face another god in the harbor.
+1103|1706|The other party to Zhongli’s contract finally tells us what she promised if her war against the heavens ended in her death.
+1105|1104|The dandelion brings the Traveler close to the person who used to walk beside Dain. When that companion finally appears, the two have very different accounts of what happened on the road.
+1104|1406|Dain takes the eye of the first Field Tiller to keep it away from the Order. Years of carrying it end in a confrontation with the one person he once trusted to travel beside him.
+1201|2031|Kazuha carries the last wish of a dead friend. Back in Inazuma he meets a sword that has spent generations trying to carry out its maker’s last wish.
+1202|2022|After seeing what the decree has cost ordinary people, the Traveler spends an evening with Ayaka. An old notebook shows the price of being the person everyone expects to speak for them.
+1203|2021|The resistance has allies inside the city. While the soldiers chase fugitives, Yoimiya’s family helps a man who came back to see his homeland only to find an old friend enforcing the border.
+1204|10038|The exchange at the factory saved the Traveler. To learn why the Electro Gnosis never reached the Tsaritsa, listen to what Childe has to say inside a moving training ground.
+1205|106401|Yun Jin finishes the opera by giving Shenhe a place among ordinary people. When the singer herself gets a day off, it proves remarkably difficult for anyone to see past the costume.
+1206|1308|Dainsleif describes the two curses from the perspective of a royal guard. A father in Sumeru lives under one of them and spends every waking hour trying to cure his son of the other.
+1207|2011|When a fraud starts calling himself an adeptus, Xiao uses a dream ritual to set him straight. The man he spares has something in common with the yaksha. Both want to protect people.
+1301|10136|Collei once struggled to imagine a life beyond her illness. An unexpected friendship with Sucrose shows what she is still learning to do after the cure.
+1302|10207|The sages made the same festival morning repeat until Dunyarzad nearly died. At a later Sabzeruz the people of Sumeru have a chance to give Nahida a birthday she can keep.
+1303|10006|The puppet the sages are turning into a god has already seen something the Doctor is willing to trade for a Gnosis. His first warning about the sky came during a meteor shower.
+1304|forbidden-knowledge|The recording in the ruins clears Rukkhadevata’s name. The history of Deshret and the Goddess of Flowers explains why the desert king risked bringing that knowledge into the world.
+1305|2039|Erasing Rukkhadevata cures Eleazar. The dragon Apep swallowed the king of the desert long ago and carries an older infection that requires a different kind of sacrifice.
+1307|1607|One unintended result of the rewrite eventually saves the Traveler. The Doctor, who knew the puppet well enough to copy his design, no longer knows his face.
+1308|abyss-order|The grieving father at the hut is the founder of the order Dainsleif hunts. Kaeya’s surname is the first clue that this family history reaches all the way back to Mondstadt.
+1401|2047|Lyney’s membership in the House of the Hearth nearly costs him his defense. The question of what happens to a child who tries to leave the House eventually brings the Traveler into a duel with Father.
+1402|2044|Clearing Callas’s name leaves Navia in charge of the organization he built. A threat to the people rebuilding Poisson tests how much of her father’s approach she wants to keep.
+1403|2042|The duke knows exactly how the fortress can be used against vulnerable prisoners. The story of the Beret Society explains why he takes that abuse personally.
+1404|2048|Sigewinne is able to move between the prison’s human population and her Melusine kin. Her medical training began with an act of care that cost her the face she was born with.
+1405|2043|After five centuries playing the part of a god, Furina is asked to help a failing troupe. This time she can choose whether to step onto the stage.
+1406|1506|Caribert shows that a person can be woven into other people’s memories. To recreate the memory of a whole country the Loom needs something only its survivors can supply.
+1500|10203|When the Traveler first meets Kachina, people and saurians are already fighting side by side. A little Tepetlisaur with a mark on his head will take us back to the origins of that bond.
+1501|night-kingdom|Kachina’s rescue breaks the usual rules. The history of the Night Kingdom explains why Natlan needs its own way to remember the dead before it can bring anyone back.
+1502|2058|Xilonen has to make a name for an outsider. In her own tribe a desperate mother has already tested the limits of what an engraver can give back to a family.
+1503|2061|Chuychu has spent her life trying to keep her sister safe. After the battle, the conflict between Chasca’s human and saurian families takes on a different weight.
+1505|1504|Paimon supplies the account of the Traveler that the Traveler cannot give. When the name is finally spoken, the stories of all the people they have helped go into battle with them.
+1504|2067|The Captain’s decision buys Mavuika a future she had no reason to plan for. After the celebrations the Pyro Archon has to decide how to spend it.
+1004|10192|The second Durin came from a book. His first encounter with another outcast in Simulanka explains why the Wanderer takes such an interest in the dragon’s fate.
+1506|1707|The Loom can reconstruct a nation’s memories. The remaining problem is where those memories could take root. The sibling’s answer involves a defection from the ranks of the Shades.
+1602|10240|Ineffa’s memories point south to the technology of the dragons. Inside the sacred mountain another machine has spent centuries following the orders of a vanished civilization.
+1600|10241|Before the struggle over the moons becomes a battle with the Fatui, visit the islands where the Frostmoon Scions live with the consequences of changes in kuuvahki.
+1601|five-sinners-of-khaenriah|Rerir is one of five people Dain believes could have saved Khaenri’ah. The names on his list connect the Wild Hunt to Albedo’s creator and Skirk’s master.
+1603|2087|The Grand Master is finally back in contact with the Knights. The question of what Varka will find when he gets home has been waiting since Jean took over his desk.
+1604|crimson-moon-dynasty|Tholindis is marked for death because of her ancestry. The same fallen dynasty has left a visible inheritance in the eyes of a Fatui Harbinger.
+1605|76500|One of the hardest things about choosing a present for Columbina is imagining the ordinary days she might get to enjoy. Paimon fills an album with precisely those kinds of days.
+1606|three-moons|The Moon Marrows belonged to a sky very different from the one the Traveler first saw. Start with the three moons and the dragon king who put them there.
+1607|1307|The Doctor’s blind spot begins in Sumeru. The Wanderer himself has to rely on a fairy tale to recover what the world forgot about him.
+1608|74250|To understand why Sandrone’s story keeps returning to Fontaine, sit down with Ann and Mary-Ann. One name runs through the conversation, Alain Guillotin.
+1609|1304|The king once blamed for bringing ruin to the desert also left behind a repository of minds. The alliance that saved his people the first time makes the rescue of Nahida possible.
+1611|1707|Nothing in the ashes accounts for the missing Gnosis. The clue that breaks the case is a difference between what the Traveler and the people of Snezhnaya see when they look at the same body.
+1700|77229|The train ticket gets the Traveler to the capital. Following a pattern of lights down in the mines gives a worker’s view of the institution that keeps those trains moving.
+1701|10284|See the theater through the schedules of the people who work there. Behind the celebrated performance of the Black Snow Swan are Odette’s rehearsals and Vodyanitsa’s own encounters in the city.
+1702|four-shades|The seals contain a stolen measure of Life. To see why a meeting with Life could give the Tsaritsa leverage against Death, go back to the division of power among the four Shades.
+1703|2047|The Crimson Moon is a source of power in the fight against Ronova. In the House of the Hearth, Arlecchino has already shown the Traveler what her fire can do to a person’s memories.
+1704|10288|The first warnings arrive from several nations at once. Visiting the sites where the Nail has changed reveals how far the Hallowing has already spread.
+1705|70131|While the Traveler runs the trials, friends all over Teyvat have to make their own preparations. Eight dispatches follow the evacuation routes, ships and command posts beyond Chenyu Vale.
+1706|1103|Pulcinella has a vote to call. Anastasya has an old promise to keep. Listen again to Zhongli’s careful answer when the Traveler asks what could possibly be worth a Gnosis.
+1707|10290|After the Hallowing, return to the first city on the journey. The hero whose fate appeared in the trials is remembered there in a very different way.

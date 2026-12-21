@@ -1,0 +1,16 @@
+# Teyvat story atlas
+
+Run `python3 _tools/teyvat/build.py` from the repository root after editing the stories. The build is offline. Commit the rebuilt `assets/data/teyvat.json` alongside the source files. Check the counts in the post against the printed totals.
+
+* `stories.txt` groups retellings by type under lines starting with a hash. Each row is `region|quest IDs|display title|recap`. Use commas for IDs and `~~` for paragraph breaks. The first ID is also the permanent story link, so keep it stable. Region numbers run from 0 (Mondstadt) to 7 (Snezhnaya) in map order.
+* `paths.txt` contains a name and a space-separated list of primary IDs, separated by a pipe. Article links refer to path positions starting at zero. The reserved sequence `HISTORY` inserts the complete list of history entries.
+* `shorts.txt` uses the story format for shorter grouped accounts. Space-separated ranges include the last ID. For example, `73697-702` ends at 73702. The compiler checks that each catalogue ID belongs to exactly one account.
+* `connections.txt` gives each main chapter a related story and a reason to read it. Use `origin|destination|note` with primary IDs or history slugs.
+* `hangouts.txt` groups alternative outcomes under `# questID guide`. Numerical guides refer to GameWith articles. Each line below the heading is `choice|result`. The reader lets visitors compare multiple outcomes at once.
+* `people.json` maps portrait slots to quest IDs using speaker names and selected aliases from the transcript indexes. Its order matches the local portrait sheet, 12 columns by 11 rows, with 96-pixel cells filled left to right. The original HoYoverse icon identifiers correspond to [Project Amber](https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ambor.png). Keep the sheet and data in sync. The region landscapes use two columns and four rows in map order.
+* `history.txt` uses `region|Teyvatica lore slug|era|display title|recap|related primary ID`. Each entry points to a quest where that history resurfaces. Relative order is editorial.
+* `assets/data/teyvat-quests.json` is the static English 7.3 catalogue. It combines quest IDs, titles, chapter labels, selected speakers and links from [Teyvatica](https://teyvatica.com/dialogue) with entries and subquest names from [Project Amber](https://gi.yatta.moe/api/v2/en/quest). No dialogue is bundled. For new entries check IDs and chapter names against the released game and patch notes. The slug is the final segment of a Teyvatica dialogue URL. Entries without a slug use AZA's numeric quest URL. A record can be an alternative, commission or fragment. No release order is implied by numeric ID or subquest metadata.
+
+The reader accepts `#teyvat-1707` for a recap, `#teyvat-q1707` for the corresponding index entry and `#teyvat-three-moons` for a history entry. To smoke-test, load the post in Jekyll, open a region, filter its stories, search a name, select a thread, step to its end, open an index source and try one URL of each kind. On narrow screens story types switch to a dropdown and the list scrolls horizontally.
+
+With Playwright available, run `node _tools/teyvat/verify.cjs <local-post-url>` against the Jekyll server. The default uses localhost on port 4000 with the /blogs base path. Set CHROME to a local Chromium executable if needed.

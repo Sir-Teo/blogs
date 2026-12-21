@@ -1,0 +1,121 @@
+# 101401 gamesradar
+Call out|Albert’s search gets loud enough to drive Barbara away. When the shouting stops, neither searcher can find her.
+Split up|A search for peppers turns into a rescue. Accepting the merchant’s spicy drink gives Barbara a taste of Liyue.
+Refuse treatment|The supposed patient objects to going to town and attacks. Barbara is left wondering whether she could have helped him.
+Gather medicine|Trust Barbara with the wounded stranger. Once he leaves, the two friends finally have the ingredients for their own Chilibrew.
+Go for tea|Persuade the crowd to give Barbara space. The idol gets to sit down with one friend and a drink of her choice.
+# 103201 gamesradar
+Go shopping|A discount sounds promising until Bennett tries to use it. Even a walk between the shops in Mondstadt can go wrong.
+Explore the hills|The treasure chests hold next to nothing. Rain rolls in and Bennett has to go home to the adventurers who raised him.
+Feed Royce|A stranded adventurer has plenty to say about Bennett’s luck. Eating the meal Bennett cooked gives him an entirely new complaint.
+Save the food|Bennett comes up with a desperate theory. If he takes himself out of action, perhaps his luck will stop hurting the others.
+Try one switch|Let Bennett operate a mechanism by himself. The room shuts the adventurers in, with help on the wrong side of the door.
+Work together|Take a switch each, then use the torches to solve the next room. For once Bennett gets to open a chest worth finding.
+# 103401 24931
+Watch Alois|Treat every kindness as a warning to the suspicious merchant. He flees, leaving Noelle to wonder what went wrong.
+Trust Noelle|Let the visitor see how she treats everyone. He leaves on friendly terms, thoroughly overwhelmed by the welcome.
+Try real combat|A training session goes badly until someone needs rescuing. Knowing who she is fighting for changes what Noelle can do.
+Train with ore|A mining accident puts her strength to work. The rocks that stop everyone else are exactly what Noelle knows how to move.
+Choose a practical gift|An attempt at romantic advice sends Noelle to the library to learn about love. Her study notes give away how seriously she takes it.
+Choose a rose|Preparing a date for someone else leaves time to sit beneath the great tree. Noelle has a rose for the Traveler too.
+# 103402 24931
+Visit the harbor|Helping the Millelith protect a shipment lets Noelle try another city’s version of a knight’s work. The trip finally feels like a break.
+Find a storyteller|A demonstration of strength gives Iron Tongue Tian enough material to turn a visiting maid into the hero of a Liyue legend.
+Pass the trials|Answer Cyrus, choose the right meal and finish the combat test. Noelle gets evidence that her preparation has paid off.
+Miss a mark|An imperfect performance on the mock exam sends Noelle back to her books with a much clearer idea of what to practice.
+Follow Jean|Trying to handle the city’s small crises like the Acting Grand Master shows Noelle how much people already depend on her.
+Follow Kaeya|Information gathering at the tavern turns into a very familiar job. Noelle can learn a surprising amount while helping the staff.
+# 103901 24925
+Praise the drinks|Bring all three escapees back to the Cat’s Tail and explain that customers come for Diona. The cats get their own welcome home.
+Praise the cats|Give the credit to the animals at every turn. Diona starts to suspect the tavern could manage perfectly well without her.
+Trust Draff|Let her father supply the strange ingredient for a sobering drink. Diona gets to put her skill to work for the person she worries about most.
+Fetch the broth|Go into the monster camp to get the remedy yourself. Draff has to face his daughter’s displeasure when the haze clears.
+Ruin the recipe|Learn how to mix the worst possible cocktail. Even following dreadful instructions, Diona cannot make her own drink taste bad.
+# 101501 39702
+Watch the play|Kaeya steps into the part of Prince Qubad. An argument over what a prince owes his father survives the end of the performance.
+Take the wager|In Liyue, a coin and a very large bet help Kaeya settle a problem for someone he insists is only a source of information.
+Take the afternoon off|A conversation about poetry brings Kaeya and Venti together in the plaza. Different voices can still contribute to the same poem.
+Go home early|At Dawn Winery the cavalry captain finds work among the grapes. The household still knows how to make room for him.
+Delay the visit|Change the day of the homecoming and Klee joins the occasion. The adults at the winery are no match for her enthusiasm.
+# 103601 24937
+Chase a rumor|Sort the plausible accounts from the tall tales. Chongyun’s presence clears the trouble so efficiently that he misses the spirit again.
+Make more treats|Give both popsicles to the children, make a cooling batch and play hide-and-seek. The exorcist discovers a use for an afternoon off.
+Add chili|An experiment with spicy popsicles overwhelms Chongyun’s carefully controlled constitution. The Traveler sees the side he normally keeps hidden.
+Go on alone|Both adventurers drink the test potion. Leave Chongyun to rest and the supposed haunting loses its mystery without him.
+Check the mist|Look beyond the staged scares. A frightened little ghost needs help leaving, and Chongyun gets a rare chance to speak to a spirit.
+Leave together|Go home when the organizers’ trick comes to light. The unexplained mist remains one clue the pair never followed.
+# 102401 30064
+Suggest a pose|Return to the fishing village with a camera. A suggestion that the captain pose more provocatively brings the portrait session to a rapid end.
+Take a natural shot|Let Beidou choose an easy stance. The girl the village once blamed for its misfortune gets a photograph on her own terms.
+Learn to sail|A boat-handling test leads to a transaction conducted in code. The Crux’s business with its contacts extends well beyond catching fish.
+Read the plains|Treat the rough map as a drawing of Guili. Verses lead to a dead man’s last wish and a reminder of the people separated by the sea.
+Read the terraces|See Qingce in the same lines. Beidou settles disputes for the villagers before she and the Traveler can return to the matter of treasure.
+# 102701 24932
+Attend the auction|Pieces of the old Jade Chamber have become collectibles. Ningguang sees what others are willing to spend on fragments of her sacrifice.
+Keep the routine|A busy working day makes room for children exchanging information. The Tianquan is also teaching the next generation to notice what matters.
+Play a board game|A model of the Jade Chamber brings back the decision to sacrifice the real one. Ningguang would still make the same choice.
+Start penniless|Leave business connections behind and earn dinner from scratch. A day of fishing recalls how Ningguang supported herself as a child.
+Follow the tail|Someone is watching during her day off. By the time the watcher realizes what is happening, Ningguang has turned the pursuit around.
+# 106401 30587
+Try stage combat|Learn which motions tell an audience who the hero is fighting. The Traveler’s first test on Yun Jin’s stage involves a line of scarecrows.
+Confront the reporters|Interrupt a suspicious conversation. The interview falls apart before the pair can find out which reporter actually wanted a fair story.
+Wait and listen|Give the younger journalist a chance to act. Yun Jin can help her challenge the way her editor intends to sell the interview.
+Spend time as friends|Tell Yun Jin what you like about her offstage. A shared photograph catches a side the audience rarely gets to see.
+Ask for a souvenir|Focus on the celebrated singer. The Traveler comes away with a fan’s keepsake and misses a chance to grow closer to the person behind it.
+# 105301 29906
+Investigate quietly|Let Sayu pursue the source of the order. Saving the person used to coerce its author earns the little ninja a very good rest.
+Tell Ayaka|Bring the assassination order to the commission. With the danger in other hands, Sayu can finally talk about what is bothering her.
+Keep eating|Try to grow by taking in more food. A tour of Inazuma’s stalls proves there is a limit to what one small ninja can eat.
+Burn it off|Break up the meal with exercise. From high above the ground Sayu gets a glimpse of the view she has been hoping to grow into.
+Try training|Kano Nana’s efforts to keep Sayu on task lead back to her absent teacher and the techniques she remembers among the trees.
+Find a nap spot|Work around the obstacles to a good sleep and avoid the shrine maiden. The reward is an afternoon when nobody makes Sayu work.
+# 105501 30065
+Practice answering|Help the general rehearse encounters that make him nervous. A trip for sweets proves much easier to enjoy than a duel of wits.
+Answer the letters|A soldier needs to take a different path after the war. Gorou finds a way to wish his friend well even as their roads part.
+Watch the publisher|Investigate a gathering of devoted readers. The Traveler learns who inspired the advice columnist Miss Hina and has to keep Gorou away.
+Look for the box|Recover the belongings of fallen soldiers. The general who has been holding himself together for his troops finally lets himself grieve.
+Confront Yae|Put the practice to the test against the editor herself. The famous general decides there is no shame in a well-timed withdrawal.
+# 105901 gosunoob
+Stay on Watatsumi|Believe the detective’s hunch and follow a suspicious shipment. Behind the contraband is a community still short of supplies after the war.
+Warn Itto|Help Itto spot the accomplices in Heizou’s fraud prevention show. For once the man most likely to be fooled has advance notice of the trick.
+Let Itto improvise|Give the oni free rein onstage. His instinct for turning a lesson into a competition changes the whole ending of the demonstration.
+Reveal the evidence|Reconstruct the poisoning and tell Ryuuji what his actions meant. He finally hears the part of the case that others decided to keep from him.
+Protect the secret|Solve the same case and keep its last discovery private. Ryuuji can carry on with his life while the detectives share the burden of knowing.
+# 105001 29905
+Look for the owner|Thoma wants an abandoned ninja dog to know what became of its master. A familiar scent helps him reach an animal that refuses to leave its post.
+Help the commission|Defend Thoma’s reputation and get involved in a supply dispute. His connections and an apparently casual conversation put the advantage back in the commission’s hands.
+Advertise the class|Spread the word about his housekeeping course. The crowd that turns up has a chance to learn how much skill his everyday work takes.
+Walk around Ritou|A tour of the port turns into an exchange of keepsakes. One of the gifts carries a reminder of the Mondstadt Thoma left behind.
+Keep the class small|Skip the publicity. With almost nobody else there, a lesson in household skills becomes an afternoon for two.
+Make winter clothes|Stay with the cats and dogs under the tree. Thoma takes measurements and brings back tiny outfits to keep his regular visitors warm.
+# 106501 33288
+Serve at the shrine|Go along with Yae Miko’s terms. A day making charms and receiving visitors gives Shinobu an unexpected connection with an elderly worshipper.
+Stand aside|Let the deputy leader deal with the boys herself. The gang’s punishment leaves them with a very public lesson in serving their neighborhood.
+Resist Yae|Refuse to let the editor dictate the apology. An encounter with Shinobu’s sister Miyuki turns the afternoon into a much quieter cleanup of the gang’s flyers.
+Enforce the rules|Round up the missing members. Akira’s flight from punishment has taken him into real danger, and the new bylaws get a practical test.
+Hide Akira|Help the runaway evade his deputy. Even a sympathetic accomplice cannot keep Shinobu from discovering where he has gone.
+# 107401 38584
+Consult the records|Compare the sightings with library loans. The identity of the Wisdom Seelie becomes clear to the Traveler before Layla has worked out who is helping her.
+Stop the search|The messages recall a painful academic setback. Trying to spare Layla another confrontation leaves her feeling that the spirit has played a cruel trick.
+Finish the hunt|Follow the clues despite the setback. Layla has to confront the old mistake and recognize how much work she has done since then.
+Rehearse calmly|Build a practice defense around material Layla knows. With the pressure off, she can answer a difficult question on her own.
+Raise the stakes|Push the practice beyond her comfort zone. The confident student who takes over gives the Traveler a different perspective on Layla’s abilities.
+Take a real break|Abandon the chase and put the paper aside. Away from the Akademiya, Layla finally gets a little sleep without another task waiting in her dreams.
+# 107601 38095
+Study language|Faruzan needs a student for a subject that has fallen out of fashion. Collei needs help with reading. A new lesson can start outside the Akademiya.
+Write for accuracy|Build an exhaustive guide to a mechanical toy. The result is a formidable reference work for an audience far older than its intended readers.
+Write for children|Keep the instructions playful. A puzzle that takes 127 moves to solve becomes a way for children to discover the pleasure of mechanics.
+Keep her confidence|In the desert the machine Tamimi leads back to the people who waited for Faruzan. Give her the privacy to decide how to honor their work.
+Tell her friends|Share what happened to Raed with the others. Faruzan returns from the desert to people who understand why she needs someone to welcome her home.
+# 108101 39074
+Change the design|Ask why the client is really short of money. A field visit gives Kaveh a way to revise the project around the people who will use it.
+Find a sponsor|Keep the ambitious design and look for a merchant willing to fund it. The negotiations bring Kaveh back into the orbit of Dori.
+Ask old friends|Seek out people who knew Kaveh’s mother. A message from the past leads to an evening with friends who know how to look after her son.
+Revisit his work|Put the locked notebook aside. A walk through the House of Daena, Port Ormos and the desert brings back the joy Kaveh found in drawing and designing.
+Try teaching|Set the dispute aside and consider a different source of income. A first lesson goes well until Kaveh discovers how much the organization has been charging his students.
+# 108301 44182
+Take the stage|Go back to the reception and back Lynette’s performance. Her ability to maintain a fiction under scrutiny gives her a chance to win over the audience.
+Wait in the wings|At the decisive moment, let events run their course. Lynette can watch the performance from the other side of the footlights.
+Solve the case|Investigate Bonnie’s case with Lynette and put the clues together. A missing cat exposes a larger crime and gives the detective a very good reason to recharge.
+Go straight to Élodie|Prioritize the cat’s safety over reconstructing the entire operation. Bonnie can be brought out of danger without the same long chain of deductions.
+Do neither|Persuade Lynette to skip both demands on her time. In the shortest route the two companions enjoy the rare luxury of having absolutely nothing to do.

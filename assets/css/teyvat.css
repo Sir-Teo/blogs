@@ -1,0 +1,376 @@
+/* The sky and its reading desk */
+.post-content figure#teyvat {
+  margin: 1.6rem max(calc(50% - 50vw + 16px), calc(50% - 780px)) 2.5rem;
+  position: relative;
+  z-index: 3;
+}
+#teyvat > figcaption { max-width:var(--col); margin-inline:auto; padding-inline:12px }
+.ty-atlas {
+  --ink:#f9f6eb; --muted:#aabbce; --gold:#f6d797; --rule:#283854;
+  font:400 14px/1.45 var(--font-sans);
+  background:#0c172b; color:var(--ink); color-scheme:dark;
+  border-radius:12px; overflow:hidden; container-type:inline-size; position:relative;
+}
+.ty-atlas * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:#39506e transparent }
+.ty-atlas button {
+  background:none; border:none; padding:0; margin:0; color:inherit; cursor:pointer;
+  font:inherit; text-align:inherit; letter-spacing:inherit;
+}
+.ty-atlas :focus-visible { outline:2px solid var(--gold); outline-offset:-2px }
+.ty-atlas button:hover { color:var(--gold) }
+.ty-loading { display:grid; place-content:center; min-height:640px }
+.ty-sky {
+  position:relative; height:clamp(326px,32cqw,505px);
+  background:linear-gradient(180deg,#04122a33 0%,#04122a33 40%,#04122a00 72%,#0c172b0f 79%,#0c172b 100%),
+    url(../images/teyvat/sky.jpg) center bottom / 100% 100% no-repeat;
+}
+.ty-mast,.ty-bottom { position:absolute; inset:12px 20px auto; display:flex; justify-content:space-between; align-items:center; z-index:1; pointer-events:none }
+.ty-mast span { display:flex; align-items:center; gap:12px; font:500 12px var(--font-mono); text-transform:uppercase; letter-spacing:2px; color:var(--gold) }
+.ty-mast b { font:24px Georgia,serif }
+.ty-mast i { opacity:.6; font-style:normal }
+.ty-mast button,.ty-bottom button,.ty-nav button {
+  display:grid; place-items:center; height:34px; min-width:34px;
+  border:1px solid #d8e7ff40; border-radius:50px; background:#08182d80; pointer-events:auto; font-size:20px;
+}
+.ty-mast button:hover,.ty-bottom button:hover,.ty-nav button:hover { border-color:var(--gold) }
+.ty-bottom { inset:auto 20px 12px; color:#fff; text-shadow:0 1px 4px #041225; font-size:13px; font-weight:500 }
+.ty-bottom button { font-size:12px; padding-inline:13px; height:31px; white-space:nowrap }
+.ty-map { position:absolute; inset:10% 0 20% }
+.ty-map>svg { display:block; overflow:visible }
+.ty-star { cursor:pointer }
+.ty-star:hover { opacity:1 }
+.ty-star:hover use { fill:white; stroke:white; stroke-width:3 }
+.ty-tip { position:absolute; pointer-events:none; background:#091931; border:1px solid #cddeff50; border-radius:6px; padding:6px 12px; font-size:13px; box-shadow:0 4px 22px #050f23aa; z-index:2 }
+.ty-map .ty-seal {
+  position:absolute; height:var(--d); width:var(--d); transform:translate(-50%,-50%);
+  display:block; color:var(--tone); touch-action:manipulation;
+}
+.ty-seal svg { display:block; width:100%; height:100%; filter:drop-shadow(0 0 9px color-mix(in srgb,var(--tone) 50%,transparent)); transition:transform .18s }
+.ty-seal span {
+  position:absolute; top:calc(100% + 7px); left:50%; transform:translateX(-50%);
+  font:500 clamp(17px,1.6cqw,25px)/1 var(--font-serif);
+  white-space:nowrap; color:white; text-shadow:0 2px 4px #02163c,0 0 9px #02163c,0 0 15px #02163c;
+}
+.ty-seal.is-here svg circle:first-child, .ty-seal:hover svg circle:first-child { fill:var(--tone) }
+.ty-seal.is-here svg g:last-child,.ty-seal:hover svg g:last-child { stroke:#0a2139 }
+.ty-seal:hover svg { transform:scale(1.14) }
+.ty-seal.is-faint:not(:hover) { opacity:.65 }
+.ty-controls { display:flex; gap:16px; align-items:center; justify-content:space-between; padding:12px 20px 16px; border-bottom:1px solid var(--rule) }
+.ty-controls label { position:relative; width:18%; min-width:190px }
+.ty-controls label svg { position:absolute; left:11px; top:11px; color:var(--muted) }
+.ty-controls input,.ty-controls select {
+  border:1px solid #3b4a64; border-radius:7px; background:#132139; height:40px;
+  font:400 13px var(--font-sans); color:var(--ink); width:100%; padding:0 10px 0 36px;
+}
+.ty-controls input::placeholder { color:var(--muted); opacity:1 }
+.ty-controls select { width:18%; padding:0 8px; cursor:pointer; text-overflow:ellipsis }
+.ty-tabs { display:flex; align-items:center; justify-content:space-between; gap:2px; overflow:auto; scrollbar-width:none; font-size:13px }
+.ty-tabs button { white-space:nowrap; padding:10px 7px; color:#c4d1e5; border-radius:6px; font-weight:500 }
+.ty-tabs button[aria-pressed=true] { color:#101c33; background:var(--gold) }
+.ty-book { display:grid; grid-template-columns:29% minmax(0,1fr); height:clamp(440px,35cqw,560px); scroll-margin-top:70px }
+.ty-directory,.ty-reader { display:grid; grid-template-rows:53px minmax(0,1fr); min-width:0; min-height:0 }
+.ty-directory { border-right:1px solid var(--rule); background:#0a1528 }
+.ty-count,.ty-nav { display:flex; align-items:center; gap:8px; padding-inline:22px; color:var(--muted); font:500 12px/1.3 var(--font-mono) }
+.ty-count { border-bottom:1px solid var(--rule) }
+.ty-nav,.ty-page { padding-inline:clamp(20px,4cqw,75px) }
+.ty-nav span { flex:1; color:var(--gold) }
+.ty-nav button { font:18px var(--font-sans) }
+.ty-nav button:disabled { opacity:.32; cursor:default; pointer-events:none }
+.ty-list,.ty-page { overflow:auto; position:relative }
+.ty-list button {
+  display:grid; width:100%; grid-template-columns:36px minmax(0,1fr); padding:13px 18px; border-left:3px solid transparent;
+  align-items:baseline; text-align:left; line-height:1.32; font-weight:500;
+}
+.ty-list button[aria-current],.ty-list button:hover { background:#192b45; border-color:var(--tone) }
+.ty-list button span:first-child { font:12px var(--font-mono); color:var(--tone) }
+.ty-list small { display:block; margin-top:4px; color:var(--muted); font:400 12px/1.4 var(--font-sans) }
+.ty-page { padding-block:10px 28px }
+.ty-page>* { max-width:75ch }
+.ty-meta { color:var(--muted); font-size:13px }
+.ty-title { margin:10px 0 14px; font:500 clamp(28px,2.6cqw,42px)/1.1 var(--font-serif); text-wrap:balance }
+#teyvat .ty-page p { font:400 clamp(18px,1.45cqw,22px)/1.47 var(--font-serif); margin:0 0 14px; color:#e5e8f0; max-width:76ch }
+.ty-cast,.ty-related,.ty-page details { font-size:13px; color:var(--muted); margin-top:14px }
+.ty-cast button,.ty-page p button { color:var(--gold) }
+.ty-cast button:hover,.ty-continue:hover { text-decoration:underline }
+.ty-related { display:flex; flex-wrap:wrap; gap:7px }
+.ty-related button { padding:5px 10px; background:#1b2c46; color:#cddbed; border-radius:4px }
+.ty-related button[aria-pressed=true] { color:var(--gold) }
+#teyvat .ty-page details { padding:12px 0; border-top:1px solid var(--rule) }
+.ty-page summary { cursor:pointer; color:#d7e3f4 }
+.ty-page details div { margin-top:12px }
+.ty-page details small { display:block; font-size:12px; margin-top:4px }
+#teyvat .ty-page details a { color:var(--gold); background:none }
+.ty-page .ty-continue { font-weight:500; color:var(--gold); margin-top:8px }
+html.ty-lock { overflow:hidden }
+html.ty-lock .site-header { display:none }
+#teyvat:has(.ty-expanded) { z-index:1020 }
+.ty-atlas.ty-expanded { position:fixed; inset:0; z-index:1000; height:100dvh; border-radius:0; display:flex; flex-direction:column; overflow:auto }
+.ty-expanded .ty-mast {
+  position:sticky; inset:0 0 auto; flex:0 0 56px; margin-bottom:-56px; padding-inline:14px;
+  background:#061630f5; pointer-events:auto; z-index:3;
+}
+.ty-expanded .ty-sky { height:min(41dvh,34cqw); flex:none }
+.ty-expanded .ty-book { flex:1; min-height:300px }
+@container (max-width:1290px) {
+  .ty-controls { display:grid; grid-template-columns:1fr 34%; gap:10px }
+  .ty-controls label,.ty-controls select { width:100%; min-width:0 }
+  .ty-tabs { grid-area:2/1/3/-1; justify-content:center }
+  .ty-book { grid-template-columns:32% minmax(0,1fr) }
+}
+@container (max-width:809px) {
+  .ty-sky,.ty-expanded .ty-sky { height:clamp(340px,70cqw,470px); background-size:cover; background-position:70% bottom }
+  .ty-map { inset:9% 0 15% }
+  .ty-mast,.ty-bottom { inset-inline:13px }
+  .ty-bottom { bottom:7px }
+  .ty-mast { top:6px }
+  .ty-mast span { font-size:10px }
+  .ty-seal span { font-size:clamp(14px,3.6cqw,19px) }
+  .ty-tabs { justify-content:flex-start }
+  .ty-controls { padding:9px 12px; grid-template-columns:minmax(0,1fr) 38% }
+  .ty-controls input { font-size:16px }
+  .ty-controls input::placeholder { font-size:13px }
+  .ty-nav,.ty-page { padding-inline:16px }
+  .ty-list button { display:block; padding:12px }
+  .ty-list button span:first-child { display:none }
+}
+@container (max-width:630px) {
+  .ty-book { display:block; height:auto }
+  .ty-directory { grid-template-rows:auto auto; border:0 }
+  .ty-count { padding:8px 14px; font-size:11px; border:0 }
+  .ty-list { display:flex; max-height:106px; border-bottom:1px solid var(--rule) }
+  .ty-list button { flex:0 0 46%; padding:8px 10px; font-size:13px; align-self:stretch }
+  .ty-list small { font-size:11px }
+  .ty-nav { font-size:11px }
+  .ty-page { overflow:visible }
+  .ty-reader { display:block }
+  .ty-nav { min-height:52px }
+  .ty-route { font-size:12px }
+  .ty-expanded .ty-book { flex:none }
+}
+@media(max-width:680px) {
+  .post-content figure#teyvat { margin-inline:calc(50% - 50vw + 6px) }
+}
+@media(prefers-reduced-motion: reduce) {
+  .ty-seal svg { transition:none }
+}
+.ty-track { display:flex; align-items:center; gap:4px; overflow:auto; padding:0 0 12px }
+.ty-track button {
+  text-align:center; flex:none; width:29px; height:29px; border-radius:50%;
+  border:1px solid var(--tone); color:var(--tone); font:12px var(--font-mono);
+}
+.ty-track button:hover,.ty-track button[aria-current=true] { background:var(--tone); color:#0a1528 }
+.ty-type { display:none }
+@container (max-width:809px) {
+  .ty-tabs { display:none }
+  .ty-type { display:block }
+  .ty-controls { grid-template-columns:1fr 1fr }
+  .ty-controls label { grid-column:1/-1 }
+  .ty-track { flex-wrap:wrap }
+}
+@container (max-width:630px) {
+  .ty-list { overflow-y:hidden }
+  .ty-list button span:last-child { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden }
+  .ty-expanded .ty-sky { height:340px }
+}
+#teyvat .ty-link:not([hidden]) { display:grid; place-items:center; color:var(--muted); width:30px; height:34px; background:none; border:none }
+#teyvat .ty-link:hover { color:var(--gold) }
+.ty-tabs button { text-align:center }
+.ty-track button { flex-shrink:0 }
+.ty-map .ty-seal:focus-visible { outline-offset:2px; border-radius:50% }
+
+/* Portrait and thread galleries share the map's footprint. */
+.ty-atlas [hidden] { display:none !important }
+.ty-mast .ty-views { display:flex; gap:2px; padding:3px; border-radius:40px; border:1px solid #b0c6ee44; background:#061630db; pointer-events:auto }
+.ty-views button { padding:0 15px; font-size:13px; height:30px; border:0; color:#e1edff }
+.ty-views button[aria-pressed=true] { color:#101c33; background:var(--gold) }
+.ty-mast>span { flex:1 }
+.ty-mast>button { margin-left:12px }
+.ty-bottom { gap:8px; justify-content:flex-start }
+.ty-bottom [data-action=reset] { margin-left:auto }
+.ty-shelf { position:absolute; inset:0; padding:62px 20px 52px; display:grid; grid-template-rows:42px minmax(0,1fr); background:linear-gradient(#04132ce8,#0d1a30f5); margin:0 }
+.ty-lookup { display:flex; align-items:center; justify-content:center; gap:18px; color:var(--muted); font-size:13px }
+.ty-lookup input { width:min(60%,350px); border:1px solid #455a76; font:14px var(--font-sans); color:var(--ink); background:#15243e; border-radius:30px; padding:6px 14px }
+.ty-gallery { overflow:auto; display:grid; padding:10px 8px; grid-template-columns:repeat(auto-fill,minmax(103px,1fr)); gap:6px; align-content:start }
+.ty-gallery button { display:flex; flex-direction:column; align-items:center; gap:4px; border-radius:10px; text-align:center; font-size:13px; line-height:1.24; padding:8px 3px }
+.ty-gallery button:hover { background:#203757 }
+.ty-gallery small { color:var(--muted); font-size:12px }
+.ty-gallery strong { font-weight:500 }
+.ty-gallery.ty-grid-paths { grid-template-columns:repeat(auto-fill,minmax(245px,1fr)); gap:10px }
+.ty-grid-paths button { background:#15253ddd; border:1px solid #334969; padding:12px 14px; align-items:stretch; text-align:left }
+.ty-grid-paths strong { font:500 19px/1.15 var(--font-serif); text-wrap:balance }
+.ty-grid-paths svg { margin-top:auto; height:44px; width:100% }
+.ty-face {
+  display:inline-block; flex:none; width:64px; height:64px; border-radius:50%; background:#384e6d url(../images/teyvat/portraits.webp) var(--px) var(--py)/1200% 1100% no-repeat;
+  box-shadow:0 0 0 1px #e6d6ae80,inset 0 -6px 8px #0c162733;
+}
+button:hover .ty-face { box-shadow:0 0 0 2px #f6d797 }
+.ty-speakers { display:flex; overflow:auto; gap:14px; padding:4px 3px 9px; margin:-6px 0 8px; max-width:none }
+.ty-speakers button { display:flex; align-items:center; gap:8px; color:#d4e1f4; font-size:13px; line-height:1.25; text-align:left; min-width:max-content }
+.ty-speakers .ty-face { height:37px; width:37px }
+
+/* Each panel of the illustrated sheet is a 3:1 landscape. */
+.ty-page { --gutter:clamp(20px,4cqw,75px); padding-top:0 }
+.ty-banner {
+  position:relative; isolation:isolate; min-height:clamp(140px,13.5cqw,211px);
+  max-width:none; margin:0 calc(-1 * var(--gutter)) 19px; padding:18px var(--gutter);
+  display:flex; flex-direction:column; justify-content:center; overflow:hidden; background:#081428;
+}
+.ty-banner::before,.ty-banner::after { content:""; position:absolute; z-index:-1 }
+.ty-banner::before {
+  width:78%; aspect-ratio:3; right:-1%; top:50%; transform:translateY(-50%);
+  background:url(../images/teyvat/regions.jpg) var(--bx) var(--by) / 200% 400% no-repeat;
+}
+.ty-banner::after { inset:0; background:linear-gradient(90deg,#081428 23%,#081428de 36%,#0814284a 68%,transparent 93%),linear-gradient(0deg,#0c172b66,transparent 50%) }
+.ty-meta,.ty-title { max-width:58%; text-shadow:0 1px 8px #021025 }
+.ty-meta { color:var(--tone); font-weight:500; text-wrap:pretty }
+.ty-title { margin:8px 0 0; text-wrap:balance }
+.ty-related + p { padding-top:12px }
+@container (min-width:631px) {
+  .ty-book { height:clamp(572px,45cqw,700px) }
+  .ty-expanded .ty-sky { height:clamp(285px,37dvh,30cqw) }
+  .ty-expanded .ty-book { min-height:430px }
+  .ty-map { inset:14% 0 19% }
+}
+@container (max-width:1000px) {
+  .ty-banner::before { width:max(98%,456px); right:-6% }
+  .ty-banner::after { background:linear-gradient(90deg,#081428f7 2%,#081428d1 25%,#08142865 70%,transparent) }
+  .ty-meta,.ty-title { max-width:78% }
+}
+@container (max-width:809px) {
+  .ty-page { --gutter:16px }
+  .ty-map { inset:14% 0 13% }
+  .ty-mast span { display:none }
+  .ty-mast .ty-views { margin-inline:auto }
+  .ty-mast { justify-content:space-between }
+  .ty-mast>button { margin-left:0 }
+  .ty-views button { font-size:12px; padding:0 12px }
+  .ty-speakers { gap:16px }
+  .ty-speakers button { font-size:12px; flex-direction:column; gap:5px; text-align:center; min-width:auto; flex:none; max-width:76px }
+  .ty-speakers .ty-face { width:43px; height:43px }
+  .ty-lookup input { font-size:16px }
+  .ty-shelf { padding:49px 8px 43px }
+  .ty-gallery { padding:6px; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)) }
+  .ty-gallery button { font-size:12px }
+  .ty-gallery .ty-face { width:49px; height:49px }
+  .ty-bottom { gap:4px }
+  .ty-bottom button { padding-inline:9px }
+}
+@container (max-width:630px) {
+  .ty-sky,.ty-expanded .ty-sky { height:clamp(372px,75cqw,463px) }
+  .ty-banner { min-height:158px; padding-block:26px 16px; justify-content:flex-end }
+  .ty-banner::before { width:max(104%,510px); right:-7% }
+  .ty-banner::after { background:linear-gradient(0deg,#071428 1%,#071428c9 30%,#07142805 92%) }
+  .ty-title,.ty-meta { max-width:98% }
+  .ty-meta { font-size:12px }
+  .ty-title { font-size:27px }
+}
+
+/* Convergence of the Gnoses */
+.gn-board {
+  --gold:#f6d797;
+  color:#ebf0fc; background:#0c172b; padding:clamp(14px,3vw,32px);
+  border-radius:12px; container-type:inline-size; font:14px/1.4 var(--font-sans);
+}
+.gn-board * { box-sizing:border-box }
+.gn-board button { color:inherit; font:inherit; padding:0; background:none; border:0; cursor:pointer }
+.gn-board :focus-visible { outline:2px solid var(--gold); outline-offset:1px }
+.gn-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px }
+.gn-head span { color:var(--gold); font:500 clamp(23px,4.6cqw,34px) var(--font-serif) }
+.gn-head strong { color:#c7daef; font:500 13px var(--font-mono) }
+.gn-chart { position:relative; padding-block:4px; isolation:isolate }
+.gn-lines { position:absolute; inset:0; z-index:-1; pointer-events:none }
+.gn-chart button {
+  position:relative; width:63%; height:54px; display:flex; align-items:center; text-align:left;
+  gap:12px; border-radius:32px; color:var(--tone);
+}
+.gn-chart button[aria-pressed=true],.gn-chart button:hover { background:color-mix(in srgb,var(--tone) 9%,transparent) }
+.gn-chart .ty-face { background-color:#324461; width:40px; height:40px; box-shadow:0 0 0 1.4px var(--tone); margin-left:3px }
+.gn-chart button span:nth-child(2) { font:500 16px var(--font-sans) }
+.gn-chart b { margin-left:auto; padding:4px 9px; font-weight:400; font-size:14px; background:#0c172b; margin-right:10px; color:#e1e8f2 }
+.gn-prism {
+  position:absolute; top:50%; right:3%; width:19%; transform:translateY(-43%);
+  text-align:center; color:var(--gold); font:500 clamp(15px,3cqw,21px) var(--font-serif);
+}
+.gn-prism svg { display:block; width:100%; margin-bottom:4px; background:radial-gradient(#0c172b 49%,transparent 71%); filter:drop-shadow(0 0 12px #c2b0ff99) }
+.gn-step { margin:16px 0; border-block:1px solid #35435b; padding:14px 0; display:flex; align-items:center; gap:20px }
+.gn-step div { flex:1; text-align:center }
+.gn-step label { font:500 13px var(--font-mono); color:var(--gold) }
+.gn-step input { display:block; width:100%; margin:6px 0 0; accent-color:var(--gold); cursor:pointer }
+.gn-step button { width:39px; height:39px; border-radius:50%; border:1px solid #55637f; font-size:20px }
+.gn-step button:hover { border-color:var(--gold) }
+.gn-step button:disabled { opacity:.35; cursor:default }
+.gn-copy div { font:500 25px/1.2 var(--font-serif) }
+#gnoses .gn-copy p { color:#dae2ef; margin:10px 0 12px; font:400 18px/1.48 var(--font-serif) }
+.gn-copy button { font-weight:500; color:var(--gold); margin:4px 20px 0 0; text-align:left }
+.gn-copy button:hover { text-decoration:underline }
+@container (max-width:510px) {
+  .gn-head strong { font-size:11px }
+  .gn-chart button { width:71%; gap:7px; height:48px }
+  .gn-chart .ty-face { width:32px; height:32px }
+  .gn-chart button span:nth-child(2) { font-size:13px }
+  .gn-chart b { padding:3px 4px; font-size:11px; margin-right:6px }
+  .gn-prism { right:0; width:23%; font:500 11px var(--font-sans) }
+  .gn-step { gap:9px }
+  .gn-step label { font-size:11px }
+  .gn-step button { width:33px; height:33px }
+}
+@container (max-width:325px) {
+  .gn-chart button { gap:4px }
+  .gn-chart .ty-face { width:25px; height:25px }
+  .gn-chart button span:nth-child(2) { font-size:11px }
+  .gn-chart b { font-size:10px; margin-right:5px }
+  .gn-head strong { font-size:10px }
+}
+#gnoses { position:relative; z-index:3 }
+.gn-board { --fg:#f6d797; --line-2:#566a85 }
+.gn-prism svg { background:radial-gradient(#0c172b 53%,transparent 68%) }
+.ty-lookup input::placeholder { color:#aabbce; opacity:1 }
+
+.ty-note { margin-block:18px; padding:4px 0 4px 16px; border-left:2px solid var(--tone); color:#c2d4e9; font:400 15px/1.5 var(--font-sans) }
+.ty-note button { display:flex; align-items:center; gap:9px; margin-top:9px; font-weight:500; color:var(--tone) }
+.ty-note svg { flex:none }
+.ty-page .ty-back { display:block; text-align:left; color:var(--gold); padding:6px 0 15px }
+.ty-note button:hover,.ty-back:hover { text-decoration:underline }
+
+/* The alternatives in a Hangout can be opened side by side for comparison. */
+.ty-choices { margin-block:18px; color:var(--tone); max-width:72ch }
+.ty-choices>div { font:500 13px var(--font-mono); padding-bottom:10px }
+#teyvat .ty-choices details { position:relative; margin:0 0 0 6px; border:0; border-left:1px solid #57708e; padding:0 0 0 21px }
+#teyvat .ty-choices details::before { content:''; position:absolute; top:21px; left:0; width:15px; border-top:1px solid #57708e }
+.ty-choices summary { padding-block:11px; font-size:15px; color:#e6edfa }
+.ty-choices summary:hover,.ty-choices details[open] summary { color:var(--tone) }
+#teyvat .ty-choices details p { font-size:18px; margin-bottom:0; padding-bottom:12px }
+#teyvat .ty-choices a { display:inline-block; margin:8px 0; color:var(--gold); font-weight:500 }
+
+.ty-speakers { flex-wrap:wrap; align-items:center }
+.ty-speakers:not(.ty-all-speakers) [data-person]:nth-child(n+5) { display:none }
+.ty-speakers button[data-action=speakers] { color:var(--gold); min-height:36px; font-weight:500 }
+@container (max-width:630px) {
+  .ty-speakers { align-items:flex-start; gap:10px }
+  .ty-speakers button { width:calc((100% - 40px)/5); max-width:76px; overflow-wrap:anywhere }
+  .ty-speakers button[data-action=speakers] { padding-top:6px }
+  .ty-speakers .ty-face { width:min(43px,10.8cqw); height:min(43px,10.8cqw) }
+}
+@container (max-width:460px) {
+  .ty-speakers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px }
+  .ty-speakers button { width:100%; max-width:none; flex-direction:row; text-align:left; gap:8px }
+  .ty-speakers button[data-action=speakers] { padding:0; min-height:32px }
+}
+.ty-expanded .ty-map { top:60px }
+.ty-expanded .ty-shelf { padding-top:61px }
+@media (pointer:coarse) {
+  .ty-mast>button,.ty-nav button,#teyvat .ty-link:not([hidden]),.gn-step button { min-width:40px; height:40px }
+  .ty-views button,.ty-bottom button { min-height:36px }
+  .ty-controls select,.ty-controls input,.ty-lookup input { font-size:16px }
+  .ty-track button { width:36px; height:36px }
+  .ty-track { flex-wrap:wrap }
+}
+/* Keep the story navigation in view on short landscape screens. */
+@media (max-height:600px) {
+  @container (min-width:631px) {
+    .ty-book,.ty-expanded .ty-book { flex:none; height:calc(100dvh - 70px); min-height:230px }
+    .ty-banner { min-height:96px; padding-block:12px; margin-bottom:12px }
+    .ty-title { font-size:24px }
+    .ty-meta { font-size:12px }
+  }
+}
