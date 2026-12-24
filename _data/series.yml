@@ -43,3 +43,10 @@ lean:
   title_zh: 阅读 Lean 证明
   label_zh: Lean
   blurb_zh: 由机器检查过的证明，从最顶层的定理往下读。
+proofs:
+  title: Proofs found with AI
+  label: AI proofs
+  blurb: Old questions answered in 2026 by AI systems, with the people behind them and the ideas you can try by hand.
+  title_zh: AI 找到的证明
+  label_zh: AI 证明
+  blurb_zh: 2026 年由 AI 系统回答的老问题：背后的人，以及你可以亲手试一试的想法。
