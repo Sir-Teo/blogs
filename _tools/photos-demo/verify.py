@@ -5,11 +5,14 @@ Verification suite for assets/data/photos/overview.json, atlas25k.bin, and post 
 import json
 import os
 import re
+import struct
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from privacy import private_tokens  # noqa: E402
+
+import coarsen  # noqa: E402
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA_PATH = os.path.join(REPO_ROOT, "assets", "data", "photos", "overview.json")
@@ -30,6 +33,21 @@ def main():
 
     uuid_pat = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
     assert not uuid_pat.search(raw), "PRIVACY VIOLATION: UUID found in overview.json"
+
+    # Published places and dates stay coarse: 0.25-degree cells and months.
+    assert not re.search(r"\d{4}-\d{2}-\d{2}", raw.replace(D["meta"]["generated"], "")), "PRIVACY VIOLATION: exact date in overview.json"
+    for leg in D["atlas"]["legs"]:
+        assert leg["day"] == coarsen.month_day(leg["day"]), "PRIVACY VIOLATION: exact day in a travel leg"
+        for place, la, lo in (("from", "la1", "lo1"), ("to", "la2", "lo2")):
+            if leg[place] == "En route":
+                assert coarsen.is_snapped(leg[la]) and coarsen.is_snapped(leg[lo]), "PRIVACY VIOLATION: precise leg endpoint"
+    assert sum(y["miles"] for y in D["atlas"]["years"]) == D["atlas"]["stats"]["total_miles"]
+    geo_raw = Path(GEO_PATH).read_bytes()
+    prev_day = 0
+    for la, lo, *_, day, _hub in struct.iter_unpack("<hhBBBBBHHB", geo_raw):
+        assert coarsen.is_snapped(la / 32767 * 90) and coarsen.is_snapped(lo / 32767 * 180), "PRIVACY VIOLATION: coordinate off the 0.25-degree grid"
+        assert day == coarsen.month_day(day) and day >= prev_day, "PRIVACY VIOLATION: exact day in geo16k.bin"
+        prev_day = day
 
     M = D["meta"]
     assert M["active_personal"] == M["photos"] + M["videos"]
@@ -96,7 +114,7 @@ def main():
 
     A = D["atlas"]
     assert A["stats"]["gps_count"] + A["stats"]["no_gps_count"] == M["active_personal"]
-    assert A["stats"]["countries_count"] == 9
+    assert A["stats"]["countries_count"] == 8
     assert A["stats"]["us_states_count"] == 40 and A["stats"]["has_dc"]
 
     AI = D["ai"]
@@ -106,9 +124,9 @@ def main():
 
     with open(POST_PATH, "r", encoding="utf-8") as f:
         post_txt = f.read()
-    for tok in ("Medford", "Somerville", "Nahant", "Isla Vista", "Goleta", "caffrey"):
-        assert tok.lower() not in post_txt.lower(), f"POST PRIVACY VIOLATION: {tok!r}"
-    for needle in ["27,176", "24,984", "524.86", "2.47", "17.92", "230,909", "1,848", "1,644", "95.1%", "0.636", "68.2%"]:
+    for tok in private_tokens("photos"):
+        assert tok not in post_txt.lower(), "POST PRIVACY VIOLATION: a private value is in the post"
+    for needle in ["27,176", "24,984", "524.86", "2.47", "17.93", "230,909", "1,848", "1,644", "95.1%", "0.636", "68.2%"]:
         assert needle in post_txt, f"Expected verified number {needle!r} in post prose"
 
     print(f"ALL V4 ZERO-SUBSAMPLING CHECKS PASSED ({os.path.getsize(DATA_PATH)/1024:.1f} KB JSON + {bin_sz/1024:.1f} KB BIN + {geo_sz/1024:.1f} KB GEO + {pyr_mb:.2f} MB WEBP).")

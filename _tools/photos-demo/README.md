@@ -29,4 +29,6 @@ python3 _tools/photos-demo/verify_chrome.py --social
 
 - `run_embeddings.py` reads local Apple-cached `*_1_105_c.jpeg` thumbnails, extracts 512-d `openai/clip-vit-base-patch32` embeddings on MPS GPU, projects all 24,984 photos via PCA(50) + Barnes-Hut t-SNE + 14-cluster K-Means + 8 zero-shot CLIP text probes, and caches intermediate arrays in `_tools/photos-demo/cache/` (gitignored).
 - `build_data.py` clones `~/Pictures/Photos Library.photoslibrary/database/Photos.sqlite*` into a temporary directory via APFS copy-on-write, aggregates EXIF, GPS, Vision scene classifications, ML aesthetic scores, RGB averages, and CLIP embeddings, and writes `assets/data/photos/overview.json`, `atlas25k.bin`, and `geo16k.bin`.
-- Zero raw photos, filenames, UUIDs, face names, OCR strings, or street-level coordinates leave the local machine.
+- `coarsen.py` holds the coarsening both builders share: locations snap to the centre of a 0.25° cell, dates keep the month only, order inside a month is shuffled without a seed, and leg distances round to 10 miles.
+- `build_tiles.py` publishes screenshots, the Indoor Gatherings and Close-Ups & Selfies clusters, and every photo with a detected face as a 4×4 mosaic. The other photos are published as 40 px thumbnails, which can still show people too small to detect.
+- No full-size photos, filenames, UUIDs, face names, OCR strings, exact dates, or coordinates finer than the 0.25° grid leave the local machine.

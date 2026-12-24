@@ -10,7 +10,7 @@ Combines:
 
 Outputs (strictly privacy-audited, zero PII / raw photos / filenames / UUIDs):
 - assets/data/photos/overview.json  (aggregated metrics, contours, ridgelines, hubs, clusters)
-- assets/data/photos/atlas25k.bin   (19 bytes x 24,984 photos for 60fps Canvas embedding atlas,
+- assets/data/photos/atlas25k.bin   (34 bytes x 24,984 photos, month-level dates, for 60fps Canvas embedding atlas,
                                      Phototrails color wheel & movie barcode, and 365-day analemma)
 """
 
@@ -33,6 +33,8 @@ import time
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
+
+import coarsen
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_JSON = os.path.join(REPO_ROOT, "assets", "data", "photos", "overview.json")
@@ -597,7 +599,6 @@ def build():
         # Per-photo record staging (re-ordered into Morton Z-order after loop for atlas25k.bin V4)
         pk_to_bin_rec = {}
         geo_records = []  # All 16,672 geotagged assets for geo16k.bin!
-        chrono_seq = 0
         clip_vs_apple_pairs = []  # (clip_aes, apple_aes)
 
         for idx, row in enumerate(rows):
@@ -662,13 +663,13 @@ def build():
             if sc > 0: shared_n_assets += 1
 
             # Dates
-            dt_utc = None; dt_loc = None; ym = None; local_hr = None; doy = 0; yr_num = 2024
+            dt_utc = None; dt_loc = None; ym = None; local_hr = None; mon = 1; yr_num = 2024
             if dc is not None:
                 dt_utc = APPLE_EPOCH + datetime.timedelta(seconds=dc)
                 off = tz_off if tz_off is not None else -18000
                 dt_loc = dt_utc + datetime.timedelta(seconds=off)
                 local_hr = dt_loc.hour
-                doy = dt_loc.timetuple().tm_yday - 1
+                mon = dt_loc.month
                 yr_num = dt_loc.year
                 ym = f"{dt_loc.year}-{dt_loc.month:02d}"
                 if dt_loc.year < 2019:
@@ -726,8 +727,8 @@ def build():
                             if sc > 0: solar_stats[slbl]["shared"] += 1
                             break
                 # Record EVERY SINGLE geotagged asset (photos + videos) for geo16k.bin!
-                lat_i16 = max(-32767, min(32767, int(round(lat / 90.0 * 32767.0))))
-                lon_i16 = max(-32767, min(32767, int(round(lon / 180.0 * 32767.0))))
+                lat_i16 = coarsen.pack_lat(lat)
+                lon_i16 = coarsen.pack_lon(lon)
                 if col is not None:
                     gr_u, gg_u, gb_u = max(0, min(255, int(round(col[3])))), max(0, min(255, int(round(col[4])))), max(0, min(255, int(round(col[5]))))
                 elif kind == 1:
@@ -738,6 +739,7 @@ def build():
                 g_meta = ((1 if kind == 1 else 0) << 7) | ((max(0, min(15, yr_num - 2018)) & 0xF) << 3) | (BROAD_TO_CODE.get(broad, 5) & 0x7)
                 p_mi = pk_to_morton.get(pk, 65535) if kind == 0 else 65535
                 day_2018 = max(0, min(65535, (dt_loc - datetime.datetime(2018, 1, 1, tzinfo=datetime.timezone.utc)).days)) if dt_loc is not None else 2190
+                day_2018 = coarsen.month_day(day_2018)
                 g_hub_nm = METRO_HUBS[hi][0] if hi >= 0 else ""
                 geo_records.append((lat_i16, lon_i16, gr_u, gg_u, gb_u, ga_u, g_meta, p_mi, day_2018, g_hub_nm))
             else:
@@ -875,7 +877,7 @@ def build():
                 yr_nib = max(0, min(15, yr_num - 2018))
                 flags = yr_nib | ((1 if sc > 0 else 0) << 4) | ((1 if vc > 0 else 0) << 5) | ((1 if adj and adj > 0 else 0) << 6) | ((1 if has_gps else 0) << 7)
                 hr_v = local_hr if local_hr is not None else 12
-                doy_hr_u16 = (doy & 0x1FF) | ((hr_v & 0x1F) << 9) | ((1 if is_bright_drift else 0) << 14) | ((1 if is_astro_shot else 0) << 15)
+                doy_hr_u16 = (coarsen.random_doy(mon) & 0x1FF) | ((hr_v & 0x1F) << 9) | ((1 if is_bright_drift else 0) << 14) | ((1 if is_astro_shot else 0) << 15)
                 pq = probe_q4[ci_idx]
                 p01 = ((int(pq[0]) & 0xF) << 4) | (int(pq[1]) & 0xF)
                 p23 = ((int(pq[2]) & 0xF) << 4) | (int(pq[3]) & 0xF)
@@ -904,12 +906,11 @@ def build():
                 lens_key = lens or (mod or "")
 
                 pk_to_bin_rec[pk] = (
-                    x_u16, y_u16, chrono_seq, r_u8, g_u8, b_u8, h_u8, s_u8, l_u8,
+                    x_u16, y_u16, (yr_num, mon), r_u8, g_u8, b_u8, h_u8, s_u8, l_u8,
                     cg_byte, aes_u8, flags, doy_hr_u16, p01, p23, p45, p67,
                     lens_key, hub_nm, fl_u8, ap_u8, sh_u8, iso_u8,
                     cur_u8, ico_u8, clip_aes_u8, solar_u8, ex_flags,
                 )
-                chrono_seq += 1
                 if aes is not None:
                     clip_vs_apple_pairs.append((float(clip_aes_arr[ci_idx]), float(aes)))
 
@@ -953,14 +954,14 @@ def build():
 
                     if fav == 1:
                         favorites_list.append({
-                            "date": dt_utc.strftime("%Y-%m-%d") if dt_utc else "",
+                            "date": dt_utc.strftime("%Y-%m") if dt_utc else "",
                             "camera": mod or "iPhone", "aes": round(aes, 3),
                             "cur": round(cur_s or 0, 3), "ico": round(ico if ico is not None else -1, 3),
                             "views": vc, "shares": sc, "idx": mi_p if mi_p is not None else -1,
                         })
                     if aes >= 0.90:
                         top3_list.append({
-                            "date": dt_utc.strftime("%Y-%m-%d") if dt_utc else "",
+                            "date": dt_utc.strftime("%Y-%m") if dt_utc else "",
                             "camera": mod or "Edited Export", "aes": round(aes, 4),
                             "cur": round(cur_s or 0, 3), "ico": round(ico if ico is not None else -1, 3),
                             "views": vc, "shares": sc, "idx": mi_p if mi_p is not None else -1,
@@ -1097,7 +1098,7 @@ def build():
 
         # Chronological travel legs
         iphone_gps_pts.sort(key=lambda x: x[0])
-        travel_miles = 0.0; travel_legs = []; filtered_jumps = 0; prev = None
+        travel_miles = 0.0; yr_miles = collections.Counter(); travel_legs = []; filtered_jumps = 0; prev = None
         for dc, la, lo, hi in iphone_gps_pts:
             if prev is None: prev = (dc, la, lo, hi); continue
             d = haversine_mi(prev[1], prev[2], la, lo)
@@ -1105,21 +1106,25 @@ def build():
             if d > 50:
                 if d / dt_h > 650: filtered_jumps += 1; continue
                 travel_miles += d
+                yr_miles[(APPLE_EPOCH + datetime.timedelta(seconds=dc)).year] += d
                 if d >= 150 or (prev[3] >= 0 and hi >= 0 and prev[3] != hi):
                     leg_dt = APPLE_EPOCH + datetime.timedelta(seconds=dc)
                     leg_day = max(0, min(65535, (leg_dt - datetime.datetime(2018, 1, 1, tzinfo=datetime.timezone.utc)).days))
                     travel_legs.append({
-                        "date": leg_dt.strftime("%Y-%m-%d"),
-                        "day": leg_day,
-                        "la1": round(METRO_HUBS[prev[3]][2] if prev[3] >= 0 else prev[1], 2),
-                        "lo1": round(METRO_HUBS[prev[3]][3] if prev[3] >= 0 else prev[2], 2),
-                        "la2": round(METRO_HUBS[hi][2] if hi >= 0 else la, 2),
-                        "lo2": round(METRO_HUBS[hi][3] if hi >= 0 else lo, 2),
+                        "date": leg_dt.strftime("%Y-%m"),
+                        "day": coarsen.month_day(leg_day),
+                        "la1": round(METRO_HUBS[prev[3]][2] if prev[3] >= 0 else coarsen.snap(prev[1]), 3),
+                        "lo1": round(METRO_HUBS[prev[3]][3] if prev[3] >= 0 else coarsen.snap(prev[2]), 3),
+                        "la2": round(METRO_HUBS[hi][2] if hi >= 0 else coarsen.snap(la), 3),
+                        "lo2": round(METRO_HUBS[hi][3] if hi >= 0 else coarsen.snap(lo), 3),
                         "from": METRO_HUBS[prev[3]][0] if prev[3] >= 0 else "En route",
                         "to": METRO_HUBS[hi][0] if hi >= 0 else "En route",
-                        "mi": round(d), "cum_mi": round(travel_miles),
+                        "mi": coarsen.round_miles(d), "cum_mi": coarsen.round_miles(travel_miles),
                     })
                 prev = (dc, la, lo, hi)
+
+        if travel_legs:
+            travel_legs[-1]["cum_mi"] = round(travel_miles)
 
         # Timeline months
         timeline_months = []
@@ -1277,6 +1282,8 @@ def build():
         hub_name_to_id = {hb["name"]: i for i, hb in enumerate(atlas_hubs)}
 
         # Pack atlas25k.bin V4 in exact Morton Z-order (34 bytes x 24,984 = 829.5 KB!)
+        # Rank by month only, in a random order inside each month.
+        month_rank = {pk: k for k, pk in enumerate(coarsen.shuffle_by(pk_to_bin_rec, lambda pk: pk_to_bin_rec[pk][2]))}
         bin_chunks = bytearray()
         bin_count = 0
         for mi, pk_val in enumerate(pks_m):
@@ -1284,7 +1291,7 @@ def build():
             rec = pk_to_bin_rec.get(pk_i)
             assert rec is not None, f"Missing bin record for Morton pk={pk_i}"
             (
-                x_u16, y_u16, c_seq, r_u8, g_u8, b_u8, h_u8, s_u8, l_u8,
+                x_u16, y_u16, _, r_u8, g_u8, b_u8, h_u8, s_u8, l_u8,
                 cg_byte, aes_u8, flags, doy_hr_u16, p01, p23, p45, p67,
                 lens_key, hub_nm, fl_u8, ap_u8, sh_u8, iso_u8,
                 cur_u8, ico_u8, clip_aes_u8, solar_u8, ex_flags,
@@ -1293,7 +1300,7 @@ def build():
             hub_id = hub_name_to_id.get(hub_nm, 255)
             bin_chunks.extend(struct.pack(
                 "<HHBBHBBBBBBBBBHBBBBBBBBBBBBBBB",
-                x_u16, y_u16, int(gx_m[mi]), int(gy_m[mi]), c_seq,
+                x_u16, y_u16, int(gx_m[mi]), int(gy_m[mi]), month_rank[pk_i],
                 r_u8, g_u8, b_u8, h_u8, s_u8, l_u8,
                 cg_byte, aes_u8, flags, doy_hr_u16,
                 p01, p23, p45, p67,
@@ -1302,17 +1309,13 @@ def build():
             ))
             bin_count += 1
 
-        # Pack geo16k.bin V5 (14 bytes x 16,672 geotagged assets = 227.9 KB, exact calendar day + hub_id!)
+        # Pack geo16k.bin V5 (14 bytes x 16,672 geotagged assets = 227.9 KB, 0.25-degree cell + month + hub_id)
         geo_chunks = bytearray()
         n_geo = len(geo_records)
         yr_geo_counts = collections.Counter()
         yr_geo_hubs = collections.defaultdict(collections.Counter)
-        yr_leg_miles = collections.Counter()
-        for lg in travel_legs:
-            ly = int(lg["date"][:4])
-            yr_leg_miles[ly] += lg["mi"]
         home_hub_names = {h[0] for h in METRO_HUBS if h[5] == "home"}
-        for la_i, lo_i, gr_u, gg_u, gb_u, ga_u, g_meta, p_mi, day_2018, g_hub_nm in geo_records:
+        for la_i, lo_i, gr_u, gg_u, gb_u, ga_u, g_meta, p_mi, day_2018, g_hub_nm in coarsen.shuffle_by(geo_records, lambda rec: rec[8]):
             gh_id = hub_name_to_id.get(g_hub_nm, 255)
             geo_chunks.extend(struct.pack("<hhBBBBBHHB", la_i, lo_i, gr_u, gg_u, gb_u, ga_u, g_meta, p_mi, day_2018, gh_id))
             gy = 2018 + ((g_meta >> 3) & 0xF)
@@ -1329,7 +1332,7 @@ def build():
             atlas_years.append({
                 "year": yr,
                 "count": yr_geo_counts[yr],
-                "miles": yr_leg_miles[yr],
+                "miles": round(yr_miles[yr]),
                 "places": top_places,
             })
 
@@ -1483,7 +1486,7 @@ def build():
                     "total_miles": round(travel_miles),
                     "legs_count": len(travel_legs),
                     "filtered_jumps": filtered_jumps,
-                    "countries_count": len(countries_c),
+                    "countries_count": len([k for k in countries_c if not k.startswith("Hong Kong")]),
                     "countries": [{"name": k, "count": v} for k, v in countries_c.most_common()],
                     "us_states_count": len([s for s in us_states_c if s != "DC"]),
                     "us_states": sorted(us_states_c.keys()),
@@ -1518,7 +1521,7 @@ def build():
                 "drift_cases": [
                     {
                         "id": "aug2020",
-                        "title": "Aug 2020 · Western China (−15h UCSB clock lag)",
+                        "title": "Aug 2020 · Western China (−15h California clock lag)",
                         "shift_h": 15,
                         "note": "Sony A7R II kept California time while shooting Gansu & Guilin, stamping 199 bright-daylight frames across 10 pm–4 am.",
                         "iphone": drift_aug20_iph, "camera": drift_aug20_sony, "bright": drift_aug20_sony_b,
@@ -1533,7 +1536,7 @@ def build():
                     {
                         "id": "tibet2021",
                         "title": "Mar 2021 · Eastern Tibet (Apple Asia/Kolkata −2.5h bug)",
-                        "shift_h": 3,
+                        "shift_h": 2.5,
                         "note": "62 DJI Mavic Air 2 drone frames in Yunnan–Tibet (UTC+8) snapped across the border to India time (UTC+5:30).",
                         "iphone": drift_tibet_dji_fix, "camera": drift_tibet_dji_raw, "bright": drift_tibet_dji_raw,
                     },

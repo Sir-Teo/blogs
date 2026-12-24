@@ -196,6 +196,9 @@ class CDPClient:
         self.sock.close()
 
 
+# Figures build when near the viewport; reading their API builds them at once.
+BUILD_ALL_JS = "Object.values(window.__phApis || {}).length"
+
 BOUNDS_JS = r"""(() => {
   const bad = [];
   if (document.documentElement.scrollWidth > innerWidth + 1) {
@@ -298,6 +301,7 @@ def main():
             set_vp(1440, 1000, 1)
             cdp.call("Page.navigate", {"url": f"http://127.0.0.1:{port}{POST_URL}"})
             for _ in range(80):
+                cdp.eval(BUILD_ALL_JS)
                 if cdp.eval("document.querySelectorAll('figure.ph.ready').length") == 8:
                     break
                 time.sleep(0.1)
@@ -305,8 +309,8 @@ def main():
             cdp.eval("document.fonts.ready")
             cdp.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
-            # Check across light/dark themes and desktop (1440), tablet (780), mobile (390), narrow phone (320)
-            for theme, w in [("light", 1440), ("dark", 1440), ("light", 780), ("light", 390), ("light", 320)]:
+            # Check desktop (1440), tablet (780), mobile (390), narrow phone (320)
+            for theme, w in [("light", 1440), ("light", 780), ("light", 390), ("light", 320)]:
                 set_vp(w, 1000, 1)
                 cdp.eval(f"document.documentElement.dataset.theme = '{theme}'")
                 cdp.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
@@ -367,6 +371,7 @@ def main():
                 set_vp(1280, 900, 2)
                 cdp.call("Page.navigate", {"url": f"http://127.0.0.1:{port}{POST_URL}"})
                 for _ in range(80):
+                    cdp.eval(BUILD_ALL_JS)
                     if cdp.eval("document.querySelectorAll('figure.ph.ready').length") == 8:
                         break
                     time.sleep(0.1)
@@ -459,7 +464,7 @@ def main():
                 time.sleep(0.3)
                 snap("#ph-ai", "ph-ai-3d.png")
 
-                # Verify mobile responsive layout (390px) & dark mode desktop (1440px) screenshots!
+                # Verify mobile responsive layout (390px) and wide desktop (1440px) screenshots!
                 set_vp(390, 844, 2)
                 cdp.eval("document.documentElement.dataset.theme = 'light'")
                 time.sleep(0.25)
@@ -470,12 +475,6 @@ def main():
                 cdp.eval("document.documentElement.dataset.theme = 'light'")
                 time.sleep(0.25)
                 snap("#ph-atlas", "ph-atlas-desktop1440.png")
-
-                cdp.eval("document.documentElement.dataset.theme = 'dark'")
-                time.sleep(0.25)
-                snap("#ph-storage", "ph-storage-dark.png")
-                snap("#ph-atlas", "ph-atlas-dark.png")
-                cdp.eval("document.documentElement.dataset.theme = 'light'")
 
             # 3. Render 1200x630 social preview card
             if args.social:

@@ -283,7 +283,7 @@ def stage_project():
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
-    # Compute 2D nearest-neighbor camera purity (in 50-d PCA CLIP space, sample 4k pts for speed)
+    # Compute 2D nearest-neighbor camera purity (in 50-d PCA CLIP space, sample 6k pts for speed)
     from sklearn.neighbors import NearestNeighbors
     rng = np.random.default_rng(42)
     samp = rng.choice(N, size=min(6000, N), replace=False)

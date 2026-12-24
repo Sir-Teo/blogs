@@ -69,6 +69,7 @@ def main():
     clusters_c = cache["clusters"].astype(np.int32)
     probe_sims_c = cache["probe_sims"].astype(np.float32)
     pks_m = morton["pks_m"]
+    hide_m = morton["hide_m"]
 
     N = len(pks_m)
     raw_map = {int(pk): i for i, pk in enumerate(raw_pks)}
@@ -236,11 +237,11 @@ def main():
         return int(idxs[int(np.argmax(sc))])
 
     tour_anchors = [
-        {"title": "Scenic Overlooks", "desc": "Full-frame landscapes suspended high on the western wilderness continent", "idx": best_photo(cl_m == 8, aes_m), "probe": -1},
+        {"title": "Scenic Overlooks", "desc": "Full-frame landscapes suspended high on the western wilderness continent", "idx": best_photo((cl_m == 8) & ~hide_m, aes_m), "probe": -1},
         {"title": "Deserts & Canyons", "desc": "Ochre dunes and red-rock horizons linked across Atacama, Gansu, and Utah", "idx": best_photo(probes_m[:, 2] > np.percentile(probes_m[:, 2], 97), aes_m), "probe": 2},
         {"title": "Milky Way & Stars", "desc": "152 dedicated-camera night skies floating in their own deep-indigo hollow", "idx": best_photo(probes_m[:, 0] > np.percentile(probes_m[:, 0], 98), aes_m), "probe": 0},
-        {"title": "Coasts & Sunsets", "desc": "Golden-hour ocean horizons bridging Pacific cliffs and Norwegian fjords", "idx": best_photo(cl_m == 12, aes_m), "probe": -1},
-        {"title": "Basketball & Arenas", "desc": "99.8% iPhone courtside shots tightly clustered on the eastern hemisphere", "idx": best_photo(probes_m[:, 3] > np.percentile(probes_m[:, 3], 98.5), probes_m[:, 3]), "probe": 3},
+        {"title": "Coasts & Sunsets", "desc": "Golden-hour ocean horizons bridging Pacific cliffs and Norwegian fjords", "idx": best_photo((cl_m == 2) & ~hide_m, aes_m), "probe": -1},
+        {"title": "Basketball & Arenas", "desc": "Courtside shots and score screenshots, about three in four from an iPhone", "idx": best_photo(probes_m[:, 3] > np.percentile(probes_m[:, 3], 98.5), probes_m[:, 3]), "probe": 3},
         {"title": "Screenshots & Documents", "desc": "Utility captures pressed flat onto the low-aesthetic edge of the cloud", "idx": best_photo(cl_m == 7, probes_m[:, 6]), "probe": 6},
     ]
 

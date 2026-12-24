@@ -5,10 +5,14 @@ Builds a two-tier, spatially-coherent Morton Z-order WebP sprite pyramid for all
 
 Output layout under assets/data/photos/tiles/:
   - t0_0.webp .. t0_3.webp   : Tier 0 overview (16x16 px, 128x64 = 8,192 sprites/sheet)
-                               Loaded upfront (~1.6 MB total) into one WebGL2 TEXTURE_2D_ARRAY.
+                               Loaded upfront (~0.9 MB total) into one WebGL2 TEXTURE_2D_ARRAY.
   - t1_00.webp .. t1_24.webp : Tier 1 lazy zoom tiles (40x40 px, 32x32 = 1,024 sprites/sheet)
-                               Morton Z-order spatial clusters (~5.8 MB total; only 1-3 tiles
-                               [~240 KB each] fetched on demand when zooming or hovering).
+                               Morton Z-order spatial clusters (~4.3 MB total; only 1-3 tiles
+                               [~180 KB each] fetched on demand when zooming or hovering).
+
+Photos of people and screens are published as a 4x4 mosaic in both tiers: every
+screenshot, every photo in the clusters listed in HIDE_CLUSTERS, and every photo in
+which Apple detected a face.
 
 Pure bit-shift addressing for Morton-ordered photo index i in [0, 24983]:
   - Tier 0: sheet = i >> 13,  cell = i & 8191, col = cell & 127, row = cell >> 7
@@ -34,8 +38,10 @@ CLIP_CACHE = os.path.join(SCRATCH, "photos_clip_cache.npz")
 TILES_CACHE = os.path.join(SCRATCH, "photos_tiles_meta.json")
 PHOTOS_LIB = os.path.expanduser("~/Pictures/Photos Library.photoslibrary")
 
-T0_SZ, T0_COLS, T0_ROWS, T0_Q = 16, 128, 64, 48   # 8,192 / sheet -> 4 sheets
-T1_SZ, T1_COLS, T1_ROWS, T1_Q = 40, 32, 32, 46    # 1,024 / sheet -> 25 sheets
+T0_SZ, T0_COLS, T0_ROWS, T0_Q = 16, 128, 64, 54   # 8,192 / sheet -> 4 sheets
+T1_SZ, T1_COLS, T1_ROWS, T1_Q = 40, 32, 32, 54    # 1,024 / sheet -> 25 sheets
+HIDE_CLUSTERS = (7, 11, 12)  # Screenshots & Documents, Indoor Gatherings, Close-Ups & Selfies
+MOSAIC = 4                   # cells per side; divides both 16 and 40
 GRID_COLS, GRID_ROWS = 200, 125                    # 25,000 non-overlapping 16:10 mosaic slots
 
 
@@ -96,8 +102,12 @@ def kd_grid_assign(xn, yn, cols=GRID_COLS, rows=GRID_ROWS):
     return gx, gy
 
 
+def mosaic(im, size):
+    return im.resize((MOSAIC, MOSAIC), Image.BOX).resize((size, size), Image.NEAREST)
+
+
 def _build_t1_tile(args):
-    tile_idx, paths, out_path = args
+    tile_idx, paths, hidden, out_path = args
     sheet_t1 = Image.new("RGB", (T1_COLS * T1_SZ, T1_ROWS * T1_SZ), (12, 15, 22))
     t0_strip = np.full((len(paths), T0_SZ, T0_SZ, 3), 16, dtype=np.uint8)
     for k, p in enumerate(paths):
@@ -111,9 +121,12 @@ def _build_t1_tile(args):
                 s = min(w, h)
                 crop = im.crop(((w - s) // 2, (h - s) // 2, (w + s) // 2, (h + s) // 2))
                 im1 = crop.resize((T1_SZ, T1_SZ), Image.LANCZOS)
+                im0 = im1.resize((T0_SZ, T0_SZ), Image.LANCZOS)
+                if hidden[k]:
+                    im0 = mosaic(im1, T0_SZ)
+                    im1 = mosaic(im1, T1_SZ)
                 r, c = divmod(k, T1_COLS)
                 sheet_t1.paste(im1, (c * T1_SZ, r * T1_SZ))
-                im0 = im1.resize((T0_SZ, T0_SZ), Image.LANCZOS)
                 t0_strip[k] = np.asarray(im0, dtype=np.uint8)
         except Exception:
             pass
@@ -156,9 +169,17 @@ def main():
         pk_uuid = dict(con.execute(
             "SELECT Z_PK, ZUUID FROM ZASSET WHERE ZTRASHEDSTATE=0 AND ZBUNDLESCOPE=0 AND ZKIND=0"
         ).fetchall())
+        hide_pks = {pk for (pk,) in con.execute("""
+            SELECT Z_PK FROM ZASSET WHERE ZISDETECTEDSCREENSHOT = 1
+            UNION SELECT ZASSETFORFACE FROM ZDETECTEDFACE WHERE ZASSETFORFACE IS NOT NULL
+        """)}
         con.close()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+    clusters_m = c["clusters"][m_order]
+    hide_m = np.array([int(pk) in hide_pks for pk in pks_m]) | np.isin(clusters_m, HIDE_CLUSTERS)
+    print(f"    Publishing {int(hide_m.sum()):,}/{N:,} thumbnails as a {MOSAIC}x{MOSAIC} mosaic.")
 
     deriv_root = os.path.join(PHOTOS_LIB, "resources", "derivatives")
     u2p = {}
@@ -187,7 +208,7 @@ def main():
         i0 = ti * t1_per
         i1 = min(N, i0 + t1_per)
         out_p = os.path.join(TILES_DIR, f"t1_{ti:02d}.webp")
-        jobs.append((ti, paths_m[i0:i1], out_p))
+        jobs.append((ti, paths_m[i0:i1], hide_m[i0:i1], out_p))
         t1_bboxes.append([
             round(float(xn_m[i0:i1].min()), 4),
             round(float(yn_m[i0:i1].min()), 4),
@@ -232,6 +253,7 @@ def main():
         pks_m=pks_m,
         gx_m=gx_m,
         gy_m=gy_m,
+        hide_m=hide_m,
     )
     meta = {
         "n": N,

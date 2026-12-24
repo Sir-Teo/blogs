@@ -1,13 +1,13 @@
 /* Eight bespoke interactive visualizations for "Reading my own Apple Photos library".
    Built directly on main.css editorial tokens: hairline chrome, wide breakout figures,
-   tabular numerals, full light/dark theme support, obsidian observatory stages, and
+   tabular numerals, obsidian observatory stages, and
    mobile-first touch responsiveness. */
 
 figure.fig.ph,
 .ph-appendix {
   --p-blue: var(--accent);
   --p-teal: #1d6f63;
-  --p-amber: var(--th-amber, #b36b14);
+  --p-amber: var(--th-amber, #8a5700);
   --p-red: var(--bad, #b53a2d);
   --p-slate: #646a73;
   --p-obs-bg: #0f1218;
@@ -23,34 +23,6 @@ figure.fig.ph,
 figure.fig.ph {
   position: relative;
   margin-block: 1.65rem 1.95rem;
-}
-
-:root[data-theme="dark"] figure.fig.ph,
-:root[data-theme="dark"] .ph-appendix {
-  --p-teal: #49b6a4;
-  --p-amber: #e2a24a;
-  --p-red: #e56b5d;
-  --p-slate: #9aa3b0;
-  --p-paper: color-mix(in srgb, var(--subtle) 72%, var(--bg));
-  --p-fill: rgba(255, 255, 255, 0.09);
-  --p-fill-strong: rgba(255, 255, 255, 0.28);
-  --p-select: rgba(122, 167, 255, 0.16);
-  --p-shadow: 0 4px 20px rgba(0, 0, 0, 0.38);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) figure.fig.ph,
-  :root:not([data-theme="light"]) .ph-appendix {
-    --p-teal: #49b6a4;
-    --p-amber: #e2a24a;
-    --p-red: #e56b5d;
-    --p-slate: #9aa3b0;
-    --p-paper: color-mix(in srgb, var(--subtle) 72%, var(--bg));
-    --p-fill: rgba(255, 255, 255, 0.09);
-    --p-fill-strong: rgba(255, 255, 255, 0.28);
-    --p-select: rgba(122, 167, 255, 0.16);
-    --p-shadow: 0 4px 20px rgba(0, 0, 0, 0.38);
-  }
 }
 
 .ph-body { display: block; min-height: var(--reserve, 360px); }
@@ -87,71 +59,36 @@ figure.fig.ph [hidden],
 .ph-legend .slate i { background: var(--p-slate); }
 .ph-legend .ink i { background: var(--fg); }
 
-/* Minimalist pill controls aligned with google.css */
+/* Controls follow the .pills pattern in main.css; solid blue marks only what runs. */
 .ph-actions {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.28rem;
+  gap: 4px;
   margin-left: auto;
 }
-.ph-actions button {
-  font: 500 0.71rem/1.25 var(--sans);
-  padding: 0.32rem 0.62rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fg-2);
+.ph-actions button,
+.ph-subpills button,
+.ph-layout-bar button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg4);
+  font: 400 12.5px/1.4 var(--sans);
   cursor: pointer;
   white-space: nowrap;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
-.ph-actions button:hover {
-  color: var(--fg);
-  border-color: var(--line-2);
-  background: var(--subtle);
-}
-.ph-actions button[aria-pressed="true"] {
-  background: var(--fg);
-  color: var(--bg);
-  border-color: var(--fg);
-}
-.ph-actions button.accent {
-  border-color: color-mix(in srgb, var(--p-blue) 38%, var(--line));
-  color: var(--p-blue);
-}
-.ph-actions button.accent[aria-pressed="true"] {
-  background: var(--p-blue);
-  color: #fff;
-  border-color: var(--p-blue);
-}
-.ph-actions button.amber-act {
-  border-color: color-mix(in srgb, var(--p-amber) 42%, var(--line));
-  color: var(--p-amber);
-}
-.ph-actions button.amber-act[aria-pressed="true"] {
-  background: var(--p-amber);
-  color: #fff;
-  border-color: var(--p-amber);
-}
-.ph-actions button.teal-act {
-  border-color: color-mix(in srgb, var(--p-teal) 42%, var(--line));
-  color: var(--p-teal);
-}
-.ph-actions button.teal-act[aria-pressed="true"] {
-  background: var(--p-teal);
-  color: #fff;
-  border-color: var(--p-teal);
-}
-.ph-actions button.red-act {
-  border-color: color-mix(in srgb, var(--p-red) 42%, var(--line));
-  color: var(--p-red);
-}
-.ph-actions button.red-act[aria-pressed="true"] {
-  background: var(--p-red);
-  color: #fff;
-  border-color: var(--p-red);
-}
+.ph-actions button:hover,
+.ph-subpills button:hover,
+.ph-layout-bar button:hover { color: var(--fg); }
+.ph-actions button[aria-pressed="true"],
+.ph-subpills button[aria-pressed="true"],
+.ph-layout-bar button[aria-pressed="true"] { background: var(--bg_code); color: var(--fg); }
+:is(.ph-actions, .ph-subpills) button.run { color: var(--p-blue); }
+:is(.ph-actions, .ph-subpills) button.run[aria-pressed="true"] { background: var(--p-blue); color: #fff; }
 .ph-actions button:focus-visible,
 .ph-subpills button:focus-visible,
 .ph-year-btn:focus-visible {
@@ -173,28 +110,6 @@ figure.fig.ph [hidden],
   color: var(--fg-3);
   margin-right: 0.24rem;
 }
-.ph-subpills button {
-  font: 500 0.69rem/1.2 var(--sans);
-  padding: 0.26rem 0.56rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fg-2);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
-}
-.ph-subpills button:hover {
-  color: var(--fg);
-  border-color: var(--line-2);
-  background: var(--subtle);
-}
-.ph-subpills button[aria-pressed="true"] {
-  background: var(--p-select);
-  color: var(--p-blue);
-  border-color: color-mix(in srgb, var(--p-blue) 45%, transparent);
-}
-
 /* Stage */
 .ph-stage { position: relative; width: 100%; outline: none; }
 
@@ -207,7 +122,7 @@ svg.ph-chart {
   -webkit-user-select: none;
   touch-action: pan-y;
 }
-svg.ph-chart.brushable { touch-action: none; cursor: crosshair; }
+svg.ph-chart.brushable { cursor: crosshair; }
 
 svg.ph-chart text { font: 400 11px/1 var(--sans); fill: var(--fg-2); font-variant-numeric: tabular-nums; }
 svg.ph-chart text.mono { font-family: var(--mono); font-size: 10.5px; }
@@ -252,7 +167,7 @@ svg.ph-chart .line.red { stroke: var(--p-red); }
   background: radial-gradient(ellipse at 50% 45%, #161b26 0%, #0b0e14 82%);
   border: 1px solid var(--line-2);
   box-shadow: var(--p-shadow);
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
 }
 .ph-obs-wrap:active { cursor: grabbing; }
@@ -463,29 +378,7 @@ svg.ph-chart .line.red { stroke: var(--p-red); }
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--p-paper);
-}
-.ph-layout-bar button {
-  font: 500 0.70rem/1.2 var(--sans);
-  padding: 0.28rem 0.60rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fg-2);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
-}
-.ph-layout-bar button:hover { color: var(--fg); }
-.ph-layout-bar button[aria-pressed="true"] {
-  background: var(--fg);
-  color: var(--bg);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  gap: 4px;
 }
 .ph-layout-bar button:focus-visible {
   outline: 2px solid var(--p-blue);
@@ -498,7 +391,7 @@ svg.ph-chart .line.red { stroke: var(--p-red); }
   width: 100%;
   border-radius: 8px;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   background: radial-gradient(ellipse at 50% 48%, var(--p-paper) 0%, transparent 74%);
 }
 .ph-canvas-wrap:active { cursor: grabbing; }
@@ -544,6 +437,7 @@ svg.ph-chart .line.red { stroke: var(--p-red); }
 }
 .ph-mini-card.left { right: auto; left: 10px; }
 .ph-mini-card.top-right { bottom: auto; top: 10px; right: 10px; }
+.ph-mini-card.low-left { right: auto; left: 36px; bottom: 34px; }
 .ph-mini-card[hidden] { display: none; }
 .ph-mini-card canvas {
   width: 48px;
@@ -745,7 +639,7 @@ svg.ph-chart .line.red { stroke: var(--p-red); }
   border-radius: 5px;
   background: transparent;
   color: var(--fg-2);
-  font: 500 0.70rem/1.1 var(--mono);
+  font: 500 12px/1.1 var(--mono);
   cursor: pointer;
   transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
 }
@@ -919,6 +813,17 @@ details.ph-app-panel summary .app-stat {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+/* The first column names the row, so it stays put when a phone scrolls the table sideways. */
+.ph-tbl-wrap table.ph-tbl :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg);
+  box-shadow: 1px 0 0 var(--line);
+}
+.ph-tbl-wrap table.ph-tbl tbody tr:hover td:first-child {
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg));
+}
 table.ph-tbl {
   width: 100%;
   border-collapse: collapse;
@@ -990,10 +895,6 @@ details.ph-methods p { margin: 0.65rem 0 0; }
   .ph-head { gap: 0.4rem 0.65rem; }
   .ph-legend { font-size: 0.71rem; gap: 0.24rem 0.65rem; }
   .ph-actions { margin-left: 0; }
-  .ph-actions button { font-size: 0.69rem; padding: 0.3rem 0.54rem; }
-  .ph-layout-bar { border-radius: 12px; padding: 3px; }
-  .ph-layout-bar button { font-size: 0.67rem; padding: 0.25rem 0.48rem; border-radius: 9px; }
-  .ph-subpills button { font-size: 0.67rem; padding: 0.24rem 0.48rem; }
   .ph-obs-hint { font-size: 0.60rem; max-width: calc(100% - 104px); }
   .ph-readout { font-size: 0.74rem; gap: 0.2rem 0.6rem; }
   .ph-app-body { padding: 0.2rem 0.6rem 0.7rem; }
@@ -1002,6 +903,7 @@ details.ph-methods p { margin: 0.65rem 0 0; }
   details.ph-app-panel summary .app-stat { margin-left: 1.1rem; font-size: 0.67rem; }
   table.ph-tbl { font-size: 0.71rem; }
   table.ph-tbl th, table.ph-tbl td { padding: 0.34rem 0.42rem; }
+  .ph-tbl-wrap table.ph-tbl :is(th, td):first-child { min-width: 112px; max-width: 130px; white-space: normal; }
 }
 
 @media (max-width: 520px) {
@@ -1015,6 +917,10 @@ details.ph-methods p { margin: 0.65rem 0 0; }
     gap: 8px;
   }
   .ph-obs-card .oc-thumb { width: 52px; height: 52px; }
+  .ph-obs-card :is(.oc-meta, .oc-sub) { white-space: normal; }
+  .ph-obs-card .oc-twins-lbl { display: none; }
+  .oc-twin-btn canvas { aspect-ratio: 2 / 1; object-fit: cover; }
+  .ph-tour-banner { top: 50px; width: calc(100% - 16px); max-width: none; padding: 4px 8px; }
   .ph-filmstrip { flex-wrap: wrap; gap: 4px 6px; padding: 5px 6px; }
   .ph-filmstrip .fs-thumbs canvas { width: 32px; height: 32px; }
   .ph-filmstrip .fs-meta { margin-left: 0; font-size: 0.60rem; }
@@ -1029,11 +935,10 @@ details.ph-methods p { margin: 0.65rem 0 0; }
   .ph-subpills button,
   .ph-layout-bar button,
   .ph-year-btn { min-height: 36px; }
-  .ph-obs-hud button { width: 32px; height: 32px; }
-}
-
-@media (hover: none) {
-  .ph-canvas-hint { display: none; }
+  .ph-obs-hud button { width: 36px; height: 36px; }
+  .ph-obs-hint { max-width: calc(100% - 148px); white-space: normal; line-height: 1.35; }
+  :is(.ph-obs-card, .ph-mini-card) .oc-close { width: 36px; height: 36px; }
+  .oc-twin-btn, table.ph-tbl .app-fly, .ph-app-search { min-height: 36px; }
 }
 
 @media print {

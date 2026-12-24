@@ -49,10 +49,6 @@
     const k = Math.max(0, Math.min(TIME_STOPS.length - 1, yr - 2019));
     return `rgb(${TIME_STOPS[k][0]},${TIME_STOPS[k][1]},${TIME_STOPS[k][2]})`;
   }
-  function fmtDay2018(day) {
-    const dt = new Date(Date.UTC(2018, 0, 1 + day));
-    return `${MONTHS[dt.getUTCMonth()]} ${dt.getUTCDate()}, ${dt.getUTCFullYear()}`;
-  }
   function fmtMonth2018(day) {
     const dt = new Date(Date.UTC(2018, 0, 1 + day));
     return `${MONTHS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
@@ -110,6 +106,9 @@
   }
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const TOUCH = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+  const TAP = TOUCH ? 'Tap' : 'Click';
+
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const fmtInt = v => Math.round(Number(v)).toLocaleString('en-US');
@@ -142,6 +141,45 @@
       if (Math.abs(w - last) >= 4) { last = w; fn(); }
     }).observe(node);
   }
+  // Two-finger pinch and pan. One finger stays with the page's own vertical scroll (touch-action: pan-y).
+  function addPinch(node, onPinch) {
+    const pts = new Map();
+    let last = null, used = false;
+    const two = () => {
+      const [a, b] = [...pts.values()];
+      return { d: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+    };
+    const stop = e => { if (e.touches.length >= 2 && e.cancelable) e.preventDefault(); };
+    node.addEventListener('touchstart', stop, { passive: false });
+    node.addEventListener('touchmove', stop, { passive: false });
+    node.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') { used = false; return; }
+      if (!pts.size) used = false;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2) { last = two(); used = true; }
+    }, true);
+    node.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size !== 2) return;
+      const n = two();
+      onPinch(n.d / last.d, n.x - last.x, n.y - last.y, n.x, n.y);
+      last = n;
+    }, true);
+    const end = e => { pts.delete(e.pointerId); if (pts.size === 2) last = two(); };
+    ['pointerup', 'pointercancel'].forEach(t => node.addEventListener(t, end, true));
+    // True from the second finger down until the next gesture, so no drag or tap follows a pinch.
+    return () => used;
+  }
+  // The first of several wordings that fits the width.
+  function fitText(ctx, maxW, ...texts) {
+    return texts.find(t => ctx.measureText(t).width <= maxW) || texts[texts.length - 1];
+  }
+  function labelCanvas(canvas, text) {
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', text);
+  }
+  const announcers = new Map();
   function readTheme(fig) {
     const cs = getComputedStyle(fig);
     const root = getComputedStyle(document.documentElement);
@@ -155,7 +193,7 @@
       line2: get('--line-2', 'rgba(24,24,23,0.20)'),
       blue: get('--p-blue', '#1b59c8'),
       teal: get('--p-teal', '#1d6f63'),
-      amber: get('--p-amber', '#b36b14'),
+      amber: get('--p-amber', '#8a5700'),
       red: get('--p-red', '#b53a2d'),
       slate: get('--p-slate', '#646a73'),
       sans: get('--sans', 'system-ui, -apple-system, sans-serif'),
@@ -205,13 +243,27 @@
     const stage = h('div', 'ph-stage');
     const extra = h('div');
     const readout = h('div', 'ph-readout');
-    body.append(head, sub, stage, extra, readout);
+    const live = h('p', 'visually-hidden');
+    live.setAttribute('role', 'status');
+    body.append(head, sub, stage, extra, readout, live);
+    // Spoken after a press or a picked item, never while hovering, dragging or animating.
+    let liveTimer = 0;
+    const announce = () => {
+      clearTimeout(liveTimer);
+      liveTimer = setTimeout(() => {
+        const card = [...stage.querySelectorAll('.oc-info, .mc-info')].find(n => n.offsetParent);
+        const txt = [card, readout].filter(Boolean).map(n => n.innerText.replace(/\s+/g, ' ').trim()).join('. ');
+        if (txt !== live.textContent) live.textContent = txt;
+      }, 600);
+    };
+    body.addEventListener('click', announce);
+    announcers.set(fig, announce);
     return { body, head, legend, actions: actWrap, btns, sub, stage, extra, readout };
   }
 
   /* =========================================================================
      Binary Atlas V4 Decoder (34 bytes x 24,984 Morton-ordered photos -> ~3 ms)
-     + Binary Geo Decoder (12 bytes x 16,672 GPS assets -> ~1 ms)
+     + Binary Geo Decoder (14 bytes x 16,672 GPS assets -> ~1 ms)
      ========================================================================= */
   function parseAtlasBin(buf, gridCols = 200, gridRows = 125, clipRange = [-0.12, 0.14]) {
     const REC = 34;
@@ -345,9 +397,12 @@
       const la = (dv.getInt16(o, true) / 32767) * 90;
       const lo = (dv.getInt16(o + 2, true) / 32767) * 180;
       lat[i] = la; lon[i] = lo;
-      mx[i] = mercX(lo);
-      my[i] = mercY(la);
-      const ph = la * Math.PI / 180, lrad = lo * Math.PI / 180, cp = Math.cos(ph);
+      // The file holds only 0.25 degree cell centres; spread the dots inside their cell.
+      const dLa = la + ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296 - 0.5) * 0.25;
+      const dLo = lo + ((Math.imul(i + 1, 1597334677) >>> 0) / 4294967296 - 0.5) * 0.25;
+      mx[i] = mercX(dLo);
+      my[i] = mercY(dLa);
+      const ph = dLa * Math.PI / 180, lrad = dLo * Math.PI / 180, cp = Math.cos(ph);
       ux[i] = cp * Math.sin(lrad);
       uy[i] = Math.sin(ph);
       uz[i] = cp * Math.cos(lrad);
@@ -475,6 +530,7 @@
     card.hidden = true;
     const cv = document.createElement('canvas');
     cv.width = 96; cv.height = 96;
+    cv.setAttribute('aria-hidden', 'true');
     const info = h('div', 'mc-info');
     card.append(cv, info);
     let lastIdx = -1;
@@ -506,7 +562,7 @@
     const canvas = document.createElement('canvas');
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', opts.label || 'Interactive 3D visualization');
-    const hint = h('span', 'ph-canvas-hint', 'drag to orbit · scroll to zoom');
+    const hint = h('span', 'ph-canvas-hint', TOUCH ? 'drag to turn · pinch to zoom' : 'drag to orbit · scroll to zoom');
     wrap.append(canvas, hint);
     parent.appendChild(wrap);
 
@@ -579,7 +635,13 @@
       raf = requestAnimationFrame(step);
     }
 
+    const pinched = addPinch(wrap, scale => {
+      zoom = clamp(zoom * scale, 0.72, 1.85);
+      tZoom = zoom;
+      render();
+    });
     wrap.addEventListener('pointerdown', e => {
+      if (pinched()) return;
       dragging = true; moved = false; lx = e.clientX; ly = e.clientY;
       wrap.setPointerCapture(e.pointerId);
       kick();
@@ -587,6 +649,7 @@
     wrap.addEventListener('pointermove', e => {
       const rect = canvas.getBoundingClientRect();
       const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      if (pinched()) return;
       if (dragging) {
         const dx = e.clientX - lx, dy = e.clientY - ly;
         if (Math.hypot(dx, dy) > 3) moved = true;
@@ -602,12 +665,13 @@
     wrap.addEventListener('pointerup', e => {
       if (!dragging) return;
       dragging = false;
-      if (!moved && opts.onClick) {
+      if (!moved && !pinched() && opts.onHover) {
         const rect = canvas.getBoundingClientRect();
-        opts.onClick(e.clientX - rect.left, e.clientY - rect.top);
+        opts.onHover(e.clientX - rect.left, e.clientY - rect.top);
         render();
       }
     });
+    wrap.addEventListener('pointercancel', () => { dragging = false; });
     wrap.addEventListener('wheel', e => {
       if (Math.abs(e.deltaY) < 2) return;
       e.preventDefault();
@@ -680,7 +744,7 @@
     let selKey = S.media_bars[0].label;
 
     const ui = makeShell(fig, [], [
-      { id: 'over', label: 'Hidden Overhead', cls: 'red-act', pressed: false, onClick: () => { showOver = !showOver; ui.btns.over.setAttribute('aria-pressed', String(showOver)); renderExtra(); } },
+      { id: 'over', label: 'Hidden Overhead', pressed: false, onClick: () => { showOver = !showOver; ui.btns.over.setAttribute('aria-pressed', String(showOver)); renderExtra(); } },
     ]);
 
     ui.legend.innerHTML = '';
@@ -811,7 +875,7 @@
         : mode === 'count'
           ? (tiny ? `TREEMAP · ${fmtInt(D.meta.active_personal)} ASSETS (91.9% PHOTOS)` : `PROPORTIONAL TREEMAP · ${fmtInt(D.meta.active_personal)} ACTIVE ASSETS (91.9% PHOTOS)`)
           : (tiny ? `MAC SSD · ${S.pkg_total_gb.toFixed(1)} GB (${S.pkg_non_orig_pct}% CACHES)` : `MAC SSD BUNDLE · ${S.pkg_total_gb.toFixed(2)} GB (${S.pkg_non_orig_pct}% CACHES & INDEXES)`);
-      ctx.fillText(headTxt, padX, 15);
+      ctx.fillText(fitText(ctx, pw, headTxt, headTxt.replace('PROPORTIONAL ', ''), headTxt.replace(/ \(.*/, '')), padX, 15);
 
       // Interpolate and draw morphing treemap tiles
       curRects = toRects.map(r => {
@@ -862,19 +926,19 @@
         const inW = rw - 14, inH = rh - 10;
         if (inW > 52 && inH > 28) {
           const valStr = mode === 'count' ? fmtInt(r.val) : `${r.val.toFixed(r.val >= 100 ? 1 : 2)} GB`;
-          const maxCh = Math.max(6, Math.floor(inW / 6.7));
-          const titleStr = r.short.length > maxCh ? r.short.slice(0, maxCh - 1) + '…' : r.short;
           ctx.fillStyle = '#f5f8ff';
           ctx.font = `600 ${inW > 118 ? 11.2 : 9.8}px ${T.sans}`;
           ctx.textAlign = 'left';
+          let titleStr = r.short;
+          while (titleStr.length > 4 && ctx.measureText(titleStr).width > inW) titleStr = titleStr.replace(/.…?$/, '…');
           ctx.fillText(titleStr, rx + 7, ry + 18);
           ctx.fillStyle = st.accent;
           ctx.font = `600 ${inW > 118 ? 10.2 : 9.2}px ${T.mono}`;
-          ctx.fillText(`${valStr} · ${r.pct}%`, rx + 7, ry + 32);
+          ctx.fillText(fitText(ctx, inW, `${valStr} · ${r.pct}%`, valStr, `${r.pct}%`), rx + 7, ry + 32);
           if (inW > 130 && inH > 50) {
             ctx.fillStyle = 'rgba(220, 230, 248, 0.72)';
             ctx.font = `400 9.4px ${T.sans}`;
-            ctx.fillText(r.sub, rx + 7, ry + 45);
+            ctx.fillText(fitText(ctx, inW, r.sub, r.sub.replace(/ \(.*/, '')), rx + 7, ry + 45);
           }
         } else if (inW > 22 && inH > 16) {
           ctx.fillStyle = '#e8eefc';
@@ -897,8 +961,11 @@
       ctx.fillStyle = 'rgba(196, 212, 238, 0.72)';
       ctx.textAlign = 'left';
       ctx.fillText(
-        tiny ? 'iCLOUD ICEBERG · 0.47% LOCAL vs 99.53% CLOUD'
-          : (compact ? 'iCLOUD ICEBERG · 2.47 GB LOCAL (0.47%) vs 522.4 GB CLOUD (99.53%)' : 'iCLOUD ICEBERG WATERLINE · 2.47 GB LOCAL ORIGINALS (0.47%) vs 522.4 GB CLOUD-ONLY (99.53%)'),
+        fitText(ctx, pw,
+          'iCLOUD ICEBERG WATERLINE · 2.47 GB LOCAL ORIGINALS (0.47%) vs 522.4 GB CLOUD-ONLY (99.53%)',
+          'iCLOUD ICEBERG · 2.47 GB LOCAL (0.47%) vs 522.4 GB CLOUD (99.53%)',
+          'iCLOUD ICEBERG · 0.47% LOCAL vs 99.53% CLOUD',
+          'ICEBERG · 0.47% LOCAL'),
         padX, iceY - 7
       );
 
@@ -916,7 +983,9 @@
       ctx.fillStyle = '#f5ad45'; ctx.fill();
       ctx.font = `600 9.5px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#9fd0ff';
       ctx.fillText(
-        tiny ? `${S.cloud_only_gb.toFixed(0)} GB cloud · 0 videos local` : `${S.cloud_only_gb.toFixed(1)} GB cloud-only (${S.cloud_only_pct}%) · 0 of 2,192 videos local`,
+        fitText(ctx, pw - tipW - 16,
+          `${S.cloud_only_gb.toFixed(1)} GB cloud-only (${S.cloud_only_pct}%) · 0 of 2,192 videos local`,
+          `${S.cloud_only_gb.toFixed(0)} GB cloud · 0 videos local`),
         padX + pw * 0.52, iceY + 11.2
       );
 
@@ -938,14 +1007,16 @@
         if (sw > 56) {
           const shortB = b.kind === 'cache' ? 'Caches 9.1 GB' : (b.kind === 'index' ? 'Search 4.0 GB' : (b.kind === 'orig' ? 'Orig 2.5 GB' : (b.kind === 'db' ? 'SQLite' : 'Other')));
           ctx.font = `600 9px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
-          ctx.fillText(shortB, mx + sw * 0.5, macY + 11);
+          ctx.fillText(fitText(ctx, sw - 8, shortB, shortB.split(' ')[0]), mx + sw * 0.5, macY + 11);
         }
         mx += sw;
       });
       ctx.font = `500 9px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(196, 212, 238, 0.64)';
       ctx.fillText(
-        tiny ? `Mac SSD (${S.pkg_total_gb.toFixed(1)} GB): 86% cache · 14% orig`
-          : `Mac SSD bundle (${S.pkg_total_gb.toFixed(2)} GB): ${S.pkg_non_orig_pct}% thumbnails, search index & SQLite · 13.8% originals`,
+        fitText(ctx, pw,
+          `Mac SSD bundle (${S.pkg_total_gb.toFixed(2)} GB): ${S.pkg_non_orig_pct}% thumbnails, search index & SQLite · 13.8% originals`,
+          `Mac SSD (${S.pkg_total_gb.toFixed(1)} GB): 86% cache · 14% originals`,
+          `Mac SSD: 86% cache · 14% originals`),
         padX, macY + 27
       );
 
@@ -1063,11 +1134,11 @@
     }
 
     const ui = makeShell(fig, [], [
-      { id: 'rgb', label: 'Photos', cls: 'accent', pressed: true, onClick: () => setLens('rgb') },
-      { id: 'time', label: 'Time', pressed: false, onClick: () => setLens('time') },
-      { id: 'gear', label: 'Camera', cls: 'amber-act', pressed: false, onClick: () => setLens('gear') },
-      { id: 'aes', label: 'Aesthetic', cls: 'teal-act', pressed: false, onClick: () => setLens('aes') },
-      { id: 'cluster', label: '14 Worlds', pressed: false, onClick: () => setLens('cluster') },
+      { id: 'rgb', label: 'Photos', pressed: true, onClick: () => { clearPin(); setLens('rgb'); } },
+      { id: 'time', label: 'Time', pressed: false, onClick: () => { clearPin(); setLens('time'); } },
+      { id: 'gear', label: 'Camera', pressed: false, onClick: () => { clearPin(); setLens('gear'); } },
+      { id: 'aes', label: 'Aesthetic', pressed: false, onClick: () => { clearPin(); setLens('aes'); } },
+      { id: 'cluster', label: '14 Worlds', pressed: false, onClick: () => { clearPin(); setLens('cluster'); } },
     ]);
 
     // Replace left legend with sleek segmented 5-Layout Morphing Switcher
@@ -1080,7 +1151,7 @@
       const b = h('button', '', ly.label);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(ly.id === modeTo));
-      b.addEventListener('click', () => setLayout(ly.id));
+      b.addEventListener('click', () => { clearPin(); setLayout(ly.id); });
       layoutBar.appendChild(b);
       layoutBtns[ly.id] = b;
     });
@@ -1094,19 +1165,19 @@
       const b = h('button', '', pr.label);
       b.type = 'button';
       b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => toggleProbe(pi));
+      b.addEventListener('click', () => { clearPin(); toggleProbe(pi); });
       ui.sub.appendChild(b);
       probeBtns.push(b);
     });
-    const tourBtn = h('button', '', '▶ Fly Tour');
+    const tourBtn = h('button', 'run', '▶ Fly Tour');
     tourBtn.type = 'button'; tourBtn.setAttribute('aria-pressed', 'false');
     tourBtn.addEventListener('click', toggleTour);
     const surpriseBtn = h('button', '', '✦ Random Twin');
     surpriseBtn.type = 'button';
     surpriseBtn.addEventListener('click', jumpRandomTwin);
-    const replayBtn = h('button', '', '⏱ Replay');
+    const replayBtn = h('button', 'run', '⏱ Replay');
     replayBtn.type = 'button'; replayBtn.setAttribute('aria-pressed', 'false');
-    replayBtn.addEventListener('click', toggleReplay);
+    replayBtn.addEventListener('click', () => { clearPin(); toggleReplay(); });
     ui.sub.append(tourBtn, surpriseBtn, replayBtn);
 
     // Precompute marching-squares topographic KDE contour segments for 2D Atlas mode
@@ -1142,9 +1213,9 @@
     hudCanvas.setAttribute('aria-hidden', 'true');
 
     const hud = h('div', 'ph-obs-hud');
-    const bPlus = h('button', '', '+'); bPlus.type = 'button'; bPlus.title = 'Zoom in';
-    const bMinus = h('button', '', '−'); bMinus.type = 'button'; bMinus.title = 'Zoom out';
-    const bRst = h('button', '', '↺'); bRst.type = 'button'; bRst.title = 'Reset camera & selection';
+    const bPlus = h('button', '', '+'); bPlus.type = 'button'; bPlus.title = 'Zoom in'; bPlus.setAttribute('aria-label', 'Zoom in');
+    const bMinus = h('button', '', '−'); bMinus.type = 'button'; bMinus.title = 'Zoom out'; bMinus.setAttribute('aria-label', 'Zoom out');
+    const bRst = h('button', '', '↺'); bRst.type = 'button'; bRst.title = 'Reset camera & selection'; bRst.setAttribute('aria-label', 'Reset camera & selection');
     bPlus.addEventListener('click', () => { stopTour(); tDist = clamp(tDist * 0.68, 0.16, 4.6); kick(); });
     bMinus.addEventListener('click', () => { stopTour(); tDist = clamp(tDist * 1.42, 0.16, 4.6); kick(); });
     bRst.addEventListener('click', resetView);
@@ -1159,19 +1230,20 @@
     card.hidden = true;
     const cardMain = h('div', 'oc-main');
     const thumbCanvas = document.createElement('canvas');
-    thumbCanvas.className = 'oc-thumb'; thumbCanvas.width = 136; thumbCanvas.height = 136;
+    thumbCanvas.className = 'oc-thumb'; thumbCanvas.setAttribute('aria-hidden', 'true'); thumbCanvas.width = 136; thumbCanvas.height = 136;
     const cardInfo = h('div', 'oc-info');
     cardMain.append(thumbCanvas, cardInfo);
 
     const twinsWrap = h('div', 'oc-twins-wrap');
     const twinsLbl = h('div', 'oc-twins-lbl');
-    twinsLbl.innerHTML = '<span>512-d CLIP Visual Twins</span><span>click to fly</span>';
+    twinsLbl.innerHTML = `<span>512-d CLIP Visual Twins</span><span>${TAP.toLowerCase()} to fly</span>`;
     const twinsGrid = h('div', 'oc-twins-grid');
     const twinSlots = Array.from({ length: 4 }, () => {
       const btn = h('button', 'oc-twin-btn');
       btn.type = 'button';
       const cv = document.createElement('canvas');
       cv.width = 80; cv.height = 80;
+      cv.setAttribute('aria-hidden', 'true');
       const meta = h('div', 'ot-meta');
       const yrSp = h('span', '', '');
       const simSp = h('span', 'ot-sim', '');
@@ -1189,7 +1261,7 @@
     twinsWrap.append(twinsLbl, twinsGrid);
 
     const closeBtn = h('button', 'oc-close', '×');
-    closeBtn.type = 'button'; closeBtn.title = 'Unpin photo'; closeBtn.hidden = true;
+    closeBtn.type = 'button'; closeBtn.title = 'Unpin photo'; closeBtn.setAttribute('aria-label', 'Unpin photo'); closeBtn.hidden = true;
     closeBtn.addEventListener('click', e => {
       e.stopPropagation();
       stopTour();
@@ -1696,7 +1768,10 @@
     function updateHintBadge() {
       const eng = glState ? 'WebGL2' : 'Canvas';
       const ly = LAYOUTS[modeTo] || LAYOUTS[0];
-      const gesture = ly.is3d ? 'drag to orbit · scroll to fly in · click photo for 512-d twins' : 'drag to pan · scroll to zoom · click photo for 512-d twins';
+      const gesture = TOUCH
+        ? (ly.is3d ? 'drag to turn · pinch to zoom · tap a photo' : 'drag to pan · pinch to zoom · tap a photo')
+        : (ly.is3d ? 'drag to orbit · scroll to fly in · click a photo' : 'drag to pan · scroll to zoom · click a photo');
+      if (TOUCH && t0LoadedCnt >= T0_CNT) { hint.textContent = gesture; return; }
       if (t0LoadedCnt < T0_CNT) {
         hint.textContent = `${eng} · ${ly.label} · streaming 24,984 photos (${t0LoadedCnt}/${T0_CNT})…`;
       } else if (t1FetchedCnt === 0) {
@@ -2416,9 +2491,34 @@
       return best;
     }
 
+    function clearPin() {
+      stopTour();
+      pinnedIdx = -1; hoverIdx = -1;
+      card.hidden = true; card.classList.remove('pinned'); closeBtn.hidden = true;
+      updateReadout();
+      kick();
+    }
+
+    function panBy(dx, dy) {
+      const cam = getCamBasis();
+      const panScale = (dist / (FOV_SCALE * H * 0.5));
+      tx -= (dx * cam.rx - dy * cam.ux) * panScale;
+      ty -= (dx * cam.ry - dy * cam.uy) * panScale;
+      tz -= (dx * cam.rz - dy * cam.uz) * panScale;
+      tx = clamp(tx, -1.6, 1.6); ty = clamp(ty, -1.3, 1.3); tz = clamp(tz, -1.2, 1.2);
+      tTx = tx; tTy = ty; tTz = tz;
+    }
+
     let dragging = false, moved = false, panDrag = false, lx = 0, ly = 0;
+    const pinched = addPinch(wrap, (scale, dx, dy) => {
+      stopTour();
+      dist = tDist = clamp(dist / scale, 0.16, 4.6);
+      panBy(dx, dy);
+      updateVisibleTier1();
+      render();
+    });
     wrap.addEventListener('pointerdown', e => {
-      if (e.target.closest('button') || e.target.closest('.ph-obs-card')) return;
+      if (pinched() || e.target.closest('button') || e.target.closest('.ph-obs-card')) return;
       stopTour();
       dragging = true; moved = false;
       panDrag = !LAYOUTS[modeTo].is3d || e.shiftKey || e.button === 2;
@@ -2427,6 +2527,7 @@
     });
     wrap.addEventListener('contextmenu', e => e.preventDefault());
     wrap.addEventListener('pointermove', e => {
+      if (pinched()) return;
       const rect = glCanvas.getBoundingClientRect();
       const mx = e.clientX - rect.left, my = e.clientY - rect.top;
       if (dragging) {
@@ -2434,13 +2535,7 @@
         if (Math.hypot(dx, dy) > 2) moved = true;
         lx = e.clientX; ly = e.clientY;
         if (panDrag) {
-          const cam = getCamBasis();
-          const panScale = (dist / (FOV_SCALE * H * 0.5));
-          tx -= (dx * cam.rx - dy * cam.ux) * panScale;
-          ty -= (dx * cam.ry - dy * cam.uy) * panScale;
-          tz -= (dx * cam.rz - dy * cam.uz) * panScale;
-          tx = clamp(tx, -1.6, 1.6); ty = clamp(ty, -1.3, 1.3); tz = clamp(tz, -1.2, 1.2);
-          tTx = tx; tTy = ty; tTz = tz;
+          panBy(dx, dy);
         } else {
           yaw -= dx * 0.0075;
           pitch = clamp(pitch + dy * 0.0075, -1.38, 1.38);
@@ -2467,7 +2562,7 @@
     wrap.addEventListener('pointerup', e => {
       if (!dragging) return;
       dragging = false;
-      if (!moved) {
+      if (!moved && !pinched()) {
         const rect = glCanvas.getBoundingClientRect();
         const best = findNearestPhoto(e.clientX - rect.left, e.clientY - rect.top);
         if (best >= 0) {
@@ -2477,6 +2572,7 @@
         }
       }
     });
+    wrap.addEventListener('pointercancel', () => { dragging = false; });
     wrap.addEventListener('dblclick', e => {
       if (e.target.closest('button') || e.target.closest('.ph-obs-card')) return;
       const rect = glCanvas.getBoundingClientRect();
@@ -2536,18 +2632,18 @@
         ui.readout.innerHTML = `<span><strong>${esc(cl.name)}</strong> · ${fmtInt(cl.count)} photos · <span class="amber">${cl.ded_pct}% dedicated</span> · aesthetic ${cl.avg_aes.toFixed(2)}${swatchesHtml(cl.pal)}</span><span>Top Vision tags: ${esc(cl.top_tags.join(', '))}</span>`;
       } else if (pinnedIdx >= 0 && nnArr) {
         const cl = clusters[BIN.cluster[pinnedIdx]] || clusters[0];
-        ui.readout.innerHTML = `<span><strong>512-d Visual Twin Web</strong> · ${esc(cl.name)} (${BIN.year[pinnedIdx]}) linked to 4 cross-day visual soulmates</span><span>Click any twin thumbnail to fly across latent space</span>`;
+        ui.readout.innerHTML = `<span><strong>512-d Visual Twin Web</strong> · ${esc(cl.name)} (${BIN.year[pinnedIdx]}) linked to 4 cross-day visual soulmates</span><span>${TAP} any twin thumbnail to fly across latent space</span>`;
       } else if (modeTo === 2) {
         ui.readout.innerHTML = `<span><strong>3D Color Sphere</strong> · Angle = Hue · Height = Luminance · Radius = Saturation</span><span>Vivid full-frame landscapes form the outer shell; screenshots collect inside</span>`;
       } else if (modeTo === 3) {
-        ui.readout.innerHTML = `<span><strong>3D Time Helix (2019–2026)</strong> · 8 orbital year loops · outer halo = dedicated cameras, inner core = iPhone</span><span>Click any photo to trace 512-d visual twins across years</span>`;
+        ui.readout.innerHTML = `<span><strong>3D Time Helix (2019–2026)</strong> · 8 orbital year loops · outer halo = dedicated cameras, inner core = iPhone</span><span>${TAP} any photo to trace 512-d visual twins across years</span>`;
       } else if (modeTo === 4) {
-        ui.readout.innerHTML = `<span><strong>200 × 125 Photo Wall</strong> · All ${fmtInt(BIN.n)} real photographs unpacked via KD-partition</span><span>Scroll to zoom into 40px tiles · click any photo for 512-d twins</span>`;
+        ui.readout.innerHTML = `<span><strong>200 × 125 Photo Wall</strong> · All ${fmtInt(BIN.n)} real photographs unpacked via KD-partition</span><span>${TOUCH ? 'Pinch' : 'Scroll'} to zoom into 40px tiles · ${TAP.toLowerCase()} any photo for 512-d twins</span>`;
       } else if (playing) {
         const yr = Math.round(2019 + replayFrac * 7.9);
         ui.readout.innerHTML = `<span><strong>Chronological CLIP Rain</strong> · Through <strong>${yr}</strong></span><span>512-d CLIP ViT-B/32 · 3D orthogonal latent space</span>`;
       } else {
-        ui.readout.innerHTML = `<span><strong>${ly.label}</strong> · All ${fmtInt(E.n_embedded)} real photos · <span class="amber">${E.ded_nn_purity}% dedicated</span> / <span class="blue">${E.iph_nn_purity}% iPhone</span> 5-NN purity</span><span>Click any photo for 4 cross-day 512-d visual twins · <strong>r = ${E.clip_vs_apple_r.toFixed(2)}</strong> vs Apple AI</span>`;
+        ui.readout.innerHTML = `<span><strong>${ly.label}</strong> · All ${fmtInt(E.n_embedded)} real photos · <span class="amber">${E.ded_nn_purity}% dedicated</span> / <span class="blue">${E.iph_nn_purity}% iPhone</span> 5-NN purity</span><span>${TAP} any photo for 4 cross-day 512-d visual twins · <strong>r = ${E.clip_vs_apple_r.toFixed(2)}</strong> vs Apple AI</span>`;
       }
     }
 
@@ -2558,6 +2654,7 @@
 
     return {
       act(cmd) {
+        if (/^(lens|mode|probe|cluster)-|^(toggle-mosaic|replay)$/.test(cmd)) clearPin();
         if (cmd === 'lens-rgb') setLens('rgb');
         else if (cmd === 'lens-time') setLens('time');
         else if (cmd === 'lens-gear') setLens('gear');
@@ -2625,7 +2722,7 @@
     let wheelHover = null;
 
     const ui = makeShell(fig, [], [
-      { id: 'rewind', label: '↺ Rewind +31d Bug', cls: 'red-act', pressed: false, onClick: toggleRewind },
+      { id: 'rewind', label: '↺ Rewind +31d Bug', pressed: false, onClick: toggleRewind },
     ]);
 
     ui.legend.innerHTML = '';
@@ -2641,7 +2738,7 @@
     ]));
 
     const wfBtns = {};
-    [['all', 'All 24,984'], ['ded', 'Dedicated (sat 0.309)'], ['iph', 'iPhone (sat 0.256)'], ['scr', 'Screenshots (sat 0.195)']].forEach(([k, lbl]) => {
+    [['all', 'All 24,984'], ['ded', 'Dedicated (sat 0.309)'], ['iph', 'iPhone (sat 0.256)'], ['scr', 'Screenshots (sat 0.146)']].forEach(([k, lbl]) => {
       const b = h('button', '', lbl);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(k === wheelFilter));
@@ -2719,7 +2816,7 @@
     const stripThumbs = h('div', 'fs-thumbs');
     const stripCvs = Array.from({ length: 4 }, () => {
       const c = document.createElement('canvas');
-      c.width = 76; c.height = 76;
+      c.width = 76; c.height = 76; c.setAttribute('aria-hidden', 'true');
       stripThumbs.appendChild(c);
       return c;
     });
@@ -2783,6 +2880,26 @@
       });
       return arr;
     }
+
+    // Listen on the host: every redraw replaces the SVG, which would end a drag begun on it.
+    let monthAt = () => 0, spanFrom = -1;
+    topHost.addEventListener('pointerdown', e => {
+      if (!e.target.closest('.hit')) return;
+      spanFrom = monthAt(e); brush = null; hoverIdx = spanFrom;
+      topHost.setPointerCapture(e.pointerId);
+      drawTop(); drawBottom(); updateReadout();
+    });
+    topHost.addEventListener('pointermove', e => {
+      const i = monthAt(e);
+      if (spanFrom >= 0) {
+        if (i === hoverIdx) return;
+        brush = i !== spanFrom ? [spanFrom, i] : null; hoverIdx = i; drawTop(); updateReadout();
+      } else if (!brush && i !== hoverIdx && e.target.closest('.hit')) {
+        hoverIdx = i; drawTop(); drawBottom(); updateReadout();
+      }
+    });
+    ['pointerup', 'pointercancel'].forEach(t => topHost.addEventListener(t, () => { spanFrom = -1; }));
+    topHost.addEventListener('dblclick', () => { brush = null; drawTop(); updateReadout(); });
 
     function drawTop() {
       const w = stageW(topHost);
@@ -2870,19 +2987,10 @@
       }
 
       const hit = el('rect', { x: padL, y: topY, width: pw, height: ph, class: 'hit' });
-      let dragging = false, startI = -1;
-      const idxOf = e => {
+      monthAt = e => {
         const r = svg.getBoundingClientRect();
         return clamp(Math.round(((e.clientX - r.left) * (w / r.width) - padL) / step), 0, ms.length - 1);
       };
-      hit.addEventListener('pointerdown', e => { dragging = true; startI = idxOf(e); brush = null; hoverIdx = startI; hit.setPointerCapture(e.pointerId); drawTop(); drawBottom(); updateReadout(); });
-      hit.addEventListener('pointermove', e => {
-        const i = idxOf(e);
-        if (dragging) { brush = i !== startI ? [startI, i] : null; hoverIdx = i; drawTop(); updateReadout(); }
-        else if (!brush && i !== hoverIdx) { hoverIdx = i; drawTop(); drawBottom(); updateReadout(); }
-      });
-      hit.addEventListener('pointerup', () => { dragging = false; });
-      hit.addEventListener('dblclick', () => { brush = null; drawTop(); updateReadout(); });
       svg.appendChild(hit);
 
       topHost.innerHTML = '';
@@ -2902,13 +3010,14 @@
         const lbl = h('div', '', '');
         lbl.style.cssText = `margin-left:${padL}px;margin-bottom:3px;font:500 9.5px/1 var(--mono);color:var(--fg-3);`;
         lbl.textContent = compact
-          ? `ALL ${fmtInt(BIN.n)} PHOTO PIXELS · SCRUB TO INSPECT FRAMES`
-          : `ALL ${fmtInt(BIN.n)} INDIVIDUAL PHOTO PIXELS · CHRONOLOGICAL × LUMINANCE · HOVER TO SCRUB FILMSTRIP`;
+          ? `ALL ${fmtInt(BIN.n)} PHOTO PIXELS · DRAG TO SCRUB`
+          : `ALL ${fmtInt(BIN.n)} INDIVIDUAL PHOTO PIXELS · MONTH × LUMINANCE · ${TOUCH ? 'DRAG' : 'HOVER'} TO SCRUB FILMSTRIP`;
         const canvas = document.createElement('canvas');
+        labelCanvas(canvas, `Color barcode of all ${fmtInt(BIN.n)} photos, ordered by month from 2019 to 2026 and by brightness from top to bottom`);
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(pw * dpr);
         canvas.height = Math.round(H * dpr);
-        canvas.style.cssText = `display:block;margin-left:${padL}px;width:${pw}px;height:${H}px;border-radius:6px;border:1px solid var(--line-2);cursor:crosshair;`;
+        canvas.style.cssText = `display:block;margin-left:${padL}px;width:${pw}px;height:${H}px;border-radius:6px;border:1px solid var(--line-2);cursor:crosshair;touch-action:pan-y;`;
 
         const ctx = canvas.getContext('2d');
         ctx.scale(dpr, dpr);
@@ -2945,6 +3054,7 @@
         wrap.style.cursor = 'crosshair';
         const H = clamp(Math.round(w * 0.42), 252, 306);
         const canvas = document.createElement('canvas');
+        labelCanvas(canvas, `Polar color wheel of ${({ all: 'all', ded: 'dedicated-camera', iph: 'iPhone', scr: 'screenshot' })[wheelFilter]} photos: angle is hue, distance from the center is saturation, and a dashed ring marks the mean`);
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(H * dpr);
@@ -3009,9 +3119,9 @@
           ctx.font = `600 9.8px ${readTheme(fig).mono}`;
           ctx.fillStyle = 'rgba(240,244,250,0.88)';
           ctx.textAlign = 'left';
-          ctx.fillText(`PHOTOTRAILS POLAR WHEEL · ${fmtInt(matchPts.length)} PHOTOS · MEAN SAT ${meanS.toFixed(3)}`, 12, 18);
+          ctx.fillText(fitText(ctx, w - 24, `PHOTOTRAILS POLAR WHEEL · ${fmtInt(matchPts.length)} PHOTOS · MEAN SAT ${meanS.toFixed(3)}`, `${fmtInt(matchPts.length)} PHOTOS · MEAN SAT ${meanS.toFixed(3)}`), 12, 18);
           ctx.fillStyle = 'rgba(182, 206, 245, 0.72)';
-          ctx.fillText('Hover anywhere on the color wheel to inspect a real photograph', 12, 31);
+          ctx.fillText(TOUCH ? 'Tap a dot to see its thumbnail' : fitText(ctx, w - 24, 'Hover anywhere on the color wheel to see a thumbnail', 'Hover a dot to see its thumbnail'), 12, 31);
           ctx.restore();
         }
 
@@ -3056,7 +3166,7 @@
         const tot = sl.reduce((s, x) => s + x.total, 0);
         const iph = sl.reduce((s, x) => s + x.iphone, 0);
         const ded = sl.reduce((s, x) => s + x.sony + x.canon_nikon + x.drone, 0);
-        ui.readout.innerHTML = `<span><strong>${fmtYM(ms[a].ym)} – ${fmtYM(ms[b].ym)}</strong> (${sl.length} mo) · ${fmtInt(tot)} assets (<span class="blue">${fmtInt(iph)} iPhone</span> · <span class="amber">${fmtInt(ded)} dedicated</span>)</span><span>double-click to clear span</span>`;
+        ui.readout.innerHTML = `<span><strong>${fmtYM(ms[a].ym)} – ${fmtYM(ms[b].ym)}</strong> (${sl.length} mo) · ${fmtInt(tot)} assets (<span class="blue">${fmtInt(iph)} iPhone</span> · <span class="amber">${fmtInt(ded)} dedicated</span>)</span><span>${TOUCH ? 'tap' : 'double-click'} to clear span</span>`;
       } else {
         const m = series[hoverIdx] || series[0];
         const ded = m.sony + m.canon_nikon + m.drone;
@@ -3163,8 +3273,8 @@
     // Build unified compact shell with segmented switcher + Time Spectrum Legend
     const ui = makeShell(fig, [], [
       { id: 'arcs', label: 'Flight Arcs', pressed: true, onClick: () => { showArcs = !showArcs; ui.btns.arcs.setAttribute('aria-pressed', String(showArcs)); render(); } },
-      { id: 'play', label: '▶ Replay 2019–26', pressed: false, onClick: togglePlay },
-      { id: 'blind', label: 'GPS Blind Spot', cls: 'red-act', pressed: false, onClick: () => { showBlind = !showBlind; ui.btns.blind.setAttribute('aria-pressed', String(showBlind)); render(); updateReadout(); } },
+      { id: 'play', label: '▶ Replay 2019–26', cls: 'run', pressed: false, onClick: togglePlay },
+      { id: 'blind', label: 'GPS Blind Spot', pressed: false, onClick: () => { showBlind = !showBlind; ui.btns.blind.setAttribute('aria-pressed', String(showBlind)); render(); updateReadout(); } },
       { id: 'rst', label: '↺ Reset', onClick: resetAll },
     ]);
 
@@ -3197,25 +3307,26 @@
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', 'Time-colored high-resolution world map and 3D globe displaying all 16,672 geotagged photos and videos from 2019 to 2026');
     const hud = h('div', 'ph-obs-hud');
-    const bPlus = h('button', '', '+'); bPlus.type = 'button'; bPlus.title = 'Zoom in';
-    const bMinus = h('button', '', '−'); bMinus.type = 'button'; bMinus.title = 'Zoom out';
-    const bRst = h('button', '', '↺'); bRst.type = 'button'; bRst.title = 'Reset view';
+    const bPlus = h('button', '', '+'); bPlus.type = 'button'; bPlus.title = 'Zoom in'; bPlus.setAttribute('aria-label', 'Zoom in');
+    const bMinus = h('button', '', '−'); bMinus.type = 'button'; bMinus.title = 'Zoom out'; bMinus.setAttribute('aria-label', 'Zoom out');
+    const bRst = h('button', '', '↺'); bRst.type = 'button'; bRst.title = 'Reset view'; bRst.setAttribute('aria-label', 'Reset view');
     hud.append(bPlus, bMinus, bRst);
 
     const card = h('div', 'ph-obs-card');
     card.hidden = true;
     const cardThumb = document.createElement('canvas');
-    cardThumb.className = 'oc-thumb'; cardThumb.width = 136; cardThumb.height = 136;
+    cardThumb.className = 'oc-thumb'; cardThumb.setAttribute('aria-hidden', 'true'); cardThumb.width = 136; cardThumb.height = 136;
     const cardInfo = h('div', 'oc-info');
     const cardClose = h('button', 'oc-close', '×');
-    cardClose.type = 'button'; cardClose.title = 'Unpin point'; cardClose.hidden = true;
+    cardClose.type = 'button'; cardClose.title = 'Unpin point'; cardClose.setAttribute('aria-label', 'Unpin point'); cardClose.hidden = true;
     cardClose.addEventListener('click', e => {
       e.stopPropagation();
       pinnedIdx = -1; card.classList.remove('pinned'); cardClose.hidden = true; card.hidden = true; render();
     });
     card.append(cardThumb, cardInfo, cardClose);
 
-    const hint = h('span', 'ph-obs-hint', `All ${GEO ? fmtInt(GEO.n) : '16,672'} GPS points · drag to pan · scroll to zoom`);
+    const MAP_GESTURE = TOUCH ? 'two fingers to pan and zoom · tap a dot' : 'drag to pan · scroll to zoom · click dot to pin';
+    const hint = h('span', 'ph-obs-hint', `All ${GEO ? fmtInt(GEO.n) : '16,672'} GPS points · ${MAP_GESTURE}`);
     const scaleBadge = h('div', 'ph-map-scale');
     const scaleBar = h('span', 'ms-bar');
     const scaleLbl = h('span', '', '');
@@ -3322,7 +3433,7 @@
       { name: 'Patagonia', sub: "'24", lat: -51.0, lon: -73.0, minZ: 0.9, maxZ: 50 },
       { name: 'Atacama', sub: "'24", lat: -22.9, lon: -68.2, minZ: 0.9, maxZ: 50 },
       { name: 'Eastern Tibet', sub: "'21", lat: 29.5, lon: 98.5, minZ: 0.9, maxZ: 50, align: 'right' },
-      { name: 'Mohe 51°N', sub: "'20", lat: 51.0, lon: 122.9, minZ: 0.9, maxZ: 50 },
+      { name: 'Mohe 53°N', sub: "'20", lat: 53.3, lon: 122.5, minZ: 0.9, maxZ: 50 },
       { name: 'Guangdong', sub: '', lat: 23.1, lon: 113.3, minZ: 0.9, maxZ: 50 },
       { name: 'Boston · NYC', sub: '', lat: 41.5, lon: -72.5, minZ: 0.9, maxZ: 3.4 },
       { name: 'California', sub: '', lat: 35.5, lon: -119.5, minZ: 0.9, maxZ: 3.4 },
@@ -3422,7 +3533,7 @@
         ctx.lineWidth = zoom >= 4 ? 0.9 : 0.7;
         ctx.stroke();
 
-        // Visited 9 countries subtly elevated
+        // Visited countries subtly elevated
         traceRings(WORLD.visited, true);
         ctx.fillStyle = '#1b2942';
         ctx.fill();
@@ -3610,7 +3721,7 @@
       }
 
       const yrTxt = selYear > 0 ? `Year ${selYear}` : (replayFrac < 0.999 ? `≤ ${fmtMonth2018(cDay)}` : '2019–2026');
-      hint.textContent = `${fmtInt(visCnt)} GPS pts in view · ${yrTxt} · ${zoom.toFixed(1)}× · drag & scroll · click dot to pin`;
+      hint.textContent = TOUCH ? MAP_GESTURE : `${fmtInt(visCnt)} GPS pts in view · ${yrTxt} · ${zoom.toFixed(1)}× · ${MAP_GESTURE}`;
     }
 
     function drawDarkGlobe(ctx, T) {
@@ -3825,7 +3936,7 @@
       }
 
       const yrTxt = selYear > 0 ? `Year ${selYear}` : (replayFrac < 0.999 ? `≤ ${fmtMonth2018(cDay)}` : '2019–2026');
-      hint.textContent = `${fmtInt(visCnt)} GPS pts on front hemisphere · ${yrTxt} · drag to orbit · scroll to zoom`;
+      hint.textContent = TOUCH ? 'drag to turn · pinch to zoom · tap a dot' : `${fmtInt(visCnt)} GPS pts on front hemisphere · ${yrTxt} · drag to orbit · scroll to zoom`;
     }
 
     function drawBlindOverlay(ctx, T) {
@@ -3835,9 +3946,9 @@
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.fill(); ctx.stroke();
       ctx.textAlign = 'left';
       ctx.font = `600 10px ${T.mono}`; ctx.fillStyle = '#f87171';
-      ctx.fillText(`GPS BLIND SPOT · ${fmtInt(A.stats.no_gps_count)} ASSETS (38.7%)`, bx + 10, by + 18);
+      ctx.fillText(fitText(ctx, bw - 20, `GPS BLIND SPOT · ${fmtInt(A.stats.no_gps_count)} ASSETS (38.7%)`, `GPS BLIND SPOT · ${fmtInt(A.stats.no_gps_count)}`), bx + 10, by + 18);
       ctx.font = `400 10.5px ${T.sans}`; ctx.fillStyle = 'rgba(235, 241, 252, 0.88)';
-      ctx.fillText('98.4% of Sony, Canon & Nikon frames (7,394)', bx + 10, by + 36);
+      ctx.fillText('98.4% of dedicated-camera frames (7,394)', bx + 10, by + 36);
       ctx.fillText('carry no GPS and never appear on this map.', bx + 10, by + 50);
     }
 
@@ -3896,11 +4007,11 @@
       const pIdx = GEO.photoIdx[idx];
       const isVid = GEO.kind[idx] === 1;
       const tCol = `rgb(${GEO.tR[idx]},${GEO.tG[idx]},${GEO.tB[idx]})`;
-      const latS = `${Math.abs(GEO.lat[idx]).toFixed(2)}°${GEO.lat[idx] >= 0 ? 'N' : 'S'}`;
-      const lonS = `${Math.abs(GEO.lon[idx]).toFixed(2)}°${GEO.lon[idx] >= 0 ? 'E' : 'W'}`;
-      const dateStr = fmtDay2018(GEO.day[idx]);
+      const latS = `${Math.abs(GEO.lat[idx]).toFixed(1)}°${GEO.lat[idx] >= 0 ? 'N' : 'S'}`;
+      const lonS = `${Math.abs(GEO.lon[idx]).toFixed(1)}°${GEO.lon[idx] >= 0 ? 'E' : 'W'}`;
+      const dateStr = fmtMonth2018(GEO.day[idx]);
       const hId = GEO.hubId[idx];
-      const placeStr = (hId < hubs.length) ? hubs[hId].name : `${latS}, ${lonS}`;
+      const placeStr = (hId < hubs.length) ? hubs[hId].name : 'En route';
       const tCtx = cardThumb.getContext('2d');
       if (pIdx < 65535 && window.__phThumb) {
         window.__phThumb.draw(tCtx, pIdx, 136);
@@ -3913,8 +4024,8 @@
         : GEAR_NAMES[GEO.gear[idx]];
       const exifStr = pIdx < 65535 ? fmtExifExposure(BIN, pIdx) : 'Geotagged video clip';
       cardInfo.innerHTML =
-        `<div class="oc-top"><span class="oc-dot" style="background:${tCol}"></span><span>${esc(dateStr)} · ${esc(placeStr.split(',')[0])}</span></div>` +
-        `<div class="oc-meta">${esc(lensStr)} · ${latS}, ${lonS}</div>` +
+        `<div class="oc-top"><span class="oc-dot" style="background:${tCol}"></span><span>${esc(dateStr)} · ${esc(placeStr.split(/,| \(/)[0])}</span></div>` +
+        `<div class="oc-meta">${esc(lensStr)} · about ${latS}, ${lonS}</div>` +
         `<div class="oc-sub">${esc(exifStr || (isVid ? 'Video' : 'Photo'))} · Aes ${(GEO.aes[idx] / 255).toFixed(2)}</div>`;
       card.classList.toggle('pinned', !!isPinned);
       cardClose.hidden = !isPinned;
@@ -3998,6 +4109,7 @@
     function resetAll() {
       playing = false; replayFrac = 1.0; selYear = 0; selHub = -1; pinnedIdx = -1; hoverIdx = -1;
       card.hidden = true; card.classList.remove('pinned'); cardClose.hidden = true;
+      showBlind = false; ui.btns.blind.setAttribute('aria-pressed', 'false');
       scrub.value = '100';
       ui.btns.play.setAttribute('aria-pressed', 'false'); ui.btns.play.textContent = '▶ Replay 2019–26';
       syncYearBtns();
@@ -4017,13 +4129,13 @@
     }
 
     bPlus.addEventListener('click', () => {
-      if (mapMode === 'map') tZoom = clamp(tZoom * 1.75, 1.0, 48.0);
+      if (mapMode === 'map') tZoom = clamp(tZoom * 1.75, 1.0, 16.0);
       else tgZoom = clamp(tgZoom * 1.35, 0.85, 3.6);
       kick();
     });
     bMinus.addEventListener('click', () => {
       if (mapMode === 'map') {
-        tZoom = clamp(tZoom / 1.75, 1.0, 48.0);
+        tZoom = clamp(tZoom / 1.75, 1.0, 16.0);
         if (tZoom <= 1.05) { tCamMx = mercX(-8); tCamMy = mercY(18); selRegion = 'world'; syncRegionBtns(); }
       } else {
         tgZoom = clamp(tgZoom / 1.35, 0.85, 3.6);
@@ -4032,13 +4144,33 @@
     });
     bRst.addEventListener('click', resetAll);
 
+    function panMap(dx, dy) {
+      const sw = mercScaleW();
+      camMx = clamp(camMx - dx / sw, 0.04, 0.96);
+      camMy = clamp(camMy - dy / sw, 0.16, 0.78);
+      tCamMx = camMx; tCamMy = camMy;
+    }
+
     let dragging = false, moved = false, lx = 0, ly = 0;
+    const pinched = addPinch(mapWrap, (scale, dx, dy, x, y) => {
+      if (mapMode === 'map') {
+        const rect = canvas.getBoundingClientRect();
+        const [wx, wy] = screenToMerc(x - rect.left, y - rect.top);
+        zoom = tZoom = clamp(zoom * scale, 1.0, 16.0);
+        const [sx, sy] = mercToScreen(wx, wy);
+        panMap(dx + (x - rect.left) - sx, dy + (y - rect.top) - sy);
+      } else {
+        gZoom = tgZoom = clamp(gZoom * scale, 0.85, 3.6);
+      }
+      render();
+    });
     mapWrap.addEventListener('pointerdown', e => {
-      if (e.target.tagName === 'BUTTON') return;
+      if (pinched() || e.target.tagName === 'BUTTON') return;
       dragging = true; moved = false; lx = e.clientX; ly = e.clientY;
       mapWrap.setPointerCapture(e.pointerId);
     });
     mapWrap.addEventListener('pointermove', e => {
+      if (pinched()) return;
       const rect = canvas.getBoundingClientRect();
       const mxS = e.clientX - rect.left, myS = e.clientY - rect.top;
       if (dragging) {
@@ -4046,10 +4178,7 @@
         if (Math.hypot(dx, dy) > 2) moved = true;
         lx = e.clientX; ly = e.clientY;
         if (mapMode === 'map') {
-          const sw = mercScaleW();
-          camMx = clamp(camMx - dx / sw, 0.04, 0.96);
-          camMy = clamp(camMy - dy / sw, 0.16, 0.78);
-          tCamMx = camMx; tCamMy = camMy;
+          panMap(dx, dy);
         } else {
           gYaw += dx * 0.008 / Math.sqrt(gZoom);
           gPitch = clamp(gPitch + dy * 0.008 / Math.sqrt(gZoom), -1.35, 1.35);
@@ -4070,7 +4199,7 @@
     mapWrap.addEventListener('pointerup', e => {
       if (!dragging) return;
       dragging = false;
-      if (!moved) {
+      if (!moved && !pinched()) {
         const rect = canvas.getBoundingClientRect();
         const best = findNearestGeo(e.clientX - rect.left, e.clientY - rect.top);
         if (best >= 0) {
@@ -4080,6 +4209,7 @@
         }
       }
     });
+    mapWrap.addEventListener('pointercancel', () => { dragging = false; });
     mapWrap.addEventListener('pointerleave', () => {
       if (!dragging && hoverIdx >= 0) {
         hoverIdx = -1;
@@ -4096,7 +4226,7 @@
         const mxS = e.clientX - rect.left, myS = e.clientY - rect.top;
         const [wMx, wMy] = screenToMerc(mxS, myS);
         const factor = e.deltaY > 0 ? 0.78 : 1.30;
-        const nextZ = clamp(tZoom * factor, 1.0, 48.0);
+        const nextZ = clamp(tZoom * factor, 1.0, 16.0);
         if (nextZ > tZoom) {
           tCamMx = clamp(lerp(tCamMx, wMx, 0.30), 0.04, 0.96);
           tCamMy = clamp(lerp(tCamMy, wMy, 0.30), 0.16, 0.78);
@@ -4135,13 +4265,13 @@
       if (selYear > 0) {
         const ym = yearsMeta.find(x => x.year === selYear);
         const places = ym && ym.places.length ? ym.places.join(' · ') : 'Global travel';
-        ui.readout.innerHTML = `<span><strong style="color:${yearColorHex(selYear)}">${selYear}</strong> · <strong>${fmtInt(ym ? ym.count : 0)} GPS points</strong> · ${fmtInt(ym ? ym.miles : 0)} mi · ${esc(places)}</span><span>Click ${selYear} again or All to restore 2019–2026</span>`;
+        ui.readout.innerHTML = `<span><strong style="color:${yearColorHex(selYear)}">${selYear}</strong> · <strong>${fmtInt(ym ? ym.count : 0)} GPS points</strong> · ${fmtInt(ym ? ym.miles : 0)} mi · ${esc(places)}</span><span>${TAP} ${selYear} again or All to restore 2019–2026</span>`;
       } else if (selHub >= 0 && hubs[selHub]) {
         const hb = hubs[selHub];
         const span = hb.first_ym === hb.last_ym ? fmtYM(hb.first_ym) : `${fmtYM(hb.first_ym)}–${fmtYM(hb.last_ym)}`;
-        ui.readout.innerHTML = `<span><strong>${esc(hb.name)}</strong> · ${fmtInt(hb.count)} GPS assets (${span}) · avg aesthetic ${hb.avg_aes.toFixed(2)}</span><span>All <strong>${GEO ? fmtInt(GEO.n) : '16,672'} GPS points</strong> · ${A.stats.countries_count} countries · ${A.stats.us_states_count} US states</span>`;
+        ui.readout.innerHTML = `<span><strong>${esc(hb.name)}</strong> · ${fmtInt(hb.count)} GPS assets (${span}) · avg aesthetic ${hb.avg_aes.toFixed(2)}</span><span>All <strong>${GEO ? fmtInt(GEO.n) : '16,672'} GPS points</strong> · ${A.stats.countries_count} countries + Hong Kong · ${A.stats.us_states_count} US states</span>`;
       } else {
-        ui.readout.innerHTML = `<span><strong>${fmtInt(A.stats.total_miles)} miles</strong> across <strong>${A.stats.countries_count} countries</strong>, <strong>${A.stats.us_states_count} US states + D.C.</strong>, and <strong>${A.stats.lat_span.toFixed(2)}°</strong> of latitude</span><span>Color = capture date (2019 indigo → 2026 rose)</span>`;
+        ui.readout.innerHTML = `<span><strong>${fmtInt(A.stats.total_miles)} miles</strong> across <strong>${A.stats.countries_count} countries</strong> (plus Hong Kong), <strong>${A.stats.us_states_count} US states + D.C.</strong>, and <strong>${A.stats.lat_span.toFixed(2)}°</strong> of latitude</span><span>Color = capture month (2019 indigo → 2026 rose)</span>`;
       }
     }
 
@@ -4202,11 +4332,12 @@
       ['canon', 'Canon'],
       ['iphone15', 'iPhone 15'],
       ['drone', 'DJI'],
-      ['astro', 'Astro ≥1s'],
+      ['astro', 'Long ≥1s'],
     ];
+    const topGlass = O.top_lenses.find(l => !l.name.startsWith('iPhone'));
     const MODE_FULL = {
       all: 'All Cameras', sony: 'Sony Mirrorless', canon: 'Canon DSLR',
-      iphone15: 'iPhone 15 Pro Max', drone: 'DJI Drones', astro: 'Astro ≥1s',
+      iphone15: 'iPhone 15 Pro Max', drone: 'DJI Drones', astro: 'Long Exposures ≥1s',
     };
 
     const ui = makeShell(fig, [], []);
@@ -4217,7 +4348,7 @@
     ui.actions.appendChild(makeInlineDots([
       ['blue', 'ISO ≤200'],
       ['amber', '400–1600'],
-      ['red', '>1600 / Astro'],
+      ['red', '>1600'],
     ]));
 
     // Pre-index valid EXIF photo indices once for blazing-fast O(1)-feel hover lookup!
@@ -4410,7 +4541,7 @@
         }
       });
       ctx.font = `400 8.5px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(182, 198, 224, 0.55)';
-      ctx.fillText('35mm equiv (√n) · hover bars to sweep FOV', fPadL + fPw, H - 7);
+      ctx.fillText(fitText(ctx, fPw, `35mm equiv (√n) · ${TOUCH ? 'tap' : 'hover'} bars to sweep FOV`, '35mm equiv (√n)'), fPadL + fPw, H - 7);
       ctx.restore();
     }
 
@@ -4430,7 +4561,7 @@
       const yAp = lap => padT + ((lap - AP_LO) / (AP_HI - AP_LO)) * ph;
 
       ctx.font = `600 9.6px ${T.mono}`; ctx.fillStyle = 'rgba(224, 234, 250, 0.86)'; ctx.textAlign = 'left';
-      ctx.fillText(`ISO-EV EXPOSURE SCOPE · ${MODE_FULL[expMode].toUpperCase()} (${fmtInt(kde.n)})`, 11, 15);
+      ctx.fillText(fitText(ctx, w - 22, `ISO-EV EXPOSURE SCOPE · ${MODE_FULL[expMode].toUpperCase()} (${fmtInt(kde.n)})`, `${MODE_FULL[expMode].toUpperCase()} (${fmtInt(kde.n)})`), 11, 15);
 
       ctx.save();
       ctx.beginPath(); ctx.roundRect(padL, padT, pw, ph, 5); ctx.clip();
@@ -4442,15 +4573,16 @@
         [11, 'EV 11 Cloud', 3.15],
         [6, 'EV 6 Indoor', 1.75],
         [0, 'EV 0 Night', 1.15],
-        [-3, 'EV −3 Astro', 0.68],
+        [-3, 'EV −3 Milky Way', 0.68],
       ].forEach(([ev, lbl, lapAnc]) => {
         const lsh0 = 2 * AP_LO - ev, lsh1 = 2 * AP_HI - ev;
         ctx.beginPath(); ctx.moveTo(xSh(lsh0), yAp(AP_LO)); ctx.lineTo(xSh(lsh1), yAp(AP_HI));
         ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 0.9; ctx.stroke();
         ctx.setLineDash([]);
-        const tx = clamp(xSh(2 * lapAnc - ev), padL + 34, padL + pw - 34);
-        const ty = clamp(yAp(lapAnc), padT + 13, padT + ph - 6);
         ctx.font = `600 8.5px ${T.mono}`; ctx.textAlign = 'center';
+        const half = ctx.measureText(lbl).width / 2 + 5;
+        const tx = clamp(xSh(2 * lapAnc - ev), padL + half, padL + pw - half);
+        const ty = clamp(yAp(lapAnc), padT + 13, padT + ph - 6);
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11,15,24,0.88)'; ctx.strokeText(lbl, tx, ty - 3);
         ctx.fillStyle = 'rgba(232,238,248,0.78)'; ctx.fillText(lbl, tx, ty - 3);
       });
@@ -4516,7 +4648,7 @@
         if (x >= padL + 10 && x <= padL + pw - 8) ctx.fillText(lbl, x, padT + ph + 13);
       });
       ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(182, 198, 224, 0.54)';
-      ctx.fillText('Hover exposure plane to move iris & preview real photo', padL + pw, H - 5);
+      ctx.fillText(fitText(ctx, pw, `${TOUCH ? 'Tap' : 'Hover'} exposure plane to move iris & preview a thumbnail`, `${TOUCH ? 'Tap' : 'Hover'} to move iris & preview`), padL + pw, H - 5);
       ctx.restore();
     }
 
@@ -4598,7 +4730,7 @@
     function updateReadout() {
       const ev = (2 * Math.log2(liveAperture) - Math.log2(liveShutter)).toFixed(1);
       const fd = O.focal.find(x => x.mm === selMm) || O.focal[0];
-      ui.readout.innerHTML = `<span><strong>${fd.mm} mm</strong> (<span class="blue">${fmtInt(fd.iph)} iPhone</span> · <span class="amber">${fmtInt(fd.ded)} dedicated</span>) · Iris <strong>f/${liveAperture.toFixed(1)}</strong> · ${fmtShut(liveShutter)}</span><span><strong>EV₁₀₀ ${ev}</strong> · ISO ${fmtInt(liveIso)} · Top glass: FE 24–70mm f/2.8 GM (4,917)</span>`;
+      ui.readout.innerHTML = `<span><strong>${fd.mm} mm</strong> (<span class="blue">${fmtInt(fd.iph)} iPhone</span> · <span class="amber">${fmtInt(fd.ded)} dedicated</span>) · Iris <strong>f/${liveAperture.toFixed(1)}</strong> · ${fmtShut(liveShutter)}</span><span><strong>EV₁₀₀ ${ev}</strong> · ISO ${fmtInt(liveIso)} · Top glass: ${esc(topGlass.name)} (${fmtInt(topGlass.count)})</span>`;
     }
 
     observeWidth(ui.stage, resize);
@@ -4638,7 +4770,7 @@
       ['blue', 'iPhone'],
       ['amber', 'Dedicated'],
       ['red', '360 Drift Flares'],
-      ['teal', 'Astro / Golden Hr'],
+      ['teal', 'Long exposure (≥1s)'],
     ]));
 
     // Pre-bucket fast index pools for drift/astro/solar instant hover picking
@@ -4655,7 +4787,7 @@
       ui.sub.innerHTML = '';
       if (view === 'analemma') {
         ui.sub.hidden = false;
-        [['drift', '360 Drift Flares'], ['all', 'All 24,984'], ['astro', 'True Astro (≥1s)'], ['scr', 'Midnight Screens']].forEach(([k, lbl]) => {
+        [['drift', '360 Drift Flares'], ['all', 'All 24,984'], ['astro', 'Long exposures (≥1s)'], ['scr', 'Midnight Screens']].forEach(([k, lbl]) => {
           const b = h('button', '', lbl); b.type = 'button';
           b.setAttribute('aria-pressed', String(anaMode === k));
           b.addEventListener('click', () => { anaMode = k; hoverIdx = -1; renderSubpills(); draw(); });
@@ -4669,7 +4801,7 @@
           b.addEventListener('click', () => { selCase = cs.id; fixed = false; fixT = 0; renderSubpills(); draw(); });
           ui.sub.appendChild(b);
         });
-        const fb = h('button', '', fixed ? '↺ Show Raw Bug' : '✓ Apply Clock Fix');
+        const fb = h('button', 'run', fixed ? '↺ Show Raw Bug' : '✓ Apply Clock Fix');
         fb.type = 'button'; fb.setAttribute('aria-pressed', String(fixed));
         fb.addEventListener('click', toggleFix);
         ui.sub.appendChild(fb);
@@ -4716,6 +4848,7 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(H * dpr);
         canvas.style.cssText = `display:block;width:${w}px;height:${H}px;`;
+        labelCanvas(canvas, `All ${fmtInt(BIN.n)} photos by month and local hour, with ${({ drift: '360 daylight exposures stamped between midnight and 5 am', all: 'every camera', astro: 'long exposures of one second or more', scr: 'screenshots' })[anaMode]} highlighted`);
         const mini = createMiniCard('');
 
         const xDoy = d => padL + (d / 365) * pw;
@@ -4792,7 +4925,7 @@
             ctx.fillText(m, xDoy(mi * 30.4 + 15), H - 7);
           });
           ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(248, 132, 122, 0.94)';
-          ctx.fillText(compact ? '0–5 AM · 360 DRIFT FLARES · HOVER TO INSPECT' : '0–5 AM NIGHT BAND · 360 DAYLIGHT-EXIF DRIFT FLARES · HOVER ANY DOT TO VERIFY REAL PHOTO', padL, 14);
+          ctx.fillText(fitText(ctx, pw, `0–5 AM NIGHT BAND · 360 DAYLIGHT-EXIF DRIFT FLARES · ${TOUCH ? 'TAP' : 'HOVER'} ANY DOT TO SEE ITS THUMBNAIL`, `0–5 AM · 360 DRIFT FLARES · ${TOUCH ? 'TAP' : 'HOVER'} TO INSPECT`, '0–5 AM · 360 DRIFT FLARES'), padL, 14);
           ctx.restore();
         }
 
@@ -4821,7 +4954,7 @@
             hoverIdx = best;
             const mo = MONTHS[clamp(Math.floor(BIN.doy[best] / 30.5), 0, 11)];
             const hrLbl = fmtHr(BIN.hr[best]);
-            const tag = BIN.drift[best] ? 'BRIGHT DAYLIGHT DRIFT' : (BIN.astro[best] ? 'TRUE ASTRO (≥1s)' : GEAR_NAMES[BIN.gear[best]]);
+            const tag = BIN.drift[best] ? 'BRIGHT DAYLIGHT DRIFT' : (BIN.astro[best] ? 'LONG EXPOSURE (≥1s)' : GEAR_NAMES[BIN.gear[best]]);
             mini.show(BIN, D, best, `${hrLbl} · ${mo} ${BIN.year[best]}`, tag, fmtExifExposure(BIN, best) || `Aes ${(BIN.aes[best] / 255).toFixed(2)}`, BIN.drift[best] ? '#f87171' : (BIN.astro[best] ? '#48e8ce' : '#60a5fa'));
             paintAnalemma();
           }
@@ -4833,7 +4966,7 @@
         paintAnalemma();
         wrap.append(canvas, mini.el);
         ui.stage.appendChild(wrap);
-        ui.readout.innerHTML = `<span><strong>365-Day Solar Starfield</strong> · All ${fmtInt(BIN.n)} photos over sunrise/sunset twilight arcs</span><span><span class="red">360 daylight-EXIF clock-drift shots</span> pierce 0–5 am vs <span class="teal">39 true ≥1s astro shots</span></span>`;
+        ui.readout.innerHTML = `<span><strong>365-Day Solar Starfield</strong> · All ${fmtInt(BIN.n)} photos over sunrise/sunset twilight arcs</span><span><span class="red">360 daylight-EXIF clock-drift shots</span> pierce 0–5 am vs <span class="teal">39 dedicated-camera long exposures (≥1s)</span></span>`;
 
       } else if (view === 'cases') {
         // Obsidian Dual-Clock 24h Dial + Animated Phase-Shift Histogram!
@@ -4849,7 +4982,8 @@
         ctx.scale(dpr, dpr);
 
         ctx.font = `600 9.6px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(232, 240, 252, 0.88)';
-        ctx.fillText(compact ? cs.title.split('·')[0].trim().toUpperCase() : cs.title.toUpperCase(), 12, 16);
+        ctx.fillText(fitText(ctx, w - 24, cs.title.toUpperCase(), cs.title.split('·')[0].trim().toUpperCase()), 12, 16);
+        labelCanvas(canvas, `${cs.title}. Photos per hour of day, iPhone against the drifting camera, ${fixed ? 'after' : 'before'} the clock fix`);
 
         // Left: 24-Hour Celestial Analog Dial (desktop)
         const dialW = compact ? 0 : Math.min(220, Math.round(w * 0.30));
@@ -4889,8 +5023,9 @@
           });
           ctx.font = `600 12px ${T.mono}`;
           ctx.fillStyle = fixT > 0.6 ? '#48e8ce' : '#f87171';
-          const curShift = Math.round(cs.shift_h * (1 - fixT));
-          ctx.fillText(curShift === 0 ? 'SYNCED' : `${curShift > 0 ? '+' : ''}${curShift}h`, cx, cy + 4);
+          const rawShift = -cs.shift_h * (1 - fixT);
+          const curShift = Number.isInteger(cs.shift_h) ? Math.round(rawShift) : Math.round(rawShift * 10) / 10;
+          ctx.fillText(curShift === 0 ? 'SYNCED' : `${curShift > 0 ? '+' : '−'}${Math.abs(curShift)}h`, cx, cy + 4);
           ctx.font = `500 8px ${T.mono}`; ctx.fillStyle = 'rgba(200, 214, 238, 0.62)';
           ctx.fillText(fixT > 0.6 ? 'LOCAL TIME' : 'CLOCK DRIFT', cx, cy + 16);
         }
@@ -4903,8 +5038,6 @@
 
         ctx.fillStyle = 'rgba(242, 92, 86, 0.11)';
         ctx.fillRect(padL, topY, step * 6, ph);
-        ctx.font = `600 8.5px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = '#f87171';
-        ctx.fillText('0–5 AM SLEEP BAND', padL + 4, topY + 11);
 
         [0, Math.round(maxV / 2), maxV].forEach(v => {
           const y = topY + ph - (v / maxV) * ph;
@@ -4941,10 +5074,14 @@
           }
         }
 
+        ctx.font = `600 8.5px ${T.mono}`; ctx.textAlign = 'left';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11,14,20,0.92)'; ctx.strokeText('0–5 AM SLEEP BAND', padL + 4, topY + 11);
+        ctx.fillStyle = '#f87171'; ctx.fillText('0–5 AM SLEEP BAND', padL + 4, topY + 11);
+
         canvas.addEventListener('click', toggleFix);
         wrap.appendChild(canvas);
         ui.stage.appendChild(wrap);
-        ui.readout.innerHTML = `<span><strong>${esc(cs.title)}</strong> — ${esc(cs.note)}</span><span>${fixed ? '<span class="teal">Clock offset corrected: dial & bars lock onto daylight!</span>' : 'Click dial or <strong>Apply Clock Fix</strong> to rotate drifted camera into local time'}</span>`;
+        ui.readout.innerHTML = `<span><strong>${esc(cs.title)}</strong> — ${esc(cs.note)}</span><span>${fixed ? '<span class="teal">Clock offset corrected: dial & bars lock onto daylight!</span>' : `${TAP} dial or <strong>Apply Clock Fix</strong> to rotate drifted camera into local time`}</span>`;
 
       } else {
         // Atmospheric Multi-Stop Sky Gradient Solar Elevation Scope (ALL 14,807 GPS photos + Real Photo Hover!)
@@ -4959,6 +5096,7 @@
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(H * dpr);
         canvas.style.cssText = `display:block;width:${w}px;height:${H}px;`;
         const mini = createMiniCard('left');
+        labelCanvas(canvas, `${fmtInt(solarIdxs.length)} geotagged photos by sun elevation and Apple aesthetic score. The mean rises from 0.373 at night to 0.487 with the sun 6 to 20 degrees up, then dips to 0.470`);
 
         const DEG_LO = -60, DEG_HI = 85;
         const xDeg = d => padL + ((clamp(d, DEG_LO, DEG_HI) - DEG_LO) / (DEG_HI - DEG_LO)) * pw;
@@ -5013,13 +5151,19 @@
           ctx.beginPath();
           curvePts.forEach(([cx, cy], i) => { if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy); });
           ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.4; ctx.stroke();
+          const valBoxes = [];
           curvePts.forEach(([cx, cy, s], i) => {
             ctx.beginPath(); ctx.arc(cx, cy, i === selSolar ? 5.2 : 3.8, 0, Math.PI * 2);
             ctx.fillStyle = i === selSolar ? '#ffffff' : '#fbbf24'; ctx.fill();
             ctx.strokeStyle = '#0c1018'; ctx.lineWidth = 1.5; ctx.stroke();
+          });
+          curvePts.forEach(([cx, cy, s], i) => {
             ctx.font = `600 9px ${T.mono}`; ctx.textAlign = 'center';
             ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11,14,20,0.92)';
-            const ly = i === 2 ? cy + 14 : cy - 8;
+            const half = ctx.measureText(s.avg_aes.toFixed(3)).width / 2 + 2;
+            const ly = (i === 2 ? [14, -8, 27, -21, 40, -34] : [-8, 14, -21, 27, -34, 40]).map(o => cy + o)
+              .find(y => !valBoxes.some(b => cx - half < b[1] && cx + half > b[0] && Math.abs(y - b[2]) < 11)) ?? cy - 47;
+            valBoxes.push([cx - half, cx + half, ly]);
             ctx.strokeText(s.avg_aes.toFixed(3), cx, ly);
             ctx.fillStyle = '#fde68a'; ctx.fillText(s.avg_aes.toFixed(3), cx, ly);
           });
@@ -5032,7 +5176,7 @@
           }
 
           ctx.font = `600 9.4px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(248, 204, 114, 0.92)';
-          ctx.fillText(`ALL ${fmtInt(solarIdxs.length)} GPS PHOTOS · SOLAR ELEVATION vs APPLE AESTHETIC · HOVER TO INSPECT`, padL, 14);
+          ctx.fillText(fitText(ctx, pw, `ALL ${fmtInt(solarIdxs.length)} GPS PHOTOS · SOLAR ELEVATION vs APPLE AESTHETIC · ${TOUCH ? 'TAP' : 'HOVER'} TO INSPECT`, `${fmtInt(solarIdxs.length)} GPS PHOTOS · SUN ANGLE vs AESTHETIC`, `${fmtInt(solarIdxs.length)} PHOTOS · SUN vs AESTHETIC`), padL, 14);
           ctx.restore();
         }
 
@@ -5093,7 +5237,7 @@
     const ui = makeShell(fig, [], []);
     ui.legend.innerHTML = '';
     const seg = makeSegmented([
-      ['constellation', 'Photo Constellation (28)'],
+      ['constellation', 'Photo Constellation'],
       ['all', `All ${allTags.length} Tags`],
       ['census', 'Faces, OCR & Stickers'],
     ], 'constellation', setView, 'Apple Vision view');
@@ -5132,9 +5276,11 @@
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(H * dpr);
         canvas.style.cssText = `display:block;width:${w}px;height:${H}px;`;
 
+        labelCanvas(canvas, `Vision tags pulled left toward dedicated cameras or right toward iPhone. Strongest: Milky Way, about 157 times more common on dedicated cameras, and Selfie, about 69 times more common on iPhone`);
+
         const midX = w * 0.5, poleY = (H - bottomSafe) * 0.52;
         const leftPoleX = w * 0.24, rightPoleX = w * 0.76;
-        const perSide = compact ? 9 : 14;
+        const perSide = compact ? 6 : 14;
         const dedItems = V.ded_skew.slice(0, perSide);
         const iphItems = V.iph_skew.slice(0, perSide);
         const items = [...dedItems, ...iphItems];
@@ -5144,9 +5290,19 @@
           const minL = Math.min(...arr.map(x => Math.abs(x.log2)));
           const maxL = Math.max(...arr.map(x => Math.abs(x.log2)));
           const spanL = Math.max(0.5, maxL - minL);
-          const rows = compact ? 3 : 4;
+          const rows = 4;
           const usableH = H - bottomSafe - 66;
           return arr.map((d, rank) => {
+            if (compact) {
+              // A fixed grid, strongest skew on the outside, so every label has its own cell.
+              const cellW = (midX - 8) / 2, col = rank % 2;
+              const off = 4 + (col + 0.5) * cellW;
+              return {
+                d, isDed, x: isDed ? off : w - off,
+                y: 48 + (Math.floor(rank / 2) + (col ? 0.42 : 0)) * ((H - bottomSafe - 66) / 3),
+                r: clamp(10 + Math.sqrt((d.ded + d.iph) / maxCnt) * 9, 10, 19),
+              };
+            }
             const tMag = (Math.abs(d.log2) - minL) / spanL;
             const tRank = 1 - rank / Math.max(1, arr.length - 1);
             const t = 0.55 * tMag + 0.45 * tRank;
@@ -5160,7 +5316,7 @@
         };
         const nodes = [...placeSide(dedItems, true), ...placeSide(iphItems, false)];
 
-        for (let iter = 0; iter < 65; iter++) {
+        for (let iter = 0; iter < (compact ? 0 : 65); iter++) {
           for (let i = 0; i < nodes.length; i++) {
             for (let j = i + 1; j < nodes.length; j++) {
               const a = nodes[i], b = nodes[j];
@@ -5188,7 +5344,7 @@
         const stripLbl = h('span', 'fs-lbl', '');
         const stripThumbs = h('div', 'fs-thumbs');
         const stripCvs = Array.from({ length: 3 }, () => {
-          const c = document.createElement('canvas'); c.width = 76; c.height = 76;
+          const c = document.createElement('canvas'); c.width = 76; c.height = 76; c.setAttribute('aria-hidden', 'true');
           stripThumbs.appendChild(c); return c;
         });
         const stripMeta = h('span', 'fs-meta', '');
@@ -5207,7 +5363,7 @@
             g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = g; ctx.fillRect(px - 220, 0, 440, H - bottomSafe);
             ctx.font = `600 9.2px ${T.mono}`; ctx.fillStyle = 'rgba(232, 238, 248, 0.72)'; ctx.textAlign = 'center';
-            ctx.fillText(lbl, px, 16);
+            ctx.fillText(fitText(ctx, midX - 12, lbl, lbl.replace('DEDICATED CAMERA', 'DEDICATED'), lbl.split(' ')[0]), px, 16);
           });
 
           nodes.forEach(n => {
@@ -5258,7 +5414,7 @@
             ctx.strokeStyle = isSel ? '#ffffff' : col;
             ctx.lineWidth = isSel ? 2.4 : 1.5; ctx.stroke();
 
-            const mag = Math.pow(2, Math.abs(n.d.log2));
+            const mag = Math.max(n.d.ratio, 1 / n.d.ratio);
             const shortTag = n.d.label
               .replace('Aeolian Landform', 'Aeolian')
               .replace('Medieval Architecture', 'Medieval')
@@ -5285,7 +5441,7 @@
 
           // Update bottom 3-photo strip & readout
           const cur = items.find(x => x.label === selTag) || items[0];
-          const mag = Math.pow(2, Math.abs(cur.log2));
+          const mag = Math.max(cur.ratio, 1 / cur.ratio);
           stripLbl.textContent = `${cur.label}`;
           const samps = cur.samples || [];
           stripCvs.forEach((cv, k) => {
@@ -5297,7 +5453,7 @@
           stripMeta.textContent = compact
             ? `${mag.toFixed(1)}× · Aes ${cur.avg_aes.toFixed(2)}`
             : `${mag.toFixed(1)}× ${cur.log2 >= 0 ? 'Dedicated' : 'iPhone'} · ${fmtInt(cur.ded + cur.iph)} photos · Aes ${cur.avg_aes.toFixed(2)}`;
-          ui.readout.innerHTML = `<span><strong>${esc(cur.label)}</strong> · ${fmtInt(cur.ded)} dedicated (${cur.ded_pct}%) vs ${fmtInt(cur.iph)} iPhone (${cur.iph_pct}%)</span><span><span class="${cur.log2 >= 0 ? 'amber' : 'blue'}">${mag.toFixed(1)}× skew</span> · avg aesthetic ${cur.avg_aes.toFixed(2)}</span>`;
+          ui.readout.innerHTML = `<span><strong>${esc(cur.label)}</strong> · ${fmtInt(cur.ded)} dedicated (${cur.ded_pct}%) vs ${fmtInt(cur.iph)} iPhone (${cur.iph_pct}%)</span><span><span class="${cur.log2 >= 0 ? 'amber' : 'blue'}">${mag.toFixed(1)}× skew</span> (rate per photo, +1 to each count) · avg aesthetic ${cur.avg_aes.toFixed(2)}</span>`;
         }
 
         const pickOrb = e => {
@@ -5325,7 +5481,8 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(H * dpr);
         canvas.style.cssText = `display:block;width:${w}px;height:${H}px;`;
-        const mini = createMiniCard('top-right');
+        const mini = createMiniCard(compact ? 'low-left' : 'top-right');
+        labelCanvas(canvas, `${allTags.length} Vision tags by camera skew, from iPhone on the right to dedicated cameras on the left, and by average aesthetic score`);
 
         const maxL = Math.max(7.4, ...allTags.map(t => Math.abs(t[3])));
         const maxN = Math.max(1, ...allTags.map(t => t[1] + t[2]));
@@ -5381,11 +5538,12 @@
             ctx.fillStyle = isSel ? '#ffffff' : 'rgba(235,240,248,0.88)'; ctx.fillText(p.lbl, p.x, ly);
           });
           ctx.font = `600 9.4px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(230,236,248,0.86)';
-          ctx.fillText(`ALL ${allTags.length} ENRICHED VISION TAGS · CAMERA SKEW vs AESTHETIC · HOVER TO PREVIEW`, padL, 14);
+          ctx.fillText(fitText(ctx, pw, `ALL ${allTags.length} ENRICHED VISION TAGS · CAMERA SKEW vs AESTHETIC · ${TOUCH ? 'TAP' : 'HOVER'} TO PREVIEW`, `${allTags.length} VISION TAGS · SKEW vs AESTHETIC`), padL, 14);
           ctx.restore();
 
           const cur = pts.find(p => p.lbl === selTag) || pts[0];
-          const mag = Math.pow(2, Math.abs(cur.l2));
+          const ratio = ((cur.ded + 1) / V.tot_ded_photos) / ((cur.iph + 1) / V.tot_iph_photos);
+          const mag = Math.max(ratio, 1 / ratio);
           if (cur.sampleIdx >= 0 && BIN) {
             mini.show(BIN, D, cur.sampleIdx, cur.lbl, `${mag.toFixed(1)}× ${cur.l2 >= 0 ? 'Dedicated' : 'iPhone'} · ${fmtInt(cur.ded + cur.iph)} photos`, `Avg aesthetic ${cur.aes.toFixed(3)}`, cur.l2 >= 0 ? '#f3ad4a' : '#58a4ff');
           }
@@ -5598,7 +5756,7 @@
         const sLbl = h('span', 'fs-lbl', `Top ${curG.name.split(' /')[0]} frames ·`);
         const sThumbs = h('div', 'fs-thumbs');
         const sCvs = Array.from({ length: 4 }, () => {
-          const c = document.createElement('canvas'); c.width = 76; c.height = 76;
+          const c = document.createElement('canvas'); c.width = 76; c.height = 76; c.setAttribute('aria-hidden', 'true');
           sThumbs.appendChild(c); return c;
         });
         const sMeta = h('span', 'fs-meta', `Aes ${curG.aes.toFixed(3)} · ${curG.share_pct}% shared · ${curG.edit_pct}% edited`);
@@ -5672,6 +5830,7 @@
         canvas.width = Math.round(rw * dpr); canvas.height = Math.round(panelH * dpr);
         canvas.style.cssText = `display:block;width:${rw}px;height:${panelH}px;`;
         const mini = createMiniCard('left');
+        labelCanvas(canvas, `All ${fmtInt(BIN.n)} photos, CLIP aesthetic score against Apple's, Pearson r ${E.clip_vs_apple_r.toFixed(2)}`);
         let scHover = -1;
 
         const yAp = v => topY + ph - clamp(v, 0, 1) * ph;
@@ -5683,7 +5842,7 @@
           ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, rw, panelH);
 
           ctx.font = `600 9.4px ${T.mono}`; ctx.fillStyle = 'rgba(232, 240, 252, 0.88)'; ctx.textAlign = 'left';
-          ctx.fillText(`ALL ${fmtInt(BIN.n)} PHOTOS · CLIP vs APPLE AI (r = ${E.clip_vs_apple_r.toFixed(2)})`, 10, 15);
+          ctx.fillText(fitText(ctx, rw - 20, `ALL ${fmtInt(BIN.n)} PHOTOS · CLIP vs APPLE AI (r = ${E.clip_vs_apple_r.toFixed(2)})`, `CLIP vs APPLE AI (r = ${E.clip_vs_apple_r.toFixed(2)})`), 10, 15);
 
           [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
             const y = yAp(v);
@@ -5727,8 +5886,8 @@
           }
 
           ctx.font = `500 8.8px ${T.mono}`; ctx.fillStyle = 'rgba(196, 212, 238, 0.62)';
-          ctx.textAlign = 'left'; ctx.fillText(rw < 330 ? '← Screenshot' : '← Screenshot (CLIP) · hover to inspect', rPadL, topY + ph + 14);
-          ctx.textAlign = 'right'; ctx.fillText(rw < 330 ? 'Landscape →' : 'Dramatic Landscape →', rPadL + rPw, topY + ph + 14);
+          ctx.textAlign = 'center';
+          ctx.fillText(fitText(ctx, rPw, 'CLIP score: ← screenshot · dramatic landscape →', 'CLIP: ← screenshot · landscape →'), rPadL + rPw / 2, topY + ph + 14);
           ctx.restore();
         }
 
@@ -5775,7 +5934,7 @@
         };
 
         orbit = createOrbitStage(fig, obsHost, {
-          label: 'Draggable obsidian 3D manifold of all 24,984 photos across Apple Aesthetic, Curation, and Iconic scores showing all 7,394 GPS-less Sony, Canon, and Nikon frames collapsed onto Iconic = -1',
+          label: 'Draggable obsidian 3D manifold of all 24,984 photos across Apple Aesthetic, Curation, and Iconic scores showing all 7,394 GPS-less dedicated-camera frames collapsed onto Iconic = -1',
           yaw: -0.58, pitch: 0.28, zoom: 1.0, scaleFactor: 0.37, cyFrac: 0.53, aspect: 0.43, minH: 278, maxH: 332,
           onHover(mx, my) {
             let best = null, bd = 20;
@@ -5821,10 +5980,11 @@
             const lblAt = (pt, txt, col) => {
               const p = box(...pt);
               ctx.font = `600 9.6px ${Th.mono}`; ctx.textAlign = 'center';
-              ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(7, 10, 19, 0.94)'; ctx.strokeText(txt, p.sx, p.sy);
-              ctx.fillStyle = col; ctx.fillText(txt, p.sx, p.sy);
+              const half = ctx.measureText(txt).width / 2 + 4, x = clamp(p.sx, half, W - half);
+              ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(7, 10, 19, 0.94)'; ctx.strokeText(txt, x, p.sy);
+              ctx.fillStyle = col; ctx.fillText(txt, x, p.sy);
             };
-            lblAt([0.46, -0.14, -1], 'AESTHETIC (0 → 1)', 'rgba(220, 232, 250, 0.82)');
+            lblAt([W < 480 ? 0.26 : 0.46, -0.14, -1], W < 480 ? 'AESTHETIC' : 'AESTHETIC (0 → 1)', 'rgba(220, 232, 250, 0.82)');
             lblAt([-0.20, 0.44, -1], 'CURATION', 'rgba(220, 232, 250, 0.82)');
             lblAt([1.16, 0.14, -1], 'ICONIC = −1 WALL', '#f87171');
             lblAt([0.96, 0.22, 0.56], 'ICONIC > 0 (GPS)', '#60a5fa');
@@ -5880,16 +6040,18 @@
             const favP = box(0.39, 0.75, 0.40);
             ctx.font = `600 9.6px ${Th.sans}`; ctx.textAlign = 'left';
             ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(7, 10, 19, 0.94)';
-            ctx.strokeText('4 Favorites (Curation forced to 0.75)', favP.sx + 9, favP.sy - 4);
-            ctx.fillStyle = '#93c5fd'; ctx.fillText('4 Favorites (Curation forced to 0.75)', favP.sx + 9, favP.sy - 4);
+            const favTxt = fitText(ctx, W < 480 ? 90 : W - favP.sx - 14, '4 Favorites (Curation forced to 0.75)', '4 Favorites (0.75)', '4 Favorites');
+            ctx.strokeText(favTxt, favP.sx + 9, favP.sy - 4);
+            ctx.fillStyle = '#93c5fd'; ctx.fillText(favTxt, favP.sx + 9, favP.sy - 4);
 
             const topP = box(0.92, 0.88, -1.0);
             ctx.textAlign = 'right';
-            ctx.strokeText('Top 3 (≥0.90, 100% shared · Iconic = −1)', topP.sx - 9, topP.sy - 6);
-            ctx.fillStyle = '#5eead4'; ctx.fillText('Top 3 (≥0.90, 100% shared · Iconic = −1)', topP.sx - 9, topP.sy - 6);
+            const topTxt = fitText(ctx, W < 480 ? 90 : topP.sx - 14, 'Top 3 (≥0.90, 100% shared · Iconic = −1)', 'Top 3 (≥0.90)');
+            ctx.strokeText(topTxt, topP.sx - 9, topP.sy - 6);
+            ctx.fillStyle = '#5eead4'; ctx.fillText(topTxt, topP.sx - 9, topP.sy - 6);
 
             ctx.font = `500 9px ${Th.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(206, 222, 248, 0.72)';
-            ctx.fillText('DRAG TO ORBIT · HOVER BLUE DIAMONDS OR TEAL GEMS TO INSPECT REAL PHOTOS', 12, 17);
+            ctx.fillText(TOUCH ? fitText(ctx, W - 24, 'DRAG TO TURN · PINCH TO ZOOM · TAP A DIAMOND OR GEM', 'DRAG · PINCH · TAP A DIAMOND OR GEM') : fitText(ctx, W - 24, 'DRAG TO ORBIT · HOVER BLUE DIAMONDS OR TEAL GEMS TO SEE THUMBNAILS', 'DRAG TO ORBIT · HOVER DIAMONDS OR GEMS'), 12, 17);
           },
         });
         obsHost.querySelector('.ph-canvas-wrap').style.background = 'none';
@@ -5903,7 +6065,7 @@
           hover3dIdx = AI.top3[0].idx;
           show3dCard(hover3dIdx, 'Top ≥0.90 Masterpiece', '#48e8ce');
         }
-        ui.readout.innerHTML = `<span><strong>All ${fmtInt(BIN.n)} photos plotted in 3D:</strong> <span class="amber">0 of 7,394 GPS-less Sony/Canon/Nikon frames</span> leave the Iconic = −1 wall</span><span><span class="red">${AI.engagement.never_viewed_pct}%</span> (${fmtInt(AI.engagement.never_viewed)}) never opened once</span>`;
+        ui.readout.innerHTML = `<span><strong>All ${fmtInt(BIN.n)} photos plotted in 3D:</strong> <span class="amber">0 of 7,394 GPS-less dedicated-camera frames</span> leave the Iconic = −1 wall</span><span><span class="red">${AI.engagement.never_viewed_pct}%</span> (${fmtInt(AI.engagement.never_viewed)}) never opened once</span>`;
       }
     }
 
@@ -6064,7 +6226,7 @@
         cntLbl.textContent = `${rows.length} of ${APP.vision_top.length} top tags`;
         tbody.innerHTML = '';
         rows.forEach(v => {
-          const mag = Math.pow(2, Math.abs(v.log2));
+          const mag = Math.max(v.ratio, 1 / v.ratio);
           const cls = Math.abs(v.log2) < 0.35 ? 'neu' : (v.log2 > 0 ? 'ded' : 'iph');
           const dir = cls === 'neu' ? '≈1× even' : (v.log2 > 0 ? `${mag.toFixed(1)}× Dedicated` : `${mag.toFixed(1)}× iPhone`);
           tbody.insertAdjacentHTML('beforeend',
@@ -6180,14 +6342,28 @@
       BIN.z3 = LAT.z3; BIN.nn = LAT.nn; BIN.nnSim = LAT.nnSim;
       const GEO = parseGeoBin(geoBuf);
       const WORLD = decodeWorldGeo(worldRaw);
-      const apis = {};
+      // Each figure is built the first time it is near the viewport or something calls its API,
+      // so the thumbnail sheets load only for readers who get that far.
+      const built = {}, apis = {};
+      const galaxy = figs.find(f => f.getAttribute('data-ph') === 'embedding');
+      const build = fig => {
+        if (fig.id in built) return built[fig.id];
+        built[fig.id] = { act() {} };
+        if (galaxy && fig !== galaxy && fig.getAttribute('data-ph') !== 'storage') build(galaxy);
+        try {
+          built[fig.id] = BUILDERS[fig.getAttribute('data-ph')](fig, D, BIN, GEO, WORLD);
+          fig.classList.add('ready');
+        } catch (err) {
+          console.error(`Failed to build #${fig.id}:`, err);
+          window.figureFailed(fig);
+        }
+        return built[fig.id];
+      };
       figs.forEach(fig => {
-        const key = fig.getAttribute('data-ph');
-        const fn = BUILDERS[key];
-        if (!fn) return;
-        apis[fig.id] = fn(fig, D, BIN, GEO, WORLD);
-        fig.classList.add('ready');
+        Object.defineProperty(apis, fig.id, { enumerable: true, get: () => build(fig) });
+        window.whenNear(fig, () => build(fig));
       });
+      window.addEventListener('beforeprint', () => figs.forEach(build));
       const appHost = document.getElementById('ph-appendix');
       if (appHost) buildAppendix(appHost, D, apis);
       window.__phApis = apis;
@@ -6202,14 +6378,12 @@
           const target = document.getElementById(id);
           if (target) target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
           api.act(a.getAttribute('data-do'));
+          if (announcers.has(target)) announcers.get(target)();
         });
       });
     }).catch(err => {
       console.error('Failed to load Apple Photos data:', err);
-      figs.forEach(f => {
-        const b = f.querySelector('.ph-body');
-        if (b) b.textContent = 'Could not load figure data.';
-      });
+      figs.forEach(f => window.figureFailed(f));
     });
   }
 
