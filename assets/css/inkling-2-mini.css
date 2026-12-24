@@ -325,7 +325,7 @@
 }
 .ink-stat span {
   display: block;
-  font: 600 8.5px/1.1 var(--font-sans);
+  font: 600 10.5px/1.1 var(--font-sans);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--fg4);
@@ -340,7 +340,7 @@
   margin: 0;
   width: 100%;
   border-collapse: collapse;
-  font: 500 10.2px/1.35 var(--font-mono);
+  font: 500 10.5px/1.35 var(--font-mono);
   border: 1px solid var(--line);
   border-radius: 7px;
   overflow: hidden;
@@ -378,7 +378,7 @@
   gap: 8px;
   padding: 5px 8px;
   border-bottom: 1px solid var(--line);
-  font: 600 9.4px/1.2 var(--font-mono);
+  font: 600 10.5px/1.2 var(--font-mono);
   color: var(--fg3);
 }
 .ink-code-head a { color: var(--ink-blue); text-decoration: none; white-space: nowrap; }
@@ -387,7 +387,7 @@
   padding: 7px 8px;
   max-height: 200px;
   overflow: auto;
-  font: 400 9.6px/1.45 var(--font-mono);
+  font: 400 10.5px/1.45 var(--font-mono);
   color: var(--fg);
   white-space: pre;
 }
@@ -418,6 +418,8 @@
   .ink-play-btn { padding: 4.5px 10px; font-size: 10.8px; }
   .ink-foot { padding: 10px 12px; }
   .ink-voiceover { font-size: 12px; min-height: 3.4em; }
-  .ink-chapters button { font-size: 9.8px; }
+  .ink-chapters button { font-size: 10.5px; }
   .ink-sheet { padding: 12px; }
 }
+
+@media (max-width: 620px) { .ink-chapters button { font-size: 11px; } }

@@ -2910,8 +2910,8 @@
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) requestDraw(); });
 
-    render(true);
-    requestDraw();
+    // In a task of its own, so the frame shows before the panels fill in.
+    setTimeout(() => { render(true); requestDraw(); }, 0);
   }
 
   // ------------------------------------------------------------------- boot

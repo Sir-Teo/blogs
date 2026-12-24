@@ -3085,19 +3085,22 @@
     };
 
     const byId = id => document.getElementById(id);
-    if (byId('pl-hero')) apis.hero = C0.buildHero(byId('pl-hero'), D, DATA_PATH);
-    if (byId('pl-wall')) apis.wall = C0.buildWall(byId('pl-wall'), D, DATA_PATH, hub);
-    if (byId('pl-gallery')) apis.gallery = C0.buildGallery(byId('pl-gallery'), D, DATA_PATH, hub);
-    if (byId('pl-noise')) apis.noise = C0.buildNoiseLab(byId('pl-noise'), D, DATA_PATH, hub);
-    if (byId('pl-data')) apis.data = C0.buildDatasetLab(byId('pl-data'), D);
-    if (byId('pl-timeline')) apis.timeline = C0.buildTimeline(byId('pl-timeline'), D);
-    if (byId('pl-flow')) apis.flow = buildArchitecture(byId('pl-flow'), D);
-    if (byId('pl-spectrum')) apis.spectrum = buildSpectrum(byId('pl-spectrum'), D);
-    if (byId('pl-loss')) apis.loss = buildLossLab(byId('pl-loss'), D);
-    if (byId('pl-trace')) apis.trace = buildTracePair(byId('pl-trace'), byId('pl-flow-chart'), D, DATA_PATH);
-    if (byId('pl-map')) apis.galaxy = buildGalaxy(byId('pl-map'), D, DATA_PATH, hub);
-    if (byId('pl-retrieval')) apis.retrieval = buildRetrieval(byId('pl-retrieval'), D, DATA_PATH, hub);
-    if (byId('pl-neighbors')) apis.neighbors = buildNeighbors(byId('pl-neighbors'), D, DATA_PATH, hub);
+    // One at a time, so the page stays responsive while thirteen figures are built.
+    await window.inTurns([
+      () => { if (byId('pl-hero')) apis.hero = C0.buildHero(byId('pl-hero'), D, DATA_PATH); },
+      () => { if (byId('pl-wall')) apis.wall = C0.buildWall(byId('pl-wall'), D, DATA_PATH, hub); },
+      () => { if (byId('pl-gallery')) apis.gallery = C0.buildGallery(byId('pl-gallery'), D, DATA_PATH, hub); },
+      () => { if (byId('pl-noise')) apis.noise = C0.buildNoiseLab(byId('pl-noise'), D, DATA_PATH, hub); },
+      () => { if (byId('pl-data')) apis.data = C0.buildDatasetLab(byId('pl-data'), D); },
+      () => { if (byId('pl-timeline')) apis.timeline = C0.buildTimeline(byId('pl-timeline'), D); },
+      () => { if (byId('pl-flow')) apis.flow = buildArchitecture(byId('pl-flow'), D); },
+      () => { if (byId('pl-spectrum')) apis.spectrum = buildSpectrum(byId('pl-spectrum'), D); },
+      () => { if (byId('pl-loss')) apis.loss = buildLossLab(byId('pl-loss'), D); },
+      () => { if (byId('pl-trace')) apis.trace = buildTracePair(byId('pl-trace'), byId('pl-flow-chart'), D, DATA_PATH); },
+      () => { if (byId('pl-map')) apis.galaxy = buildGalaxy(byId('pl-map'), D, DATA_PATH, hub); },
+      () => { if (byId('pl-retrieval')) apis.retrieval = buildRetrieval(byId('pl-retrieval'), D, DATA_PATH, hub); },
+      () => { if (byId('pl-neighbors')) apis.neighbors = buildNeighbors(byId('pl-neighbors'), D, DATA_PATH, hub); },
+    ], build => build());
 
     // Honor URL ?sample=N deep link
     const params = new URLSearchParams(location.search);

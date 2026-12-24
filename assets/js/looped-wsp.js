@@ -4179,11 +4179,12 @@
         'lt-maze': mountFig5,
         'lt-gol': mountFig6,
       };
-      figs.forEach(f => {
+      return window.inTurns(figs, f => {
         if (map[f.id]) map[f.id](f, D);
         f.classList.add('ready');
       });
-
+    })
+    .then(() => {
       startAmbient();
 
       // Wire inline .act links

@@ -16,7 +16,7 @@
   border-top: 1px solid var(--line-2);
   line-height: 1.5;
 }
-.post-minecraft .ms-figure-index { color: var(--fg-3); font: 10px/1.5 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.post-minecraft .ms-figure-index { color: var(--fg-3); font: 10.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .post-minecraft .ms-figure-head strong { min-width: 0; font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
 .post-minecraft .ms-figure-meta { color: var(--fg-2); font: 11px/1.5 var(--sans); text-align: right; }
 .post-minecraft .ms-stage { background: var(--mc-panel); border-radius: 4px; overflow: hidden; }
@@ -80,11 +80,11 @@
   .post-minecraft .ms-figure-meta { grid-column: 2; text-align: left; }
   .post-minecraft .mp-frame { aspect-ratio: 4 / 4.5; }
   .post-minecraft :is(.mp-play, .mp-exit) { top: 12px; right: 12px; min-height: 36px; padding: 7px 10px; font-size: 11px; }
-  .post-minecraft .mp-target { top: 12px; left: 12px; padding: 4px 6px; font-size: 10px; max-width: calc(100% - 152px); }
+  .post-minecraft .mp-target { top: 12px; left: 12px; padding: 4px 6px; font-size: 10.5px; max-width: calc(100% - 152px); }
   .post-minecraft .mp-controls { gap: 4px 16px; }
   .post-minecraft .mp-controls button { font-size: 12px; min-height: 40px; }
   .post-minecraft .mp-help { gap: 3px 14px; font-size: 11px; }
-  .post-minecraft .mp-help kbd { font-size: 10px; }
+  .post-minecraft .mp-help kbd { font-size: 10.5px; }
   .post-minecraft .ms-controls { gap: 5px 18px; }
 }
 

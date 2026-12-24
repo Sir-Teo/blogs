@@ -1370,7 +1370,7 @@
         svg('text', {
           x: (c.x(30000) + c.x(46000)) / 2, y: c.pad.top + 13,
           'text-anchor': 'middle', text: '30k+10k',
-          style: 'font:9.5px var(--mono);fill:var(--accent);opacity:0.75'
+          style: 'font:10.5px var(--mono);fill:var(--accent);opacity:0.75'
         }, c.root);
 
         const ordered = players.filter(p => p.name !== active && p.name !== BRON)

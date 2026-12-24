@@ -134,23 +134,21 @@
   var barcodeListeners = [], framesListeners = [];
   function loadAtlases(baseUrl) {
     var dir = baseUrl.replace(/\/[^/]+$/, '');
-    if (!barcodeImg) {
-      barcodeImg = new Image();
-      barcodeImg.onload = function () { barcodeListeners.forEach(function (fn) { fn(); }); };
-      barcodeImg.src = dir + '/explainer-barcodes.webp';
-    }
-    if (!framesImg) {
-      framesImg = new Image();
-      framesImg.onload = function () { framesListeners.forEach(function (fn) { fn(); }); };
-      framesImg.src = dir + '/explainer-frames.webp';
-    }
+    // The sheets are large, so they are unpacked off the main thread.
+    var sheet = function (name, done) {
+      fetch(dir + name).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+        .then(function (blob) { return createImageBitmap(blob); }).then(done)
+        .catch(function (err) { console.error(name, err); });
+    };
+    sheet('/explainer-barcodes.webp', function (img) { barcodeImg = img; barcodeListeners.forEach(function (fn) { fn(); }); });
+    sheet('/explainer-frames.webp', function (img) { framesImg = img; framesListeners.forEach(function (fn) { fn(); }); });
   }
   function onBarcodesReady(fn) {
-    if (barcodeImg && barcodeImg.complete && barcodeImg.naturalWidth) fn();
+    if (barcodeImg) fn();
     else barcodeListeners.push(fn);
   }
   function onFramesReady(fn) {
-    if (framesImg && framesImg.complete && framesImg.naturalWidth) fn();
+    if (framesImg) fn();
     else framesListeners.push(fn);
   }
 
@@ -254,7 +252,7 @@
       var W = c.width, H = c.height;
       ctx.fillStyle = '#0e1117';
       ctx.fillRect(0, 0, W, H);
-      if (barcodeImg && barcodeImg.complete && barcodeImg.naturalWidth) {
+      if (barcodeImg) {
         ctx.drawImage(barcodeImg, 0, idx * 24, 300, 24, 0, 0, W, H);
       }
       // Subtle chapter ticks along top & bottom
@@ -356,7 +354,7 @@
       var ctx = screenCanvas.getContext('2d');
       ctx.fillStyle = '#0e1117';
       ctx.fillRect(0, 0, 384, 216);
-      if (framesImg && framesImg.complete && framesImg.naturalWidth) {
+      if (framesImg) {
         ctx.drawImage(framesImg, bestS * 384, activeIdx * 216, 384, 216, 0, 0, 384, 216);
       }
 
@@ -723,7 +721,7 @@
       var pctx = pipCanvas.getContext('2d');
       pctx.fillStyle = '#0e1117';
       pctx.fillRect(0, 0, 384, 216);
-      if (framesImg && framesImg.complete && framesImg.naturalWidth) {
+      if (framesImg) {
         pctx.drawImage(framesImg, pipIdx * 384, 24 * 216, 384, 216, 0, 0, 384, 216);
       }
       pipLabel.textContent = '4K master · Beat ' + (pipIdx + 1);
@@ -1533,7 +1531,7 @@
       var ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.fillStyle = '#0e1117';
       ctx.fillRect(0, 0, 384, 216);
-      if (!framesImg || !framesImg.complete || !framesImg.naturalWidth) return;
+      if (!framesImg) return;
 
       // In explainer-frames.webp:
       // caseIdx 0..1 are in row 24 cols 5 and 7; caseIdx 2..3 are in row 25 cols 1 and 3
@@ -1702,7 +1700,7 @@
         return r.json();
       })
       .then(function (data) {
-        figs.forEach(function (fig) { if (inits[fig.id]) inits[fig.id](fig, data); });
+        return window.inTurns(figs, function (fig) { if (inits[fig.id]) inits[fig.id](fig, data); });
       })
       .catch(function (err) {
         console.error('explainer-videos figures failed to load:', err);

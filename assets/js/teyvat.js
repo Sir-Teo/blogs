@@ -606,11 +606,10 @@
       update();
       new ResizeObserver(drawLines).observe(chart);
     }
-    buildGnoses();
-
     filter();
     openLink();
     root.classList.add('ready');
+    window.whenNear(document.getElementById('gnoses'), buildGnoses);
     new ResizeObserver(drawSky).observe(map);
     new ResizeObserver(revealRow).observe(list);
   }

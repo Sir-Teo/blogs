@@ -42,7 +42,7 @@
   .mc-render .mr-head { gap:12px; }
   .mc-render .mr-head .btn { min-height:44px; }
   .mc-render .mr-samples { gap:9px; }
-  .mc-render .mr-sample { font-size:10px; }
+  .mc-render .mr-sample { font-size:10.5px; }
   .mc-render .mr-sample b { font-size:14px; }
   .mc-render .mr-pipeline { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 12px; }
   .mc-render .mr-stats { gap:12px 18px; }

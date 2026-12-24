@@ -14,7 +14,7 @@
 .mce-collision-plot { overflow:hidden; }
 .mce-plot text { fill:var(--fg-2); font:12px var(--sans); }
 .mce-plot .mce-small { fill:var(--fg-3); font:11px var(--sans); }
-.mce-plot .mce-kicker-svg { fill:var(--fg-3); font:10px var(--mono); }
+.mce-plot .mce-kicker-svg { fill:var(--fg-3); font:10.5px var(--mono); }
 .mce-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr); gap:32px; align-items:center; }
 .mce-note { margin:14px 0 0; color:var(--fg-3); font-size:12px; line-height:1.6; }
 .mce-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; border-top:1px solid var(--line); padding-top:13px; margin:18px 0 0; }
@@ -40,7 +40,7 @@
 .mce-trial-outline { fill:none; stroke:var(--accent); stroke-width:2; }
 .mce-pending-dot { fill:var(--mce-warm); }
 .mce-due-dot { fill:var(--accent); }
-.mce-plot .mce-on-dot { fill:var(--bg); font:10px var(--mono); }
+.mce-plot .mce-on-dot { fill:var(--bg); font:10.5px var(--mono); }
 .mce-plot .mce-sample-number { fill:var(--fg-2); font:13px var(--mono); }
 .mc-engine .mce-table { margin:0; width:100%; font-size:12px; }
 .mc-engine .mce-table th { font-weight:400; color:var(--fg-3); }
@@ -54,7 +54,7 @@
 .mce-hit-row b { font-weight:400; color:var(--fg-2); }
 .mce-budgets { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:22px; }
 .mce-budgets > div { display:grid; grid-template-columns:1fr auto; gap:8px; }
-.mce-budgets span { color:var(--fg-3); font:10px var(--mono); }
+.mce-budgets span { color:var(--fg-3); font:10.5px var(--mono); }
 .mce-budgets strong { color:var(--fg-2); font:11px var(--mono); font-weight:400; }
 .mce-budgets i { grid-column:1/-1; height:4px; background:var(--line-2); }
 .mce-grid { stroke:var(--line); stroke-width:1; }

@@ -1,6 +1,5 @@
 /* Five games on Christmas Day, forecast by StatsEye. Two team colours: home blue, away rust. */
 .xm { --home: #0155bf; --away: #b3470f; --home-2: #dbe7f7; --away-2: #f6e3d8; font-family: var(--font-sans); font-variant-numeric: tabular-nums; color: var(--fg); }
-.xm-body { min-height: var(--reserve, 300px); }
 .xm.ready .xm-body { min-height: 0; }
 .xm button, .xm select { font-family: inherit; }
 .xm .h { color: var(--home); } .xm .a { color: var(--away); }

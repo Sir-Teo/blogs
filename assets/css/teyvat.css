@@ -123,7 +123,7 @@ html.ty-lock .site-header { display:none }
   .ty-mast,.ty-bottom { inset-inline:13px }
   .ty-bottom { bottom:7px }
   .ty-mast { top:6px }
-  .ty-mast span { font-size:10px }
+  .ty-mast span { font-size:10.5px }
   .ty-seal span { font-size:clamp(14px,3.6cqw,19px) }
   .ty-tabs { justify-content:flex-start }
   .ty-controls { padding:9px 12px; grid-template-columns:minmax(0,1fr) 38% }
@@ -319,8 +319,8 @@ button:hover .ty-face { box-shadow:0 0 0 2px #f6d797 }
   .gn-chart button { gap:4px }
   .gn-chart .ty-face { width:25px; height:25px }
   .gn-chart button span:nth-child(2) { font-size:11px }
-  .gn-chart b { font-size:10px; margin-right:5px }
-  .gn-head strong { font-size:10px }
+  .gn-chart b { font-size:10.5px; margin-right:5px }
+  .gn-head strong { font-size:10.5px }
 }
 #gnoses { position:relative; z-index:3 }
 .gn-board { --fg:#f6d797; --line-2:#566a85 }
@@ -374,4 +374,9 @@ button:hover .ty-face { box-shadow:0 0 0 2px #f6d797 }
     .ty-title { font-size:24px }
     .ty-meta { font-size:12px }
   }
+}
+
+@media (pointer: coarse) {
+  #teyvat button, #gnoses button, #teyvat summary, .ty-cast button { min-height: 32px; }
+  #teyvat summary { padding-block: 6px; }
 }

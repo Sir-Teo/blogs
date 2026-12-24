@@ -23,7 +23,7 @@
 .post-minecraft-multi .mn-join input[readonly] { background: var(--subtle); }
 .post-minecraft-multi .mn-delay { display: flex; align-items: center; flex: 1 1 240px; gap: 14px; min-width: 0; color: var(--fg-2); font: 11px/1.5 var(--sans); }
 .post-minecraft-multi .mn-delay input { flex: 1; width: 100px; min-width: 55px; accent-color: var(--accent); }
-.post-minecraft-multi .mn-delay output { min-width: 6ch; text-align: right; color: var(--fg-3); font: 10px/1.5 var(--mono); }
+.post-minecraft-multi .mn-delay output { min-width: 6ch; text-align: right; color: var(--fg-3); font: 10.5px/1.5 var(--mono); }
 .post-minecraft-multi .mn-join { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; margin-bottom: 14px; }
 .post-minecraft-multi .mn-join:empty { display: none; }
 .post-minecraft-multi .mn-join label { display: grid; gap: 7px; color: var(--fg-2); font: 11px/1.6 var(--sans); }
@@ -46,7 +46,7 @@
  .post-minecraft-multi .mn-controls { gap: 3px 17px; }
  .post-minecraft-multi .mn-action { min-height: 42px; font-size: 12px; }
  .post-minecraft-multi .mn-status { font-size: 11px; }
- .post-minecraft-multi .mn-view-label { left: 12px; font-size: 10px; }
+ .post-minecraft-multi .mn-view-label { left: 12px; font-size: 10.5px; }
  .post-minecraft-multi .mn-join { gap: 12px; }
  .post-minecraft-multi .mn-join input { font-size: 12px; }
  .post-minecraft-multi .mn-invitation { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 12px; padding-block: 10px 14px; }

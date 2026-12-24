@@ -3848,12 +3848,9 @@
       const f4 = document.getElementById('mm-fermion');
       const f5 = document.getElementById('mm-engine');
       const f6 = document.getElementById('mm-map');
-      if (f1) initHistory(f1, data);
-      if (f2) initTripod(f2, data);
-      if (f3) initRect(f3, data);
-      if (f4) initFermion(f4, data);
-      if (f5) initEngine(f5, data);
-      if (f6) initMap(f6, data);
+      return window.inTurns([[f1, initHistory], [f2, initTripod], [f3, initRect], [f4, initFermion], [f5, initEngine], [f6, initMap]], ([fig, init]) => { if (fig) init(fig, data); });
+    })
+    .then(() => {
       wireActionLinks();
       document.documentElement.dataset.mmReady = '1';
     })

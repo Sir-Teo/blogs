@@ -935,7 +935,7 @@
       return res.json();
     }).then(function (data) {
       var builders = { 'xq-clock': clock, 'xq-repetition': repetition, 'xq-review': review };
-      figs.forEach(function (fig) { builders[fig.id](fig, data); });
+      return window.inTurns(figs, function (fig) { builders[fig.id](fig, data); });
     }, function () { figs.forEach(window.figureFailed); });
   }
 

@@ -167,7 +167,9 @@ def games(news):
             g = by[id]; row = news_row(id, listed, news['roster']); f = forecast(MODEL, row); f = json.loads(json.dumps(f)); t, tt, sides = w.ask(g, st)
             forced = {p: s for p, s in news['status'].items() if not isinstance(s, str) and p in f['players']}
             for p, s in forced.items(): f['players'][p]['play'] = s; f['players'][p]['expected'] = {k: s * v for k, v in f['players'][p]['if_playing'].items()}
-            lo, hi = t.range(.8); a, b = tt.range(.8); each = [t.above(k - .5) - t.above(k + .5) for k in range(-40, 41)]; each[39] += each[40] / 2; each[41] += each[40] / 2; each[40] = 0
+            lo, hi = t.range(.8); a, b = tt.range(.8); each = [t.above(k - .5) - t.above(k + .5) for k in range(-40, 41)]; level, each[40] = each[40], 0
+            for k in range(1, 11):  # a level game is settled in overtime, by one to ten points
+                for at in (40 - k, 40 + k): each[at] += level * (11 - k) / 110
             head = dict(home=t.home, margin=t.mean, cut=cuts(t, tt), margins=[round(v, 4) for v in each], total=tt.mean, margin80=[lo, hi], total80=[a, b])
             why = defaultdict(float)
             for k, v in t.parts.items():

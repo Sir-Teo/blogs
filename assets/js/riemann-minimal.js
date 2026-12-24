@@ -4291,11 +4291,7 @@
       })
       .then((D) => {
         const [f1, f2, f3, f4, f5] = dataFigs;
-        if (f1) mountFig1(f1, D);
-        if (f2) mountFig2(f2, D);
-        if (f3) mountFig3(f3, D);
-        if (f4) mountFig4(f4, D);
-        if (f5) mountFig5(f5, D);
+        return window.inTurns([[f1, mountFig1], [f2, mountFig2], [f3, mountFig3], [f4, mountFig4], [f5, mountFig5]], ([fig, mount]) => { if (fig) mount(fig, D); });
       })
       .catch((err) => {
         console.error("[riemann-minimal] data load error:", err);

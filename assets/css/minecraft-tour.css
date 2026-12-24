@@ -10,7 +10,7 @@
 .mc-tour .btn, .mc-tour .tabs button { min-height:40px; }
 .mc-tour .mc-tour-svg { display:block; width:100%; height:auto; overflow:visible; }
 .mc-tour .mc-tour-svg text { fill:var(--fg-2); font:12px var(--sans); }
-.mc-tour .mc-tour-svg .mc-tour-axis { fill:var(--fg-3); font:10px var(--mono); }
+.mc-tour .mc-tour-svg .mc-tour-axis { fill:var(--fg-3); font:10.5px var(--mono); }
 .mc-tour .mc-tour-svg .mc-tour-main { fill:var(--fg); }
 .mc-tour .mc-tour-path { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:8px 0 16px; font:12px/1.6 var(--mono); }
 .mc-tour-path button { padding:3px 0; border:0; border-bottom:1px solid var(--line); color:var(--fg-2); background:none; font:inherit; cursor:pointer; }
@@ -33,7 +33,7 @@
 .mc-coverage ul { margin:0 0 15px; padding:0; list-style:none; }
 .mc-coverage li { padding:8px 0; font-size:12px; line-height:1.6; }
 .mc-coverage li strong { display:block; color:var(--fg); font-size:13px; font-weight:500; }
-.mc-coverage li small { color:var(--fg-3); font:10px/1.5 var(--mono); overflow-wrap:anywhere; }
+.mc-coverage li small { color:var(--fg-3); font:10.5px/1.5 var(--mono); overflow-wrap:anywhere; }
 .mc-coverage li a { margin-right:14px; }
 @media(max-width:600px) {
   .mc-tour .mc-package-list { grid-template-columns:minmax(0,1fr); gap:0; }

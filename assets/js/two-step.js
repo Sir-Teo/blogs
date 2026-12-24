@@ -326,7 +326,7 @@
     data.day=data.experiment.cutoff;
     data.setClock=daysElapsed=>{data.day=78-daysElapsed;data.sample=C.snapshot(data.dailyCounts,data.sample.truth,data.day);for(const [id] of figures){const fig=document.getElementById(id);if(fig){fig.dataset.observationDay=data.day;fig.dispatchEvent(new CustomEvent('ts:clock'));}}};
     window.DemandStory={get snapshot(){return {day:data.day,counts:[...data.sample.counts],resolved:data.sample.resolved,remaining:C.remaining(data.sample.fitted,data.sample.exposure)};}};
-    for(const [id,name] of figures){const fig=document.getElementById(id);if(!fig)continue;try{F.mounts[name](fig,data);}catch(error){console.error(id,error);window.figureFailed(fig);}}
+    return window.inTurns(figures,([id,name])=>{const fig=document.getElementById(id);if(!fig)return;try{F.mounts[name](fig,data);}catch(error){console.error(id,error);window.figureFailed(fig);}});
   }).catch(error=>{console.error(error);figures.forEach(([id])=>{const f=document.getElementById(id);if(f)window.figureFailed(f);});});
   document.addEventListener('click',event=>{
     const a=event.target.closest('a.act[href^="#ts-"]');if(!a)return;

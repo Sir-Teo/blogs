@@ -19,7 +19,7 @@
 .ts-body { border-top: 1px solid var(--line-2); padding-top: 18px; }
 .ts-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 17px; }
 .ts-title { color: var(--fg); font: 600 16px/1.45 var(--sans); letter-spacing: -.015em; }
-.ts-tag { color: var(--fg-2); font: 10px/1.5 var(--mono); letter-spacing: .025em; white-space: nowrap; }
+.ts-tag { color: var(--fg-2); font: 10.5px/1.5 var(--mono); letter-spacing: .025em; white-space: nowrap; }
 .ts-controls { display: flex; flex-wrap: wrap; gap: 12px 25px; align-items: center; margin: 12px 0 20px; }
 .ts .tabs { gap: 4px 19px; }
 .ts .tabs button { min-height: 32px; color: var(--fg-3); }
@@ -112,7 +112,7 @@
 .ts .tabs button { min-height:40px; }
 @media (max-width:600px) {
   .ts-head { flex-direction: column; gap: 3px; }
-  .ts-tag { font-size: 10px; }
+  .ts-tag { font-size: 10.5px; }
   .ts-stats { gap: 10px; }
   .ts-stat { padding-left: 10px; }
   .ts-stat span { font-size: 11px; }

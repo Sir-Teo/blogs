@@ -1051,11 +1051,11 @@
     if (!r.ok) throw Error('data unavailable');
     return r.json();
   }).then(D => {
-    for (const [id, mount] of Object.entries(figures)) {
+    return window.inTurns(Object.entries(figures), ([id, mount]) => {
       const fig = document.getElementById(id);
-      if (!fig) continue;
+      if (!fig) return;
       try { mount(fig, D); } catch (e) { console.error(id, e); window.figureFailed(fig); }
-    }
+    });
   }).catch(e => {
     console.error(e);
     Object.keys(figures).forEach(id => {

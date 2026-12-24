@@ -21,7 +21,7 @@ scripts:
 
 ## 五场比赛 {#the-five-games}
 
-<figure class="fig wide xm" id="xm-slate" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}" style="--reserve: 900px; --reserve-narrow: 1300px">
+<figure class="fig wide xm" id="xm-slate" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>点一场比赛就能展开。每条横条上的黑线，是我运行预测时预测市场给出的位置。下面的柱子表示每种分差有多大可能。</figcaption>
 </figure>
@@ -34,7 +34,7 @@ scripts:
 
 ## 谁会做什么 {#who-does-what}
 
-<figure class="fig wide xm" id="xm-players" style="--reserve: 700px; --reserve-narrow: 760px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-players" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>圆点是球员的平均值，色带是五次里有四次会落进的范围，两者都假设他出场。“30+”和“全场最高”已经算进了不出场的可能。</figcaption>
 </figure>
@@ -47,7 +47,7 @@ scripts:
 
 每个球员一个概率，回答不了大多数人真正想问的事。“他会得到 30 分*并且*赢球吗？”需要两件事同时发生，而它们互相牵连。所以 StatsEye 一个回合一个回合地打完整场比赛，有换人，数据也对得上。下面是每场对阵的 3,000 次模拟，由你的浏览器来数。
 
-<figure class="fig wide xm" id="xm-ask" style="--reserve: 520px; --reserve-narrow: 640px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-ask" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>每个点是一场模拟比赛，这里画了 3,000 场里的 500 场。深色的满足你的全部条件。只有 3,000 场，接近 50% 的概率光因为数数就可能偏差约 2 个百分点。</figcaption>
 </figure>
@@ -63,7 +63,7 @@ scripts:
 
 ## 出战还是缺阵 {#in-or-out}
 
-<figure class="fig wide xm" id="xm-what" style="--reserve: 480px; --reserve-narrow: 700px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-what" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>一名球员出战（实心）和缺阵（空心）时，主队的获胜概率。名字下面是他缺阵时预计多得分最多的队友。</figcaption>
 </figure>
@@ -74,7 +74,7 @@ scripts:
 
 ## 把一整天放在一起 {#the-whole-day-at-once}
 
-<figure class="fig wide xm" id="xm-day" style="--reserve: 620px; --reserve-narrow: 1000px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-day" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>上面是模拟出来的一个圣诞节，下面是所有模拟合起来的概率。按一下按钮，换一天。</figcaption>
 </figure>
@@ -85,7 +85,7 @@ scripts:
 
 在问明天之前，我把同一套做法在本赛季已经打完的比赛上跑了一遍，一场接一场，只给它开赛前半小时公开的信息。
 
-<figure class="fig wide xm" id="xm-record" style="--reserve: 900px; --reserve-narrow: 1200px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-record" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>左图：点落在虚线上，说明概率给得准；点越大，场次越多，细线是运气会带来的误差。右边是模拟比赛说的和实际发生的。下面的表把它的误差和开赛前最后一次盘口作比较。</figcaption>
 </figure>
@@ -98,7 +98,7 @@ scripts:
 
 ## 它和市场的分歧 {#where-it-disagrees-with-the-market}
 
-<figure class="fig wide xm" id="xm-market" style="--reserve: 620px; --reserve-narrow: 1000px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-market" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>每个点是一名球员得到某个分数，比如 20 分或 30 分。在线上方，说明 StatsEye 认为可能性比预测市场大；在下方则相反。</figcaption>
 </figure>

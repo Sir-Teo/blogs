@@ -24,7 +24,7 @@ This run is from midday on December 24, before most injury news. I'll run it onc
 
 ## The five games
 
-<figure class="fig wide xm" id="xm-slate" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}" style="--reserve: 900px; --reserve-narrow: 1300px">
+<figure class="fig wide xm" id="xm-slate" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>Pick a game to open it. The black mark on each bar is where a prediction market had the game when I ran this. The bars below show how likely each margin is.</figcaption>
 </figure>
@@ -37,7 +37,7 @@ The forecast never sees a betting line for the game it is about. It has learned 
 
 ## Who does what
 
-<figure class="fig wide xm" id="xm-players" style="--reserve: 700px; --reserve-narrow: 760px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-players" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>The dot is a player's average and the band is where they should land four times in five, both if they play. "30+" and "leads all" count the chance of sitting out.</figcaption>
 </figure>
@@ -50,7 +50,7 @@ Look at how wide the bands are. An average of 30 points means anything from 18 t
 
 A chance for each player is not enough for most questions people have. "Will he score 30 *and* win?" needs both at once, and the two are tied together. So StatsEye plays whole games, possession by possession, with substitutions and box scores that add up. Below are 3,000 of each matchup, and your browser does the counting.
 
-<figure class="fig wide xm" id="xm-ask" style="--reserve: 520px; --reserve-narrow: 640px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-ask" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>Each dot is one simulated game, 500 of the 3,000. Dark ones meet all your conditions. With 3,000 games, a chance near 50% can be off by about 2 points from counting alone.</figcaption>
 </figure>
@@ -66,7 +66,7 @@ Some to start with:
 
 ## In or out
 
-<figure class="fig wide xm" id="xm-what" style="--reserve: 480px; --reserve-narrow: 700px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-what" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>The home team's chance to win with a player in (filled) and out (hollow). Below each name, the teammates who should score the most extra points without them.</figcaption>
 </figure>
@@ -77,7 +77,7 @@ Some of these look backwards. StatsEye thinks Denver is a touch better without J
 
 ## The whole day at once
 
-<figure class="fig wide xm" id="xm-day" style="--reserve: 620px; --reserve-narrow: 1000px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-day" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>One simulated Christmas Day at the top, and the chances over all of them below. Press the button for another day.</figcaption>
 </figure>
@@ -88,7 +88,7 @@ The five favourites should win about three between them. All five winning happen
 
 Before asking StatsEye about tomorrow, I ran this same recipe over the season so far, one game at a time, giving it only what was public half an hour before each tip.
 
-<figure class="fig wide xm" id="xm-record" style="--reserve: 900px; --reserve-narrow: 1200px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-record" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>On the left, dots on the dashed line mean the chances were right; bigger dots hold more games and the thin lines show the luck to expect. On the right, what the simulated games promised against what happened. The table compares its misses with those of the last betting line before tip-off.</figcaption>
 </figure>
@@ -101,7 +101,7 @@ The first version of this page was worse. Simulated games came out too wild: 29%
 
 ## Where it disagrees with the market
 
-<figure class="fig wide xm" id="xm-market" style="--reserve: 620px; --reserve-narrow: 1000px" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
+<figure class="fig wide xm" id="xm-market" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
   <figcaption>Each dot is one player reaching a number of points, such as 20 or 30. Above the line StatsEye thinks it likelier than the prediction market does, below it less likely.</figcaption>
 </figure>

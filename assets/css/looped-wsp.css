@@ -284,7 +284,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 600;
   border: 1px solid var(--line);
   background: var(--bg_code);
@@ -459,8 +459,8 @@
   padding: 9px 14px; border-top: 1px solid var(--line); background: var(--bg);
   font: 500 10.8px/1 var(--font-mono); color: var(--fg3);
 }
-.lt-bat-lbl { text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--font-sans); font-weight: 600; font-size: 10px; margin-right: 4px; }
-.lt-bat-cell { width: 24px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; }
+.lt-bat-lbl { text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--font-sans); font-weight: 600; font-size: 10.5px; margin-right: 4px; }
+.lt-bat-cell { width: 24px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600; }
 .lt-bat-cell.pass  { background: var(--lt-good-soft); color: var(--lt-good); }
 .lt-bat-cell.fail  { background: var(--lt-bad-soft);  color: var(--lt-bad);  }
 .lt-bat-cell.stuck { background: var(--lt-amber-soft); color: var(--lt-amber); }
@@ -478,7 +478,7 @@
   .lt-foot { padding: 9px 11px 11px; }
   .lt-voice { font-size: 12px; }
   .lt-bits-hint { display: none; }
-  .lt-bit { width: 11px; height: 16px; font-size: 8.5px; }
+  .lt-bit { width: 11px; height: 16px; font-size: 10.5px; }
 }
 
 /* Heights with the canvas panels stacked, to hold the page still while the data loads. */
@@ -497,3 +497,5 @@
   .lt-fig input[type="range"].lt-range::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9.5px; }
   .lt-fig input[type="range"].lt-range::-moz-range-thumb { width: 24px; height: 24px; }
 }
+
+@media (max-width: 620px) { .lt-bit { width: 12px; font-size: 10px; } }

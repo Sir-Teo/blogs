@@ -125,7 +125,7 @@
 .review .col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .review:focus-visible { outline-offset: 8px; }
 .transport { display: flex; align-items: center; gap: 6px; }
-.transport input { flex: 1; min-width: 40px; margin: 0 4px; }
+.transport input { flex: 1; width: 40px; min-width: 40px; margin: 0 4px; }
 .transport .fig-num { min-width: 3.8em; text-align: right; }
 .move-head { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .move-sub { margin-top: 2px; font-size: 14px; color: var(--fg-2); }
@@ -142,7 +142,7 @@
 .graph .line { fill: none; stroke: var(--fg); stroke-width: 1.4; stroke-linejoin: round; }
 .graph .area { fill: var(--fg); fill-opacity: 0.06; }
 .graph .cursor { stroke: var(--accent); stroke-width: 1.2; }
-.graph text { fill: var(--fg-3); font: 10px var(--sans); }
+.graph text { fill: var(--fg-3); font: 10.5px var(--sans); }
 .graph .mark { stroke: var(--bg); stroke-width: 1.5; fill: var(--q); }
 .cands-cap { margin-bottom: 4px; font-size: 13px; color: var(--fg-3); }
 .post-content .fig .cands td { vertical-align: top; }
@@ -201,3 +201,6 @@
 .arch .bl.r { text-anchor: end; }
 .arch .bl.in { fill: var(--bg); font-weight: 600; }
 .arch .bl.mid { dominant-baseline: central; }
+
+@media (max-width: 480px) { .curve { overflow: visible; } .curve text { font-size: 12.5px; } }
+@media (pointer: coarse) { #wc-review button { min-height: 32px; } }

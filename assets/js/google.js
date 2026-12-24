@@ -1475,11 +1475,12 @@
         'goog-pings': figPings,
         'goog-account': figAccount,
       };
-      Object.entries(builders).forEach(([id, fn]) => {
+      return window.inTurns(Object.entries(builders), ([id, fn]) => {
         const fig = document.getElementById(id);
         if (fig) fn(fig, D);
       });
-
+    })
+    .then(() => {
       all('a.act[href^="#goog-"]').forEach(a => {
         a.addEventListener('click', ev => {
           const fig = $(a.getAttribute('href'));

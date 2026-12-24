@@ -1087,6 +1087,11 @@ img, svg { max-width: 100%; }
 }
 
 /* Narrow-screen collapsible contents disclosure */
+/* site.js puts it in after the text shows; until then hold its place, so the text doesn't move down. */
+@media (max-width: 1279px) and (scripting: enabled) {
+  .post-content-shell:not(:has(> .toc-inline)):has(> .post-content > :is(h2, h3)[id] ~ :is(h2, h3)[id] ~ :is(h2, h3)[id] ~ :is(h2, h3)[id])::before { content: ''; display: block; height: var(--toc-room, 75px); }
+  @media (pointer: coarse) { .post-content-shell { --toc-room: 89px; } }
+}
 .toc-inline {
   margin: 0 0 2rem;
   padding-bottom: 0.75rem;
@@ -1587,6 +1592,8 @@ div.highlight:hover .copy-code,
 .post-content :is(h2, h3) + figure { margin-top: 1.15rem; }
 .post-content figure :is(h2, h3) { font-family: var(--font-sans); font-style: normal; }
 .post-content figure.fig[data-src]:not(.ready) { min-height: var(--reserve, 0); }
+/* Until something is drawn the caption waits at the bottom, where it will end up. */
+.post-content figure.fig[data-src]:not(.ready):not(:has(> :not(figcaption, :empty, .ms-figure-head))) { display: flex; flex-direction: column; justify-content: flex-end; }
 .post-content figure > svg { display: block; width: 100%; height: auto; }
 
 /* Wide opening diagrams keep a readable size on phones and scroll sideways. */
@@ -1858,6 +1865,10 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bo
   /* iPhone Safari zooms the page when a field under 16px takes focus. */
   .post-content :is(input[type="search"], input[type="text"], input:not([type]), select) { font-size: 16px !important; }
 
+  /* Fingers need about 32px. Small text buttons keep their look and gain padding. */
+  .post-content summary { padding-block: 7px; }
+  .post-content :is(input[type="checkbox"], input[type="radio"]) { width: 20px; height: 20px; }
+  .copy-code { min-width: 48px; min-height: 32px; font-size: 12px; }
   .toc-inline > summary { padding: 11px 0; }
   .toc-inline ol { gap: 0; }
   .toc-inline a { display: block; padding: 9px 0; }

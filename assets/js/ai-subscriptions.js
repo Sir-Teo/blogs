@@ -2219,7 +2219,7 @@
     fetch(src)
       .then(r => { if (!r.ok) throw new Error('Failed to load ' + src); return r.json(); })
       .then(data => {
-        figs.forEach(fig => {
+        return window.inTurns(figs, fig => {
           const fn = MOUNTERS[fig.getAttribute('data-ais')];
           if (!fn) return;
           try {

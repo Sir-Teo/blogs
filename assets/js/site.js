@@ -1,8 +1,8 @@
 // Enhancements for every page: auto-hiding fixed header, mobile menu overlay,
 // left sticky TOC with sliding active dot and wide-figure collision avoidance,
 // heading anchors, a way back after an in-text link jumps to a figure, code
-// language badges, copy buttons, the '/' search shortcut, and two helpers for
-// post scripts: whenNear(fig, fn) and figureFailed(fig).
+// language badges, copy buttons, the '/' search shortcut, and helpers for
+// post scripts: whenNear(fig, fn), inTurns(items, fn) and figureFailed(fig).
 (function () {
   'use strict';
 
@@ -195,6 +195,7 @@
     };
 
     var updateToc = function () {
+      if (window.innerWidth < 1280) return; // the rail is hidden
       if (links.length) {
         var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
         var i = 0;
@@ -230,7 +231,7 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(queueToc);
     }
-    updateToc();
+    queueToc();
   }
 
   // ---- Way back after an in-text link jumps to a figure -------------------
@@ -310,6 +311,22 @@
       fn();
     }, { rootMargin: '800px 0px' });
     observer.observe(fig);
+  };
+
+  // Run fn on each item, handing the page back between items once 30ms have gone by,
+  // so building many figures never blocks scrolling or a tap for long.
+  window.inTurns = function (items, fn) {
+    var list = Array.prototype.slice.call(items);
+    return new Promise(function (resolve, reject) {
+      var i = 0;
+      (function step() {
+        var began = performance.now();
+        try {
+          while (i < list.length && performance.now() - began < 30) { fn(list[i], i); i += 1; }
+        } catch (error) { reject(error); return; }
+        if (i < list.length) window.setTimeout(step, 0); else resolve();
+      })();
+    });
   };
 
   // Say so in a figure whose data or script failed, instead of leaving a gap.

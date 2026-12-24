@@ -176,3 +176,8 @@
 .arch .el { fill: var(--fg-2); font: 11px var(--mono); text-anchor: middle; }
 .arch .head { fill: var(--fg-3); }
 .arch .head-strong { fill: var(--fg); }
+
+@media (max-width: 380px) { #gta-stream text { font-size: 13.5px; } }
+@media (pointer: coarse) {
+  #gta-dxt :is(button, input) { min-height: 32px; min-width: 32px; }
+}

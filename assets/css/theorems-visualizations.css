@@ -1020,3 +1020,5 @@
   .tv-field-btn, .tv-bridge-pills .tv-pill, .tv-chain-step { flex: none; }
   .tv-chain-step { min-height: 36px; padding-inline: 9px; font-size: 12px; }
 }
+
+@media (max-width: 480px) { .arch .el { font-size: 11.5px; } }

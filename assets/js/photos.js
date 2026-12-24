@@ -868,7 +868,7 @@
       ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, W, H);
 
       // Header telemetry inside obsidian chamber
-      ctx.font = `600 9.5px ${T.mono}`;
+      ctx.font = `600 10px ${T.mono}`;
       ctx.fillStyle = 'rgba(216, 226, 244, 0.72)';
       ctx.textAlign = 'left';
       const headTxt = mode === 'bytes'
@@ -938,12 +938,12 @@
           ctx.fillText(fitText(ctx, inW, `${valStr} · ${r.pct}%`, valStr, `${r.pct}%`), rx + 7, ry + 32);
           if (inW > 130 && inH > 50) {
             ctx.fillStyle = 'rgba(220, 230, 248, 0.72)';
-            ctx.font = `400 9.4px ${T.sans}`;
+            ctx.font = `400 10px ${T.sans}`;
             ctx.fillText(fitText(ctx, inW, r.sub, r.sub.replace(/ \(.*/, '')), rx + 7, ry + 45);
           }
         } else if (inW > 22 && inH > 16) {
           ctx.fillStyle = '#e8eefc';
-          ctx.font = `600 9px ${T.mono}`;
+          ctx.font = `600 10px ${T.mono}`;
           ctx.textAlign = 'center';
           ctx.fillText(`${r.pct}%`, rx + rw * 0.5, ry + rh * 0.5 + 3);
         }
@@ -958,7 +958,7 @@
 
       // Lower Submerged iCloud Iceberg Waterline Cross-Section (inside the same compact obsidian panel!)
       const iceY = treeTop + treeH + 22;
-      ctx.font = `600 9.2px ${T.mono}`;
+      ctx.font = `600 10px ${T.mono}`;
       ctx.fillStyle = 'rgba(196, 212, 238, 0.72)';
       ctx.textAlign = 'left';
       ctx.fillText(
@@ -982,7 +982,7 @@
       // Glowing amber 0.47% local tip above waterline
       ctx.beginPath(); ctx.roundRect(padX, iceY, tipW, 16, 3);
       ctx.fillStyle = '#f5ad45'; ctx.fill();
-      ctx.font = `600 9.5px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#9fd0ff';
+      ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#9fd0ff';
       ctx.fillText(
         fitText(ctx, pw - tipW - 16,
           `${S.cloud_only_gb.toFixed(1)} GB cloud-only (${S.cloud_only_pct}%) · 0 of 2,192 videos local`,
@@ -1007,12 +1007,12 @@
         ctx.fillStyle = macCols[b.kind] || '#5c6678'; ctx.fill();
         if (sw > 56) {
           const shortB = b.kind === 'cache' ? 'Caches 9.1 GB' : (b.kind === 'index' ? 'Search 4.0 GB' : (b.kind === 'orig' ? 'Orig 2.5 GB' : (b.kind === 'db' ? 'SQLite' : 'Other')));
-          ctx.font = `600 9px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
+          ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
           ctx.fillText(fitText(ctx, sw - 8, shortB, shortB.split(' ')[0]), mx + sw * 0.5, macY + 11);
         }
         mx += sw;
       });
-      ctx.font = `500 9px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(196, 212, 238, 0.64)';
+      ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(196, 212, 238, 0.64)';
       ctx.fillText(
         fitText(ctx, pw,
           `Mac SSD bundle (${S.pkg_total_gb.toFixed(2)} GB): ${S.pkg_non_orig_pct}% thumbnails, search index & SQLite · 13.8% originals`,
@@ -2050,7 +2050,7 @@
         }
       } else if (modeTo === 2 && sm > 0.5) {
         const aS = (sm - 0.5) * 2;
-        ctx.font = `600 9.5px ${T.mono}`;
+        ctx.font = `600 10px ${T.mono}`;
         ctx.textAlign = 'center';
         const poleTop = project3D(0, 0.96, 0, cam);
         const poleBot = project3D(0, -0.96, 0, cam);
@@ -2144,7 +2144,7 @@
             if (nnSimArr && len > 28) {
               const simPct = Math.round((0.65 + (nnSimArr[actIdx * 4 + (k - 1)] / 15) * 0.34) * 100);
               const tag = `${simPct}% · '${String(BIN.year[ni]).slice(2)}`;
-              ctx.font = `600 9px ${T.mono}`;
+              ctx.font = `600 10px ${T.mono}`;
               ctx.textAlign = 'left';
               ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6, 9, 17, 0.94)';
               ctx.strokeText(tag, sN.sx + 13, sN.sy + 3);
@@ -2978,7 +2978,7 @@
           : (rewound ? 'Rewound: 2,166 Chile frames back in Jan 2024' : '1,644 Chile Sony shots stamped +31d ahead (Feb 2024)');
         svg.appendChild(el('text', {
           x: compact ? padL + pw - 2 : Math.min(padL + pw - 2, curX - 8),
-          y: topY + 9, 'text-anchor': 'end', class: `${rewound ? 'teal' : 'red'} mono halo`, style: 'font-size:9.6px;',
+          y: topY + 9, 'text-anchor': 'end', class: `${rewound ? 'teal' : 'red'} mono halo`, style: 'font-size:10px;',
         }, callTxt));
       }
 
@@ -3009,7 +3009,7 @@
         const H = 82;
         const wrap = h('div');
         const lbl = h('div', '', '');
-        lbl.style.cssText = `margin-left:${padL}px;margin-bottom:3px;font:500 9.5px/1 var(--mono);color:var(--fg-3);`;
+        lbl.style.cssText = `margin-left:${padL}px;margin-bottom:3px;font:500 10px/1 var(--mono);color:var(--fg-3);`;
         lbl.textContent = compact
           ? `ALL ${fmtInt(BIN.n)} PHOTO PIXELS · DRAG TO SCRUB`
           : `ALL ${fmtInt(BIN.n)} INDIVIDUAL PHOTO PIXELS · MONTH × LUMINANCE · ${TOUCH ? 'DRAG' : 'HOVER'} TO SCRUB FILMSTRIP`;
@@ -3117,7 +3117,7 @@
             ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
           }
 
-          ctx.font = `600 9.8px ${readTheme(fig).mono}`;
+          ctx.font = `600 10px ${readTheme(fig).mono}`;
           ctx.fillStyle = 'rgba(240,244,250,0.88)';
           ctx.textAlign = 'left';
           ctx.fillText(fitText(ctx, w - 24, `PHOTOTRAILS POLAR WHEEL · ${fmtInt(matchPts.length)} PHOTOS · MEAN SAT ${meanS.toFixed(3)}`, `${fmtInt(matchPts.length)} PHOTOS · MEAN SAT ${meanS.toFixed(3)}`), 12, 18);
@@ -3675,7 +3675,7 @@
       }
 
       // 5. Left-margin latitude ticks (visually framing the 114.75° span!)
-      ctx.font = `500 9.2px ${T.mono}`;
+      ctx.font = `500 10px ${T.mono}`;
       ctx.textAlign = 'left';
       for (const la of [60, 30, 0, -30, -50]) {
         const y = oy + mercY(la) * sw;
@@ -4423,7 +4423,7 @@
       const isPhoneMm = selMm === 24 || selMm === 26;
       const rayCol = isPhoneMm ? '#58a4ff' : '#f5b04f';
 
-      ctx.font = `600 9.6px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(224, 234, 250, 0.86)';
+      ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(224, 234, 250, 0.86)';
       ctx.fillText(`OPTICAL BENCH · ${selMm >= 150 ? '136+' : selMm}mm (${Math.round(fovDeg)}° FOV)`, 11, 16);
 
       // 1. Laser-traced 35mm Optical Ray Cone (top-left)
@@ -4435,7 +4435,7 @@
       // Sensor plane
       ctx.fillStyle = '#9aa8c2';
       ctx.beginPath(); ctx.roundRect(18, lensY - 15, 5, 30, 1.5); ctx.fill();
-      ctx.font = `500 8.5px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(182, 198, 224, 0.65)';
+      ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(182, 198, 224, 0.65)';
       ctx.fillText('35mm', 20.5, lensY + 26);
 
       // Sensor-to-lens back rays
@@ -4493,7 +4493,7 @@
       ctx.fillStyle = apG; ctx.fill();
       ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.1; ctx.stroke();
 
-      ctx.font = `600 9.4px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a';
+      ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a';
       ctx.fillText(`f/${liveAperture.toFixed(liveAperture < 4 ? 1 : 0)} · ${fmtShut(liveShutter)}`, irisCX, irisCY + irisR + 13);
 
       // 3. Luminous Focal-Length Frequency Comb (bottom half inside same obsidian chamber!)
@@ -4508,7 +4508,7 @@
         ctx.beginPath(); ctx.moveTo(fPadL, y); ctx.lineTo(fPadL + fPw, y);
         ctx.strokeStyle = v === 0 ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.06)';
         ctx.lineWidth = 0.8; ctx.stroke();
-        ctx.font = `500 8.5px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(182, 198, 224, 0.62)';
+        ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(182, 198, 224, 0.62)';
         ctx.fillText(v === 0 ? '0' : `${v / 1000}k`, fPadL - 5, y + 3);
       });
 
@@ -4541,7 +4541,7 @@
           lastX = x;
         }
       });
-      ctx.font = `400 8.5px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(182, 198, 224, 0.55)';
+      ctx.font = `400 10px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(182, 198, 224, 0.55)';
       ctx.fillText(fitText(ctx, fPw, `35mm equiv (√n) · ${TOUCH ? 'tap' : 'hover'} bars to sweep FOV`, '35mm equiv (√n)'), fPadL + fPw, H - 7);
       ctx.restore();
     }
@@ -4561,7 +4561,7 @@
       const xSh = lsh => padL + ((lsh - SH_LO) / (SH_HI - SH_LO)) * pw;
       const yAp = lap => padT + ((lap - AP_LO) / (AP_HI - AP_LO)) * ph;
 
-      ctx.font = `600 9.6px ${T.mono}`; ctx.fillStyle = 'rgba(224, 234, 250, 0.86)'; ctx.textAlign = 'left';
+      ctx.font = `600 10px ${T.mono}`; ctx.fillStyle = 'rgba(224, 234, 250, 0.86)'; ctx.textAlign = 'left';
       ctx.fillText(fitText(ctx, w - 22, `ISO-EV EXPOSURE SCOPE · ${MODE_FULL[expMode].toUpperCase()} (${fmtInt(kde.n)})`, `${MODE_FULL[expMode].toUpperCase()} (${fmtInt(kde.n)})`), 11, 15);
 
       ctx.save();
@@ -4580,7 +4580,7 @@
         ctx.beginPath(); ctx.moveTo(xSh(lsh0), yAp(AP_LO)); ctx.lineTo(xSh(lsh1), yAp(AP_HI));
         ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 0.9; ctx.stroke();
         ctx.setLineDash([]);
-        ctx.font = `600 8.5px ${T.mono}`; ctx.textAlign = 'center';
+        ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center';
         const half = ctx.measureText(lbl).width / 2 + 5;
         const tx = clamp(xSh(2 * lapAnc - ev), padL + half, padL + pw - half);
         const ty = clamp(yAp(lapAnc), padT + 13, padT + ph - 6);
@@ -4637,7 +4637,7 @@
       ctx.restore();
 
       // Axis ticks
-      ctx.font = `500 8.8px ${T.mono}`; ctx.fillStyle = 'rgba(186, 202, 228, 0.70)';
+      ctx.font = `500 10px ${T.mono}`; ctx.fillStyle = 'rgba(186, 202, 228, 0.70)';
       ctx.textAlign = 'right';
       [1.4, 2.0, 2.8, 4.0, 5.6, 8.0, 11, 16].forEach(ap => {
         const y = yAp(Math.log2(ap));
@@ -4912,7 +4912,7 @@
             ctx.strokeStyle = BIN.drift[hoverIdx] ? '#f87171' : '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
           }
 
-          ctx.font = `500 9px ${T.mono}`; ctx.fillStyle = 'rgba(225,232,245,0.66)';
+          ctx.font = `500 10px ${T.mono}`; ctx.fillStyle = 'rgba(225,232,245,0.66)';
           ctx.textAlign = 'right';
           [0, 6, 12, 18, 24].forEach(hVal => {
             const y = yHr(hVal);
@@ -4982,7 +4982,7 @@
         const ctx = canvas.getContext('2d');
         ctx.scale(dpr, dpr);
 
-        ctx.font = `600 9.6px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(232, 240, 252, 0.88)';
+        ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(232, 240, 252, 0.88)';
         ctx.fillText(fitText(ctx, w - 24, cs.title.toUpperCase(), cs.title.split('·')[0].trim().toUpperCase()), 12, 16);
         labelCanvas(canvas, `${cs.title}. Photos per hour of day, iPhone against the drifting camera, ${fixed ? 'after' : 'before'} the clock fix`);
 
@@ -5017,7 +5017,7 @@
               ctx.lineWidth = 6.5; ctx.stroke();
             }
           }
-          ctx.font = `600 8.5px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(210, 224, 246, 0.74)';
+          ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(210, 224, 246, 0.74)';
           [[0, '12a'], [6, '6a'], [12, '12p'], [18, '6p']].forEach(([hr, lbl]) => {
             const a = -Math.PI / 2 + (hr / 24) * Math.PI * 2;
             ctx.fillText(lbl, cx + Math.cos(a) * (R + 16), cy + Math.sin(a) * (R + 16) + 3);
@@ -5027,7 +5027,7 @@
           const rawShift = -cs.shift_h * (1 - fixT);
           const curShift = Number.isInteger(cs.shift_h) ? Math.round(rawShift) : Math.round(rawShift * 10) / 10;
           ctx.fillText(curShift === 0 ? 'SYNCED' : `${curShift > 0 ? '+' : '−'}${Math.abs(curShift)}h`, cx, cy + 4);
-          ctx.font = `500 8px ${T.mono}`; ctx.fillStyle = 'rgba(200, 214, 238, 0.62)';
+          ctx.font = `500 10px ${T.mono}`; ctx.fillStyle = 'rgba(200, 214, 238, 0.62)';
           ctx.fillText(fixT > 0.6 ? 'LOCAL TIME' : 'CLOCK DRIFT', cx, cy + 16);
         }
 
@@ -5045,7 +5045,7 @@
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y);
           ctx.strokeStyle = v === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.07)';
           ctx.lineWidth = 0.8; ctx.stroke();
-          ctx.font = `500 8.8px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(194, 210, 236, 0.64)';
+          ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(194, 210, 236, 0.64)';
           ctx.fillText(String(v), padL - 5, y + 3);
         });
 
@@ -5057,7 +5057,7 @@
             ctx.beginPath(); ctx.roundRect(x + 1, topY + ph - hRef, bw, hRef, 1.5); ctx.fill();
           }
           if (hr % 3 === 0) {
-            ctx.font = `500 8.8px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(194, 210, 236, 0.66)';
+            ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(194, 210, 236, 0.66)';
             ctx.fillText(fmtHr(hr).replace(' ', ''), x + step * 0.5, topY + ph + 14);
           }
         }
@@ -5075,7 +5075,7 @@
           }
         }
 
-        ctx.font = `600 8.5px ${T.mono}`; ctx.textAlign = 'left';
+        ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'left';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11,14,20,0.92)'; ctx.strokeText('0–5 AM SLEEP BAND', padL + 4, topY + 11);
         ctx.fillStyle = '#f87171'; ctx.fillText('0–5 AM SLEEP BAND', padL + 4, topY + 11);
 
@@ -5126,7 +5126,7 @@
           });
           [[-40, '−40° Night'], [-12, '−12°'], [0, '0° Horizon'], [20, '+20°'], [60, '+60° Noon']].forEach(([deg, lbl]) => {
             if (compact && (deg === -12 || deg === 20)) return;
-            ctx.font = `500 8.8px ${T.mono}`; ctx.textAlign = 'center';
+            ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'center';
             ctx.fillStyle = deg === 0 ? 'rgba(248, 200, 108, 0.94)' : 'rgba(216, 226, 244, 0.62)';
             ctx.fillText(lbl, xDeg(deg), padT + ph + 14);
           });
@@ -5134,7 +5134,7 @@
             const y = yAes(v);
             ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y);
             ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 0.8; ctx.stroke();
-            ctx.font = `500 8.8px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(216, 226, 244, 0.60)';
+            ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(216, 226, 244, 0.60)';
             ctx.fillText(v.toFixed(2), padL - 5, y + 3);
           });
 
@@ -5159,7 +5159,7 @@
             ctx.strokeStyle = '#0c1018'; ctx.lineWidth = 1.5; ctx.stroke();
           });
           curvePts.forEach(([cx, cy, s], i) => {
-            ctx.font = `600 9px ${T.mono}`; ctx.textAlign = 'center';
+            ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center';
             ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11,14,20,0.92)';
             const half = ctx.measureText(s.avg_aes.toFixed(3)).width / 2 + 2;
             const ly = (i === 2 ? [14, -8, 27, -21, 40, -34] : [-8, 14, -21, 27, -34, 40]).map(o => cy + o)
@@ -5176,7 +5176,7 @@
             ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
           }
 
-          ctx.font = `600 9.4px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(248, 204, 114, 0.92)';
+          ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(248, 204, 114, 0.92)';
           ctx.fillText(fitText(ctx, pw, `ALL ${fmtInt(solarIdxs.length)} GPS PHOTOS · SOLAR ELEVATION vs APPLE AESTHETIC · ${TOUCH ? 'TAP' : 'HOVER'} TO INSPECT`, `${fmtInt(solarIdxs.length)} GPS PHOTOS · SUN ANGLE vs AESTHETIC`, `${fmtInt(solarIdxs.length)} PHOTOS · SUN vs AESTHETIC`), padL, 14);
           ctx.restore();
         }
@@ -5363,7 +5363,7 @@
             const g = ctx.createRadialGradient(px, poleY, 4, px, poleY, (H - bottomSafe) * 0.48);
             g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = g; ctx.fillRect(px - 220, 0, 440, H - bottomSafe);
-            ctx.font = `600 9.2px ${T.mono}`; ctx.fillStyle = 'rgba(232, 238, 248, 0.72)'; ctx.textAlign = 'center';
+            ctx.font = `600 10px ${T.mono}`; ctx.fillStyle = 'rgba(232, 238, 248, 0.72)'; ctx.textAlign = 'center';
             ctx.fillText(fitText(ctx, midX - 12, lbl, lbl.replace('DEDICATED CAMERA', 'DEDICATED'), lbl.split(' ')[0]), px, 16);
           });
 
@@ -5506,11 +5506,11 @@
             const y = yAe(v);
             ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y);
             ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 0.8; ctx.stroke();
-            ctx.font = `500 8.8px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(225,232,245,0.62)';
+            ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(225,232,245,0.62)';
             ctx.fillText(v.toFixed(2), padL - 5, y + 3);
           });
           [[-6, '64× iPhone'], [-3, '8× iPhone'], [0, '1:1'], [3, '8× Ded'], [6, '64× Ded']].forEach(([lv, lbl]) => {
-            ctx.font = `500 8.8px ${T.mono}`; ctx.textAlign = 'center';
+            ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'center';
             ctx.fillStyle = lv > 0 ? 'rgba(242,166,73,0.78)' : (lv < 0 ? 'rgba(88,152,248,0.78)' : 'rgba(225,232,245,0.65)');
             ctx.fillText(lbl, xSk(lv), padT + ph + 14);
           });
@@ -5538,7 +5538,7 @@
             ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11,14,20,0.92)'; ctx.strokeText(p.lbl, p.x, ly);
             ctx.fillStyle = isSel ? '#ffffff' : 'rgba(235,240,248,0.88)'; ctx.fillText(p.lbl, p.x, ly);
           });
-          ctx.font = `600 9.4px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(230,236,248,0.86)';
+          ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(230,236,248,0.86)';
           ctx.fillText(fitText(ctx, pw, `ALL ${allTags.length} ENRICHED VISION TAGS · CAMERA SKEW vs AESTHETIC · ${TOUCH ? 'TAP' : 'HOVER'} TO PREVIEW`, `${allTags.length} VISION TAGS · SKEW vs AESTHETIC`), padL, 14);
           ctx.restore();
 
@@ -5800,10 +5800,10 @@
         [0, 10, 20, 30, 40].forEach(v => {
           const y = ySh(v);
           svg.appendChild(el('line', { x1: padL, x2: padL + pw, y1: y, y2: y, class: v === 0 ? 'axis' : 'grid' }));
-          svg.appendChild(el('text', { x: padL - 5, y: y + 3.5, 'text-anchor': 'end', class: 'teal mono', style: 'font-size:9px;' }, `${v}%`));
+          svg.appendChild(el('text', { x: padL - 5, y: y + 3.5, 'text-anchor': 'end', class: 'teal mono', style: 'font-size:10px;' }, `${v}%`));
         });
         [0, 2, 4, 6, 8].forEach(v => {
-          svg.appendChild(el('text', { x: padL + pw + 5, y: yEd(v) + 3.5, class: 'red mono', style: 'font-size:9px;' }, `${v}%`));
+          svg.appendChild(el('text', { x: padL + pw + 5, y: yEd(v) + 3.5, class: 'red mono', style: 'font-size:10px;' }, `${v}%`));
         });
 
         const shPts = [], edPts = [];
@@ -5820,8 +5820,8 @@
         svg.appendChild(el('path', { d: edPts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '), class: 'line red' }));
         shPts.forEach(([cx, y], i) => svg.appendChild(el('circle', { cx, cy: y, r: i === selDec ? 4.6 : 2.8, fill: i === selDec ? 'var(--bg)' : T.teal, stroke: T.teal, 'stroke-width': '1.8' })));
         edPts.forEach(([cx, y], i) => svg.appendChild(el('circle', { cx, cy: y, r: i === selDec ? 4.6 : 2.8, fill: i === selDec ? 'var(--bg)' : T.red, stroke: T.red, 'stroke-width': '1.8' })));
-        svg.appendChild(el('text', { x: padL + pw, y: ySh(36.5) - 8, 'text-anchor': 'end', class: 'teal mono halo', style: 'font-size:9.4px;' }, 'Shared 36.5%'));
-        svg.appendChild(el('text', { x: padL + 0.4 * step, y: yEd(7.4) - 7, 'text-anchor': 'start', class: 'red mono halo', style: 'font-size:9.4px;' }, 'Edited 7.4%'));
+        svg.appendChild(el('text', { x: padL + pw, y: ySh(36.5) - 8, 'text-anchor': 'end', class: 'teal mono halo', style: 'font-size:10px;' }, 'Shared 36.5%'));
+        svg.appendChild(el('text', { x: padL + 0.4 * step, y: yEd(7.4) - 7, 'text-anchor': 'start', class: 'red mono halo', style: 'font-size:10px;' }, 'Edited 7.4%'));
         lBox.appendChild(svg);
 
         // Right Obsidian Canvas: ALL 24,984 Photos Open CLIP vs Apple AI + Live Photo Hover Card!
@@ -5842,7 +5842,7 @@
           const ctx = canvas.getContext('2d');
           ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, rw, panelH);
 
-          ctx.font = `600 9.4px ${T.mono}`; ctx.fillStyle = 'rgba(232, 240, 252, 0.88)'; ctx.textAlign = 'left';
+          ctx.font = `600 10px ${T.mono}`; ctx.fillStyle = 'rgba(232, 240, 252, 0.88)'; ctx.textAlign = 'left';
           ctx.fillText(fitText(ctx, rw - 20, `ALL ${fmtInt(BIN.n)} PHOTOS · CLIP vs APPLE AI (r = ${E.clip_vs_apple_r.toFixed(2)})`, `CLIP vs APPLE AI (r = ${E.clip_vs_apple_r.toFixed(2)})`), 10, 15);
 
           [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
@@ -5850,7 +5850,7 @@
             ctx.beginPath(); ctx.moveTo(rPadL, y); ctx.lineTo(rPadL + rPw, y);
             ctx.strokeStyle = v === 0 ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.06)';
             ctx.lineWidth = 0.8; ctx.stroke();
-            ctx.font = `500 8.8px ${T.mono}`; ctx.fillStyle = 'rgba(196, 212, 238, 0.62)'; ctx.textAlign = 'right';
+            ctx.font = `500 10px ${T.mono}`; ctx.fillStyle = 'rgba(196, 212, 238, 0.62)'; ctx.textAlign = 'right';
             ctx.fillText(v.toFixed(2), rPadL - 5, y + 3);
           });
 
@@ -5886,7 +5886,7 @@
             ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.stroke();
           }
 
-          ctx.font = `500 8.8px ${T.mono}`; ctx.fillStyle = 'rgba(196, 212, 238, 0.62)';
+          ctx.font = `500 10px ${T.mono}`; ctx.fillStyle = 'rgba(196, 212, 238, 0.62)';
           ctx.textAlign = 'center';
           ctx.fillText(fitText(ctx, rPw, 'CLIP score: ← screenshot · dramatic landscape →', 'CLIP: ← screenshot · landscape →'), rPadL + rPw / 2, topY + ph + 14);
           ctx.restore();
@@ -5980,7 +5980,7 @@
 
             const lblAt = (pt, txt, col) => {
               const p = box(...pt);
-              ctx.font = `600 9.6px ${Th.mono}`; ctx.textAlign = 'center';
+              ctx.font = `600 10px ${Th.mono}`; ctx.textAlign = 'center';
               const half = ctx.measureText(txt).width / 2 + 4, x = clamp(p.sx, half, W - half);
               ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(7, 10, 19, 0.94)'; ctx.strokeText(txt, x, p.sy);
               ctx.fillStyle = col; ctx.fillText(txt, x, p.sy);
@@ -6039,7 +6039,7 @@
             });
 
             const favP = box(0.39, 0.75, 0.40);
-            ctx.font = `600 9.6px ${Th.sans}`; ctx.textAlign = 'left';
+            ctx.font = `600 10px ${Th.sans}`; ctx.textAlign = 'left';
             ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(7, 10, 19, 0.94)';
             const favTxt = fitText(ctx, W < 480 ? 90 : W - favP.sx - 14, '4 Favorites (Curation forced to 0.75)', '4 Favorites (0.75)', '4 Favorites');
             ctx.strokeText(favTxt, favP.sx + 9, favP.sy - 4);
@@ -6051,7 +6051,7 @@
             ctx.strokeText(topTxt, topP.sx - 9, topP.sy - 6);
             ctx.fillStyle = '#5eead4'; ctx.fillText(topTxt, topP.sx - 9, topP.sy - 6);
 
-            ctx.font = `500 9px ${Th.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(206, 222, 248, 0.72)';
+            ctx.font = `500 10px ${Th.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(206, 222, 248, 0.72)';
             ctx.fillText(TOUCH ? fitText(ctx, W - 24, 'DRAG TO TURN · PINCH TO ZOOM · TAP A DIAMOND OR GEM', 'DRAG · PINCH · TAP A DIAMOND OR GEM') : fitText(ctx, W - 24, 'DRAG TO ORBIT · HOVER BLUE DIAMONDS OR TEAL GEMS TO SEE THUMBNAILS', 'DRAG TO ORBIT · HOVER DIAMONDS OR GEMS'), 12, 17);
           },
         });

@@ -1158,3 +1158,5 @@ figure.fig.pl [hidden] {
     line-height: 1.35;
   }
 }
+
+@media (max-width: 380px) { .pl-legend span { white-space: normal; } }

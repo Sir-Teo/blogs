@@ -56,7 +56,7 @@
 .vil .pt.s2 { fill: var(--accent); fill-opacity: 0.55; stroke: var(--accent); }
 .vil .pt.s1 { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); }
 .vil .pt.on { stroke: var(--fg); stroke-width: 0.16; }
-.vil .ptl { fill: var(--fg-2); font: 600 0.62px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.vil .ptl { fill: var(--fg-2); font: 600 0.78px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .vil .route { fill: none; stroke: var(--accent); stroke-width: 0.16; stroke-linejoin: round; stroke-linecap: round; }
 .vil .route.faint { stroke-width: 0.06; opacity: 0.25; }
 .vil .breach { fill: none; stroke: var(--q-blunder, #dc2626); stroke-width: 0.14; }
@@ -81,7 +81,7 @@
 .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; vertical-align: -0.05em; }
 .legend i.round { border-radius: 50%; }
 .transport { display: flex; align-items: center; gap: 6px; }
-.transport input { flex: 1; min-width: 40px; margin: 0 4px; }
+.transport input { flex: 1; width: 40px; min-width: 40px; margin: 0 4px; }
 .transport .pick-label { font-size: 13px; color: var(--fg-3); white-space: nowrap; }
 .transport .fig-num { min-width: 4.6em; text-align: right; }
 
@@ -111,7 +111,7 @@
 .sweep .gl { stroke: var(--line); }
 .sweep text { fill: var(--fg-3); font: 10.5px var(--sans); }
 /* The chart shrinks to about half size on a phone; the slider below names the axis. */
-@media (max-width: 560px) { .sweep { overflow: visible; } .sweep text { font-size: 18px; } .sweep .axis { display: none; } }
+@media (max-width: 560px) { .sweep { overflow: visible; } .sweep text { font-size: 23px; } .sweep .axis { display: none; } }
 .sweep .bar { fill: var(--fg); fill-opacity: 0.16; }
 .sweep .bar.on { fill-opacity: 0.32; }
 .sweep .ln { fill: none; stroke-width: 1.8; }
@@ -149,3 +149,6 @@
 .arch .el { fill: var(--fg-2); font: 11px var(--mono); text-anchor: middle; }
 .arch .head { fill: var(--fg-3); }
 .arch .head-strong { fill: var(--fg); }
+
+@media (max-width: 480px) { .vil .ptl { font-size: 0.98px; } }
+@media (pointer: coarse) { #coc-raid .tabs button { min-width: 32px; } }

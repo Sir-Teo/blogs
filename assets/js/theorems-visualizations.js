@@ -1075,7 +1075,7 @@
         if (yVal > maxCount) return;
         var y = padT + plotH - (yVal / maxCount) * plotH;
         svg('line', { x1: padL, y1: y, x2: 760 - padR, y2: y, stroke: dark ? '#26262c' : '#ececea', 'stroke-width': 1 }, skySvg);
-        svg('text', { x: padL - 6, y: y, fill: dark ? '#71717a' : '#8a8a8a', 'font-size': '9.5', 'text-anchor': 'end', 'dominant-baseline': 'central' }, skySvg).textContent = yVal;
+        svg('text', { x: padL - 6, y: y, fill: dark ? '#71717a' : '#8a8a8a', 'font-size': '10', 'text-anchor': 'end', 'dominant-baseline': 'central' }, skySvg).textContent = yVal;
       });
       svg('text', {
         x: padL,
@@ -1647,7 +1647,7 @@
           x: pt.x.toFixed(1),
           y: H - (pt.si % 2 ? 7 : 20),
           fill: isSel ? (dark ? '#ffffff' : '#111111') : (dark ? '#a1a1aa' : '#5f5f5f'),
-          'font-size': isSel ? '10' : '9',
+          'font-size': isSel ? '10' : '10',
           'font-weight': isSel ? '700' : '500',
           'text-anchor': 'middle',
         }, g).textContent = pt.st.id;
@@ -1800,7 +1800,7 @@
           x: tx.toFixed(1),
           y: H - 7,
           fill: dark ? '#8a8a92' : '#71717a',
-          'font-size': '9.5',
+          'font-size': '10',
           'text-anchor': 'middle',
         }, timeSvg).textContent = yr < 0 ? (-yr) + ' BCE' : String(yr);
       });

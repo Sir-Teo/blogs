@@ -488,3 +488,13 @@ html[lang^=zh] .score-karaoke .w { padding-inline: 0; }
   .atlas-samp-btn { padding-block: 9px; }
   .atlas-row { min-height: 34px; }
 }
+
+/* Phones: names and counts in two columns; the card above shows the rest of the picked colour. */
+@media (max-width: 620px), (max-height: 480px) {
+  .pal-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 5px; }
+  .pal-grid { max-height: 336px; overflow-y: auto; overscroll-behavior: auto; padding: 1px; }
+  .pal-grid .pal-desc, .pal-grid .pal-bar { display: none; }
+  .pal-card { min-height: 36px; justify-content: center; padding: 5px 8px; }
+}
+@media (max-width: 620px) { .atlas-badge { max-width: 64%; } }
+@media (pointer: coarse) { .atlas-row .name { min-height: 32px; } }

@@ -945,7 +945,8 @@
 
     /* ------------------------------------------------------------ search */
     const ITEMS = [];
-    Object.keys(P).forEach(k => { const n = EV.filter(e => e.who.includes(k)).length; if (P[k][2] === '1') ITEMS.push({ t: 'who', k, n: P[k][0], g: P[k][1] === 'person' ? 'Characters' : 'Objects and places', c: n }); });
+    const seenIn = {}; EV.forEach(e => new Set(e.who).forEach(k => { seenIn[k] = (seenIn[k] || 0) + 1; }));
+    Object.keys(P).forEach(k => { const n = seenIn[k] || 0; if (P[k][2] === '1') ITEMS.push({ t: 'who', k, n: P[k][0], g: P[k][1] === 'person' ? 'Characters' : 'Objects and places', c: n }); });
     SRC.forEach(k => ITEMS.push({ t: 'src', k, n: D.sources[k][0], g: 'Films and series', c: EV.filter(e => e.src === k).length, y: D.sources[k][1].slice(0, 4) }));
     D.strands.forEach(s => ITEMS.push({ t: 'strand', k: s.id, n: s.name, g: 'Realities', c: s.ev.length }));
     B.forEach(b => b.rows.forEach((w, i) => ITEMS.push({ t: 'world', k: b.id, w: i, n: w[0] + (w[1] && !w[0].includes(w[1]) ? (cn ? `（${w[1]}）` : ' (' + w[1] + ')') : ''), g: 'Branches', c: 0, y: D.sources[b.src][0], b })));
@@ -1059,10 +1060,10 @@
     }
     if (listEl) listEl.addEventListener('toggle', buildList);
     const credEl = document.querySelector('.mt-credits > div');
-    if (credEl) {
+    if (credEl) setTimeout(() => {
       const by = {}; for (const [v, o] of Object.entries(D.videos)) (by[o[2]] = by[o[2]] || []).push([v, o]);
       credEl.innerHTML = '<ul>' + SRC.filter(k => by[k]).map(k => `<li><b>${esc(D.sources[k][0])}</b>${stop}${by[k].map(([v, o]) => `<a href="https://www.youtube.com/watch?v=${v}" rel="noopener">${esc(o[0])}</a>${cn ? `（${esc(o[1])}）` : ` (${esc(o[1])})`}`).join(cn ? '；' : '; ')}${stop.trim()}</li>`).join('') + '</ul>';
-    }
+    }, 0);
 
     function fetchWords() { if (asked) return; asked = 1; load(fig.dataset.text).then(T => {
       texts = 1; bitmaps.clear(); EV.forEach(e => { e.text = T.e[e.id]; e.dc = null; }); D.strands.forEach(s => { [s.text, s.why, s.how] = T.s[s.id]; });

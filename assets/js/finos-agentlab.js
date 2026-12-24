@@ -1378,7 +1378,7 @@
     var figs = Object.keys(builders).map(function (id) { return document.getElementById(id); }).filter(Boolean);
     if (!figs.length) return;
     loadData(figs[0].getAttribute('data-src')).then(function (data) {
-      figs.forEach(function (fig) {
+      window.inTurns(figs, function (fig) {
         try { builders[fig.id](fig, data); } catch (err) {
           fig.querySelectorAll('.fig-body').forEach(function (n) { n.remove(); });
           window.figureFailed(fig);

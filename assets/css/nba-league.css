@@ -118,7 +118,7 @@
   right: 2px;
   bottom: 3px;
   pointer-events: none;
-  font: 10px/1.25 var(--font-mono, var(--mono));
+  font: 10.5px/1.25 var(--font-mono, var(--mono));
   color: var(--fg-3);
   opacity: 0.72;
 }
@@ -152,7 +152,7 @@
   font: 10.5px var(--font-sans, var(--sans));
   font-variant-numeric: tabular-nums;
 }
-.nba-chart text.mono { font: 9.8px var(--font-mono, var(--mono)); fill: var(--fg-3); }
+.nba-chart text.mono { font: 10.5px var(--font-mono, var(--mono)); fill: var(--fg-3); }
 .nba-chart text.ink { fill: var(--fg-2); }
 .nba-chart text.strong { fill: var(--fg); font-weight: 600; }
 .nba-chart text.blue { fill: var(--n-blue); font-weight: 600; }

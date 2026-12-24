@@ -23,6 +23,15 @@ layout: default
     {%- for part in parts %}{% if part.url == page.url %}{% assign part_num = forloop.index %}{% endif %}{% endfor -%}
   {%- endif -%}
 {%- endif -%}
+{%- comment %} Hold open the space each figure will need until something is drawn in it. Heights come from _tools/figure-heights. {% endcomment -%}
+{%- assign slug = page.url | split: '/' | last | remove: '.html' -%}{%- assign heights = site.data.figure_heights[slug] -%}
+{%- if heights %}
+<style>
+  .post-content figure[id][id][id]:not(:has(> :not(figcaption, :empty, .ms-figure-head))), .post-content figure:is([data-photo-lora], #teyvat):not(.ready) { box-sizing: border-box; min-height: var(--tall); }
+  {% for f in heights %}#{{ f[0] }}{--tall:{{ f[1][1] }}px}{% endfor %}
+  @media (max-width: 700px) { {% for f in heights %}#{{ f[0] }}{--tall:{{ f[1][0] }}px}{% endfor %} }
+</style>
+{%- endif %}
 <article class="post-article{% if page.article_class %} {{ page.article_class | escape }}{% endif %}">
   <header class="post-heading post-head">
     {%- if page.kicker %}

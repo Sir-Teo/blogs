@@ -128,7 +128,7 @@
 .review .col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .review:focus-visible { outline-offset: 8px; }
 .transport { display: flex; align-items: center; gap: 6px; }
-.transport input { flex: 1; min-width: 40px; margin: 0 4px; }
+.transport input { flex: 1; width: 40px; min-width: 40px; margin: 0 4px; }
 .transport .fig-num { min-width: 3.8em; text-align: right; }
 .board-note { min-height: 1.5em; font-size: 13px; color: var(--fg-3); }
 .move-head { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -139,7 +139,7 @@
 .graph .line { fill: none; stroke: var(--fg); stroke-width: 1.4; stroke-linejoin: round; }
 .graph .area { fill: var(--fg); fill-opacity: 0.06; }
 .graph .cursor { stroke: var(--accent); stroke-width: 1.2; }
-.graph text { fill: var(--fg-3); font: 10px var(--sans); }
+.graph text { fill: var(--fg-3); font: 10.5px var(--sans); }
 .graph .mark { stroke: var(--bg); stroke-width: 1.5; }
 .cands-wrap { overflow-x: auto; }
 .cands-cap { margin-bottom: 4px; font-size: 13px; color: var(--fg-3); }
@@ -160,3 +160,5 @@
 .arch .el { fill: var(--fg-2); font: 11px var(--mono); text-anchor: middle; }
 .arch .head { fill: var(--fg-3); }
 .arch .head-strong { fill: var(--fg); }
+
+.puct .board .coord { font-size: 0.34px; }

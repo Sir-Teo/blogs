@@ -355,3 +355,5 @@
 .fs-validation-table th,.fs-validation-table td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
 .fs-validation-table th { font-weight:500; }
 .post-content .fs-validation-note { font:12px/1.7 var(--sans); color:var(--fg-2); }
+
+@media (max-width: 380px) { .fs-schematic .node-title, .fs-schematic .node-sub { font-size: 13px; } }

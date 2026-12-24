@@ -16,8 +16,8 @@
 .mp-hotbar button[aria-pressed=true] { border-color:#e9c384; background:#cda96b28; box-shadow:inset 0 0 0 1px #e9c38480; }
 .mp-hotbar button:hover { background:#ffffff22; }
 .mp-hotbar svg { width:29px; height:29px; image-rendering:pixelated; shape-rendering:crispEdges; }
-.mp-key { position:absolute; top:2px; left:4px; font:9px/1 var(--mono); color:#b5b7ac; }
-.mp-count { position:absolute; bottom:3px; right:4px; font:10px/1 var(--mono); color:#fff; text-shadow:1px 1px #000; }
+.mp-key { position:absolute; top:2px; left:4px; font:10.5px/1 var(--mono); color:#b5b7ac; }
+.mp-count { position:absolute; bottom:3px; right:4px; font:10.5px/1 var(--mono); color:#fff; text-shadow:1px 1px #000; }
 .mp-controls { display:flex; align-items:center; flex-wrap:wrap; gap:12px 22px; margin-top:13px; }
 .mp-controls button { border:0; border-bottom:1px solid var(--line-2); border-radius:0; background:none; padding:6px 0; color:var(--fg-2); font:12px/1.4 var(--sans); cursor:pointer; }
 .mp-controls button:hover { color:var(--fg); border-color:var(--fg-3); }
@@ -33,11 +33,11 @@
 @media(max-width:600px) {
   .mp-frame { aspect-ratio:4/5; }
   .mp-play,.mp-exit { top:12px; right:12px; padding:7px 10px; }
-  .mp-target { top:15px; left:12px; max-width:53%; font-size:10px; }
+  .mp-target { top:15px; left:12px; max-width:53%; font-size:10.5px; }
   .mp-hotbar { bottom:14px; }
   .mp-hotbar button { width:47px; height:46px; }
   .mp-controls { gap:10px 16px; }
   .mp-controls button { font-size:11px; }
-  .mp-help { font-size:10px; }
+  .mp-help { font-size:10.5px; }
   .mp-status { font-size:11px; }
 }

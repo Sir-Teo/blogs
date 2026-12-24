@@ -300,3 +300,5 @@ figure.fig.ais [hidden] { display: none !important; }
 @media (pointer: coarse) {
   .ais-matrix thead button { min-height: 36px; }
 }
+
+@media (max-width: 360px) { #ai-calculator button { min-width: 24px; } }

@@ -199,7 +199,7 @@
     const p = new Promise((resolve, reject) => {
       const img = new Image();
       img.decoding = 'async';
-      img.onload = () => resolve(img);
+      img.onload = () => (img.decode ? img.decode().then(() => resolve(img), () => resolve(img)) : resolve(img));
       img.onerror = () => reject(new Error('Failed to load ' + url));
       img.src = url;
     });

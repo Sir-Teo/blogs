@@ -250,3 +250,7 @@
 @media (max-width: 600px) {
   .fig-controls { gap: 8px 18px; }
 }
+
+@media (pointer: coarse) {
+  .timer { min-height: 32px; padding: 6px 0; }
+}

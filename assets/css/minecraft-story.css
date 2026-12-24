@@ -15,7 +15,7 @@
 .ms-reading { margin:16px 0 0; color:var(--fg-2); font:12px/1.7 var(--mono); font-variant-numeric:tabular-nums; }
 .ms-reading b { color:var(--fg); font-weight:500; }
 .ms-memory { display:grid; grid-template-columns:repeat(17,minmax(0,1fr)); gap:5px; margin:8px 0 16px; }
-.ms-memory span { min-width:0; padding:5px 0; text-align:center; color:var(--fg-3); font:10px var(--mono); border-bottom:3px solid var(--line-2); background:var(--subtle); }
+.ms-memory span { min-width:0; padding:5px 0; text-align:center; color:var(--fg-3); font:10.5px var(--mono); border-bottom:3px solid var(--line-2); background:var(--subtle); }
 .ms-memory span.ms-picked { color:var(--fg); border-color:var(--ms-amber); background:var(--th-amber-soft); }
 .ms-memory span.ms-new { border-color:var(--accent); color:var(--accent); }
 .ms-word { width:100%; display:block; overflow:visible; }

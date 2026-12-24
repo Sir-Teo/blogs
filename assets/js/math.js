@@ -38,12 +38,25 @@
         delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]
       });
     }
+    if(!later)markWide(root);
+  }
+  function markWide(root) {
     for(const block of root.querySelectorAll('.katex-display')) {
       if(block.scrollWidth>block.clientWidth+1){block.tabIndex=0;block.setAttribute('role','group');block.setAttribute('aria-label','Equation; scroll horizontally to read');}
     }
   }
+  // The article from the top down, giving way to scrolling and taps every 30ms.
+  let later=false;
+  function renderAll() {
+    const parts=[...article.children];let i=0;
+    (function step() {
+      const began=performance.now();later=true;
+      try{while(i<parts.length&&performance.now()-began<30)render(parts[i++]);}finally{later=false;}
+      if(i<parts.length)setTimeout(step,0);else {markWide(article);document.documentElement.dataset.math='ready';}
+    })();
+  }
   window.BlogMath={render};
-  render();
+  renderAll();
   const queued=new Set();let frame=0;
   new MutationObserver(records=>{
     for(const record of records)for(const node of record.addedNodes){
@@ -53,7 +66,6 @@
     }
     if(queued.size&&!frame)frame=requestAnimationFrame(()=>{frame=0;const batch=[...queued];queued.clear();batch.forEach(render);});
   }).observe(article,{childList:true,subtree:true});
-  document.fonts.ready.then(()=>render());
+  document.fonts.ready.then(renderAll);
   document.addEventListener('toggle',event=>{if(event.target.matches('details[open]'))render(event.target);},true);
-  document.documentElement.dataset.math='ready';
 })();

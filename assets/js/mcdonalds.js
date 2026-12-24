@@ -1876,11 +1876,10 @@
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(data => {
         const apis = {};
-        for (const fig of figs) {
+        return window.inTurns(figs, fig => {
           const kind = fig.getAttribute('data-mcd');
           if (BUILDERS[kind]) apis[kind] = BUILDERS[kind](fig, data);
-        }
-        wireActions(apis);
+        }).then(() => wireActions(apis));
       })
       .catch(err => {
         console.error('Failed to initialize McDonald’s visualizations:', err);

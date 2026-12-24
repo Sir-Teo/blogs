@@ -835,3 +835,5 @@ details.rm-methods summary {
   .rm-obs-zoom button,
   .rm-obs-drawer-close { min-width: 36px; min-height: 36px; }
 }
+
+.rm-fig :is(sub, sup) { font-size: 10.5px; }

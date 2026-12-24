@@ -304,7 +304,7 @@
   flex: 0 0 auto;
   padding: 1px 5px;
   border-radius: 4px;
-  font: 700 8.5px/1.3 var(--font-mono);
+  font: 700 10.5px/1.3 var(--font-mono);
   text-transform: uppercase;
   border: 1px solid var(--line-2);
   color: var(--fg3);
@@ -648,7 +648,7 @@ details.mm-methods li { margin: 0.35rem 0; }
   .mm-slider label { flex: 1 1 100%; font-size: 11px; }
   .mm-readout { gap: 5px 12px; font-size: 12px; }
   .mm-inspector { padding: 10px 12px; }
-  .mm-hud-tl { font-size: 9.5px; max-width: calc(100% - 20px); }
+  .mm-hud-tl { font-size: 10.5px; max-width: calc(100% - 20px); }
   .mm-hud-tr { top: 52px; }
   .mm-search { width: 96px; }
   .mm-search:focus { width: 150px; }

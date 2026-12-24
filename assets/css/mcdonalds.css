@@ -282,3 +282,5 @@ svg.mcd-chart .zone-band.hi { fill: var(--m-red); opacity: 0.08; }
 details.mcd-methods { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid var(--line); font: 400 0.86rem/1.6 var(--sans); color: var(--fg-2); }
 details.mcd-methods summary { cursor: pointer; font-weight: 600; color: var(--fg); }
 details.mcd-methods p { margin: 0.65rem 0 0; }
+
+@media (max-width: 480px) { .mcd-coupon-strip .c-slug { white-space: normal; overflow-wrap: anywhere; } svg.mcd-chart text.mono { font-size: 12.5px; } }

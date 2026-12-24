@@ -960,7 +960,7 @@
     if (!figs.length) return;
     loadData(figs[0].getAttribute('data-src')).then(function (data) {
       var builders = { 'wc-grade': grade, 'wc-accuracy': accuracy, 'wc-review': review, 'wc-variety': variety };
-      figs.forEach(function (fig) { builders[fig.id](fig, data); });
+      return window.inTurns(figs, function (fig) { builders[fig.id](fig, data); });
     }, function () { figs.forEach(function (fig) { window.figureFailed(fig); }); });
   }
 
