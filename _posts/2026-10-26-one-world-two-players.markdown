@@ -27,7 +27,7 @@ scripts:
   - /assets/js/minecraft-multiplayer.js
 ---
 
-The world from [Part 1]({% post_url 2026-10-26-taking-minecraft-apart-one-block-at-a-time %}) remembers the holes we dig, lets us walk through them, and carries torchlight into the next room. Now someone else joins. We both reach for the same block, almost at the same time. The world needs one answer about what happened.
+The world from [Part 1]({{ site.baseurl }}{% post_url 2026-10-26-taking-minecraft-apart-one-block-at-a-time %}) remembers the holes we dig, lets us walk through them, and carries torchlight into the next room. Now someone else joins. We both reach for the same block, almost at the same time. The world needs one answer about what happened.
 
 I went back into the **Java Edition 26.3 JAR** to follow that answer through the connection listeners, block-action handlers, prediction records, remote-player updates, and save code. This time we’ll build a server as well as a client. The examples use an original JSON protocol and the same small landscape from Part 1. On this page the server runs inside your tab, and each client talks to it over a socket with the same messages a networked server would get. You can also point the figures at a running server. Where the reconstruction makes its own choices rather than copying the game, I’ll say so.
 

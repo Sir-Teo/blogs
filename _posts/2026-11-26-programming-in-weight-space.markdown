@@ -31,7 +31,7 @@ Hand-compiled neural networks are easy to distrust. They often hide oversized co
 
 ## How a looped transformer computes
 
-A standard transformer stacks $$L$$ different blocks in depth, so deeper work costs more weights. A looped transformer keeps one small block and feeds its output back into itself $$R$$ times (the same idea behind [Inkling 2 Mini]({{ '/2026/11/23/inside-inkling-2-mini/' | relative_url }}), stretched from three passes to hundreds).
+A standard transformer stacks $$L$$ different blocks in depth, so deeper work costs more weights. A looped transformer keeps one small block and feeds its output back into itself $$R$$ times (the same idea behind [Inkling 2 Mini]({{ '/2026/11/23/inside-inkling-2-mini.html' | relative_url }}), stretched from three passes to hundreds).
 
 Each loop acts like one clock cycle. Residual channels serve as named registers, attention reads from neighbors, and the ReLU layer updates local state. Press **Play** below to watch LoopedWSP's 33-nonzero `parity` circuit walk a running XOR across an editable bit string, or open the <a class="act" href="#lt-how" data-fig="lt-how" data-cmd='{"mode":"maze","t":140}'>4-head maze solver</a> to watch BFS expand from the goal and trace back from the start.
 

@@ -19,7 +19,7 @@ scripts:
   - /assets/js/apex-nba.js
 ---
 
-Yesterday I pulled [the whole NBA into 2.76 million rows]({% post_url 2026-12-02-reading-the-whole-nba-in-2-76-million-rows %}) to *read* the league. The obvious follow-up was sharper: can all that data actually **predict** basketball games—on a Thursday in December, in a Game 7 in May, and across a full title bracket—against the hardest public benchmark in sports, the Vegas closing line?
+Yesterday I pulled [the whole NBA into 2.76 million rows]({{ site.baseurl }}{% post_url 2026-12-02-reading-the-whole-nba-in-2-76-million-rows %}) to *read* the league. The obvious follow-up was sharper: can all that data actually **predict** basketball games—on a Thursday in December, in a Game 7 in May, and across a full title bracket—against the hardest public benchmark in sports, the Vegas closing line?
 
 To find out without cheating, I extended the lakehouse across nine seasons (`2019–2027`) into a strict point-in-time forecasting database: 10,540 completed games, 243,921 player box logs, 14,573 opening and closing lines, 32,625 timestamped ESPN injury reports, 22,313 daily predictive EPM snapshots, arena coordinates and altitude, and leak-free expected shot value (`xPts`) from 288,059 mapped shots. On top of it sits **APEX-NBA**: a daily player Kalman state-space filter, a constrained 240-minute injury redistribution solver, a heavy-tailed Student-*t* (`ν = 17.9`) ensemble, and a correlated 7-game playoff simulator.
 

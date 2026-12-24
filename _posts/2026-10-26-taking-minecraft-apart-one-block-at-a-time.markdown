@@ -181,4 +181,4 @@ This is an original Minecraft-style reconstruction running entirely in your brow
 
 There’s plenty left to add: recipes for crafting, creatures with bodies and behavior, redstone changes scheduled for future ticks. For now, try the doorway. The block array remembers the opening, collision lets you through, torchlight reaches the next room, and a save keeps it there for another visit.
 
-In [Part 2]({% post_url 2026-10-26-one-world-two-players %}), another player joins. We follow multiplayer through the JAR and build the server that lets two browsers share this world.
+In [Part 2]({{ site.baseurl }}{% post_url 2026-10-26-one-world-two-players %}), another player joins. We follow multiplayer through the JAR and build the server that lets two browsers share this world.
