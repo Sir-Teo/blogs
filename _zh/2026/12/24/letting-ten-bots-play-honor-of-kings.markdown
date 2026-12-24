@@ -27,10 +27,10 @@ scripts:
 
 <figure class="fig wide hk" id="hk-match" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>一场完整的比赛，十个机器人，没有人在玩。名字旁边是那个机器人此刻在做的事。点一个名字，就能在地图上跟着它。浅色的地面，就是下文所有比赛里机器人走过的地方。</figcaption>
+  <figcaption>一场完整的比赛，十个机器人，没有人在玩。名字旁边是那个机器人此刻在做的事。拖动可以转动地图，点一名英雄就能跟着它，沿着经济曲线拖动可以前后移动时间。曲线上的圆点是击杀，尖塔是防御塔。塔还剩多少血，就亮到多高。</figcaption>
 </figure>
 
-我挑这场，是因为赢的是“不该赢”的那一队。红方几乎从一开始就领先：半分钟内连拿两只大型野怪，<a class="act" href="#hk-match" data-go='{"t":316}'>5:16</a> 时已经领先 3,500 经济。<a class="act" href="#hk-match" data-go='{"t":780}'>13:00</a> 时领先超过 9,000，蓝方基地前的三座塔也全没了。但红方始终没能收尾。<a class="act" href="#hk-match" data-go='{"t":964,"speed":4}'>刚过 16:00</a>，半分钟内红方死了四名英雄，蓝方从缺口走进去，17:14 打碎了水晶。整场下来，红方的击杀和经济都更多。
+我挑这场，是因为赢的是“不该赢”的那一队。红方几乎从一开始就领先：半分钟内连拿两只大型野怪，<a class="act" href="#hk-match" data-go='{"t":316.5}'>5:16</a> 时已经领先 3,500 经济。<a class="act" href="#hk-match" data-go='{"t":780}'>13:00</a> 时领先超过 9,000，蓝方基地前的三座塔也全没了。但红方始终没能收尾。<a class="act" href="#hk-match" data-go='{"t":964,"speed":"slow"}'>刚过 16:00</a>，半分钟内红方死了四名英雄，蓝方从缺口走进去，17:14 打碎了水晶。整场下来，红方的击杀和经济都更多。
 
 切换到某一方的视野，大部分敌人就消失了。机器人也守同样的规矩：只能瞄准己方看得见的英雄；躲在草丛里的英雄，要等有人走进同一片草才会暴露。算上所有比赛，活着的英雄有 45% 的时间能被对方看到。
 
@@ -42,10 +42,10 @@ scripts:
 
 <figure class="fig wide hk" id="hk-where" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>各个位置的机器人把时间花在哪里、在做什么。蓝方用蓝色，红方用红色，蓝方从左下角出发。</figcaption>
+  <figcaption>各个位置的机器人把时间花在哪里、在做什么。蓝方用蓝色，红方用红色。光柱越高，待得越久，所有位置和时段用同一把尺：高一倍，时间约为三倍。两边都常去的地方会变成白色。</figcaption>
 </figure>
 
-<a class="act" href="#hk-where" data-go='{"role":1,"phase":0}'>打野</a>最特别，整场 69% 的时间都在打野怪。另外四个位置过得差不多：大约三分之一的时间在走位或等待，后撤回血的时间和打架的时间差不多长。<a class="act" href="#hk-where" data-go='{"role":2,"phase":1}'>中路</a>死得最多，有 19% 的时间不在场上。躲技能只占百分之一二，却最需要做得准。
+<a class="act" href="#hk-where" data-go='{"role":1,"phase":4}'>打野</a>最特别，整场 69% 的时间都在打野怪。另外四个位置过得差不多：大约三分之一的时间在走位或等待，后撤回血的时间和打架的时间差不多长。<a class="act" href="#hk-where" data-go='{"role":2,"phase":4}'>中路</a>死得最多，有 19% 的时间不在场上。躲技能只占百分之一二，却最需要做得准。
 
 ## 躲技能 {#stepping-aside}
 
@@ -55,7 +55,7 @@ scripts:
 
 <figure class="fig wide hk" id="hk-dodge" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>每个技能在不同距离上的命中率。每个距离放七次：一次正对机器人，其余稍微偏向两边。作为参照，英雄的视野是 12.5 个单位。</figcaption>
+  <figcaption>这里的每一发都是在游戏里实测的，每个距离七发：一发正对机器人，其余稍微偏向两边。每一排灯是一个距离，亮着的灯表示命中。按“放技能”可以回放一发，速度比实际慢一些。三条道按透视画出。机器人怎么走，都和测试时一样；技能画得多宽，实际就有多宽。作为参照，英雄的视野是 12.5 个单位。</figcaption>
 </figure>
 
 <a class="act" href="#hk-dodge" data-go='{"shot":0}'>安琪拉的火球</a>又慢又窄，机器人只要离得够远就行：标准难度下，只有在 6 个单位以内，被打中的次数才比躲开的多。<a class="act" href="#hk-dodge" data-go='{"shot":3}'>妲己的冲击波</a>太宽，不管哪个难度，谁都来不及走出去。<a class="act" href="#hk-dodge" data-go='{"shot":2}'>后羿的大招</a>比较特别。这支箭能飞过整张地图，但又快又宽，连困难机器人也要有大约十一个单位的距离才躲得开。
@@ -70,7 +70,7 @@ scripts:
 
 <figure class="fig wide hk" id="hk-lead" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>所有比赛，位置是那一分钟某一方领先的经济，颜色是最后赢的一方。</figcaption>
+  <figcaption>每条线是一场比赛，颜色是最后赢的一方。蓝方经济领先时线在中线上方，红方领先时在下方。拖动白线选一个分钟，那时还没结束的每场比赛是一个点。</figcaption>
 </figure>
 
 早期看不出来。<a class="act" href="#hk-lead" data-go='{"min":4}'>第 4 分钟</a>领先的队最后赢 57%，比抛硬币好不了多少。<a class="act" href="#hk-lead" data-go='{"min":10}'>第 10 分钟</a>是 75%；如果领先 5,000 以上，就是 91%。<a class="act" href="#hk-lead" data-go='{"min":12}'>再过两分钟</a>却降到 68%。听起来反了，其实是一边倒的比赛这时已经打完，还在打的都是难分胜负的。
@@ -83,7 +83,7 @@ scripts:
 
 <figure class="fig wide hk" id="hk-heroes" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>有这名英雄的队伍赢了多少比赛。横条是真实数字应该落在的范围，100 次里有 95 次如此。虚线是五五开的 50%。</figcaption>
+  <figcaption>有这名英雄的队伍赢了多少比赛。横条是真实数字应该落在的范围，100 次里有 95 次如此。虚线是五五开的 50%。每名英雄有自己的标志，外框的形状表示位置。点两名英雄可以比较。</figcaption>
 </figure>
 
 最强和最弱的都是打野。有典韦的队赢 65%，他平均每场只死 1.5 次；有云缨的队只赢 35%。<a class="act" href="#hk-heroes" data-go='{"lane":"Mid Lane"}'>中路</a>差得也几乎一样大，一头是小乔和王昭君，另一头是安琪拉。夹在中间的大多数英雄，打了 600 场也还分不出是不是五五开。
@@ -101,7 +101,7 @@ scripts:
 
 **机器人在做什么。**我复制了一份代码，记下机器人停在清单的哪一行，并核对过比赛仍在同一时刻以同样比分结束。“出招或被控”表示没有轮到机器人做决定，因为一次攻击还没打完，或者它动不了。
 
-**躲技能。**每次都由真正的游戏代码，对站在空地上、远离防御塔的机器人放出技能，技能一出手它就可以开始走。安琪拉的火球我数的是眩晕，因为它留下的火场之后还会烧到人。
+**躲技能。**每次都由真正的游戏代码，对站在空地上、远离防御塔的机器人放出技能，技能一出手它就可以开始走。图里回放的是机器人真正走过的路线，每十分之一秒记一次。安琪拉的火球我数的是眩晕，因为它留下的火场之后还会烧到人。
 
 **英雄的范围**把每次抽签和它的换边比赛算作一个结果。
 

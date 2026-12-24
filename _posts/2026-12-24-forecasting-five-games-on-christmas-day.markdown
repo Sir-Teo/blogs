@@ -26,10 +26,10 @@ This run is from midday on December 24, before most injury news. I'll run it onc
 
 <figure class="fig wide xm" id="xm-slate" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>Pick a game to open it. The black mark on each bar is where a prediction market had the game when I ran this. The bars below show how likely each margin is.</figcaption>
+  <figcaption>Pick a game, and 3,000 simulated versions of it fall into place. Drag to walk round the floor, tap a ball to read that game. The two lines mark what StatsEye expects and where the betting line was when I ran this. Margins past 46 are piled at the ends.</figcaption>
 </figure>
 
-Boston is the safest bet of the day: <a class="act" href="#xm-slate" data-game="BOS">the Celtics beat Miami</a> in 72% of games. The Lakers and the Timberwolves are favourites at home, and the <a class="act" href="#xm-slate" data-game="NYK">Spurs are favourites in New York</a>, though only at 58%. The <a class="act" href="#xm-slate" data-game="GSW">last game</a> is a coin toss. "Favourite" is a weak word here. The average game still ends about eleven points away from what was expected, and nearly a third of these should be decided by five or fewer.
+Boston is the safest bet of the day: <a class="act" href="#xm-slate" data-game="BOS">the Celtics beat Miami</a> in 73% of games. The Lakers and the Timberwolves are favourites at home, and the <a class="act" href="#xm-slate" data-game="NYK">Spurs are favourites in New York</a>, though only at 58%. The <a class="act" href="#xm-slate" data-game="GSW">last game</a> is a coin toss. "Favourite" is a weak word here. The average game still ends about eleven points away from what was expected, and nearly a third of these should be decided by five or fewer.
 
 New York has the most to play for. Beat San Antonio, and its chance of making the playoffs goes to about 64%. Lose, and it is 53%.
 
@@ -39,7 +39,7 @@ The forecast never sees a betting line for the game it is about. It has learned 
 
 <figure class="fig wide xm" id="xm-players" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>The dot is a player's average and the band is where they should land four times in five, both if they play. "30+" and "leads all" count the chance of sitting out.</figcaption>
+  <figcaption>Each player gets a hundred dots, an even sample of his 3,000 games. The tick is his average and the thin band is where he should land four times in five, both if he plays. The percentages count the chance of sitting out.</figcaption>
 </figure>
 
 Luka Dončić has the highest average, <a class="act" href="#xm-players" data-game="LAL" data-stat="pts">about 32 points</a>, if he plays. He left Wednesday's game with a bruised thigh. LeBron James missed his last game with a sore back, and this would be his first game against the Lakers since leaving them. For <a class="act" href="#xm-players" data-game="NYK" data-stat="reb">rebounds</a>, look at Karl-Anthony Towns and Victor Wembanyama on the same floor at noon. For <a class="act" href="#xm-players" data-game="GSW" data-stat="ast">assists</a>, it is Nikola Jokić, who is also the likeliest player of the day to finish with a triple-double.
@@ -52,7 +52,7 @@ A chance for each player is not enough for most questions people have. "Will he 
 
 <figure class="fig wide xm" id="xm-ask" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>Each dot is one simulated game, 500 of the 3,000. Dark ones meet all your conditions. With 3,000 games, a chance near 50% can be off by about 2 points from counting alone.</figcaption>
+  <figcaption>Every seat is one of the 3,000 simulated games. The ones that meet all your conditions light up and move together, so the lit slice is the chance. With 3,000 games, a chance near 50% can be off by about 2 points from counting alone.</figcaption>
 </figure>
 
 Some to start with:
@@ -68,10 +68,10 @@ Some to start with:
 
 <figure class="fig wide xm" id="xm-what" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>The home team's chance to win with a player in (filled) and out (hollow). Below each name, the teammates who should score the most extra points without them.</figcaption>
+  <figcaption>The hundred lamps are split by each team’s chance to win. With a player on the bench, ringed lamps are the ones that changed sides, and a gold number is how many more points a teammate should score. Only one player can sit at a time.</figcaption>
 </figure>
 
-Of the players on the floor tomorrow, <a class="act" href="#xm-what" data-game="NYK">Wembanyama</a> moves his game the most: without him the Knicks go from 42% to 58%. <a class="act" href="#xm-what" data-game="GSW">Curry</a> and <a class="act" href="#xm-what" data-game="MIN">Gilgeous-Alexander</a> are worth 15 points of win chance each. Dončić is worth 12, which is why his thigh matters.
+Of the players on the floor tomorrow, <a class="act" href="#xm-what" data-game="NYK" data-p="1641705">Wembanyama</a> moves his game the most: without him the Knicks go from 42% to 58%. <a class="act" href="#xm-what" data-game="GSW" data-p="201939">Curry</a> and <a class="act" href="#xm-what" data-game="MIN" data-p="1628983">Gilgeous-Alexander</a> are worth 15 points of win chance each. With Dončić the Lakers win 74% of the time, without him 61%, which is why his thigh matters.
 
 Some of these look backwards. StatsEye thinks Denver is a touch better without Jamal Murray. I don't believe that. It judges a player by box scores and by how the team did with him on the floor, and for some players that is a noisy guide.
 
@@ -79,7 +79,7 @@ Some of these look backwards. StatsEye thinks Denver is a touch better without J
 
 <figure class="fig wide xm" id="xm-day" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>One simulated Christmas Day at the top, and the chances over all of them below. Press the button for another day.</figcaption>
+  <figcaption>One simulated Christmas Day at the top, and a square for each day you play. The dashed boxes are what 3,000 days give, scaled to a full run. The chances at the bottom are over all of them.</figcaption>
 </figure>
 
 The five favourites should win about three between them. All five winning happens in one day out of ten, so if someone at the table calls every game right, they were lucky as well as good. One overtime somewhere has a chance of about one in four, and so does a triple-double.
@@ -90,7 +90,7 @@ Before asking StatsEye about tomorrow, I ran this same recipe over the season so
 
 <figure class="fig wide xm" id="xm-record" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>On the left, dots on the dashed line mean the chances were right; bigger dots hold more games and the thin lines show the luck to expect. On the right, what the simulated games promised against what happened. The table compares its misses with those of the last betting line before tip-off.</figcaption>
+  <figcaption>In the chart, dots on the dashed line mean the chances were right; bigger dots hold more games and the thin lines show the luck to expect. Beside it, what the simulated games promised against what happened. The table compares its misses with those of the last betting line before tip-off.</figcaption>
 </figure>
 
 It is close to the betting line, and usually a little behind it. This season it has picked 306 of 452 winners, and the last line before tip-off picked 299. That is luck as much as anything: over the four seasons before, the line was ahead in three, and it was nearer the final margin in every one of the five. The settings were also chosen using those four earlier seasons, so only this season's row is a clean test.
@@ -103,7 +103,7 @@ The first version of this page was worse. Simulated games came out too wild: 29%
 
 <figure class="fig wide xm" id="xm-market" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>Each dot is one player reaching a number of points, such as 20 or 30. Above the line StatsEye thinks it likelier than the prediction market does, below it less likely.</figcaption>
+  <figcaption>Each dot is one player reaching a number of points, such as 20 or 30, and picking a player joins up his. Above the line StatsEye thinks it likelier than the prediction market does, below it less likely.</figcaption>
 </figure>
 
 On the games they mostly agree. On the stars they don't: the market expects more from nearly all of them, and most of all from Jokić, Dončić, Gilgeous-Alexander and Curry. I checked whether StatsEye is simply too low on stars. In the 144 cases this season where it expected 26 points or more, it said 29.2 on average and they scored 29.9. That is a small miss, not enough to explain the gap. The market may know something about these particular games that StatsEye doesn't. We'll see tomorrow.

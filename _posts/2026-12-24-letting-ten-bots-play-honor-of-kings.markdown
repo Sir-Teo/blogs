@@ -30,10 +30,10 @@ The part that decides what happens doesn't need a screen. It moves everything on
 
 <figure class="fig wide hk" id="hk-match" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>One full match, ten bots, nobody playing. Next to each name is what that bot is doing right now. Pick a name to follow it on the map. The light ground is simply where bots have walked in all the matches below.</figcaption>
+  <figcaption>One full match, ten bots, nobody playing. Next to each name is what that bot is doing right now. Drag to turn the map, tap a hero to follow it, and drag along the gold line to move through the match. Dots on that line are kills, spires are towers. A tower is lit as far up as it has health left.</figcaption>
 </figure>
 
-I picked this match because the wrong team wins it. Red is ahead almost from the start. It kills the first two big monsters within half a minute, and <a class="act" href="#hk-match" data-go='{"t":316}'>at 5:16</a> it is 3,500 gold up. <a class="act" href="#hk-match" data-go='{"t":780}'>At 13:00</a> the lead is over 9,000 and all three towers guarding Blue's base are gone. But Red never finishes. <a class="act" href="#hk-match" data-go='{"t":964,"speed":4}'>Just after 16:00</a> four Red heroes die within half a minute, Blue walks through the gap, and the crystal breaks at 17:14. Red ends the match with more kills and more gold.
+I picked this match because the wrong team wins it. Red is ahead almost from the start. It kills the first two big monsters within half a minute, and <a class="act" href="#hk-match" data-go='{"t":316.5}'>at 5:16</a> it is 3,500 gold up. <a class="act" href="#hk-match" data-go='{"t":780}'>At 13:00</a> the lead is over 9,000 and all three towers guarding Blue's base are gone. But Red never finishes. <a class="act" href="#hk-match" data-go='{"t":964,"speed":"slow"}'>Just after 16:00</a> four Red heroes die within half a minute, Blue walks through the gap, and the crystal breaks at 17:14. Red ends the match with more kills and more gold.
 
 Switch to what one side sees and most of the enemy disappears. Bots play by the same rule. A bot can only aim at a hero its team can see, and a hero in tall grass stays hidden until somebody steps into the same patch. Across all the matches, a living hero was visible to the other side 45% of the time.
 
@@ -45,10 +45,10 @@ I wrote down which line of that list each bot stopped at, in every match.
 
 <figure class="fig wide hk" id="hk-where" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>Where the bots of each role spend their time, blue side in blue and red side in red, and what they are doing. Blue starts at the bottom left.</figcaption>
+  <figcaption>Where the bots of each role spend their time, blue side in blue and red side in red, and what they are doing. The taller the column, the longer they are there, on one scale for every role and period: twice as tall means about three times as long. Where both sides go, it turns white.</figcaption>
 </figure>
 
-<a class="act" href="#hk-where" data-go='{"role":1,"phase":0}'>The jungler</a> is the odd one out: it spends 69% of the match on monsters. The other four live much the same life. About a third of the time they are walking or waiting, and they spend about as long backing off to heal as fighting. <a class="act" href="#hk-where" data-go='{"role":2,"phase":1}'>Mid laners</a> die the most, and are out of the game 19% of the time. Dodging takes one or two percent, but it needs care to get right.
+<a class="act" href="#hk-where" data-go='{"role":1,"phase":4}'>The jungler</a> is the odd one out: it spends 69% of the match on monsters. The other four live much the same life. About a third of the time they are walking or waiting, and they spend about as long backing off to heal as fighting. <a class="act" href="#hk-where" data-go='{"role":2,"phase":4}'>Mid laners</a> die the most, and are out of the game 19% of the time. Dodging takes one or two percent, but it needs care to get right.
 
 ## Stepping aside
 
@@ -58,7 +58,7 @@ To see what that is worth, I put a bot in open ground and fired at it from furth
 
 <figure class="fig wide hk" id="hk-dodge" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>How often each skill hits, fired from different distances, seven shots at each: one straight at the bot and the rest slightly to either side. For scale, a hero sees 12.5 units.</figcaption>
+  <figcaption>Every shot here was recorded in the game, seven at each distance: one straight at the bot and the rest slightly to either side. Each row of lamps is a distance, and a lit lamp is a hit. Press Fire to replay a shot, a little slower than it was. The three lanes are drawn in perspective. The bots move as they did in the test, and the skills are drawn as wide as they are. For scale, a hero sees 12.5 units.</figcaption>
 </figure>
 
 <a class="act" href="#hk-dodge" data-go='{"shot":0}'>Angela's orb</a> is slow and narrow, so distance is all a bot needs: on Standard it is hit more often than not only inside 6 units. <a class="act" href="#hk-dodge" data-go='{"shot":3}'>Daji's wave</a> is so wide that nobody walks out of it in time, at any level. <a class="act" href="#hk-dodge" data-go='{"shot":2}'>Hou Yi's arrow</a> is the odd one. It crosses the whole map, but it is fast and wide, so even a Hard bot needs about eleven units of warning.
@@ -73,7 +73,7 @@ Killing monsters, minions, heroes and towers all pays gold, and gold buys equipm
 
 <figure class="fig wide hk" id="hk-lead" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>Every match, placed by how far ahead one side was on gold at that minute and coloured by who won in the end.</figcaption>
+  <figcaption>Every match is one line, coloured by who won in the end. It runs above the middle while Blue has more gold and below it while Red does. Drag the white line to pick a minute. Each match still going then is one dot.</figcaption>
 </figure>
 
 Not early. <a class="act" href="#hk-lead" data-go='{"min":4}'>At four minutes</a> the team ahead goes on to win 57% of the time, little better than tossing a coin. <a class="act" href="#hk-lead" data-go='{"min":10}'>At ten minutes</a> it is 75%, and 91% if the lead is 5,000 or more. <a class="act" href="#hk-lead" data-go='{"min":12}'>Two minutes later</a> it drops to 68%. That sounds backwards, but by then the one-sided matches are over, and the ones still going are the hard ones to call.
@@ -86,7 +86,7 @@ I drew the ten heroes at random, always one for each role, and played every draw
 
 <figure class="fig wide hk" id="hk-heroes" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>Share of matches won by the team with each hero. The bar is the range the true number should be in, 95 times out of 100. The dashed line is an even 50%.</figcaption>
+  <figcaption>Share of matches won by the team with each hero. The bar is the range the true number should be in, 95 times out of 100. The dashed line is an even 50%. Each hero has a sign of its own, and the shape around it shows the role. Tap two heroes to compare them.</figcaption>
 </figure>
 
 The best and the worst are both junglers. Dian Wei's team wins 65% of the time, and he dies only 1.5 times a match. Ying's team wins 35%. <a class="act" href="#hk-heroes" data-go='{"lane":"Mid Lane"}'>Mid lane</a> is nearly as split, with Xiao Qiao and Wang Zhaojun on one end and Angela on the other. Most heroes in between can't be told apart from an even 50%, even after 600 matches.
@@ -104,7 +104,7 @@ This says how strong a hero is when these bots play it. A hero that needs clever
 
 **What a bot is doing.** I made a copy of the code that notes which line of the bot's list it stopped at, and checked that a match still ended at the same time with the same score. "Mid-swing or stunned" means the bot wasn't asked, because an attack was still playing out or it couldn't act.
 
-**Dodging.** Each shot was cast by the real game code at a bot placed on open ground, away from towers, that starts to move when the shot leaves the hand. For Angela's orb I counted the stun, because the pool it leaves behind can still burn.
+**Dodging.** Each shot was cast by the real game code at a bot placed on open ground, away from towers, that starts to move when the shot leaves the hand. The figure replays where each bot really went, noted every tenth of a second. For Angela's orb I counted the stun, because the pool it leaves behind can still burn.
 
 **Hero ranges** treat each draw and its mirror match as one result.
 

@@ -23,10 +23,10 @@ scripts:
 
 <figure class="fig wide xm" id="xm-slate" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>点一场比赛就能展开。每条横条上的黑线，是我运行预测时预测市场给出的位置。下面的柱子表示每种分差有多大可能。</figcaption>
+  <figcaption>选一场比赛，它的 3,000 次模拟就会各自落位。拖动可以绕着球场看，点一个球能看到那一场。两条线分别是 StatsEye 的预期，和我运行时的盘口。分差超过 46 分的都堆在两端。</figcaption>
 </figure>
 
-波士顿是全天最稳的一边：<a class="act" href="#xm-slate" data-game="BOS">凯尔特人赢热火</a>的概率是 72%。湖人和森林狼在主场占优。<a class="act" href="#xm-slate" data-game="NYK">马刺在纽约</a>也占优，但只有 58%。<a class="act" href="#xm-slate" data-game="GSW">最后一场</a>就是抛硬币。“占优”在这里是个很弱的词。平均来说，一场比赛的分差会偏离预期约 11 分，这几场里也有将近三分之一会以五分以内的分差结束。
+波士顿是全天最稳的一边：<a class="act" href="#xm-slate" data-game="BOS">凯尔特人赢热火</a>的概率是 73%。湖人和森林狼在主场占优。<a class="act" href="#xm-slate" data-game="NYK">马刺在纽约</a>也占优，但只有 58%。<a class="act" href="#xm-slate" data-game="GSW">最后一场</a>就是抛硬币。“占优”在这里是个很弱的词。平均来说，一场比赛的分差会偏离预期约 11 分，这几场里也有将近三分之一会以五分以内的分差结束。
 
 纽约最输不起。赢了圣安东尼奥，打进季后赛的概率升到约 64%；输了，就是 53%。
 
@@ -36,7 +36,7 @@ scripts:
 
 <figure class="fig wide xm" id="xm-players" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>圆点是球员的平均值，色带是五次里有四次会落进的范围，两者都假设他出场。“30+”和“全场最高”已经算进了不出场的可能。</figcaption>
+  <figcaption>每名球员有一百个点，从他的 3,000 场里均匀抽出。竖线是他的平均值，细带是五次里有四次会落进的范围，两者都假设他出场。百分比已经算进了不出场的可能。</figcaption>
 </figure>
 
 平均分最高的是卢卡·东契奇，<a class="act" href="#xm-players" data-game="LAL" data-stat="pts">约 32 分</a>，前提是他能打。周三的比赛他大腿挫伤，提前离场。勒布朗·詹姆斯因为背痛缺席了上一场；如果出战，这是他离开湖人后第一次对阵老东家。看<a class="act" href="#xm-players" data-game="NYK" data-stat="reb">篮板</a>，中午那场有卡尔-安东尼·唐斯和维克托·文班亚马同场。看<a class="act" href="#xm-players" data-game="GSW" data-stat="ast">助攻</a>，就看尼古拉·约基奇，他也是全天最可能拿到三双的人。
@@ -49,7 +49,7 @@ scripts:
 
 <figure class="fig wide xm" id="xm-ask" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>每个点是一场模拟比赛，这里画了 3,000 场里的 500 场。深色的满足你的全部条件。只有 3,000 场，接近 50% 的概率光因为数数就可能偏差约 2 个百分点。</figcaption>
+  <figcaption>每个座位是 3,000 场模拟里的一场。满足全部条件的会亮起来，坐到一起，亮着的那一块就是概率。只有 3,000 场，接近 50% 的概率光因为数数就可能偏差约 2 个百分点。</figcaption>
 </figure>
 
 可以从这些开始：
@@ -65,10 +65,10 @@ scripts:
 
 <figure class="fig wide xm" id="xm-what" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>一名球员出战（实心）和缺阵（空心）时，主队的获胜概率。名字下面是他缺阵时预计多得分最多的队友。</figcaption>
+  <figcaption>一百盏灯按两队的胜率分开。有人坐到场下时，带圈的灯是换了边的，金色数字是队友预计多得的分。一次只能让一个人下场。</figcaption>
 </figure>
 
-明天在场上的人里，<a class="act" href="#xm-what" data-game="NYK">文班亚马</a>对比赛的影响最大：没有他，尼克斯的胜率从 42% 升到 58%。<a class="act" href="#xm-what" data-game="GSW">库里</a>和<a class="act" href="#xm-what" data-game="MIN">吉尔杰斯-亚历山大</a>各值 15 个百分点。东契奇值 12 个，所以他的大腿才这么要紧。
+明天在场上的人里，<a class="act" href="#xm-what" data-game="NYK" data-p="1641705">文班亚马</a>对比赛的影响最大：没有他，尼克斯的胜率从 42% 升到 58%。<a class="act" href="#xm-what" data-game="GSW" data-p="201939">库里</a>和<a class="act" href="#xm-what" data-game="MIN" data-p="1628983">吉尔杰斯-亚历山大</a>各值 15 个百分点。有东契奇，湖人的胜率是 74%；没有他，是 61%，所以他的大腿才这么要紧。
 
 有几个结果看着是反的。StatsEye 觉得掘金没有贾马尔·穆雷反而好一点点，我不信。它靠技术统计和球员在场时球队的表现来判断一个人，而对某些球员来说，这个依据噪声很大。
 
@@ -76,7 +76,7 @@ scripts:
 
 <figure class="fig wide xm" id="xm-day" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>上面是模拟出来的一个圣诞节，下面是所有模拟合起来的概率。按一下按钮，换一天。</figcaption>
+  <figcaption>上面是模拟出来的一个圣诞节，每打一天就多一个方块。虚线框是 3,000 天的结果，按连打一轮的天数缩小。最下面是所有模拟合起来的概率。</figcaption>
 </figure>
 
 五个热门加起来大约会赢三场。五场全赢的日子十天里只有一天，所以饭桌上如果有人全部猜中，那是有眼光，也是有运气。至少出现一场加时的概率约为四分之一，至少出现一个三双也差不多。
@@ -87,7 +87,7 @@ scripts:
 
 <figure class="fig wide xm" id="xm-record" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>左图：点落在虚线上，说明概率给得准；点越大，场次越多，细线是运气会带来的误差。右边是模拟比赛说的和实际发生的。下面的表把它的误差和开赛前最后一次盘口作比较。</figcaption>
+  <figcaption>图里的点落在虚线上，说明概率给得准；点越大，场次越多，细线是运气会带来的误差。旁边是模拟比赛说的和实际发生的。表格把它的误差和开赛前最后一次盘口作比较。</figcaption>
 </figure>
 
 它离盘口很近，通常稍微落后。本赛季 452 场，它猜中 306 场胜负，开赛前最后一次盘口猜中 299 场。这多半是运气：再往前四个赛季，盘口有三个赛季猜得更多；而五个赛季里，盘口的分差每一次都更接近结果。它的设置也是用那四个赛季挑出来的，所以只有本赛季这一行算干净的检验。
@@ -100,7 +100,7 @@ scripts:
 
 <figure class="fig wide xm" id="xm-market" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>每个点是一名球员得到某个分数，比如 20 分或 30 分。在线上方，说明 StatsEye 认为可能性比预测市场大；在下方则相反。</figcaption>
+  <figcaption>每个点是一名球员得到某个分数，比如 20 分或 30 分；选一名球员，他的点会连起来。在线上方，说明 StatsEye 认为可能性比预测市场大；在下方则相反。</figcaption>
 </figure>
 
 比赛胜负上，两边大体一致。球星上不是：市场几乎对每个球星都期待更高，差得最多的是约基奇、东契奇、吉尔杰斯-亚历山大和库里。我查过 StatsEye 是不是单纯低估球星。本赛季它预计 26 分以上的情况有 144 次，平均说 29.2 分，他们实际得到 29.9 分。偏差很小，解释不了这个差距。关于这几场比赛，市场也许知道 StatsEye 不知道的事。明天就见分晓。
