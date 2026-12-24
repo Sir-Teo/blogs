@@ -2,24 +2,41 @@
 layout: post
 title: "The story of Genshin Impact, mapped"
 description: >-
-  Follow the twins across Teyvat in an interactive atlas of Archon Quests,
-  character stories, world quests, hangouts and limited events through Version 7.3.
+  The whole story of Genshin Impact through Version 7.3, told from the beginning
+  for anyone, with a timeline of 699 events, a wiki of 525 pages and an atlas of quests.
 date: 2026-12-21 00:30:00 -0500
 image: /assets/social/the-story-of-genshin-impact.jpg
-kicker: "Interactive atlas"
+kicker: "Interactive wiki"
 excerpt: >-
-  Eight stops across Teyvat, 492 stories and 34 paths through them. Trace
-  the missing twin, find out where each Gnosis went or follow a girl named
-  Jeht into the desert.
+  Read it from the first dragon to the last shot at heaven in fifteen short
+  chapters. Every name opens a page, and every event shows what caused it and
+  what came of it.
 styles:
   - /assets/css/teyvat.css
+  - /assets/css/teyvat-wiki.css
 scripts:
+  - /assets/js/teyvat-wiki.js
   - /assets/js/teyvat.js
 ---
 
 You spend the first part of *Genshin Impact* looking for your twin. Then you find them, and they won't come home. They ask you to cross the world they crossed and see if you still feel the same way at the other end.
 
-Each star below opens a story. Start with <a class="act" href="#teyvat" data-story="1001">the two falling stars</a>, follow a character through the cast gallery or pick a thread to see which stories belong together. **Spoilers through Version 7.3**, including the end of the Snezhnaya chapter.
+That story is six years long now, and half of it is told out of order. The reason a dragon attacks the first town you visit is five hundred years old, and the game takes several years to explain it. So I built the wiki I wanted. It has three parts, and each one opens into the others.
+
+* **Story** tells everything from the beginning in fifteen short chapters, for someone who has never played. It takes about 20 minutes. <a href="#story">Start there</a>.
+* **Timeline** puts 699 events in order, with a row for each nation. Pick one, such as <a href="#event-t05-durin">the poisoned dragon</a>, to see what caused it and what it led to.
+* **Wiki** has 525 pages about people, gods, places and ideas. <a href="#wiki-gnosis">The Gnoses</a> and <a href="#wiki-khaenriah">Khaenri'ah</a> are good ones to begin with.
+
+**Spoilers through Version 7.3**, including the end of the Snezhnaya chapter.
+
+<figure class="fig" id="teyvat-wiki" data-src="{{ '/assets/data/teyvat-wiki.json' | relative_url }}" data-words="{{ '/assets/data/teyvat-wiki-text.json' | relative_url }}" data-quests="{{ '/assets/data/teyvat.json' | relative_url }}" style="--reserve: 860px">
+  <div class="tw"><div class="tw-loading">Opening the wiki…</div></div>
+  <figcaption>Numbered phrases in a chapter are events on the timeline, and dotted names are wiki pages. On the timeline, dashed lines run from an event to its causes and solid lines to its effects. A thin line with a dot shows another nation that the event involves. The early dates are estimates, because the game rarely gives any.</figcaption>
+</figure>
+
+## Every quest, as a star map
+
+The second map is for people who play. It holds 492 recaps, from the main story down to single commissions and events that you can't play anymore. Start with <a class="act" href="#teyvat" data-story="1001">the two falling stars</a>, follow a character through the cast gallery or pick a thread to see which stories belong together.
 
 <figure class="fig" id="teyvat" data-src="{{ '/assets/data/teyvat.json' | relative_url }}" data-quests="{{ '/assets/data/teyvat-quests.json' | relative_url }}" style="--reserve: 990px">
   <div class="ty-atlas"><div class="ty-loading">Loading the atlas…</div></div>
@@ -39,7 +56,7 @@ In Inazuma, another Harbinger gets hold of the Electro Gnosis and promptly disap
 
 In Fontaine, Skirk tells Neuvillette what the seven pieces have in common. They’re the remains of the Third Descender. The revelation changes the meaning of that first search in the Golden House. Childe was looking inside a god’s body for a piece of someone else’s.
 
-There’s a second reason to go back to Liyue. What did Zhongli get for the Geo Gnosis? Years after he declines to tell us, <a class="act" href="#teyvat" data-story="1706">Anastasya tells us about her promise</a>. If she dies fighting the Heavenly Principles, Snezhnaya will put all seven in his hands. Even in retirement, he has agreed to be the person the world can call on if her plan fails.
+There’s a second reason to go back to Liyue. What did Zhongli get for the Geo Gnosis? Years after he declines to tell us, <a class="act" href="#teyvat" data-story="1706">Anastasya tells us about her promise</a>. If she dies fighting the Heavenly Principles, Snezhnaya will put all seven in his hands. Even in retirement, he has agreed to be the person the world can call on if her plan fails. It never comes to that. She returns, and all seven pieces go into a single shot at heaven.
 
 ## Two ways to read a broken vase
 
@@ -61,7 +78,7 @@ Between those two events come the wars that leave seven gods in charge of seven 
 
 ## The stories you can walk past
 
-**A father and a daughter.** <a class="act" href="#teyvat" data-path="16">Jeht's story</a> starts as a paid job escorting a scholar. By the time you leave the desert you know where she buried her parents' keepsakes and why you will never meet her new family again.
+**A father and a daughter.** <a class="act" href="#teyvat" data-path="16">Jeht's story</a> starts as a paid job escorting a scholar. By the time you leave the desert you know where she laid her parents' keepsakes and why you will never meet her new family again.
 
 **Three children and a dog.** In Fontaine you can help a water spirit rescue a princess, repair a painter's mechanical dog and get a little girl out of prison. You can do all three without realizing you've been <a class="act" href="#teyvat" data-path="13">investigating the same orphanage</a>.
 
@@ -75,11 +92,13 @@ Between those two events come the wars that leave seven gods in charge of seven 
 
 <details class="methods">
   <summary>Coverage, sources and gaps</summary>
+  <p>The story, the timeline and the wiki pages were written from about 2,500 pages of the <a href="https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki">Genshin Impact Wiki</a>. AI agents did most of the reading and writing, and a second round of agents compared each part with the sources and fixed what it found. Mistakes will be left. Every page and event lists the wiki pages it rests on, so you can check it. The wording is new, and the wiki's text is under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>.</p>
+  <p>The game gives few dates. The order of the timeline is stated in the game where it can be, and worked out from hints where it can't. Events of the second kind say so, and so do events that the game tells in two ways. A line from a cause to an effect is my reading of the story. While building this I also checked the older quest recaps again and made about 725 corrections.</p>
   <p>The main journey includes the prologue, the numbered chapters through Chapter VII, Act VIII, the interludes, the Dainsleif prelude and Song of the Welkin Moon. The closing scene of the Sabzeruz Festival shares an entry with its act. The cutoff is the <a href="https://genshin.hoyoverse.com/en/news/detail/168359">Version 7.3 update</a> of December 16, 2026. There is still a journey ahead of the twins.</p>
   <p>The atlas has 17 histories, 300 quest recaps and 175 short accounts. All 1,813 records in the English quest index link to an account. Some stars cover several related acts, variations on a commission or a group of festival activities. Each of the 19 Hangout acts has a set of alternate endings, 102 in total. Their labels describe a choice, and the linked guides give the dialogue options. The archive does not retell every individual errand, piece of equipment lore, book, promotional short or line of optional dialogue.</p>
   <p>Quest titles, chapter labels, selected speaker names and subquest names come from <a href="https://teyvatica.com/dialogue">Teyvatica</a> and <a href="https://gi.yatta.moe/api/v2/en/quest">Project Amber's quest catalogue</a>. Open the sources under a story for dialogue from Teyvatica or <a href="https://genshin.aza.gg/">AZA</a> where available. The other 87 quests are listed without a transcript link. The history entries link to Teyvatica’s lore pages and the in-game sources they collect. The cast gallery uses 123 character portraits from HoYoverse via <a href="https://gi.yatta.moe/">Project Amber</a>. Portrait matches use speaker names and selected aliases. They can miss an unnamed speaker or a silent appearance. Use the text search for mentions and other characters. Some scenes play out in cutscenes outside the transcripts.</p>
   <p>I grouped stories by the region or chapter they help explain. Nod-Krai gets a stop of its own. The order of side quests and the lines connecting them are reading suggestions. You can play many of them in a different order. The sky and eight regional landscapes are AI-generated illustrations. The positions of stars do not represent locations in the game.</p>
-  <p>Download the <a href="{{ '/assets/data/teyvat.json' | relative_url }}">stories and paths</a> or the <a href="{{ '/assets/data/teyvat-quests.json' | relative_url }}">quest index</a> as JSON.</p>
+  <p>Download the <a href="{{ '/assets/data/teyvat-wiki-text.json' | relative_url }}">wiki, timeline and chapters</a>, the <a href="{{ '/assets/data/teyvat.json' | relative_url }}">stories and paths</a> or the <a href="{{ '/assets/data/teyvat-quests.json' | relative_url }}">quest index</a> as JSON.</p>
 </details>
 
 <p class="credit">An unofficial fan project. Genshin Impact and its characters belong to HoYoverse.</p>

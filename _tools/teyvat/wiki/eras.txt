@@ -1,0 +1,15 @@
+# id|name|short name|when, in order
+old-world|The dragons' world|Dragons|Before there were people
+heaven|Heaven arrives|Heaven|The first war and the first people
+unified|One civilization|One people|Long before the Archons
+funerary|The second war|Second war|The sky breaks, the nails fall
+archon-war|The Archon War|Archon War|Ending about 2,000 years ago
+nations|Seven nations|Nations|From 2,000 to 500 years ago
+cataclysm|The Cataclysm|Cataclysm|500 years ago
+aftermath|Living with it|Aftermath|500 to 100 years ago
+recent|Before the hero wakes|Before|The last 100 years
+arrival|The hero arrives|Mondstadt|Versions 1.0 to 1.2
+liyue-inazuma|Contracts and thunder|Liyue, Inazuma|Versions 1.1 to 2.8
+sumeru-fontaine|Dreams and floods|Sumeru, Fontaine|Versions 3.0 to 4.8
+natlan-nodkrai|Fire and moonlight|Natlan, Nod-Krai|Versions 5.0 to 6.x
+snezhnaya|The Tsaritsa's war|Snezhnaya|Up to Version 7.3

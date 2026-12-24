@@ -14,3 +14,17 @@ Run `python3 _tools/teyvat/build.py` from the repository root after editing the 
 The reader accepts `#teyvat-1707` for a recap, `#teyvat-q1707` for the corresponding index entry and `#teyvat-three-moons` for a history entry. To smoke-test, load the post in Jekyll, open a region, filter its stories, search a name, select a thread, step to its end, open an index source and try one URL of each kind. On narrow screens story types switch to a dropdown and the list scrolls horizontally.
 
 With Playwright available, run `node _tools/teyvat/verify.cjs <local-post-url>` against the Jekyll server. The default uses localhost on port 4000 with the /blogs base path. Set CHROME to a local Chromium executable if needed.
+
+## The wiki, the timeline and the story
+
+`python3 _tools/teyvat/build_wiki.py` compiles the files in `wiki/` into `assets/data/teyvat-wiki.json` (names, dates and links) and `assets/data/teyvat-wiki-text.json` (everything there is to read). Run it after `build.py`, because it checks quest links against the atlas. It stops on any link that leads nowhere and on any cause that comes after its effect. Never edit the two outputs by hand. Check the counts in the post against the printed totals.
+
+* `pages.txt` lists every page as `id|kind|nation`. Its order is the order in the list on the page.
+* `entries.json` holds the text of each page: `one` is a single sentence, `facts` are label and value pairs, `body` uses `~~` between paragraphs, `told` lists atlas quest IDs and `src` lists the Genshin Impact Wiki pages the text was checked against.
+* `events.json` holds the timeline. `era` is a code from `eras.txt`. `sort` orders events within an era: years before the Traveler wakes for the past, version numbers for the game itself. `lanes` starts with the row the event sits in. `imp` is 3 for a turning point, 2 for a main event and 1 for the rest. `to` lists the later events it caused. `sure` is `stated`, `inferred` or `disputed`.
+* `chapters.txt` is the story. Lines starting with `!` are the introduction. A line `>id|title|when|picture` opens a chapter, where the picture is a region number as above.
+* `start.txt` lists the pages offered first.
+
+In any text, `[[id]]` or `[[id|words]]` links a page. In chapters, `[event:id|words]` links an event and gives it a number.
+
+The figure accepts `#story-c5`, `#event-t05-durin`, `#wiki-venti`, `#quest-1707` and `#timeline`. `node _tools/teyvat/verify-wiki.cjs <local-post-url>` tests it at desktop and phone size.

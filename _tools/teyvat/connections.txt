@@ -1,12 +1,12 @@
-1001|1601|The twins tell Paimon how they were separated. Much later, the images Columbina finds on Hiisi Island take us back even further, to the ship they arrived in.
+1001|1601|The Traveler tells Paimon how the twins were separated. Much later, on Hiisi Island, Lauma and Columbina draw out a memory that goes back further, to the crash of the ship the twins arrived in.
 1002|70141|The poison in Dvalin came from the dragon he fought. The other end of that story lies on Dragonspine, where Durin’s blood still stains the snow.
 1003|2013|Venti is wearing the face of a friend he lost. Watch what he does when he meets a man who has spent most of his life answering to a dead friend’s name.
 1101|2012|To the Traveler he is a dangerous stranger with excellent connections. To Teucer he is a toy salesman. His little brother’s surprise visit forces Childe to live up to both reputations.
-1102|1205|Keep track of the ballista the Traveler repairs while searching for a cocogoat. A fleet armed with weapons of the same design will face another god in the harbor.
+1102|1205|Keep track of the ballista, a giant ancient crossbow, that the Traveler repairs while searching for a cocogoat. Improved copies of it will be waiting for another sea god.
 1103|1706|The other party to Zhongli’s contract finally tells us what she promised if her war against the heavens ended in her death.
-1105|1104|The dandelion brings the Traveler close to the person who used to walk beside Dain. When that companion finally appears, the two have very different accounts of what happened on the road.
-1104|1406|Dain takes the eye of the first Field Tiller to keep it away from the Order. Years of carrying it end in a confrontation with the one person he once trusted to travel beside him.
-1201|2031|Kazuha carries the last wish of a dead friend. Back in Inazuma he meets a sword that has spent generations trying to carry out its maker’s last wish.
+1105|1104|A trampled dandelion brings back a memory of the person who used to walk beside Dain. When that companion finally appears, the two have very different accounts of what happened on the road.
+1104|1406|Dain takes the eye of the first Field Tiller, an old war machine from his fallen homeland, to keep it from the Abyss Order. Years of guarding it end in a fight with the one person he once trusted to travel beside him.
+1201|2031|Kazuha carries the last wish of a dead friend. Back in Inazuma he meets a talking sword that possesses people, still trying to prove that its dead maker’s work was the best in the land.
 1202|2022|After seeing what the decree has cost ordinary people, the Traveler spends an evening with Ayaka. An old notebook shows the price of being the person everyone expects to speak for them.
 1203|2021|The resistance has allies inside the city. While the soldiers chase fugitives, Yoimiya’s family helps a man who came back to see his homeland only to find an old friend enforcing the border.
 1204|10038|The exchange at the factory saved the Traveler. To learn why the Electro Gnosis never reached the Tsaritsa, listen to what Childe has to say inside a moving training ground.
@@ -23,18 +23,18 @@
 1401|2047|Lyney’s membership in the House of the Hearth nearly costs him his defense. The question of what happens to a child who tries to leave the House eventually brings the Traveler into a duel with Father.
 1402|2044|Clearing Callas’s name leaves Navia in charge of the organization he built. A threat to the people rebuilding Poisson tests how much of her father’s approach she wants to keep.
 1403|2042|The duke knows exactly how the fortress can be used against vulnerable prisoners. The story of the Beret Society explains why he takes that abuse personally.
-1404|2048|Sigewinne is able to move between the prison’s human population and her Melusine kin. Her medical training began with an act of care that cost her the face she was born with.
+1404|2048|Sigewinne is able to move between the prison’s human population and her Melusine kin. Long ago she drank a potion to look human so that she could treat a sick friend. It cost her the face she was born with.
 1405|2043|After five centuries playing the part of a god, Furina is asked to help a failing troupe. This time she can choose whether to step onto the stage.
 1406|1506|Caribert shows that a person can be woven into other people’s memories. To recreate the memory of a whole country the Loom needs something only its survivors can supply.
 1500|10203|When the Traveler first meets Kachina, people and saurians are already fighting side by side. A little Tepetlisaur with a mark on his head will take us back to the origins of that bond.
 1501|night-kingdom|Kachina’s rescue breaks the usual rules. The history of the Night Kingdom explains why Natlan needs its own way to remember the dead before it can bring anyone back.
 1502|2058|Xilonen has to make a name for an outsider. In her own tribe a desperate mother has already tested the limits of what an engraver can give back to a family.
-1503|2061|Chuychu has spent her life trying to keep her sister safe. After the battle, the conflict between Chasca’s human and saurian families takes on a different weight.
+1503|2061|Chuychu spent her life trying to keep her sister Chasca safe, and died in the battle. Now Chasca has to face her other family, the flying saurians who raised her and whom she left.
 1505|1504|Paimon supplies the account of the Traveler that the Traveler cannot give. When the name is finally spoken, the stories of all the people they have helped go into battle with them.
 1504|2067|The Captain’s decision buys Mavuika a future she had no reason to plan for. After the celebrations the Pyro Archon has to decide how to spend it.
 1004|10192|The second Durin came from a book. His first encounter with another outcast in Simulanka explains why the Wanderer takes such an interest in the dragon’s fate.
 1506|1707|The Loom can reconstruct a nation’s memories. The remaining problem is where those memories could take root. The sibling’s answer involves a defection from the ranks of the Shades.
-1602|10240|Ineffa’s memories point south to the technology of the dragons. Inside the sacred mountain another machine has spent centuries following the orders of a vanished civilization.
+1602|10240|Ineffa’s memories lead back to the machines the dragons built. Inside the sacred mountain another machine has kept following the orders of that vanished civilization.
 1600|10241|Before the struggle over the moons becomes a battle with the Fatui, visit the islands where the Frostmoon Scions live with the consequences of changes in kuuvahki.
 1601|five-sinners-of-khaenriah|Rerir is one of five people Dain believes could have saved Khaenri’ah. The names on his list connect the Wild Hunt to Albedo’s creator and Skirk’s master.
 1603|2087|The Grand Master is finally back in contact with the Knights. The question of what Varka will find when he gets home has been waiting since Jean took over his desk.
@@ -50,6 +50,6 @@
 1702|four-shades|The seals contain a stolen measure of Life. To see why a meeting with Life could give the Tsaritsa leverage against Death, go back to the division of power among the four Shades.
 1703|2047|The Crimson Moon is a source of power in the fight against Ronova. In the House of the Hearth, Arlecchino has already shown the Traveler what her fire can do to a person’s memories.
 1704|10288|The first warnings arrive from several nations at once. Visiting the sites where the Nail has changed reveals how far the Hallowing has already spread.
-1705|70131|While the Traveler runs the trials, friends all over Teyvat have to make their own preparations. Eight dispatches follow the evacuation routes, ships and command posts beyond Chenyu Vale.
+1705|70131|While the Traveler runs the trials, friends all over Teyvat have to make their own preparations. Nine dispatches follow the evacuation routes, ships and command posts beyond Chenyu Vale.
 1706|1103|Pulcinella has a vote to call. Anastasya has an old promise to keep. Listen again to Zhongli’s careful answer when the Traveler asks what could possibly be worth a Gnosis.
-1707|10290|After the Hallowing, return to the first city on the journey. The hero whose fate appeared in the trials is remembered there in a very different way.
+1707|10290|After the Hallowing, return to the first city on the journey. By the end of the trials the Traveler knows what the heavens did with the soul of Vennessa, its old hero. Her own city remembers her in a very different way.
