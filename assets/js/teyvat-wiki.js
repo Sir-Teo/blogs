@@ -101,15 +101,19 @@
 
     /* ---- the chart: one row for each nation, time to the right, equal space for each event ---- */
     let X = {}, total = 1, shown = [], eraX = [];
-    let RH = 58; const CW = 200, TOP = 46, LEFT = 104;
+    let RH = 58, CW = 200, LN = ORDER; const row = l => Math.max(0, LN.indexOf(l)), TOP = 46, LEFT = 104;
     const chapter = () => st.view === 'story' && C[st.at.k === 'chapter' ? st.at.id : (st.trail.findLast(t => t.k === 'chapter') || {}).id];
     function drawChart() {
       const c = chapter(), on = c ? new Set(c.ev) : null, sel = st.at.k === 'event' ? st.at.id : null;
       const near = sel ? new Set([sel, ...E[sel].from, ...E[sel].to]) : null;
-      shown = EV.filter(e => (st.lane && !c ? e.lanes.includes(st.lane) : e.imp >= st.lvl) || (on && on.has(e.id)) || (near && near.has(e.id)));
-      if (!narrow()) RH = Math.max(56, Math.min(66, Math.floor((scroll.clientHeight - TOP - 4) / ORDER.length)));
+      // Beside a chapter the chart is a storyboard: only its events, only the rows they need, with room for faces and the first lines.
+      const board = !!c && !narrow(); box.classList.toggle('board', board);
+      shown = EV.filter(e => board ? on.has(e.id) || (near && near.has(e.id)) : (st.lane && !c ? e.lanes.includes(st.lane) : e.imp >= st.lvl) || (on && on.has(e.id)) || (near && near.has(e.id)));
+      LN = board ? ORDER.filter(l => shown.some(e => e.lanes[0] === l)) : ORDER; CW = board ? 236 : 200;
+      if (!narrow()) RH = Math.max(board ? 122 : 56, Math.min(board ? 340 : 66, Math.floor((scroll.clientHeight - TOP - 4) / LN.length)));
+      chart.style.setProperty('--cw', CW + 'px'); chart.style.setProperty('--ln', Math.max(0, Math.floor((RH - (RH > 170 ? 134 : 86)) / 18)));
       chart.style.setProperty('--rh', RH + 'px');
-      const key = shown.map(e => e.n).join() + narrow() + RH;
+      const key = shown.map(e => e.n).join() + narrow() + board + RH;
       if (chart.dataset.key !== key) {
         chart.dataset.key = key;
         if (narrow()) {
@@ -123,11 +127,11 @@
             x = Math.max(x + 22, last[e.lanes[0]] || 0); X[e.id] = x; last[e.lanes[0]] = x + CW + 12;
           }
           total = Math.max(...Object.values(last)) + 40;
-          chart.style.width = total + 'px'; chart.style.height = TOP + RH * ORDER.length + 'px';
-          const y = l => TOP + ORDER.indexOf(l) * RH + RH / 2;
+          chart.style.width = total + 'px'; chart.style.height = TOP + RH * LN.length + 'px';
+          const y = l => TOP + row(l) * RH + RH / 2;
           chart.innerHTML = eraX.map(([n, a], i) => `<div class="tw-era${i % 2 ? ' odd' : ''}" style="left:${a}px;width:${(eraX[i + 1] ? eraX[i + 1][1] : total) - a}px"><span><b>${esc(D.eras[n].name)}</b>${esc(D.eras[n].when)}</span></div>`).join('')
-            + `<svg class="tw-lines" width="${total}" height="${TOP + RH * ORDER.length}" aria-hidden="true">${ORDER.map(l => `<path d="M0 ${y(l)}H${total}" stroke="${LANES[l][1]}" opacity=".2"/>`).join('')}${shown.map(e => e.lanes.slice(1).map(l => `<path d="M${X[e.id] + 10} ${y(e.lanes[0])}V${y(l)}" stroke="${LANES[l][1]}" opacity=".55"/><circle cx="${X[e.id] + 10}" cy="${y(l)}" r="4" fill="${LANES[l][1]}"/>`).join('')).join('')}<g class="tw-why"></g></svg>`
-            + `<div class="tw-names">${ORDER.map(l => `<button type="button" data-lane="${l}" aria-pressed="false" title="Only ${LANES[l][0]}" style="--tone:${LANES[l][1]}">${LANES[l][0]}</button>`).join('')}</div>` + shown.map(e => card(e, `left:${X[e.id]}px;top:${TOP + ORDER.indexOf(e.lanes[0]) * RH + 4}px;`)).join('');
+            + `<svg class="tw-lines" width="${total}" height="${TOP + RH * LN.length}" aria-hidden="true">${LN.map(l => `<path d="M0 ${y(l)}H${total}" stroke="${LANES[l][1]}" opacity=".2"/>`).join('')}${shown.map(e => e.lanes.slice(1).filter(l => LN.includes(l)).map(l => `<path d="M${X[e.id] + 10} ${y(e.lanes[0])}V${y(l)}" stroke="${LANES[l][1]}" opacity=".55"/><circle cx="${X[e.id] + 10}" cy="${y(l)}" r="4" fill="${LANES[l][1]}"/>`).join('')).join('')}<g class="tw-why"></g></svg>`
+            + `<div class="tw-names">${LN.map(l => `<button type="button" data-lane="${l}" aria-pressed="false" title="Only ${LANES[l][0]}" style="--tone:${LANES[l][1]}">${LANES[l][0]}</button>`).join('')}</div>` + shown.map(e => card(e, `left:${X[e.id]}px;top:${TOP + row(e.lanes[0]) * RH + 4}px;`, board && RH > 90)).join('');
           drawMini();
         }
       }
@@ -142,10 +146,10 @@
       $('.tw-hint').textContent = sel ? 'Dashed lines come from its causes. Solid lines lead to its effects.' : c ? 'The numbers match the text.' : (st.lane ? `All ${shown.length} events that involve ${LANES[st.lane][0]}. ` : '') + 'Pick an event to see its causes and effects. A dot marks another nation it involves.';
       box.querySelectorAll('[data-lvl]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lvl === st.lvl && (!st.lane || !!c)));
     }
-    const card = (e, s = '') => `<button type="button" class="tw-ev i${e.imp}" data-go="event:${e.id}" style="${s}--tone:${LANES[e.lanes[0]][1]}"><i></i><b>${esc(e.title)}</b><span><u>${LANES[e.lanes[0]][0]}</u> ${esc(e.when)}</span></button>`;
+    const card = (e, s = '', more) => `<button type="button" class="tw-ev i${e.imp}" data-go="event:${e.id}" style="${s}--tone:${LANES[e.lanes[0]][1]}"><i></i><b>${esc(e.title)}</b><span><u>${LANES[e.lanes[0]][0]}</u> ${esc(e.when)}</span>${more ? `${RH > 170 ? `<span class="tw-who">${e.who.map(w => EN[w]).filter(w => w && w.face != null).slice(0, 6).map(w => face(w)).join('')}</span>` : ''}<span class="tw-first">${rich(W.events[e.id].text).replace(/<[^>]+>/g, '')}</span>` : ''}</button>`;
     function arrows(sel, hover) {
       const g = chart.querySelector('.tw-why'); if (!g) return;
-      const y = e => TOP + ORDER.indexOf(e.lanes[0]) * RH + RH / 2, out = [];
+      const y = e => TOP + row(e.lanes[0]) * RH + RH / 2, out = [];
       const line = (a, b, cause) => { if (!(a in X) || !(b in X)) return; const x1 = X[a] + CW, x2 = X[b], y1 = y(E[a]), y2 = y(E[b]), m = Math.max(26, Math.min(160, Math.abs(x2 - x1) / 2)), dash = cause ? 'stroke-dasharray="5 5"' : '';
         if (x2 < x1 + 24 && y1 !== y2) { const q = y2 > y1 ? 1 : -1, h = RH / 2 - 4, a1 = X[a] + CW / 2, b1 = X[b] + CW / 2, v = y1 + q * h, w = y2 - q * h; out.push(`<path d="M${a1} ${v}C${a1} ${(v + w) / 2} ${b1} ${(v + w) / 2} ${b1} ${w - q * 3}" ${dash}/><path d="M${b1 - 5} ${w - q * 8}L${b1} ${w - q}L${b1 + 5} ${w - q * 8}"/>`); return; }
         if (x2 > x1 + 40) { const q = y2 > y1 ? 1 : -1, v = y2 - (y1 === y2 ? 1 : q) * RH / 2; out.push(`<path d="M${x1} ${y1}h4V${v}H${x2 - 8}V${y2}h4" stroke-linejoin="round" ${dash}/><path d="M${x2 - 7} ${y2 - 4}L${x2 - 2} ${y2}L${x2 - 7} ${y2 + 4}"/>`); return; }
@@ -163,7 +167,7 @@
     function reveal(ids, far) {
       if (narrow()) { const b = chart.querySelector(`[data-go="event:${ids[0]}"]`); if (b && st.view === 'time') scroll.scrollTop = b.offsetTop - 60; return; }
       const xs = ids.filter(i => i in X).map(i => X[i]); if (!xs.length) return;
-      const a = Math.min(...xs) - LEFT - 20, b = Math.max(...xs) + CW + 20, w = scroll.clientWidth, y = TOP + ORDER.indexOf(E[ids[0]].lanes[0]) * RH;
+      const a = Math.min(...xs) - LEFT - 20, b = Math.max(...xs) + CW + 20, w = scroll.clientWidth, y = TOP + row(E[ids[0]].lanes[0]) * RH;
       scroll.scrollTo({ left: b - a < w ? (a + b + LEFT - w) / 2 - LEFT / 2 : a, top: y < scroll.scrollTop + TOP || y + RH > scroll.scrollTop + scroll.clientHeight ? y - scroll.clientHeight / 2 : scroll.scrollTop, behavior: calm || far ? 'auto' : 'smooth' });
     }
 
@@ -174,7 +178,7 @@
       const line = page.getBoundingClientRect().top + page.clientHeight * (.4 + .6 * Math.min(1, page.scrollTop / Math.max(1, page.scrollHeight - page.clientHeight))); let hit = null;
       for (const a of page.querySelectorAll('p .tw-e')) if (a.getBoundingClientRect().top < line) hit = a; else break;
       const id = hit ? hit.dataset.go.slice(6) : C[c].ev[0]; if (id === near && !now) return; near = id;
-      const x = X[id], y = TOP + ORDER.indexOf(E[id].lanes[0]) * RH, off = y < scroll.scrollTop || y + RH > scroll.scrollTop + scroll.clientHeight; if (x !== undefined && (now || off || x < scroll.scrollLeft + LEFT + 20 || x + CW > scroll.scrollLeft + scroll.clientWidth - 20)) scroll.scrollTo({ left: x - LEFT - (scroll.clientWidth - LEFT) * .3, top: off ? y - scroll.clientHeight / 2 : scroll.scrollTop, behavior: calm || now ? 'auto' : 'smooth' });
+      const x = X[id], y = TOP + row(E[id].lanes[0]) * RH, off = y < scroll.scrollTop || y + RH > scroll.scrollTop + scroll.clientHeight; if (x !== undefined && (now || off || x < scroll.scrollLeft + LEFT + 20 || x + CW > scroll.scrollLeft + scroll.clientWidth - 20)) scroll.scrollTo({ left: x - LEFT - (scroll.clientWidth - LEFT) * .3, top: off ? y - scroll.clientHeight / 2 : scroll.scrollTop, behavior: calm || now ? 'auto' : 'smooth' });
     }
     let wait = 0; page.addEventListener('scroll', () => { clearTimeout(wait); wait = setTimeout(() => { keep(); follow(); }, 140); }, { passive: true });
 

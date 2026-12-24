@@ -45,7 +45,7 @@
 .tw-why path { stroke: #ffe3a6; stroke-width: 1.8; opacity: .9; }
 .tw-names { position: sticky; left: 0; width: 0; z-index: 3; padding-top: 46px; }
 .tw .tw-names button { display: flex; align-items: center; width: 104px; height: var(--rh); border-radius: 0; padding: 0 8px 0 13px; font-weight: 600; font-size: 13px; line-height: 1.2; color: var(--tone); background: linear-gradient(90deg, #0a1528 78%, #0a152800); } .tw .tw-names button:hover { color: #fff; } .tw .tw-names button[aria-pressed=true] { background: var(--tone); color: #101c33; }
-.tw .tw-ev { position: absolute; width: 200px; height: calc(var(--rh) - 8px); padding: 3px 7px 2px 12px; background: #182846; border-radius: 6px; overflow: hidden; z-index: 1; transition: opacity .15s; }
+.tw .tw-ev { position: absolute; width: var(--cw, 200px); height: calc(var(--rh) - 8px); padding: 3px 7px 2px 12px; background: #182846; border-radius: 6px; overflow: hidden; z-index: 1; transition: opacity .15s; }
 .tw-ev::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--tone); }
 .tw-ev b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 12.5px/1.2 var(--font-sans); }
 .tw-ev span { display: block; font-size: 11px; line-height: 1.25; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; } .tw-ev u { display: none; }
@@ -58,6 +58,12 @@
 .tw-mini span { position: absolute; top: 2px; left: 5px; font-size: 11px; color: #c4d1e5; white-space: nowrap; }
 .tw-mini i { position: absolute; width: 4px; height: 3px; border-radius: 1px; pointer-events: none; }
 .tw-mini u { position: absolute; top: 0; bottom: 0; border: 2px solid var(--gold); border-radius: 5px; pointer-events: none; }
+
+/* beside a chapter: a storyboard */
+.tw.board .tw-seg, .tw.board .tw-mini { display: none; }
+.tw.board .tw-ev { display: flex; flex-direction: column; justify-content: flex-start; padding: 8px 10px 6px 15px; } .tw.board .tw-ev > * { flex: none; } .tw.board .tw-ev i { position: absolute; top: 8px; right: 8px; margin: 0; } .tw.board .tw-ev b { padding-right: 24px; } .tw.board .tw-ev b { font-size: 15px; line-height: 1.22; -webkit-line-clamp: 2; } .tw.board .tw-ev span { font-size: 12px; margin-top: 3px; }
+.tw.board .tw-ev span.tw-first { display: -webkit-box; -webkit-line-clamp: var(--ln); -webkit-box-orient: vertical; white-space: normal; margin-top: 7px; font: 400 13px/18px var(--font-sans); color: #cbd6e6; } .tw.board .tw-ev.on span.tw-first { color: #2a2a28; }
+.tw.board .tw-ev span.tw-who { display: flex; gap: 4px; margin-top: 8px; overflow: visible; } .tw.board .tw-who:empty { display: none !important; }
 
 /* the reader */
 .tw-read { flex: 0 0 clamp(380px, 38cqw, 540px); min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--rule); }
