@@ -48,10 +48,7 @@ def main():
     run = HERE/'private/drive-reads/run-spec'
     atlas = HERE/'private/atlas/manifest.json'
     sources = {f'photo-finetune/{name}':(HERE/name).read_bytes() for name in SOURCE}
-    caption, replacements = re.subn(r"(?m)^PERSONAL_ORG = 'org-[^']+'$",
-                                    "PERSONAL_ORG = os.environ.get('OPENAI_ORG_ID')",
-                                    (HERE/'caption.py').read_text())
-    assert replacements == 1
+    caption = (HERE/'caption.py').read_text()
     sources['photo-finetune/caption.py'] = caption.encode()
     notebook_name = 'PhotoLibrary_Ming02_LoRA_256.ipynb'
     notebook = json.loads((HERE/notebook_name).read_text())
@@ -59,10 +56,8 @@ def main():
         assert not cell.get('outputs')
         code = ''.join(cell['source'])
         if code.startswith('BUNDLE='):
-            first_line, instructions = code.split('\n',1)
-            embedded = ast.literal_eval(ast.parse(first_line).body[0].value)
-            embedded['caption.py'] = caption
-            cell['source'] = ('BUNDLE='+repr(embedded)+'\n'+instructions).splitlines(keepends=True)
+            embedded = ast.literal_eval(ast.parse(code.split('\n',1)[0]).body[0].value)
+            assert embedded['caption.py'] == caption
     sources['photo-finetune/'+notebook_name] = json.dumps(notebook,indent=1).encode()
     for name in ['prepare.py','train.py','config.json']:
         sources['photo-diffusion/'+name] = (HERE.parent/'photo-diffusion'/name).read_bytes()

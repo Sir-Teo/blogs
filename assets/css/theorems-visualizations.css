@@ -9,7 +9,6 @@
   --ink-2: var(--fg-2);
   --ink-3: var(--fg-3);
   --font-ui: var(--sans);
-  --font-mono: var(--mono);
 
   /* Canvas runtime palette (--c-*) read by assets/js/viz/core.js */
   --c-ink: #171716;
@@ -59,6 +58,18 @@
   --c-pma: #6ea2ff;
   --c-rca: #ff8a6b;
   --c-fa: #43d1a8;
+}
+
+/* Space held until each figure mounts, caption included */
+#tv-map { --reserve: 800px; }
+#tv-workbench { --reserve: 950px; }
+#tv-bridges { --reserve: 1270px; }
+#tv-audit { --reserve: 660px; }
+@media (max-width: 640px) {
+  #tv-map { --reserve: 1450px; }
+  #tv-workbench { --reserve: 1220px; }
+  #tv-bridges { --reserve: 1670px; }
+  #tv-audit { --reserve: 1310px; }
 }
 
 /* --------------------------------------------------------- figure chrome */
@@ -336,6 +347,10 @@
 .tv-viz-mount .viz-readout p { margin: 0; }
 .tv-viz-mount .viz-readout .katex { font-size: 1.02em; color: var(--fg); }
 
+/* The runtime sets touch-action: none inline on draggable stages, which would
+   trap the page scroll. The post script holds the page still on handles. */
+.tv-viz-mount .stage-box canvas { touch-action: pan-y !important; }
+
 /* ------------------------------------------- Figure 2: Dependency Atlas */
 .tv-presets {
   display: flex;
@@ -391,6 +406,7 @@
   flex: 0 1 116px;
   min-width: 88px;
 }
+.tv-spacer { flex: 1; }
 .tv-search:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -407,7 +423,7 @@
   width: 100%;
   height: 440px;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
 }
 .tv-map-canvas:active { cursor: grabbing; }
 .tv-map-hud {
@@ -662,10 +678,8 @@
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--c-panel);
 }
+.tv-chain-panel > .tv-scroll { margin-bottom: 0; }
 .tv-chain-box {
   padding: 10px 12px;
   border: 1px solid var(--line);
@@ -857,6 +871,7 @@
   overflow-x: auto;
   white-space: pre;
 }
+.tv-code-drawer a { font-family: var(--sans); }
 
 /* ------------------------------------------- Figure 4: Cross-Field Bridges */
 .tv-bridge-pills {
@@ -869,14 +884,18 @@
   flex: 1 1 auto;
   justify-content: center;
 }
-.tv-swimlane-svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.tv-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--c-panel);
   margin-bottom: 10px;
+}
+.tv-swimlane-svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .tv-step-bar {
   display: flex;
@@ -976,4 +995,28 @@
   font-size: 13.5px;
   color: var(--fg);
   font-family: var(--mono);
+}
+
+/* ------------------------------------------------------ phones and touch */
+@media (max-width: 640px) {
+  .tv-scroll > svg { width: 760px; max-width: none; }
+  .tv-spacer { display: none; }
+  .tv-wb-eyebrow { flex-wrap: wrap; gap: 4px 10px; }
+  .tv-search { flex: 1 1 100%; width: 100%; }
+}
+@media (pointer: coarse) {
+  .tv-pill, .tv-presets .tv-pill, .tv-field-btn, .tv-search, .tv-lin-node { min-height: 36px; }
+  .tv-pill, .tv-presets .tv-pill, .tv-field-btn { padding-inline: 11px; font-size: 13px; }
+  .tv-map-tools .btn, .tv-viz-mount .seg button { min-height: 36px; }
+  .tv-flow-row { min-height: 36px; }
+
+  /* Long rows scroll sideways instead of wrapping into a wall of buttons. */
+  .tv-field-bar, .tv-bridge-pills, .tv-chain-ribbon {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 4px;
+  }
+  .tv-field-btn, .tv-bridge-pills .tv-pill, .tv-chain-step { flex: none; }
+  .tv-chain-step { min-height: 36px; padding-inline: 9px; font-size: 12px; }
 }

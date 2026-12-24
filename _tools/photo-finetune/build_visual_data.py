@@ -52,8 +52,8 @@ def build_first16():
     ]
     short_labels = ["Wet city street", "Mountain lake", "Dog by window", "Bowl of noodles"]
     notes = {
-        0: "Sunlit wet pavement with clean reflections.",
-        4: "Floating window panes detached from the brick facade.",
+        0: "Floating window panes detached from the facade.",
+        4: "A strip of sunlit wet pavement.",
         10: "The third dog nearly dissolves into bright window glare.",
         11: "Looks more like a plated restaurant entrée than a bowl of noodles.",
     }
@@ -270,6 +270,7 @@ def build_dataset():
         ("Full-frame 3:2", 0.6667, int(((keep >= 0.62) & (keep < 0.71)).sum())),
         ("iPhone / 4:3", 0.75, int(((keep >= 0.71) & (keep < 0.85)).sum())),
         ("Near-square / 1:1", 1.0, int((keep >= 0.85).sum())),
+        ("More stretched than a phone screen", 0.42, int((keep < 0.42).sum())),
     ]
 
     return {

@@ -2,8 +2,8 @@
 """
 Builds assets/data/riemann-hypothesis/atlas.json for the upgraded Radial Proof Singularity:
   - Center (0, 0): Main.lean (12 lines, 5 exported theorems).
-  - Inner 360-degree mandala (r = 76..330): all 109 verified Lean declarations
-    and 113 dependency call arcs from nasqret/riemann-rev (model.json), spread
+  - Inner 360-degree mandala (r = 76..330): 107 Lean declarations, two notes
+    on Alpöge's PDF, and 113 dependency arcs (85 of them calls) from nasqret/riemann-rev (model.json), spread
     harmoniously across the full 360 degrees by concentric distance from Main.lean
     with generous spacing (zero clumping!), plus verbatim Lean 4 code excerpts,
     hypotheses, and verification tiers.
@@ -270,7 +270,7 @@ def main():
             short, samp, round(sa, 4), round(sr, 1),
         ])
 
-    # 4. Harmonious Full-360° Mandala Layout for ALL 109 Verified Lean Declarations!
+    # 4. Harmonious Full-360° Mandala Layout for all 109 nodes
     #    Key upgrade: partition the full 360 degrees proportionally by stratum node count
     #    so Arithmetic supply (49 nodes), Estimate (17), Analytic engine (18), and
     #    Destination (20 inner) fill the ENTIRE mandala cleanly with ZERO 12-o'clock clumping!

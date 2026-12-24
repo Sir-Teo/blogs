@@ -1,11 +1,15 @@
 /* Inkling 2 Mini — Minimal 60fps Prompt-to-Output Walkthrough + Live Internals (#ink-mega)
-   Five clean controls + one silky video-like scrubber. Watch a glowing thought
-   orb solve a real prompt step-by-step across Input → Prelude → 3× Shared Loop
+   One video-like scrubber, playback controls and inspector buttons. Watch a
+   glowing thought orb solve a real prompt step-by-step across Input → Prelude → 3× Shared Loop
    (Reset to Prelude + Rank-64 Gate + Goodfire d_2027) → Coda MXFP8 → Output +
    DSpark +7 drafts, while three live internal telemetry gauges reveal Block AttnRes
    mixing [v0..v4], the 16×8 (8/128) MoE expert matrix + sublayer pipeline, and
-   Goodfire's d_2027 waveform across all 48 visits. Click any block or gauge for
-   exact math, 1→5 pass benchmarks, d_2027 ablation, and verbatim Python code. */
+   Goodfire's d_2027 across the loop. Click any block or gauge for exact math,
+   1→5 pass benchmarks, and verbatim Python code.
+
+   Sizes, visit numbers and code come from data.json. The example answers and
+   their probabilities, the block-mix weights, the experts lit in the MoE grid
+   and the d_2027 curve are illustrative, and the figure and caption say so. */
 (function () {
   'use strict';
 
@@ -54,8 +58,8 @@
       line2: g('--line-2') || '#c8c7c4',
       blue: g('--accent') || '#0155bf',
       azure: g('--brand-azure') || '#0387e7',
-      good: g('--good') || '#0e9972',
-      amber: g('--amber') || '#b57614',
+      good: g('--good') || '#087353',
+      amber: g('--amber') || '#8a5700',
       gold: g('--brand-amber') || '#f7a224',
       red: g('--bad') || '#ad2111',
       purple: g('--purple') || '#8f3f71',
@@ -106,7 +110,7 @@
     }).join('\n');
   }
 
-  // Deterministic Top-8 of 128 MoE expert picker for any (example, layer, lap)
+  // Illustrative: a seeded pick of 8 of 128 experts for any (example, layer, lap)
   function pickActiveExperts(exIdx, layerIdx, lap) {
     const set = new Set();
     let seed = ((exIdx + 1) * 7919 + (layerIdx + 3) * 104729 + (lap + 1) * 3571) >>> 0;
@@ -117,18 +121,14 @@
     return set;
   }
 
-  // Goodfire coordinate d_2027 trajectory across visits v0..v48 (RMS-norm at L17: exact +32.4 on Pass 1 & 2, -26.5 cleanup on Pass 3)
-  function d2027AtVisit(v, ablated) {
-    if (ablated) return 0;
-    const e1 = Math.exp(-Math.pow((v - 17.0) / 1.15, 2));
-    const e2 = Math.exp(-Math.pow((v - 29.0) / 1.15, 2));
-    const e3 = Math.exp(-Math.pow((v - 41.0) / 1.15, 2));
-    const peakEnv = clamp(e1 + e2 + e3, 0, 1);
-    const base = (1 - peakEnv) * (v > 5 && v < 42 ? 0.8 * Math.sin(v * 0.45) : 0.25 * Math.sin(v * 0.7));
-    return 32.4 * e1 + 32.4 * e2 - 26.5 * e3 + base;
+  // Schematic d_2027 curve, in arbitrary units: Goodfire reports surges at the end
+  // of Block 3 on passes 1 and 2, and a large negative write on pass 3.
+  function d2027AtVisit(v) {
+    const bump = c => Math.exp(-Math.pow((v - c) / 1.15, 2));
+    return bump(17) + bump(29) - bump(41);
   }
 
-  // Three concrete prompts where each loop pass visibly solves one deeper step!
+  // Three made-up traces. The probabilities are illustrative, not model output.
   const EXAMPLES = [
     {
       id: 'hop',
@@ -152,9 +152,9 @@
         p2Orb: 'follows B→E',
         p2Clue: 'saves "E"',
         p3Orb: 'finds E→Dan',
-        p1Say: '<b>Pass 1 of 3 (v6–v17):</b> The 12 shared layers attend to <b>A → B</b> and only see one hop ahead (guessing <b>B · 46%</b>). At L17 (v17), coordinate <b>d₂₀₂₇</b> spikes <b>+32.4</b> so Pass 2 locks onto Block 3.',
-        p2Say: '<b>Pass 2 of 3 (v18–v29):</b> Resets depth memory to Prelude <b>[v₀, v₁]</b> and opens the purple <b>Rank-64 Gate</b> (pulling 85% from prev Block 3), following <b>B → E</b> to push <b>Dan (68%)</b> to the top.',
-        p3Say: '<b>Pass 3 of 3 (v30–v41):</b> Final orbit over the same 12 weights follows <b>E → Dan</b> and locks <b>Dan (98%)</b> — then L17 (v41) fires a crimson <b>d₂₀₂₇ cleanup (−26.5)</b> spike before exiting to the Coda.',
+        p1Say: '<b>Pass 1 of 3 (v6–v17):</b> The 12 shared layers attend to <b>A → B</b> and only see one hop ahead (guessing <b>B · 46%</b>). At L17 (v17), coordinate <b>d₂₀₂₇</b> surges, which Goodfire believes tells Pass 2 to read Block 3.',
+        p2Say: '<b>Pass 2 of 3 (v18–v29):</b> Resets depth memory to Prelude <b>[v₀, v₁]</b> and opens the purple <b>Rank-64 Gate</b> (reading mostly Pass 1’s Block 3), following <b>B → E</b> to push <b>Dan (68%)</b> to the top.',
+        p3Say: '<b>Pass 3 of 3 (v30–v41):</b> Final orbit over the same 12 weights follows <b>E → Dan</b> and locks <b>Dan (98%)</b> — then L17 (v41) makes a <b>large negative write to d₂₀₂₇</b> before exiting to the Coda.',
       },
       drafts: ['(', 'A→B', '→E', '→Dan', ')'],
     },
@@ -179,9 +179,9 @@
         p2Orb: 'checks base n',
         p2Clue: 'saves "n≤1"',
         p3Orb: 'plans return n',
-        p1Say: '<b>Pass 1 of 3 (v6–v17):</b> First lap spots <b>def fib</b> and impulsively favors recursive <b>fib (44%)</b>. At L17 (v17), <b>d₂₀₂₇</b> spikes <b>+32.4</b> to hand Block 3 context into Pass 2.',
+        p1Say: '<b>Pass 1 of 3 (v6–v17):</b> First lap spots <b>def fib</b> and impulsively favors recursive <b>fib (44%)</b>. At L17 (v17), <b>d₂₀₂₇</b> surges as Block 3 hands over to Pass 2.',
         p2Say: '<b>Pass 2 of 3 (v18–v29):</b> Resets to Prelude <b>[v₀, v₁]</b>, pulls Pass 1 through the <b>Rank-64 Gate</b>, checks base-case argument <b>n</b>, and shifts top probability to <b>n (72%)</b>.',
-        p3Say: '<b>Pass 3 of 3 (v30–v41):</b> Final lap plans the one-line guard (<b>return n if n <= 1 ...</b>), locking <b>n (97%)</b> before firing a negative <b>d₂₀₂₇ cleanup (−26.5)</b> spike.',
+        p3Say: '<b>Pass 3 of 3 (v30–v41):</b> Final lap plans the one-line guard (<b>return n if n <= 1 ...</b>), locking <b>n (97%)</b> before a <b>large negative write to d₂₀₂₇</b>.',
       },
       drafts: ['if', 'n <= 1', 'else', 'fib(n-1)+fib(n-2)'],
     },
@@ -206,9 +206,9 @@
         p2Orb: 'sums 31+28',
         p2Clue: 'saves "59%7"',
         p3Orb: 'Thu+3 = Sun',
-        p1Say: '<b>Pass 1 of 3 (v6–v17):</b> A single pass estimates loosely from <b>Jan 1 = Thu</b> and slips off by a day (<b>Sat · 42%</b>). L17 (v17) spikes <b>d₂₀₂₇ = +32.4</b> to carry the day sum into Pass 2.',
+        p1Say: '<b>Pass 1 of 3 (v6–v17):</b> A single pass estimates loosely from <b>Jan 1 = Thu</b> and slips off by a day (<b>Sat · 42%</b>). L17 (v17) ends the pass with a surge on <b>d₂₀₂₇</b>.',
         p2Say: '<b>Pass 2 of 3 (v18–v29):</b> Resets to Prelude <b>[v₀, v₁]</b>, opens the <b>Rank-64 Gate</b>, sums <b>31 + 28 = 59 days</b>, and pivots cleanly toward <b>Sun (69%)</b>.',
-        p3Say: '<b>Pass 3 of 3 (v30–v41):</b> Final lap resolves <b>59 mod 7 = 3 → Thu + 3 = Sun (96%)</b>, then L17 (v41) fires a crimson <b>d₂₀₂₇ cleanup (−26.5)</b> spike before exiting to the Coda.',
+        p3Say: '<b>Pass 3 of 3 (v30–v41):</b> Final lap resolves <b>59 mod 7 = 3 → Thu + 3 = Sun (96%)</b>, then L17 (v41) makes a <b>large negative write to d₂₀₂₇</b> before exiting to the Coda.',
       },
       drafts: ['(59', 'days', '=', '8w', '+ 3d)'],
     },
@@ -222,6 +222,12 @@
     { id: 'pass2',   label: 'Pass 2',  u: 0.51 },
     { id: 'pass3',   label: 'Pass 3',  u: 0.70 },
     { id: 'output',  label: 'Output',  u: 0.94 },
+  ];
+
+  // Every inspector view as a button, so none depends on hitting the canvas
+  const VIEWS = [
+    ['input', 'Input'], ['prelude', 'Prelude'], ['core', 'Loop core'], ['gate', 'Gates'], ['d2027', 'd₂₀₂₇'],
+    ['coda', 'Coda'], ['output', 'Output'], ['dspark', 'DSpark'], ['attnres', 'Block mix'], ['moe', 'MoE'],
   ];
 
   // Clean fixed world coordinates (860 × 588) — zero overlaps, crisp 2× DPR on all screens!
@@ -250,11 +256,11 @@
       u: 0.0,
       playing: !reducedMotion(),
       t: 0,
-      ablateD2027: false,
       hoverKey: null,
       inspectKey: null,
       fullscreen: false,
       lastVoiceHtml: '',
+      lastChip: '',
       lastChapterIdx: -1,
     };
 
@@ -267,12 +273,12 @@
         </div>
         <div class="ink-actions">
           <button type="button" class="ink-play-btn" data-role="play" aria-pressed="${state.playing}">${state.playing ? '❚❚ Pause' : '▶ Play'}</button>
-          <button type="button" class="ink-expand-btn" data-role="expand" title="Fullscreen">⤢</button>
+          <button type="button" class="ink-expand-btn" data-role="expand" aria-label="Fullscreen" title="Fullscreen">⤢</button>
         </div>
       </div>
 
-      <div class="ink-stage-wrap" data-role="stage-wrap">
-        <canvas class="ink-canvas"></canvas>
+      <div class="ink-stage-wrap" data-role="stage-wrap" tabindex="0" role="group" aria-label="Model diagram. Space plays or pauses, left and right arrows scrub.">
+        <canvas class="ink-canvas" role="img" aria-label="Diagram of Inkling 2 Mini: input, a six-layer prelude, twelve shared layers that run three times, a six-layer coda, then the output and the DSpark drafter. The text below follows the current step."></canvas>
       </div>
 
       <div class="ink-foot">
@@ -283,9 +289,13 @@
             ${CHAPTERS.map((ch, i) => `<button type="button" data-chap="${i}">${esc(ch.label)}</button>`).join('')}
           </div>
         </div>
+        <div class="pills ink-views" role="group" aria-label="Inspect a part of the model">
+          ${VIEWS.map(([key, label]) => `<button type="button" data-view="${key}" aria-pressed="false">${esc(label)}</button>`).join('')}
+        </div>
       </div>
 
-      <aside class="ink-sheet" data-role="sheet" hidden></aside>
+      <section class="ink-sheet" data-role="sheet" aria-label="Inspector" hidden></section>
+      <p class="visually-hidden" role="status" data-role="status"></p>
     `;
 
     fig.insertBefore(shell, fig.querySelector('figcaption'));
@@ -299,13 +309,16 @@
     const scrubEl = $('[data-role="scrub"]', shell);
     const voiceEl = $('[data-role="voice"]', shell);
     const chapBtns = all('[data-chap]', shell);
+    const viewBtns = all('[data-view]', shell);
     const sheetEl = $('[data-role="sheet"]', shell);
+    const statusEl = $('[data-role="status"]', shell);
+    const announce = html => { statusEl.textContent = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<'); };
 
     let T = readTokens();
     let CW = WW, CH = WH, DPR = 2;
 
     function resize() {
-      const r = wrap.getBoundingClientRect();
+      const r = canvas.getBoundingClientRect();
       CW = Math.max(300, Math.floor(r.width));
       CH = Math.max(200, Math.floor(r.height));
       DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -313,6 +326,7 @@
         canvas.width = Math.floor(CW * DPR);
         canvas.height = Math.floor(CH * DPR);
       }
+      invalidate();
     }
 
     // Core slice X center helper (Block 2 = i 0..5, center divider, Block 3 = i 6..11)
@@ -320,7 +334,7 @@
       return BOXES.core.x + 14 + (i < 6 ? i * 17.5 : 6 * 17.5 + 14 + (i - 6) * 17.5);
     }
 
-    // Compute exact orb position, visit number (0..48), physical layer (0..23), AttnRes weights, MoE state & voiceover
+    // Compute exact orb position, visit number (-1 before L0, then v0..v47, 48 = output), physical layer (0..23), AttnRes weights, MoE state & voiceover
     function evaluateTimeline(u) {
       const ex = EXAMPLES[state.exIdx];
       const B = BOXES;
@@ -341,8 +355,8 @@
       }
 
       // Smooth evolving probabilities aligned with chapter stops
-      const p12 = state.ablateD2027 ? 0.12 : smoothstep(0.43, 0.49, u);
-      const p23 = state.ablateD2027 ? 0.0 : smoothstep(0.63, 0.69, u);
+      const p12 = smoothstep(0.43, 0.49, u);
+      const p23 = smoothstep(0.63, 0.69, u);
       const liveProbs = ex.cands.map(c => {
         const v12 = lerp(c.probs[0], c.probs[1], p12);
         return { tok: c.tok, prob: lerp(v12, c.probs[2], p23) };
@@ -351,16 +365,16 @@
       let ox = 80, oy = RAIL_Y, orbCol = T.blue, bubble = 'v₀';
       let bubblePos = 'above';
       let activeBox = 'input', lap = 0, coreSlice = -1, preSlice = -1, codaSlice = -1;
-      let visit = 0, physLayer = -1, subStep = -1; // subStep 0:AttnRes, 1:Conv+Rel, 2:MoE, 3:SwiGLU
+      let visit = -1, physLayer = -1, subStep = -1; // subStep 0:AttnRes, 1:Conv+Rel, 2:MoE, 3:SwiGLU
       let attnRole = null;
       let resetGlow = 0, returnGlow = 0, d2State = 'idle';
       let draftAlpha = 0, outLocked = false, outBeamProg = 0;
-      let phaseChip = 'Visit v0 / 48 · Input Embed + 23L ViT';
+      let phaseChip = 'Before v0 · Input Embed + 23L ViT';
       let chapIdx = 0, voiceHtml = '';
 
-      // Live Block AttnRes softmax weights [v0, v1, v2, v3, v4] + Cross-pass message share m3 (prev Block 3)
+      // Live Block AttnRes softmax weights [v0, v1, v2, v3, v4] (illustrative)
       let blkW = [1.0, 0, 0, 0, 0];
-      let crossMemActive = false, crossM3Share = 0.85;
+      let crossMemActive = false;
 
       if (u < 0.11) {
         const f = u / 0.11;
@@ -370,10 +384,10 @@
         bubble = 'Token → v₀';
         bubblePos = 'above';
         activeBox = 'input';
-        visit = 0;
+        visit = -1;
         physLayer = -1;
         blkW = [1.0, 0, 0, 0, 0];
-        phaseChip = 'Visit v0 / 48 · 201K Embed + 23L ViT';
+        phaseChip = 'Before v0 · 201K Embed + 23L ViT';
         chapIdx = 0;
         voiceHtml = '<b>1. Input → Block 0 (v₀):</b> Your prompt splits into tokens (201K vocab, d = 2,304) and RMS-normalizes into <b>v₀</b>. Block Attention Residuals never overwrite v₀, so every future layer can attend back to raw input.';
       } else if (u < 0.23) {
@@ -383,16 +397,16 @@
         orbCol = T.good;
         preSlice = Math.min(5, Math.floor(f * 6));
         physLayer = preSlice;
-        visit = 1 + preSlice;
+        visit = preSlice;
         subStep = Math.floor((f * 6 - preSlice) * 4);
         const lInfo = layers[physLayer] || {};
         bubble = `L${preSlice} → v₁`;
         bubblePos = 'above';
         activeBox = 'prelude';
         blkW = [lerp(0.55, 0.34, f), lerp(0.45, 0.66, f), 0, 0, 0];
-        phaseChip = `Visit v${visit} / 48 · L${physLayer} ${lInfo.attn === 'global' ? 'Global 1M' : 'SW-1024'} · NVFP4`;
+        phaseChip = `Visit v${visit} · L${physLayer} ${lInfo.attn === 'global' ? 'Global 1M' : 'SW-1024'} · NVFP4`;
         chapIdx = 1;
-        voiceHtml = '<b>2. Prelude (L0–L5, runs once · v1–v5):</b> Five sliding-1024 layers + one global layer at L5 build <b>Block 1 (v₁)</b>. Watch 8 of 128 NVFP4 MoE experts light up inside the active layer gauge below.';
+        voiceHtml = '<b>2. Prelude (L0–L5, runs once · v0–v5):</b> Five sliding-1024 layers + one global layer at L5 build <b>Block 1 (v₁)</b>. The gauge below marks 8 of 128 NVFP4 MoE experts active in each layer.';
       } else if (u < 0.36) {
         const f = (u - 0.23) / 0.13;
         coreSlice = Math.min(11, Math.floor(f * 12));
@@ -410,31 +424,28 @@
         const inB3 = coreSlice >= 6;
         blkW = inB3 ? [0.14, 0.24, 0.34, 0.28, 0] : [0.22, 0.40, 0.38, 0, 0];
         const lInfo = layers[physLayer] || {};
-        phaseChip = `Visit v${visit} / 48 · Pass 1 · L${physLayer} ${lInfo.attn === 'global' ? 'Global' : 'SW-1024'}`;
+        phaseChip = `Visit v${visit} · Pass 1 · L${physLayer} ${lInfo.attn === 'global' ? 'Global' : 'SW-1024'}`;
         chapIdx = 2;
         voiceHtml = ex.passNotes.p1Say;
       } else if (u < 0.43) {
         const f = (u - 0.36) / 0.07;
         [ox, oy] = returnPos(f);
-        orbCol = state.ablateD2027 ? T.red : T.purple;
+        orbCol = T.purple;
         lap = 1;
         visit = 17;
         physLayer = 17;
         subStep = 0;
         returnGlow = 1;
         resetGlow = smoothstep(0.45, 0.95, f);
-        d2State = state.ablateD2027 ? 'ablated' : 'relay';
+        d2State = 'relay';
         crossMemActive = true;
-        crossM3Share = state.ablateD2027 ? 0.14 : 0.85;
         blkW = [0.38, 0.62, 0, 0, 0]; // Visibly RESETS active blocks back to [v0, v1]!
-        bubble = state.ablateD2027 ? 'd₂₀₂₇ ablated!' : (f < 0.5 ? `d₂₀₂₇ +32.4 · ${ex.passNotes.p1Clue}` : 'Reset + Rank-64 Gate');
+        bubble = f < 0.5 ? `d₂₀₂₇ surge · ${ex.passNotes.p1Clue}` : 'Reset + Rank-64 Gate';
         bubblePos = 'below-return';
         activeBox = f < 0.5 ? 'd2027' : 'gate';
-        phaseChip = state.ablateD2027 ? 'Visit v17 · d₂₀₂₇ = 0.0 (relay broken)' : 'Looping v17 → v18 · Reset [v₀, v₁] + Rank-64 Gate';
+        phaseChip = 'Looping v17 → v18 · Reset [v₀, v₁] + Rank-64 Gate';
         chapIdx = 2;
-        voiceHtml = state.ablateD2027
-          ? '<b>Causal Surgery (d₂₀₂₇ = 0):</b> Look at the bottom-right sparkline — flattening d₂₀₂₇ at L17 breaks Pass 2’s lock onto Block 3 (m₃ drops to 14%), preventing Passes 2 &amp; 3 from refining the answer!'
-          : '<b>Reset + Cross-Pass Gate (v17 → v18):</b> Watch the Block AttnRes gauge reset to <b>[v₀, v₁]</b> while Pass 1’s Block 3 (tagged by <b>d₂₀₂₇ = +32.4</b>) feeds 85% of the cross-pass message through the <b>Rank-64 Gate</b>.';
+        voiceHtml = '<b>Reset + Cross-Pass Gate (v17 → v18):</b> Watch the Block AttnRes gauge reset to <b>[v₀, v₁]</b> while the next pass reads mostly Pass 1’s Block 3 through the <b>Rank-64 Gate</b>. Goodfire found one coordinate, <b>d₂₀₂₇</b>, that surges here and averages <b>+32.4</b> RMS-norm.';
       } else if (u < 0.56) {
         const f = (u - 0.43) / 0.13;
         coreSlice = Math.min(11, Math.floor(f * 12));
@@ -445,43 +456,37 @@
         oy = 245;
         orbCol = T.purple;
         lap = 2;
-        attnRole = state.ablateD2027 ? 'p1' : 'p2';
+        attnRole = 'p2';
         resetGlow = Math.max(0, 1 - f * 3);
         crossMemActive = true;
-        crossM3Share = state.ablateD2027 ? 0.14 : 0.85;
         const inB3 = coreSlice >= 6;
         blkW = inB3 ? [0.12, 0.22, 0.30, 0.36, 0] : [0.20, 0.38, 0.42, 0, 0];
-        bubble = state.ablateD2027 ? 'relay lost!' : ex.passNotes.p2Orb;
+        bubble = ex.passNotes.p2Orb;
         bubblePos = 'below-core';
         activeBox = 'core';
         const lInfo = layers[physLayer] || {};
-        phaseChip = `Visit v${visit} / 48 · Pass 2 · L${physLayer} ${lInfo.attn === 'global' ? 'Global' : 'SW-1024'}`;
+        phaseChip = `Visit v${visit} · Pass 2 · L${physLayer} ${lInfo.attn === 'global' ? 'Global' : 'SW-1024'}`;
         chapIdx = 3;
-        voiceHtml = state.ablateD2027
-          ? '<b>Pass 2 (d₂₀₂₇ ablated):</b> Without L17’s +32.4 beacon, Pass 2 barely reads Pass 1’s clue from Block 3 and stays stuck near the Pass 1 guess.'
-          : ex.passNotes.p2Say;
+        voiceHtml = ex.passNotes.p2Say;
       } else if (u < 0.63) {
         const f = (u - 0.56) / 0.07;
         [ox, oy] = returnPos(f);
-        orbCol = state.ablateD2027 ? T.red : T.purple;
+        orbCol = T.purple;
         lap = 2;
         visit = 29;
         physLayer = 17;
         subStep = 0;
         returnGlow = 1;
         resetGlow = smoothstep(0.45, 0.95, f);
-        d2State = state.ablateD2027 ? 'ablated' : 'relay';
+        d2State = 'relay';
         crossMemActive = true;
-        crossM3Share = state.ablateD2027 ? 0.14 : 0.86;
         blkW = [0.36, 0.64, 0, 0, 0];
-        bubble = state.ablateD2027 ? 'd₂₀₂₇ ablated!' : (f < 0.5 ? `d₂₀₂₇ +32.4 · ${ex.passNotes.p2Clue}` : 'Reset + Rank-64 Gate');
+        bubble = f < 0.5 ? `d₂₀₂₇ surge · ${ex.passNotes.p2Clue}` : 'Reset + Rank-64 Gate';
         bubblePos = 'below-return';
         activeBox = f < 0.5 ? 'd2027' : 'gate';
-        phaseChip = state.ablateD2027 ? 'Visit v29 · d₂₀₂₇ = 0.0 (relay broken)' : 'Looping v29 → v30 · Reset [v₀, v₁] + Rank-64 Gate';
+        phaseChip = 'Looping v29 → v30 · Reset [v₀, v₁] + Rank-64 Gate';
         chapIdx = 3;
-        voiceHtml = state.ablateD2027
-          ? '<b>Causal Surgery (d₂₀₂₇ = 0):</b> Cross-pass message gain stays degraded heading into Pass 3.'
-          : '<b>Reset + Gate (v29 → v30):</b> Depth memory resets back to Prelude <b>[v₀, v₁]</b> once more while L17’s second <b>d₂₀₂₇ = +32.4</b> spike relays Lap 2’s refined state into Pass 3.';
+        voiceHtml = '<b>Reset + Gate (v29 → v30):</b> Depth memory resets back to Prelude <b>[v₀, v₁]</b> once more while <b>d₂₀₂₇</b> surges a second time at L17 and Pass 3 reads Pass 2’s Block 3.';
       } else if (u < 0.78) {
         const f = (u - 0.63) / 0.15;
         coreSlice = Math.min(11, Math.floor(Math.min(0.99, f / 0.88) * 12));
@@ -490,28 +495,23 @@
         subStep = Math.floor((Math.min(0.99, f / 0.88) * 12 - coreSlice) * 4);
         ox = coreSliceX(coreSlice) + 7;
         oy = 245;
-        const cleaning = f > 0.78 && !state.ablateD2027;
-        orbCol = cleaning || state.ablateD2027 ? T.red : T.purple;
+        const cleaning = f > 0.78;
+        orbCol = cleaning ? T.red : T.purple;
         lap = 3;
-        attnRole = state.ablateD2027 ? 'p1' : 'p3';
-        d2State = state.ablateD2027 ? 'ablated' : (cleaning ? 'cleanup' : 'idle');
+        attnRole = 'p3';
+        d2State = cleaning ? 'cleanup' : 'idle';
         crossMemActive = !cleaning;
-        crossM3Share = state.ablateD2027 ? 0.14 : 0.86;
         const inB3 = coreSlice >= 6;
         blkW = inB3 ? [0.10, 0.18, 0.28, 0.44, 0] : [0.18, 0.34, 0.48, 0, 0];
-        bubble = state.ablateD2027 ? 'd₂₀₂₇ = 0.0 (ablated)' : (cleaning ? 'd₂₀₂₇ cleanup (−26.5)' : ex.passNotes.p3Orb);
+        bubble = cleaning ? 'd₂₀₂₇ negative write' : ex.passNotes.p3Orb;
         bubblePos = 'below-core';
         activeBox = cleaning ? 'd2027' : 'core';
         const lInfo = layers[physLayer] || {};
-        phaseChip = state.ablateD2027
-          ? `Visit v${visit} / 48 · Pass 3 · d₂₀₂₇ ablated (0.0)`
-          : cleaning
-            ? 'Visit v41 / 48 · Pass 3 · L17 d₂₀₂₇ cleanup (−26.5)'
-            : `Visit v${visit} / 48 · Pass 3 · L${physLayer} ${lInfo.attn === 'global' ? 'Global' : 'SW-1024'}`;
+        phaseChip = cleaning
+          ? 'Visit v41 · Pass 3 · L17 d₂₀₂₇ negative write'
+          : `Visit v${visit} · Pass 3 · L${physLayer} ${lInfo.attn === 'global' ? 'Global' : 'SW-1024'}`;
         chapIdx = 4;
-        voiceHtml = state.ablateD2027
-          ? '<b>Pass 3 (d₂₀₂₇ ablated):</b> Because the cross-loop relay was broken, final accuracy drops sharply (click Restore d₂₀₂₇ in the inspector to recover).'
-          : ex.passNotes.p3Say;
+        voiceHtml = ex.passNotes.p3Say;
       } else if (u < 0.88) {
         const f = (u - 0.78) / 0.10;
         ox = lerp(B.coda.x + 8, B.coda.x + B.coda.w - 6, f);
@@ -528,14 +528,14 @@
         bubblePos = 'above';
         activeBox = 'coda';
         blkW = [0.09, 0.15, 0.21, 0.27, lerp(0.16, 0.28, f)];
-        phaseChip = `Visit v${visit} / 48 · L${physLayer} ${lInfo.attn === 'global' ? 'Global' : 'SW-1024'} · ${isMx ? 'MXFP8 8.25b' : 'NVFP4 4.5b'}`;
+        phaseChip = `Visit v${visit} · L${physLayer} ${lInfo.attn === 'global' ? 'Global' : 'SW-1024'} · ${isMx ? 'MXFP8 8.25b' : 'NVFP4 4.5b'}`;
         chapIdx = 5;
-        voiceHtml = '<b>6. Coda (L18–L23, runs once · v42–v47):</b> Exiting the loop into Block 4 (<b>v₄</b>), layers <b>L20–L23</b> switch from 4.5-bit NVFP4 to 8.25-bit <b>MXFP8</b> (watch the MoE expert grid turn gold below!).';
+        voiceHtml = '<b>4. Coda (L18–L23, runs once · v42–v47):</b> Exiting the loop into Block 4 (<b>v₄</b>), layers <b>L20–L23</b> switch from 4.5-bit NVFP4 to 8.25-bit <b>MXFP8</b> (watch the MoE expert grid turn amber below).';
       } else {
         const f = (u - 0.88) / 0.12;
         ox = B.output.x + B.output.w / 2;
         oy = B.output.y;
-        orbCol = state.ablateD2027 ? T.red : T.good;
+        orbCol = T.good;
         lap = 3;
         visit = 48;
         physLayer = 23;
@@ -544,26 +544,35 @@
         outBeamProg = smoothstep(0.0, 0.52, f);
         draftAlpha = smoothstep(0.35, 0.78, f);
         blkW = [0.08, 0.13, 0.19, 0.26, 0.34];
-        bubble = state.ablateD2027
-          ? `${liveProbs[0].tok} · ${Math.round(liveProbs[0].prob * 100)}% (ablated!)`
-          : `${liveProbs[0].tok} · ${Math.round(liveProbs[0].prob * 100)}%`;
+        bubble = `${liveProbs[0].tok} · ${Math.round(liveProbs[0].prob * 100)}%`;
         bubblePos = 'output-beam';
         activeBox = f > 0.48 ? 'dspark' : 'output';
-        phaseChip = state.ablateD2027
-          ? 'Visit v48 / 48 · Wrong answer (d₂₀₂₇ ablated)'
-          : 'Visit v48 / 48 · Final AttnRes + Softcap 30 + DSpark';
+        phaseChip = 'After v47 · Final AttnRes + Softcap 30 + DSpark';
         chapIdx = 5;
-        voiceHtml = state.ablateD2027
-          ? `<b>Output (d₂₀₂₇ ablated):</b> Without the cross-pass relay beacon, logits collapse to wrong token <b>"${esc(liveProbs[0].tok)}" (${Math.round(liveProbs[0].prob * 100)}%)</b> — click Restore d₂₀₂₇ in the inspector to recover.`
-          : `<b>Output + DSpark (+7 drafts · v48):</b> Final AttnRes mixes all 5 blocks <b>[v₀..v₄]</b> into softcapped 201K logits to emit <b>"${esc(liveProbs[0].tok)}" (${Math.round(liveProbs[0].prob * 100)}%)</b>, while 0.64 GB <b>DSpark</b> taps <b>[v5, v23, v41, v48]</b> to draft <b>7 continuation tokens</b>.`;
+        voiceHtml = `<b>5. Output + DSpark (+7 drafts):</b> Final AttnRes mixes all 5 blocks <b>[v₀..v₄]</b> into softcapped 201K logits to emit <b>"${esc(liveProbs[0].tok)}" (${Math.round(liveProbs[0].prob * 100)}%)</b>, while 0.64 GB <b>DSpark</b> taps <b>[v5, v23, v41, v48]</b> to draft <b>7 continuation tokens</b>.`;
       }
 
       return {
         ox, oy, orbCol, bubble, bubblePos, activeBox, lap, coreSlice, preSlice, codaSlice,
-        visit, physLayer, subStep, blkW, crossMemActive, crossM3Share,
+        visit, physLayer, subStep, blkW, crossMemActive,
         attnRole, resetGlow, returnGlow, d2State, draftAlpha, outLocked, outBeamProg,
         phaseChip, liveProbs, chapIdx, voiceHtml,
       };
+    }
+
+    // On a phone the diagram is wider than the screen: keep the active stage in
+    // view as time moves, but leave the scroll alone while the reader pans.
+    let followedU = -1, followX = 0, panUntil = 0;
+    const holdFollow = () => { panUntil = performance.now() + 4000; };
+    ['touchstart', 'touchmove', 'wheel'].forEach(t => wrap.addEventListener(t, holdFollow, { passive: true }));
+    function followStage(x) {
+      if (state.u === followedU) return;
+      followedU = state.u;
+      const max = wrap.scrollWidth - wrap.clientWidth;
+      if (max < 2 || performance.now() < panUntil) { followX = wrap.scrollLeft; return; }
+      const target = clamp(x - wrap.clientWidth / 2, 0, max);
+      followX = state.playing ? lerp(followX, target, 0.06) : target;
+      wrap.scrollLeft = followX;
     }
 
     // --------------------------------------------------- 60fps Canvas Renderer
@@ -582,10 +591,16 @@
       }
       scrubEl.value = String(Math.round(state.u * 1000));
       scrubEl.style.setProperty('--prog', `${(state.u * 100).toFixed(2)}%`);
+      if (!state.playing && ev.phaseChip !== state.lastChip) {
+        state.lastChip = ev.phaseChip;
+        scrubEl.setAttribute('aria-valuetext', ev.phaseChip);
+      }
 
       const scale = Math.min(CW / WW, CH / WH);
       const offX = (CW - WW * scale) / 2;
       const offY = (CH - WH * scale) / 2;
+      // For d_2027 the curve gauge matters as much as the orb, so centre between them.
+      followStage(offX + (ev.activeBox === 'd2027' ? 641 : ev.ox) * scale);
 
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.fillStyle = T.bg;
@@ -626,7 +641,7 @@
       ctx.textAlign = 'left';
       ctx.font = `700 9px ${T.mono}`;
       ctx.fillStyle = T.fg4;
-      ctx.fillText('PROMPT', pCardX + 16, pCardY + 19);
+      ctx.fillText('PROMPT · illustrative probabilities', pCardX + 16, pCardY + 19);
 
       // Live visit & layer readout in top-right of Prompt Banner!
       ctx.textAlign = 'right';
@@ -660,30 +675,27 @@
       curX += 10;
       const top = ev.liveProbs[0];
       const showGuess = state.u >= 0.24;
-      const ablateFail = ev.outLocked && state.ablateD2027;
-      const guessTxt = !showGuess ? ' ? ' : (ablateFail ? `${top.tok}  ${Math.round(top.prob * 100)}% ✗` : `${top.tok}  ${Math.round(top.prob * 100)}%`);
+      const guessTxt = !showGuess ? ' ? ' : `${top.tok}  ${Math.round(top.prob * 100)}%`;
       ctx.font = `700 14px ${T.mono}`;
       const slotW = Math.max(82, ctx.measureText(guessTxt).width + 20);
       const answerSlotCx = curX + slotW / 2;
       rrect(ctx, curX, textY - 18, slotW, 26, 7);
-      ctx.fillStyle = ablateFail
-        ? rgba(T.red, 0.14)
-        : ev.outLocked
-          ? rgba(T.good, 0.16)
-          : showGuess
-            ? rgba(T.gold, 0.18)
-            : T.bg;
+      ctx.fillStyle = ev.outLocked
+        ? rgba(T.good, 0.16)
+        : showGuess
+          ? rgba(T.gold, 0.18)
+          : T.bg;
       ctx.fill();
-      ctx.strokeStyle = ablateFail ? T.red : (ev.outLocked ? T.good : (showGuess ? T.amber : T.line2));
+      ctx.strokeStyle = ev.outLocked ? T.good : (showGuess ? T.amber : T.line2);
       ctx.lineWidth = ev.outLocked ? 2 : 1.3;
       if (!showGuess) ctx.setLineDash([4, 3]);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.textAlign = 'center';
-      ctx.fillStyle = ablateFail ? T.red : (ev.outLocked ? T.good : (showGuess ? T.amber : T.fg4));
+      ctx.fillStyle = ev.outLocked ? T.good : (showGuess ? T.amber : T.fg4);
       ctx.fillText(guessTxt, answerSlotCx, textY - 0.5);
 
-      if (ev.draftAlpha > 0.02 && !state.ablateD2027) {
+      if (ev.draftAlpha > 0.02) {
         ctx.save();
         ctx.globalAlpha = ev.draftAlpha;
         let dx = curX + slotW + 8;
@@ -728,7 +740,7 @@
       if (ev.outLocked) {
         const sx = B.output.x + B.output.w / 2, sy = B.output.y;
         const exX = answerSlotCx, exY = pCardY + pCardH + 2;
-        const beamCol = state.ablateD2027 ? T.red : T.good;
+        const beamCol = T.good;
         const cp1x = sx, cp1y = 112, cp2x = exX, cp2y = 112;
         ctx.save();
         ctx.beginPath();
@@ -810,7 +822,7 @@
         const lxRight = 590;
         const lxLeft = 294;
         const hot = ev.returnGlow > 0.08;
-        const col = state.ablateD2027 ? T.red : T.purple;
+        const col = T.purple;
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(B.core.x + B.core.w, RAIL_Y + 14);
@@ -841,7 +853,7 @@
       }
 
       // DSPARK GOLD TAPS [v5, v23, v41, v48] (lines drawn behind cards; pill badges drawn cleanly on top of DSpark!)
-      const dsHot = ev.draftAlpha > 0.05 && !state.ablateD2027;
+      const dsHot = ev.draftAlpha > 0.05;
       const dsparkTaps = [
         { x: B.prelude.x + B.prelude.w - 14, y: B.prelude.y + B.prelude.h, lbl: 'v5',  lit: ev.visit >= 5 },
         { x: coreSliceX(5) + 7,              y: B.core.y + B.core.h,       lbl: 'v23', lit: ev.visit >= 23 },
@@ -1009,7 +1021,7 @@
         const b = B.gate;
         const hot = ev.activeBox === 'gate' || ev.returnGlow > 0.2;
         const hov = state.hoverKey === 'gate' || state.inspectKey === 'gate';
-        const col = state.ablateD2027 ? T.red : T.purple;
+        const col = T.purple;
         fillOpaqueCard(b.x, b.y, b.w, b.h, 9, col, hot ? 0.13 : 0);
         rrect(ctx, b.x, b.y, b.w, b.h, 9);
         ctx.strokeStyle = hot || hov ? col : T.line2;
@@ -1021,7 +1033,7 @@
         ctx.fillText('48 Rank-64 Gates', b.x + b.w / 2, b.y + 14);
         ctx.font = `500 8px ${T.mono}`;
         ctx.fillStyle = T.fg3;
-        ctx.fillText(state.ablateD2027 ? 'degraded (ablated)' : 'κ⊙x + γ⊙m (0.11%)', b.x + b.w / 2, b.y + 26);
+        ctx.fillText('κ⊙x + γ⊙m (0.11%)', b.x + b.w / 2, b.y + 26);
       }
 
       // 3c) GOODFIRE d_2027 BEACON CARD
@@ -1029,21 +1041,20 @@
         const b = B.d2027;
         const isClean = ev.d2State === 'cleanup';
         const isRel = ev.d2State === 'relay';
-        const isAbl = ev.d2State === 'ablated';
         const hov = state.hoverKey === 'd2027' || state.inspectKey === 'd2027';
-        const col = isClean || isAbl ? T.red : T.purple;
-        fillOpaqueCard(b.x, b.y, b.w, b.h, 9, col, (isClean || isRel || isAbl) ? 0.15 : 0);
+        const col = isClean ? T.red : T.purple;
+        fillOpaqueCard(b.x, b.y, b.w, b.h, 9, col, (isClean || isRel) ? 0.15 : 0);
         rrect(ctx, b.x, b.y, b.w, b.h, 9);
-        ctx.strokeStyle = isClean || isRel || isAbl || hov ? col : T.line2;
-        ctx.lineWidth = isClean || isRel || isAbl ? 2 : 1.2;
+        ctx.strokeStyle = isClean || isRel || hov ? col : T.line2;
+        ctx.lineWidth = isClean || isRel ? 2 : 1.2;
         ctx.stroke();
         ctx.textAlign = 'center';
         ctx.font = `700 9.1px ${T.mono}`;
         ctx.fillStyle = col;
-        ctx.fillText('L17 · d₂₀₂₇', b.x + b.w / 2, b.y + 14);
+        ctx.fillText('d₂₀₂₇', b.x + b.w / 2, b.y + 14);
         ctx.font = `600 8px ${T.mono}`;
-        ctx.fillStyle = isClean || isAbl ? T.red : (isRel ? T.purple : T.fg4);
-        ctx.fillText(isAbl ? '0.0 (ablated)' : isClean ? '−26.5 cleanup' : isRel ? '+32.4 relay!' : 'relay flag', b.x + b.w / 2, b.y + 26);
+        ctx.fillStyle = isClean ? T.red : (isRel ? T.purple : T.fg4);
+        ctx.fillText(isClean ? 'L17 negative write' : isRel ? 'L17 surge' : 'avg +32.4 RMS', b.x + b.w / 2, b.y + 26);
       }
 
       // 4) CODA (L18–L23, L20–23 MXFP8 + L23 Global!)
@@ -1074,7 +1085,7 @@
         const b = B.output;
         const hot = ev.activeBox === 'output' || ev.outLocked;
         const hov = state.hoverKey === 'output' || state.inspectKey === 'output';
-        const accent = ablateFail ? T.red : (ev.outLocked ? T.good : T.amber);
+        const accent = ev.outLocked ? T.good : T.amber;
         fillOpaqueCard(b.x, b.y, b.w, b.h, 11, accent, hot ? 0.08 : 0);
         rrect(ctx, b.x, b.y, b.w, b.h, 11);
         ctx.strokeStyle = hot || hov ? accent : T.line2;
@@ -1084,10 +1095,13 @@
         ctx.textAlign = 'center';
         ctx.font = `700 10.5px ${T.sans}`;
         ctx.fillStyle = accent;
-        ctx.fillText('5 · OUTPUT', b.x + b.w / 2, b.y + 18);
+        ctx.fillText('5 · OUTPUT', b.x + b.w / 2, b.y + 15);
+        ctx.font = `500 7.6px ${T.mono}`;
+        ctx.fillStyle = T.fg3;
+        ctx.fillText('illustrative', b.x + b.w / 2, b.y + 25);
 
         ev.liveProbs.forEach((p, idx) => {
-          const ry = b.y + 28 + idx * 15;
+          const ry = b.y + 31 + idx * 14;
           ctx.textAlign = 'left';
           ctx.font = `700 8.4px ${T.mono}`;
           ctx.fillStyle = idx === 0 ? T.fg : T.fg3;
@@ -1114,7 +1128,7 @@
       // 6) DSPARK SPECULATOR BAR
       {
         const b = B.dspark;
-        const hot = ev.draftAlpha > 0.05 && !state.ablateD2027;
+        const hot = ev.draftAlpha > 0.05;
         const hov = state.hoverKey === 'dspark' || state.inspectKey === 'dspark';
         if (hot) fillOpaqueCard(b.x, b.y, b.w, b.h, 9, T.gold, 0.14);
         else { rrect(ctx, b.x, b.y, b.w, b.h, 9); ctx.fillStyle = T.subtle; ctx.fill(); }
@@ -1170,7 +1184,7 @@
           ev.resetGlow > 0.15
             ? 'RESET → [v₀, v₁]'
             : ev.crossMemActive
-              ? `m₃ share: ${Math.round(ev.crossM3Share * 100)}%`
+              ? 'reads prev Block 3'
               : 'depth softmax',
           b.x + b.w - 12, b.y + 17
         );
@@ -1199,12 +1213,8 @@
             ctx.fillStyle = rgba(bm.col, 0.82);
             ctx.fill();
           }
-          // Percentage label
-          ctx.textAlign = 'center';
-          ctx.font = `700 7.6px ${T.mono}`;
-          ctx.fillStyle = wVal > 0.01 ? T.fg : T.fg4;
-          ctx.fillText(wVal > 0.01 ? `${Math.round(wVal * 100)}%` : '—', cx, baseY - barMaxH - 3.5);
           // Block label
+          ctx.textAlign = 'center';
           ctx.font = `700 8.2px ${T.mono}`;
           ctx.fillStyle = wVal > 0.01 ? bm.col : T.fg4;
           ctx.fillText(bm.lbl, cx, baseY + 11);
@@ -1216,7 +1226,7 @@
         ctx.textAlign = 'center';
         ctx.font = `500 7.7px ${T.sans}`;
         ctx.fillStyle = T.fg4;
-        ctx.fillText('Preserves raw v₀ · Pass 2–3 read prev B3 via gate', b.x + b.w / 2, b.y + b.h - 7);
+        ctx.fillText('Bar heights are illustrative', b.x + b.w / 2, b.y + b.h - 7);
       }
 
       // GAUGE B: INSIDE LAYER · SUBLAYER PIPELINE + LIVE 16×8 (8 / 128) MoE EXPERT MATRIX!
@@ -1268,7 +1278,7 @@
           cx += chipW + chipGap;
         });
 
-        // REAL 16 × 8 = 128 MoE Expert Matrix (8 active sparkling experts!)
+        // 16 × 8 = 128 MoE experts, 8 lit per layer (illustrative picks)
         const activeSet = ev.physLayer >= 0 ? pickActiveExperts(state.exIdx, ev.physLayer, ev.lap) : new Set();
         const gx0 = b.x + 12, gy0 = b.y + 46;
         for (let r = 0; r < 8; r++) {
@@ -1294,31 +1304,34 @@
         ctx.fillText(lObj ? (lObj.kvConv === 'dynamic' ? 'Dyn ShortConv k=4' : 'Static Conv k=4') : 'ShortConv k=4', rx, b.y + 82);
         ctx.fillStyle = T.fg4;
         ctx.fillText('Pruned 384 → 128', rx, b.y + 95);
+        ctx.textAlign = 'right';
+        ctx.font = `500 7.4px ${T.sans}`;
+        ctx.fillText('experts lit: illustrative', b.x + b.w - 11, b.y + b.h - 4);
       }
 
       // GAUGE C: GOODFIRE d_2027 WAVEFORM SPARKLINE (L17 · v0→v48)!
       {
         const b = B.d2027_wave;
         const hov = state.hoverKey === 'd2027_wave' || state.inspectKey === 'd2027_wave' || state.inspectKey === 'd2027';
-        const curVal = d2027AtVisit(ev.visit, state.ablateD2027);
-        const curCol = state.ablateD2027 ? T.red : (curVal < -8 ? T.red : (curVal > 8 ? T.purple : T.fg3));
+        const curVal = d2027AtVisit(ev.visit);
+        const curCol = curVal < -0.25 ? T.red : (curVal > 0.25 ? T.purple : T.fg3);
 
-        fillOpaqueCard(b.x, b.y, b.w, b.h, 11, curCol, Math.abs(curVal) > 8 || state.ablateD2027 ? 0.06 : 0);
+        fillOpaqueCard(b.x, b.y, b.w, b.h, 11, curCol, Math.abs(curVal) > 0.25 ? 0.06 : 0);
         rrect(ctx, b.x, b.y, b.w, b.h, 11);
-        ctx.strokeStyle = hov ? T.blue : (state.ablateD2027 ? T.red : T.line);
+        ctx.strokeStyle = hov ? T.blue : T.line;
         ctx.lineWidth = hov ? 1.8 : 1.15;
         ctx.stroke();
 
         ctx.textAlign = 'left';
         ctx.font = `700 8.8px ${T.sans}`;
         ctx.fillStyle = T.fg;
-        ctx.fillText('GOODFIRE d₂₀₂₇ (v0→v48)', b.x + 11, b.y + 17);
+        ctx.fillText('GOODFIRE d₂₀₂₇ (v0→v47)', b.x + 11, b.y + 17);
 
         ctx.textAlign = 'right';
         ctx.font = `700 8.2px ${T.mono}`;
         ctx.fillStyle = curCol;
         ctx.fillText(
-          state.ablateD2027 ? '0.0 ABLATED' : `${curVal >= 0 ? '+' : ''}${curVal.toFixed(1)} RMS`,
+          curVal < -0.25 ? 'negative write' : curVal > 0.25 ? 'surge' : 'schematic',
           b.x + b.w - 11, b.y + 17
         );
 
@@ -1326,8 +1339,8 @@
         const px0 = b.x + 28, px1 = b.x + b.w - 12;
         const py0 = b.y + 26, py1 = b.y + 85;
         const pw = px1 - px0, ph = py1 - py0;
-        const yMin = -37, yMax = 44;
-        const mapX = v => px0 + (v / 48) * pw;
+        const yMin = -1.4, yMax = 1.4;
+        const mapX = v => px0 + (clamp(v, 0, 48) / 48) * pw;
         const mapY = val => py1 - ((val - yMin) / (yMax - yMin)) * ph;
 
         // Zero baseline
@@ -1338,50 +1351,35 @@
         ctx.beginPath(); ctx.moveTo(px0, y0); ctx.lineTo(px1, y0); ctx.stroke();
         ctx.setLineDash([]);
 
-        // Tiny Y axis ticks (+32, 0, -26)
+        // Tiny Y axis ticks (sign only: the curve is schematic)
         ctx.textAlign = 'right';
         ctx.font = `500 7px ${T.mono}`;
         ctx.fillStyle = T.fg4;
-        ctx.fillText('+32', px0 - 3, mapY(32) + 2.5);
+        ctx.fillText('+', px0 - 3, mapY(1) + 2.5);
         ctx.fillText('0', px0 - 3, y0 + 2.5);
-        ctx.fillText('−26', px0 - 3, mapY(-26) + 2.5);
+        ctx.fillText('−', px0 - 3, mapY(-1) + 2.5);
 
-        // Faint ghost reference curve when ablated so user sees what was wiped!
-        if (state.ablateD2027) {
-          ctx.beginPath();
-          for (let s = 0; s <= 96; s++) {
-            const v = (s / 96) * 48;
-            const x = mapX(v), y = mapY(d2027AtVisit(v, false));
-            if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = rgba(T.purple, 0.20);
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-        }
-
-        // Actual d_2027 waveform curve (purple positive relay peaks, red negative cleanup plunge!)
+        // Schematic curve: purple surges, red negative write
         ctx.lineWidth = 1.8;
         for (let s = 0; s < 96; s++) {
           const vA = (s / 96) * 48, vB = ((s + 1) / 96) * 48;
-          const valA = d2027AtVisit(vA, state.ablateD2027);
-          const valB = d2027AtVisit(vB, state.ablateD2027);
+          const valA = d2027AtVisit(vA);
+          const valB = d2027AtVisit(vB);
           ctx.beginPath();
           ctx.moveTo(mapX(vA), mapY(valA));
           ctx.lineTo(mapX(vB), mapY(valB));
-          ctx.strokeStyle = state.ablateD2027 ? T.red : ((valA + valB) < -4 ? T.red : T.purple);
+          ctx.strokeStyle = (valA + valB) < -0.1 ? T.red : T.purple;
           ctx.stroke();
         }
 
-        // Compact peak labels on chart (clean clearance above/below playhead!)
-        if (!state.ablateD2027) {
-          ctx.textAlign = 'center';
-          ctx.font = `700 7px ${T.mono}`;
-          ctx.fillStyle = T.purple;
-          ctx.fillText('P1', mapX(17), mapY(32.4) - 5.5);
-          ctx.fillText('P2', mapX(29), mapY(32.4) - 5.5);
-          ctx.fillStyle = T.red;
-          ctx.fillText('P3', mapX(41), mapY(-26.5) + 10.5);
-        }
+        // Peak labels, clear of the playhead
+        ctx.textAlign = 'center';
+        ctx.font = `700 7px ${T.mono}`;
+        ctx.fillStyle = T.purple;
+        ctx.fillText('P1', mapX(17) + 12, mapY(1) + 3);
+        ctx.fillText('P2', mapX(29) + 12, mapY(1) + 3);
+        ctx.fillStyle = T.red;
+        ctx.fillText('P3', mapX(41) + 12, mapY(-1) + 2);
 
         // Live moving playhead hairline & glowing dot!
         const phX = mapX(ev.visit);
@@ -1404,7 +1402,7 @@
         ctx.textAlign = 'center';
         ctx.font = `500 7.7px ${T.sans}`;
         ctx.fillStyle = T.fg4;
-        ctx.fillText('1 of 2,304 dims · 45.6% sq. norm at L17', b.x + b.w / 2, b.y + b.h - 7);
+        ctx.fillText('Schematic · 1 of 2,304 dims, avg +32.4 RMS', b.x + b.w / 2, b.y + b.h - 7);
       }
 
       // ============================================ LUMINOUS THOUGHT ORB!!
@@ -1509,7 +1507,7 @@
       return `
         <table class="ink-sheet-tbl">
           <thead>
-            <tr><th>L13 AttnRes Reader</th><th class="hi">d₂₀₂₇ share</th><th>Top-5 dims</th></tr>
+            <tr><th>L12 cross-loop reader (Goodfire’s layer 13)</th><th class="hi">d₂₀₂₇ share of Block 3 vs 2 gap</th><th>Top-5 dims</th></tr>
           </thead>
           <tbody>
             ${rows.map(r => `
@@ -1524,13 +1522,15 @@
       `;
     }
 
-    function openSheet(key) {
+    function openSheet(key, reveal) {
       const normKey = key === 'd2027_wave' ? 'd2027' : key;
       state.inspectKey = normKey;
+      viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === normKey)));
+      invalidate();
       if (!normKey) { sheetEl.hidden = true; return; }
       sheetEl.hidden = false;
 
-      const close = `<button type="button" class="ink-sheet-close" data-close aria-label="Close">✕</button>`;
+      const close = `<button type="button" class="ink-sheet-close" data-close aria-label="Close inspector">✕</button>`;
       const specs = {
         input: {
           title: '1 · Input Embedding & ViT (Block 0 · v₀)',
@@ -1540,7 +1540,7 @@
         },
         prelude: {
           title: '2 · Prelude (Layers L0–L5 · runs once)',
-          desc: 'Six physical layers run once per token (visits v1–v5): 5 sliding-window layers (1,024 tokens, static k=4 short conv, hidden-conditioned RelBias, NoPE) plus 1 global layer at L5 with dynamic k=4 conv, log-length scaling (floor 8,192, α = 0.1), and 3 separate AttnRes queries (Q, K, V).',
+          desc: 'Six physical layers run once per token (visits v0–v5): 5 sliding-window layers (1,024 tokens, static k=4 short conv, hidden-conditioned RelBias, NoPE) plus 1 global layer at L5 with dynamic k=4 conv, log-length scaling (floor 8,192, α = 0.1), and 3 separate AttnRes queries (Q, K, V).',
           stats: [['Attention Ratio', '5 SW : 1 Global'], ['Heads (GQA)', '24 Q : 8 KV (d=128)'], ['RelBias', 'd_rel=16 · ext 1024'], ['DSpark Tap #1', 'Visit v5 (L5)']],
           code: ['relPosBias', 'Inkling2LoopRelativePositionBias'],
         },
@@ -1550,22 +1550,19 @@
           stats: [['Stored → Visits', '24L → 48 visits'], ['Eff. Active', '5.4B (3.4B unique)'], ['Checkpoint', '19.53 GB NVFP4'], ['KV @ 1M Context', '32 GiB (8 global)']],
           extraHtml: renderVarloopMiniTable(),
           code: ['textLoopForward', 'Inkling2LoopTextModel.forward'],
-          ablate: true,
         },
         gate: {
           title: '48 Rank-64 Cross-Pass Message Gates',
           desc: 'Every loop pass resets its active depth blocks to Prelude [v₀, v₁] and pulls Pass t−1’s Block 2 & Block 3 exclusively through 48 rank-64 keep/gain controllers: κ = 1 − tanh(Fz), γ = tanh(Gz), x′ = κ⊙x + γ⊙m. Zero-init makes extra passes start as identity.',
-          stats: [['Controllers', '48 (Q, K, V, MoE)'], ['Bottleneck Rank', 'r = 64'], ['Total Params', '28.31M (0.11%)'], ['Block 3 Share', '~85% dominant']],
+          stats: [['Controllers', '48 (Q, K, V, MoE)'], ['Bottleneck Rank', 'r = 64'], ['Total Params', '28.31M (0.11%)'], ['Mostly Read', 'Block 3 (Goodfire)']],
           code: ['messageGate', 'Inkling2LoopMessageGate'],
-          ablate: true,
         },
         d2027: {
-          title: 'Goodfire Discovery · Coordinate d₂₀₂₇ (L17)',
-          desc: 'Goodfire found that a single coordinate out of 2,304 — d₂₀₂₇ — spikes to +32.4 RMS-norm (45.6% of total squared norm!) at L17 on Passes 1 & 2 so Pass 2/3 readers lock onto Block 3, then fires a sharp negative cleanup spike on Pass 3 before Coda.',
-          stats: [['Peak RMS-Norm', '+32.4 (Pass 1–2)'], ['Sq. Norm Share', '45.6% (1 of 2304)'], ['Pass 3 Action', '−26.5 cleanup'], ['Total Readers', '56 depth + 48 cross']],
+          title: 'Goodfire Discovery · Coordinate d₂₀₂₇',
+          desc: 'Goodfire found that a single coordinate out of 2,304 — d₂₀₂₇ — averages +32.4 after RMS normalisation, about 46% of the total squared norm. It surges at L17 on Passes 1 and 2, which Goodfire believes tells the next pass to read Block 3. On Pass 3, L17 makes a large negative write; Goodfire’s guess is that the signal is no longer needed. The curve in the figure is schematic.',
+          stats: [['Average Value', '+32.4 RMS-norm'], ['Sq. Norm Share', '~46% (1 of 2304)'], ['Pass 3 at L17', 'large negative write'], ['Total Readers', '56 depth + 48 cross']],
           extraHtml: renderGoodfireReadersTable(),
           code: ['fullLoop', 'Inkling2LoopFullLoopDecoderLayer'],
-          ablate: true,
         },
         attnres: {
           title: 'Block Attention Residuals ([v₀, v₁, v₂, v₃, v₄])',
@@ -1601,27 +1598,38 @@
 
       const sp = specs[normKey] || specs.core;
       sheetEl.innerHTML = `
-        <div class="ink-sheet-top"><h3 class="ink-sheet-title">${esc(sp.title)}</h3>${close}</div>
+        <div class="ink-sheet-top"><p class="ink-sheet-title">${esc(sp.title)}</p>${close}</div>
+        <div class="ink-sheet-main">
         <p class="ink-sheet-desc">${esc(sp.desc)}</p>
         <div class="ink-sheet-stats">
           ${sp.stats.map(([k, v]) => `<div class="ink-stat"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}
         </div>
         ${sp.extraHtml || ''}
-        ${sp.ablate ? `
-          <div class="ink-ablate-row">
-            <span><b>Experiment:</b> Zero out d₂₀₂₇ at L17 and watch Pass 2–3 break</span>
-            <button type="button" class="ink-ablate-btn" data-ablate aria-pressed="${state.ablateD2027}">${state.ablateD2027 ? 'Restore d₂₀₂₇' : 'Ablate d₂₀₂₇'}</button>
-          </div>
-        ` : ''}
+        </div>
         ${renderCodeBlock(sp.code[0], sp.code[1])}
       `;
 
-      $('[data-close]', sheetEl)?.addEventListener('click', () => openSheet(null));
-      $('[data-ablate]', sheetEl)?.addEventListener('click', () => {
-        state.ablateD2027 = !state.ablateD2027;
-        openSheet(state.inspectKey);
-      });
+      $('[data-close]', sheetEl)?.addEventListener('click', closeSheet);
+      if (reveal) {
+        announce(sp.title);
+        sheetEl.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+      }
     }
+
+    // Closing removes the focused Close button, so hand focus back to the view's button.
+    function closeSheet() {
+      const btn = viewBtns.find(b => b.dataset.view === state.inspectKey);
+      const hadFocus = sheetEl.contains(document.activeElement);
+      openSheet(null);
+      if (hadFocus && btn) btn.focus({ preventScroll: true });
+    }
+
+    viewBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.inspectKey === btn.dataset.view) openSheet(null);
+        else openSheet(btn.dataset.view, true);
+      });
+    });
 
     // --------------------------------------------------- Pointer Hit Testing
     function hitCanvas(ev) {
@@ -1638,17 +1646,20 @@
 
     canvas.addEventListener('pointermove', ev => {
       const hit = hitCanvas(ev);
+      if (hit === state.hoverKey) return;
       state.hoverKey = hit;
+      invalidate();
       canvas.classList.toggle('hovering', !!hit);
     });
     canvas.addEventListener('mouseleave', () => {
       state.hoverKey = null;
+      invalidate();
       canvas.classList.remove('hovering');
     });
     canvas.addEventListener('click', ev => {
       const hit = hitCanvas(ev);
       const norm = hit === 'd2027_wave' ? 'd2027' : hit;
-      if (norm) openSheet(state.inspectKey === norm ? null : norm);
+      if (norm) openSheet(state.inspectKey === norm ? null : norm, true);
       else if (state.inspectKey) openSheet(null);
     });
 
@@ -1656,15 +1667,26 @@
     function syncPlay() {
       playBtn.setAttribute('aria-pressed', String(state.playing));
       playBtn.textContent = state.playing ? '❚❚ Pause' : '▶ Play';
+      invalidate();
+    }
+
+    // Scrubbing or picking a step should bring the active stage back into view.
+    function jumpTo(u) {
+      panUntil = 0;
+      state.playing = false;
+      state.u = u;
+      syncPlay();
     }
 
     all('[data-ex]', shell).forEach(btn => {
       btn.addEventListener('click', () => {
         state.exIdx = Number(btn.dataset.ex);
         all('[data-ex]', shell).forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.ex) === state.exIdx)));
+        panUntil = 0;
         state.u = 0;
-        state.playing = true;
+        state.playing = !reducedMotion();
         syncPlay();
+        announce(`${EXAMPLES[state.exIdx].label} example, from the start`);
       });
     });
 
@@ -1674,17 +1696,14 @@
     });
 
     scrubEl.addEventListener('input', e => {
-      state.playing = false;
-      syncPlay();
-      state.u = Number(e.target.value) / 1000;
+      jumpTo(Number(e.target.value) / 1000);
     });
 
     chapBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         const ch = CHAPTERS[Number(btn.dataset.chap)];
-        state.playing = false;
-        syncPlay();
-        state.u = ch.u;
+        jumpTo(ch.u);
+        announce(evaluateTimeline(ch.u).voiceHtml);
       });
     });
 
@@ -1692,21 +1711,26 @@
       state.fullscreen = !state.fullscreen;
       fig.classList.toggle('ink-fullscreen', state.fullscreen);
       expandBtn.textContent = state.fullscreen ? '✕' : '⤢';
+      expandBtn.setAttribute('aria-label', state.fullscreen ? 'Exit fullscreen' : 'Fullscreen');
       document.body.style.overflow = state.fullscreen ? 'hidden' : '';
       requestAnimationFrame(resize);
     });
 
-    window.addEventListener('keydown', e => {
-      if (e.target.matches('input, textarea')) return;
-      const r = rootFig.getBoundingClientRect();
-      if (r.bottom <= 0 || r.top >= window.innerHeight) return;
-      if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); state.playing = false; syncPlay(); state.u = clamp(state.u + 0.08, 0, 0.99); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); state.playing = false; syncPlay(); state.u = clamp(state.u - 0.08, 0, 0.99); }
-      else if (e.key === 'Escape') {
-        if (state.inspectKey) openSheet(null);
+    rootFig.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Escape') {
+        if (state.inspectKey) closeSheet();
         else if (state.fullscreen) expandBtn.click();
+        return;
       }
+      if (e.target.closest('button, a, input, summary, select, textarea, [role="button"], [contenteditable]')) return;
+      if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); jumpTo(clamp(state.u + 0.08, 0, 0.99)); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); jumpTo(clamp(state.u - 0.08, 0, 0.99)); }
+    });
+    // In fullscreen, a click on the canvas can leave focus outside the figure.
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.fullscreen && !rootFig.contains(e.target)) expandBtn.click();
     });
 
     // Wire prose <a class="act" href="#ink-mega" ...> deep links!
@@ -1719,36 +1743,52 @@
           all('[data-ex]', shell).forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.ex) === state.exIdx)));
         }
         if (ds.u !== undefined) {
-          state.playing = false;
-          syncPlay();
-          state.u = clamp(Number(ds.u), 0, 1);
+          jumpTo(clamp(Number(ds.u), 0, 1));
+          announce(evaluateTimeline(state.u).voiceHtml);
         }
-        if (ds.inspect) openSheet(ds.inspect);
-        else openSheet(null);
-        rootFig.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+        openSheet(null);
+        // On a phone the whole figure is taller than the screen, so centre the diagram.
+        const target = wrap.scrollWidth > wrap.clientWidth + 1 ? wrap : rootFig;
+        target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
       });
     });
 
-    new ResizeObserver(() => resize()).observe(wrap);
-    resize();
-
-    let lastTs = 0;
+    // Runs only while playing on screen; anything else asks for single frames.
+    let lastTs = 0, rafId = 0, visible = true;
     function loop(ts) {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-      state.t += dt;
-      if (state.playing && !state.inspectKey) {
+      rafId = 0;
+      const running = state.playing && visible;
+      if (running) {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+        lastTs = ts;
+        state.t += dt;
         state.u = (state.u + dt / 16.0) % 1.0; // Calm, readable 16s movie loop
+      } else {
+        lastTs = 0;
       }
       drawFrame();
-      requestAnimationFrame(loop);
+      if (running) invalidate();
     }
-    requestAnimationFrame(loop);
+    function invalidate() {
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    }
+
+    new ResizeObserver(() => resize()).observe(canvas);
+    resize();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible) invalidate();
+      }).observe(rootFig);
+    }
+    if (document.fonts) document.fonts.ready.then(invalidate);
   }
 
   fetch(rootFig.dataset.src)
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then(D => mountWalkthrough(rootFig, D))
-    .catch(err => console.error('Inkling 2 Mini Walkthrough failed:', err));
+    .catch(err => {
+      console.error('Inkling 2 Mini Walkthrough failed:', err);
+      if (window.figureFailed) window.figureFailed(rootFig);
+    });
 })();

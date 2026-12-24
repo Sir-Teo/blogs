@@ -4,7 +4,7 @@
   position: relative;
   z-index: 3;
 }
-#teyvat > figcaption { max-width:var(--col); margin-inline:auto; padding-inline:12px }
+#teyvat > figcaption, #teyvat > .figure-failed { max-width:var(--col); margin-inline:auto; padding-inline:12px }
 .ty-atlas {
   --ink:#f9f6eb; --muted:#aabbce; --gold:#f6d797; --rule:#283854;
   font:400 14px/1.45 var(--font-sans);
@@ -22,7 +22,7 @@
 .ty-sky {
   position:relative; height:clamp(326px,32cqw,505px);
   background:linear-gradient(180deg,#04122a33 0%,#04122a33 40%,#04122a00 72%,#0c172b0f 79%,#0c172b 100%),
-    url(../images/teyvat/sky.jpg) center bottom / 100% 100% no-repeat;
+    url(../images/teyvat/sky.webp) center bottom / 100% 100% no-repeat;
 }
 .ty-mast,.ty-bottom { position:absolute; inset:12px 20px auto; display:flex; justify-content:space-between; align-items:center; z-index:1; pointer-events:none }
 .ty-mast span { display:flex; align-items:center; gap:12px; font:500 12px var(--font-mono); text-transform:uppercase; letter-spacing:2px; color:var(--gold) }
@@ -103,7 +103,7 @@
 .ty-page .ty-continue { font-weight:500; color:var(--gold); margin-top:8px }
 html.ty-lock { overflow:hidden }
 html.ty-lock .site-header { display:none }
-#teyvat:has(.ty-expanded) { z-index:1020 }
+.post-content figure#teyvat:has(.ty-expanded) { z-index:1020 }
 .ty-atlas.ty-expanded { position:fixed; inset:0; z-index:1000; height:100dvh; border-radius:0; display:flex; flex-direction:column; overflow:auto }
 .ty-expanded .ty-mast {
   position:sticky; inset:0 0 auto; flex:0 0 56px; margin-bottom:-56px; padding-inline:14px;
@@ -218,7 +218,7 @@ button:hover .ty-face { box-shadow:0 0 0 2px #f6d797 }
 .ty-banner::before,.ty-banner::after { content:""; position:absolute; z-index:-1 }
 .ty-banner::before {
   width:78%; aspect-ratio:3; right:-1%; top:50%; transform:translateY(-50%);
-  background:url(../images/teyvat/regions.jpg) var(--bx) var(--by) / 200% 400% no-repeat;
+  background:url(../images/teyvat/regions.webp) var(--bx) var(--by) / 200% 400% no-repeat;
 }
 .ty-banner::after { inset:0; background:linear-gradient(90deg,#081428 23%,#081428de 36%,#0814284a 68%,transparent 93%),linear-gradient(0deg,#0c172b66,transparent 50%) }
 .ty-meta,.ty-title { max-width:58%; text-shadow:0 1px 8px #021025 }
@@ -310,6 +310,7 @@ button:hover .ty-face { box-shadow:0 0 0 2px #f6d797 }
   .gn-chart button span:nth-child(2) { font-size:13px }
   .gn-chart b { padding:3px 4px; font-size:11px; margin-right:6px }
   .gn-prism { right:0; width:23%; font:500 11px var(--font-sans) }
+  .gn-prism span { padding:1px 3px; background:#0c172b }
   .gn-step { gap:9px }
   .gn-step label { font-size:11px }
   .gn-step button { width:33px; height:33px }

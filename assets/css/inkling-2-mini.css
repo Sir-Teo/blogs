@@ -1,6 +1,5 @@
 /* Inkling 2 Mini — Minimal Animated Prompt-to-Output Walkthrough (#ink-mega)
-   Clean Ciechanowski / 3Blue1Brown aesthetic: 5 total controls, zero clutter,
-   one spacious 60fps canvas showing a real prompt solved step-by-step across
+   One spacious 60fps canvas showing a real prompt solved step-by-step across
    Input → Prelude → 3× Shared Loop (Reset + Rank-64 Gate + d_2027) → Coda → Output,
    with one continuous video-like timeline scrubber and click-to-inspect code. */
 
@@ -48,10 +47,13 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
 }
+.ink-mega.ink-fullscreen .ink-bar { position: sticky; top: 0; z-index: 1; }
 .ink-mega.ink-fullscreen .ink-stage-wrap {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1 0 auto;
+  height: 0;
+  min-height: 55vh;
   aspect-ratio: auto;
 }
 .ink-mega.ink-fullscreen figcaption { display: none; }
@@ -69,9 +71,10 @@
   font-family: var(--font-sans);
 }
 
-/* Minimal Top Bar (5 controls total!) */
+/* Minimal Top Bar */
 .ink-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -111,6 +114,7 @@
 
 .ink-actions {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 6px;
 }
@@ -201,21 +205,21 @@
   width: 100%;
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(to right, var(--ink-blue) 0%, var(--ink-blue) var(--prog, 0%), var(--line) var(--prog, 0%), var(--line) 100%);
-  outline: none;
+  background: none;
   cursor: pointer;
   margin: 6px 0;
 }
 .ink-mega input[type="range"].ink-scrubber::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 999px;
-  background: transparent;
+  background: linear-gradient(to right, var(--ink-blue) var(--prog, 0%), var(--line) var(--prog, 0%));
 }
 .ink-mega input[type="range"].ink-scrubber::-moz-range-track {
   height: 6px;
   border-radius: 999px;
-  background: transparent;
+  background: linear-gradient(to right, var(--ink-blue) var(--prog, 0%), var(--line) var(--prog, 0%));
 }
+.ink-mega input[type="range"].ink-scrubber:focus-visible { outline-offset: 6px; }
 .ink-mega input[type="range"].ink-scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -264,26 +268,22 @@
 }
 
 /* ------------------------------------------- Progressive-Disclosure Sheet */
+.ink-views { margin-inline: -10px; }
+
 .ink-sheet {
-  position: absolute;
-  top: 56px;
-  right: 12px;
-  bottom: 12px;
-  width: min(380px, calc(100% - 24px));
-  padding: 13px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line-2);
-  background: color-mix(in srgb, var(--bg) 96%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  overflow-y: auto;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 10px 18px;
+  align-items: start;
 }
+.ink-sheet > * { min-width: 0; }
+.ink-sheet-main { display: grid; gap: 9px; }
+.ink-mega.ink-fullscreen .ink-sheet { flex: none; }
 .ink-sheet-top {
+  grid-column: 1 / -1;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -337,6 +337,7 @@
 }
 
 .ink-sheet-tbl {
+  margin: 0;
   width: 100%;
   border-collapse: collapse;
   font: 500 10.2px/1.35 var(--font-mono);
@@ -356,44 +357,12 @@
   color: var(--fg2);
 }
 .ink-sheet-tbl th {
-  font-size: 8.6px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 10.5px;
   color: var(--fg4);
   background: color-mix(in srgb, var(--line) 35%, var(--bg_code));
 }
 .ink-sheet-tbl tr:last-child td { border-bottom: 0; }
 .ink-sheet-tbl .hi { color: var(--ink-blue); font-weight: 700; }
-
-.ink-ablate-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 9px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--ink-purple) 38%, var(--line));
-  background: color-mix(in srgb, var(--ink-purple-soft) 55%, var(--bg));
-  font: 500 11px/1.3 var(--font-sans);
-  color: var(--fg2);
-}
-.ink-ablate-btn {
-  flex: none;
-  appearance: none;
-  border: 1px solid var(--ink-purple);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--ink-purple);
-  font: 600 10.2px/1.2 var(--font-mono);
-  padding: 4px 9px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.ink-ablate-btn[aria-pressed="true"] {
-  background: var(--ink-bad);
-  border-color: var(--ink-bad);
-  color: #fff;
-}
 
 .ink-code-wrap {
   border: 1px solid var(--line);
@@ -429,12 +398,26 @@
 .ink-code-pre .num { color: var(--hl-number); }
 .ink-code-pre .str { color: var(--hl-string); }
 
+@media (pointer: coarse) {
+  .ink-mega input[type="range"].ink-scrubber { height: 40px; margin: 0; }
+  .ink-mega input[type="range"].ink-scrubber::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; }
+  .ink-mega input[type="range"].ink-scrubber::-moz-range-thumb { width: 24px; height: 24px; }
+  .ink-presets button, .ink-play-btn, .ink-chapters button { min-height: 36px; }
+  .ink-expand-btn, .ink-sheet-close { width: 36px; height: 36px; }
+}
+
 @media (max-width: 640px) {
+  /* Full-size labels in a sideways scroller instead of a shrunken drawing. */
+  .ink-mega { --reserve: 1200px !important; }
+  .ink-stage-wrap { aspect-ratio: auto; overflow-x: auto; overscroll-behavior-x: contain; }
+  .ink-canvas { width: 860px; height: 588px; }
+  .ink-mega.ink-fullscreen .ink-stage-wrap { min-height: 588px; }
+  .ink-mega.ink-fullscreen .ink-canvas { height: 100%; }
   .ink-bar { padding: 8px 10px; gap: 6px; }
   .ink-presets button { padding: 4px 8px; font-size: 10.5px; }
   .ink-play-btn { padding: 4.5px 10px; font-size: 10.8px; }
   .ink-foot { padding: 10px 12px; }
   .ink-voiceover { font-size: 12px; min-height: 3.4em; }
   .ink-chapters button { font-size: 9.8px; }
-  .ink-sheet { top: 48px; left: 8px; right: 8px; bottom: 8px; width: auto; }
+  .ink-sheet { padding: 12px; }
 }

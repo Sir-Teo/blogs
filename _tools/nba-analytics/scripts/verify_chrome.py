@@ -190,7 +190,7 @@ def main():
         time.sleep(0.3)
         cdp.snap("#nba-shots", QA_DIR / "v2_02c_shots_smoe.png")
 
-        # Figure 3: 3D Impact Sculpture + Age 19->42 Generational Arch + 9-Model Matrix + Daily
+        # Figure 3: 3D Impact Sculpture + Age 19->42 Generational Arch + 8-Metric Matrix + Daily
         cdp.snap("#nba-impact", QA_DIR / "v2_03a_impact_3d_epm.png")
         cdp.eval_js("document.querySelector('#nba-impact [data-m=\"age\"]').click();")
         time.sleep(0.95)

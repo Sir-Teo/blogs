@@ -78,9 +78,12 @@
     view.addEventListener('pointermove', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
     view.addEventListener('click', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
   }
-  function keys(view, step) {
+  function keys(view, name, step) {
     view.tabIndex = 0;
+    view.setAttribute('role', 'group');
+    view.setAttribute('aria-label', `${name}. Use left and right arrow keys to step through the data.`);
     view.addEventListener('keydown', ev => {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 1, ArrowUp: -1 }[ev.key];
       if (d) { ev.preventDefault(); step(d); }
     });
@@ -105,7 +108,7 @@
       if (mode === 'prompts') {
         ui.leg.innerHTML = legend([
           ['mid', 'User prompts (bars)'],
-          ['line', 'Conversations started (line)'],
+          ['line gray', 'Conversations started (line)'],
           ['soft', 'Reasoning reply share (top)'],
         ]);
       } else if (mode === 'tokens') {
@@ -291,7 +294,7 @@
       if (i !== sel || dragStart !== null) { sel = i; draw(); }
     });
     window.addEventListener('pointerup', () => { dragStart = null; });
-    keys(ui.view, d => { range = null; sel = clamp(sel + d, 0, n - 1); draw(); });
+    keys(ui.view, 'Monthly prompts, thinking hours and tokens', d => { range = null; sel = clamp(sel + d, 0, n - 1); draw(); });
     bindTabs(ui.bar, v => { mode = v; press(ui.bar, v); draw(); });
     observe(ui.view, draw);
     draw();
@@ -307,25 +310,27 @@
     };
   }
 
-  // ------------------------- Figure 2: Spectral TF-IDF Topic Map & Covariance Ellipses
+  // ------------------------- Figure 2: keyword topic map, covariance ellipses & quarterly stream
   function atlas(fig, D) {
     const clusters = D.clusters, A = D.atlas, quarters = D.quarters;
     let mode = 'map', yr = 'all', selCluster = 0;
 
     const pillsHtml = `<div class="oai-pills" role="group" aria-label="Year filter">${[['all', 'All'], ['2023', '’23'], ['2024', '’24'], ['2025', '’25'], ['2026', '’26']].map(([k, l]) => `<button type="button" data-yr="${k}" aria-pressed="${k === yr}">${l}</button>`).join('')}</div>`;
     const ui = shell(fig, tabs('Topic view', [
-      ['map', 'Spectral TF-IDF map'],
+      ['map', 'Topic map'],
       ['stream', 'Quarterly topic stream'],
     ], mode) + pillsHtml);
+    const yearPills = $('.oai-pills', ui.bar);
 
     function draw() {
       const w = width(ui.view);
+      yearPills.hidden = mode === 'stream';
       if (mode === 'stream') {
         ui.leg.innerHTML = `<div class="oai-pills" style="margin-bottom:8px">${clusters.map((c, i) => `<button type="button" data-cl="${i}" aria-pressed="${i === selCluster}">${c.short.split(' ')[0].replace(/[,:]$/, '')}</button>`).join('')}</div>` + legend([
-          ['blue', 'Selected cluster conversations per quarter'],
-          ['amber', 'Peak quarter for selected cluster'],
-          ['mid', 'Other clusters'],
-        ]);
+          ['blue', 'Selected topic, conversations per quarter'],
+          ['amber', 'Peak quarter for selected topic'],
+          ['mid', 'Other topics'],
+        ]) + '<p class="oai-note">Bar height is relative to each topic’s own peak quarter.</p>';
         const x0 = w < 460 ? 116 : 158, rCol = w < 460 ? 44 : 58, pw = w - x0 - rCol - 8;
         const top = 22, rowH = 27, bh = clusters.length * rowH, H = top + bh + 24;
         const qn = quarters.length, stepW = pw / qn, bw = Math.max(2.5, stepW * 0.78);
@@ -361,7 +366,7 @@
           s += `</g>`;
         });
 
-        ui.view.innerHTML = svg(w, H, 'Quarterly conversation volume across nine TF-IDF topic clusters', s);
+        ui.view.innerHTML = svg(w, H, 'Quarterly conversation volume across nine keyword topics, each row scaled to its own peak', s);
         const cur = clusters[selCluster];
         ui.summary.innerHTML = `<b>${esc(cur.name)}</b>: <span class="blue">${num(cur.total)} chats</span> (${pct(cur.total / D.totals.conversations, 1)})`;
         ui.out.innerHTML = `<span><strong>${esc(cur.name)}</strong> (${esc(cur.sub)})</span><span>By year: ’23: <strong>${num(cur.byYear[0])}</strong> · ’24: <strong>${num(cur.byYear[1])}</strong> · ’25: <strong>${num(cur.byYear[2])}</strong> · ’26: <strong>${num(cur.byYear[3])}</strong></span>`;
@@ -370,11 +375,10 @@
         return;
       }
 
-      // Spectral TF-IDF Map with empirical 1.85-sigma rotated covariance ellipses
       ui.leg.innerHTML = legend([
-        ['blue', 'Selected cluster & empirical covariance ellipse'],
-        ['mid', 'Other TF-IDF micro-clusters'],
-        ['amber', 'Yearly mean centroid (2023 → 2026)'],
+        ['blue', 'Selected topic & its 1.85σ ellipse'],
+        ['mid', 'Other topics'],
+        ['amber', 'Average chat of each year (2023 → 2026)'],
       ]);
 
       const padX = 16, padY = 16, mapH = w < 500 ? 270 : 308, H = mapH + 12;
@@ -388,20 +392,16 @@
       s += line(mx(0), padY + 8, mx(0), padY + ph - 8, 'grid');
       s += line(padX + 8, my(0), padX + pw - 8, my(0), 'grid');
       if (w >= 460) {
-        s += text(padX + 12, padY + 16, '← Axis 1: Math, code & ML systems', 'small');
+        s += text(padX + 12, padY + 16, '← Math, code & ML systems', 'small');
         s += text(padX + pw - 12, padY + 16, 'Writing, career & daily life →', 'small', 'end');
       }
 
       const cellVal = c => yIdx !== undefined ? c.yrs[yIdx] : c.n;
 
-      // Empirical rotated covariance ellipses from build_data.py
       clusters.forEach((cl, ci) => {
-        const cx = mx(cl.ax), cy = my(cl.ay);
-        const rx = clamp((cl.rx || 0.22) * (pw / 2) * 0.68, 26, w < 500 ? 44 : 64);
-        const ry = clamp(Math.max((cl.ry || 0.18) * (ph / 2) * 0.68, rx * 0.66), 20, w < 500 ? 32 : 46);
-        const ang = (cl.angle || 0) * 0.45;
         const isSel = ci === selCluster;
-        s += `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(${f(ang)} ${f(cx)} ${f(cy)})" class="island-hull${isSel ? ' active' : ''}" data-topic="${ci}"/>`;
+        // Radii and angle are in map units, so rotate first and then scale to pixels.
+        s += `<ellipse rx="${cl.rx}" ry="${cl.ry}" transform="translate(${f(mx(cl.ax))} ${f(my(cl.ay))}) scale(${f(pw / 2)} ${f(ph / 2)}) rotate(${cl.angle})" vector-effect="non-scaling-stroke" class="island-hull${isSel ? ' active' : ''}" data-topic="${ci}"/>`;
       });
 
       // Draw organic continuous micro-cluster point clouds
@@ -462,7 +462,7 @@
         s += `</g>`;
       });
 
-      ui.view.innerHTML = svg(w, H, '2D spectral TF-IDF topic map of 12,429 conversations with empirical covariance ellipses', s);
+      ui.view.innerHTML = svg(w, H, 'Topic map of 12,429 conversations in nine keyword topics, with 1.85-sigma ellipses', s);
       const cur = clusters[selCluster];
       const shownCnt = yIdx !== undefined ? cur.byYear[yIdx] : cur.total;
       const yrTot = yIdx !== undefined ? A.centroids[yIdx].n : D.totals.conversations;
@@ -657,7 +657,7 @@
       const i = clamp(Math.floor((x - geo.x0) / geo.stepW), 0, n - 1);
       if (i !== sel) { sel = i; draw(); }
     });
-    keys(ui.view, d => {
+    keys(ui.view, 'Models by month and by slug', d => {
       if (mode === 'catalog') selSlug = clamp(selSlug + d, 0, slugs.length - 1);
       else sel = clamp(sel + d, 0, n - 1);
       draw();
@@ -777,11 +777,12 @@
       // Unified log10 duration quantiles by model (top) and effort tier (bottom)
       ui.leg.innerHTML = legend([
         ['soft', '25th–75th percentile (IQR box) & median'],
-        ['line', '10th–90th percentile whisker'],
-        ['amber', 'Longest single turn (dot)'],
+        ['line gray', '10th–90th percentile whisker'],
+        ['blue round', 'Longest single turn (dot)'],
       ]);
       const combined = [...models, ...efforts];
-      const x0 = w < 460 ? 116 : 138, rCol = w < 460 ? 58 : 76, pw = w - x0 - rCol - 8;
+      const narrow = w < 500;
+      const x0 = w < 460 ? 116 : 138, rCol = narrow ? 44 : 96, pw = w - x0 - rCol - 8;
       const top = 22, rowH = 22, gapMid = 20;
       const bh = combined.length * rowH + gapMid, H = top + bh + 18;
       const lx = sec => x0 + (Math.log10(clamp(sec, 1, 5000)) / Math.log10(5000)) * pw;
@@ -792,7 +793,7 @@
         s += line(xx, top, xx, top + bh, sec === 1 ? 'axis' : 'grid');
         s += text(xx, top - 6, lbl, '', 'middle');
       }
-      s += text(w - 4, top - 6, w < 500 ? 'Hours' : 'Total · med', 'ink', 'end');
+      s += text(w - 4, top - 6, narrow ? 'Hours' : 'Total · med', 'ink', 'end');
 
       const divY = top + models.length * rowH + gapMid / 2;
       s += line(4, divY, w - 4, divY, 'axis');
@@ -809,7 +810,7 @@
         s += rect(bx0, cy - 5, bx1 - bx0, 10, isSel ? 'iqr amber' : 'iqr', 'rx="2"');
         s += line(lx(m.med), cy - 6, lx(m.med), cy + 6, isSel ? 'med-line amber' : 'med-line');
         s += circle(lx(m.max), cy, 2.8, isSel ? 'dot amber' : 'dot blue');
-        s += text(w - 4, cy + 3.5, `${num(m.hours, 1)}h · ${fmtDur(m.med)}`, isSel ? 'strong' : '', 'end');
+        s += text(w - 4, cy + 3.5, narrow ? `${num(m.hours, 1)}h` : `${num(m.hours, 1)}h · ${fmtDur(m.med)}`, isSel ? 'strong' : '', 'end');
         s += rect(0, y, w, rowH, 'hit');
         s += `</g>`;
       });
@@ -1023,7 +1024,7 @@
         fmt: v => pct(v, 1),
       },
       emDashes: {
-        title: 'Em-dashes (—) per 1,000 words (65× jump)',
+        title: 'Em-dashes (—) per 1,000 words (65× by Q4 ’25)',
         short: 'Em-dashes / 1k words',
         max: 6.4,
         ticks: [[0, '0'], [3.2, '3.2'], [6.4, '6.4']],
@@ -1228,6 +1229,8 @@
       ['world', '961 files (2.04 GB), search & repos'],
     ], mode));
 
+    const nightShare = hrs => hrs.reduce((a, v, h) => a + (h >= 20 || h < 5 ? v : 0), 0) / hrs.reduce((a, v) => a + v, 0);
+
     function shade(cnt) {
       if (!cnt) return '';
       const a = clamp(0.24 + Math.sqrt(cnt / 122) * 0.76, 0.24, 1);
@@ -1246,8 +1249,8 @@
         ];
         ui.leg.innerHTML = `<div class="oai-pills" style="margin-bottom:8px">${pillItems.map(([k, l]) => `<button type="button" data-cal-yr="${k}" aria-pressed="${k === yr}">${l}</button>`).join('')}</div>` + legend([
           ['ramp', 'Daily prompts (0 to 122)'],
-          ['blue', 'Reasoning prompt on 24h strip'],
-          ['ink', 'Standard prompt on 24h strip'],
+          ['blue', 'Reasoning prompts per half hour (strip)'],
+          ['ink', 'Standard prompts per half hour (strip)'],
         ]);
 
         const x0 = 36, cs = Math.min(11.2, (w - x0 - 4) / 53), gapY = 14, yh = cs * 7;
@@ -1277,7 +1280,7 @@
           s += `</g>`;
         });
 
-        const stripTop = 16 + years.length * (yh + gapY) - gapY + 20, stripH = 20, pw = x0 + 53 * cs - x0;
+        const stripTop = 16 + years.length * (yh + gapY) - gapY + 20, stripH = 28, pw = x0 + 53 * cs - x0;
         const rec = days[selDay] || [0, 0, []];
         const evs = rec[2] || [];
         s += text(x0, stripTop - 6, `${fmtDate(selDay)} · ${num(rec[0])} ${rec[0] === 1 ? 'prompt' : 'prompts'} (${num(rec[1])} reasoning)`, 'ink strong');
@@ -1291,11 +1294,14 @@
           s += text(hx, stripTop + stripH + 15, lbl, 'small', anchor);
         }
 
-        evs.forEach(packed => {
-          const min = Math.floor(packed / 2), isReas = packed % 2 === 1;
-          const ex = x0 + (min / 1440) * pw;
-          s += line(ex, stripTop + 3, ex, stripTop + stripH - 3, isReas ? 'step blue' : 'step');
-          s += circle(ex, stripTop + stripH / 2, 2.5, isReas ? 'dot blue' : 'dot ink');
+        // Each entry is halfHourSlot * 2 + (1 if the reply came from a reasoning model).
+        const slots = Array.from({ length: 48 }, () => [0, 0]);
+        evs.forEach(packed => { slots[packed >> 1][packed & 1]++; });
+        const slotMax = Math.max(1, ...slots.map(([a, b]) => a + b)), sw = pw / 48;
+        slots.forEach(([std, reas], i) => {
+          const unit = (stripH - 3) / slotMax, x = x0 + i * sw + 0.5;
+          if (std) s += rect(x, stripTop + stripH - std * unit, sw - 1, std * unit, 'bar ink');
+          if (reas) s += rect(x, stripTop + stripH - (std + reas) * unit, sw - 1, reas * unit, 'bar on');
         });
 
         const H = stripTop + stripH + 22;
@@ -1321,7 +1327,7 @@
       if (mode === 'clock') {
         ui.leg.innerHTML = legend([
           ['blue', 'ChatGPT peak windows (2–5 pm & 9 pm–1 am)'],
-          ['dash', 'Duolingo hourly curve (79% after 8 pm)'],
+          ['dash', `Duolingo, ${num((C.duolingo || []).reduce((a, b) => a + b, 0))} path steps, Sep–Nov 2026`],
           ['ramp', 'Prompts per (weekday × hour)'],
         ]);
         const hrs = C.all, tot = hrs.reduce((a, b) => a + b, 0) || 1, maxH = Math.max(...hrs, 1);
@@ -1361,9 +1367,9 @@
         }
 
         let H = cy + R + 28;
-        if (sideBySide && C.wdHour) {
+        if (C.wdHour) {
           const grid = C.wdHour;
-          const gx = cx + R + 68, gy = 26, availW = w - gx - 42, cw = availW / 24, rh = 27;
+          const gx = sideBySide ? cx + R + 68 : 34, gy = sideBySide ? 26 : H + 22, availW = w - gx - 42, cw = availW / 24, rh = 27;
           const maxCell = Math.max(1, ...grid.flat());
           s += text(gx, gy - 9, 'Hour × weekday (Eastern time)', 'ink strong');
           s += text(w - 4, gy - 9, 'Total', 'ink', 'end');
@@ -1388,7 +1394,7 @@
         }
 
         ui.view.innerHTML = svg(w, H, '24-hour radial distribution of ChatGPT prompts and weekday-by-hour activity matrix compared with Duolingo', s);
-        ui.summary.innerHTML = `<b>${hourLabel(selHour)}</b>: <span class="blue">${num(hrs[selHour])} prompts</span> (${pct(hrs[selHour] / tot, 1)}) · 8p–5a: 38.2% vs. 79.0%`;
+        ui.summary.innerHTML = `<b>${hourLabel(selHour)}</b>: <span class="blue">${num(hrs[selHour])} prompts</span> (${pct(hrs[selHour] / tot, 1)}) · 8p–5a: ${pct(nightShare(hrs), 0)}${C.duolingo ? ` vs. ${pct(nightShare(C.duolingo), 0)} on Duolingo` : ''}`;
         ui.out.innerHTML = `<span><strong>${hourLabel(selHour)} ET</strong>: <strong>${num(hrs[selHour])} prompts</strong> (${pct(hrs[selHour] / tot, 1)})</span><span>Afternoon peak (3 pm): <span class="blue">1,762</span> · Night peak (11 pm): <span class="blue">1,943</span> · Sleep trough (4–7 am): <strong>367</strong> (1.5%)</span>`;
         all('[data-i]', ui.view).forEach(el => {
           el.addEventListener('click', () => { selHour = Number(el.dataset.i); draw(); });
@@ -1403,7 +1409,7 @@
         ['amber', 'Connected GitHub repos (1,690 turns) & 961 library files (2.04 GB)'],
       ]);
       const doms = D.searchedDomains.slice(0, 7), repos = D.connectedRepos.slice(0, 4);
-      const x0 = w < 460 ? 116 : 148, rCol = w < 460 ? 48 : 64, pw = w - x0 - rCol - 8;
+      const x0 = w < 460 ? 124 : 148, rCol = w < 460 ? 48 : 64, pw = w - x0 - rCol - 8;
       const top = 22, rowH = 20, bh = doms.length * rowH;
       const rTop = top + bh + 34, rBh = repos.length * rowH, H = rTop + rBh + 14;
       let s = '';
@@ -1433,7 +1439,7 @@
 
       ui.view.innerHTML = svg(w, H, 'Top searched web domains and connected GitHub repositories across the export', s);
       ui.summary.innerHTML = `<b>${num(LF.total)} library files (2.04 GB)</b> · <b>reddit.com (2,271)</b> · <span class="amber">82 Codex tasks</span>`;
-      ui.out.innerHTML = `<span><strong>${num(LF.total)} workspace files (${num(LF.totalMB, 1)} MB)</strong>: 248 PDFs, 285 images, 155 text/md, 64 Office docs, 37 ZIPs, 25 MP4 videos</span><span>Connected repos: <code>web-chess-dot-com</code> (783), <code>web-katrain</code> (770), <code>HCC</code> (114) · Codex: <strong>522 file snapshots</strong></span>`;
+      ui.out.innerHTML = `<span><strong>${num(LF.total)} workspace files (${num(LF.totalMB, 1)} MB)</strong>: 248 PDFs, 285 PNG/JPEG images, 155 text/md, 64 Office docs, 37 ZIPs, 25 MP4 videos</span><span>Connected repos: <code>web-chess-dot-com</code> (783), <code>web-katrain</code> (770), <code>HCC</code> (114) · Codex: <strong>522 file snapshots</strong></span>`;
     }
 
     bindTabs(ui.bar, v => { mode = v; press(ui.bar, v); draw(); });
@@ -1532,7 +1538,7 @@
       // Arbitrage mode: Subscription paid vs API-equivalent value across 46 months
       ui.leg.innerHTML = legend([
         ['blue', 'Uncached API-equivalent value (~$1,102 total)'],
-        ['amber', 'Actual subscription billed ($784.47 total)'],
+        ['amber', 'Billed by OpenAI ($784.47 total)'],
         ['soft', 'Active Plus / Pro plan spans & state moves (top)'],
       ]);
       const x0 = 52, pw = w - x0 - 12;
@@ -1556,7 +1562,7 @@
         s += line(x0, yy(v), x0 + pw, yy(v), v === 0 ? 'axis' : 'grid');
         s += text(x0 - 6, yy(v) + 4, lbl, '', 'end');
       }
-      s += text(x0, by - 7, w < 500 ? 'Est. API value (bars) vs. billed (line)' : 'Monthly uncached API-equivalent value (bars) vs. subscription billed (amber step)', 'ink');
+      s += text(x0, by - 7, w < 500 ? 'Est. API value (bars) vs. billed (line)' : 'Monthly uncached API-equivalent value (bars) vs. billed (amber step)', 'ink');
 
       let paidPath = '';
       months.forEach((m, i) => {
@@ -1590,7 +1596,7 @@
       s += line(sx, top, sx, by + bh, 'cursor');
       s += rect(x0, top, pw, by + bh - top, 'hit');
       geo = { x0, stepW };
-      ui.view.innerHTML = svg(w, H, 'Monthly API-equivalent compute value versus subscription dollars paid from 2023 to 2026', s);
+      ui.view.innerHTML = svg(w, H, 'Monthly API-equivalent compute value versus dollars paid from 2023 to 2026', s);
 
       const m = months[sel], paidV = paidByMonth[m.m] || 0, diff = m.apiCost - paidV;
       ui.summary.innerHTML = `Est. API value: <b>~$1,100</b> vs. <b>$784.47 paid</b> (<span class="blue">+~$317 surplus</span>)`;
@@ -1602,7 +1608,7 @@
       const i = clamp(Math.floor((x - geo.x0) / geo.stepW), 0, n - 1);
       if (i !== sel) { sel = i; draw(); }
     });
-    keys(ui.view, d => {
+    keys(ui.view, 'API value, charges and re-sent context', d => {
       if (mode === 'context') selK = clamp(selK + d, 0, surv.length - 1);
       else sel = clamp(sel + d, 0, n - 1);
       draw();
@@ -1653,11 +1659,6 @@
       });
     })
     .catch(() => {
-      all('figure.oai').forEach(fig => {
-        const p = document.createElement('p');
-        p.className = 'oai-error';
-        p.textContent = 'Figure data could not be loaded.';
-        fig.insertBefore(p, $('figcaption', fig));
-      });
+      all('figure.oai').forEach(fig => window.figureFailed(fig));
     });
 })();

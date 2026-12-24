@@ -138,6 +138,7 @@
   border-top: 2px solid var(--oai-blue);
   background: none;
 }
+.oai-legend .line.gray i { border-top-color: var(--fg-2); }
 .oai-legend .dash i {
   width: 14px;
   height: 0;
@@ -151,6 +152,8 @@
   border-radius: 2px;
   background: linear-gradient(90deg, var(--oai-empty), var(--oai-blue));
 }
+
+.oai-note { margin: -4px 0 10px !important; font: 12px/1.45 var(--sans); color: var(--fg-3); }
 
 /* ---------------------------------------------------------- SVG typography */
 .oai-chart {
@@ -167,6 +170,13 @@
   outline-offset: 4px;
   border-radius: 3px;
 }
+.oai-view:focus-visible::after {
+  content: "← → to step";
+  display: block;
+  font: 12px/1.5 var(--sans);
+  color: var(--fg-3);
+  text-align: right;
+}
 .oai-chart text {
   fill: var(--fg-3);
   font: 11px var(--sans);
@@ -174,10 +184,9 @@
 }
 .oai-chart text.ink { fill: var(--fg-2); }
 .oai-chart text.strong { fill: var(--fg); font-weight: 600; }
-.oai-chart text.mono { font: 10.5px var(--mono); fill: var(--fg-3); }
+.oai-chart text.mono { font: 11px var(--mono); fill: var(--fg-3); }
 .oai-chart text.mono.ink { fill: var(--fg-2); }
 .oai-chart text.mono.strong { fill: var(--fg); font-weight: 600; }
-.oai-chart text.small { font-size: 10px; }
 .oai-chart text.big { font-size: 13px; }
 .oai-chart text.blue { fill: var(--oai-blue); font-weight: 600; }
 .oai-chart text.amber { fill: var(--oai-amber); font-weight: 600; }
@@ -264,11 +273,10 @@
 .oai-readout .ink { color: var(--fg-2); }
 .oai-readout .blue { color: var(--oai-blue); font-weight: 500; }
 .oai-readout .amber { color: var(--oai-amber); font-weight: 500; }
-.oai-error { padding: 18px; border: 1px solid var(--line-2); color: var(--fg-2); font: 14px/1.6 var(--sans); }
 
 @media (max-width: 600px) {
   .oai .fig-num { width: 100%; margin-left: 0; }
-  .oai-legend { font-size: 11px; gap: 4px 12px; }
+  .oai-legend { gap: 4px 12px; }
 }
 @media (pointer: coarse) {
   .oai .fig-controls .tabs button,

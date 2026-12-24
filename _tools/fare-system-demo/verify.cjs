@@ -8,6 +8,8 @@ assert.deepEqual(m.policies.map(r=>r.competitor),[22000,27000,22000]);
 assert.deepEqual(m.policies.map(r=>r.delta),[-2000,3000,-2000]);
 assert.equal(m.under,22);assert.equal(m.frequency,.55);assert.equal(m.screening.count,22);
 assert.deepEqual(m.reviewDates.map(r=>r.day),[21,22,23]);
+assert.deepEqual(m.reviewDates.map(r=>r.decision.residual),[-1500,-1450,-1500]);
+assert(D.overview(d,m).includes('$14.50–$15 below expected'),'The grouped card covers every review date.');
 assert.equal(f.expected,23500);assert.equal(f.lower,23100);assert.equal(f.upper,23900);
 assert.equal(f.peers.length,8);assert.equal(f.calibration,56);
 assert(f.peers.every(day=>day<224));assert(f.calibrationDays.every(day=>day<224));

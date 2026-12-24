@@ -82,8 +82,8 @@
       line2: g("--line-2") || (dark ? "#43434a" : "#c8c7c4"),
       blue: g("--accent") || (dark ? "#6ea8ff" : "#0155bf"),
       azure: g("--brand-azure") || (dark ? "#60a5fa" : "#0387e7"),
-      good: g("--good") || (dark ? "#34d399" : "#0e9972"),
-      amber: g("--amber") || (dark ? "#f6bd4b" : "#b57614"),
+      good: g("--good") || (dark ? "#34d399" : "#087353"),
+      amber: g("--amber") || (dark ? "#f6bd4b" : "#8a5700"),
       gold: g("--brand-amber") || (dark ? "#facc55" : "#d98806"),
       bad: g("--bad") || (dark ? "#f87171" : "#ad2111"),
       purple: g("--purple") || (dark ? "#c084fc" : "#8f3f71"),
@@ -91,10 +91,10 @@
       sectors: {
         blue: dark ? "#6ea8ff" : "#0155bf",
         teal: dark ? "#2dd4bf" : "#0f7f82",
-        amber: dark ? "#f6bd4b" : "#b57614",
+        amber: dark ? "#f6bd4b" : "#8a5700",
         orange: dark ? "#fb923c" : "#c25614",
-        gold: dark ? "#facc55" : "#9c7300",
-        good: dark ? "#34d399" : "#0e9972",
+        gold: dark ? "#facc55" : "#7a6a00",
+        good: dark ? "#34d399" : "#087353",
         violet: dark ? "#a78bfa" : "#7c4dff",
         slate: dark ? "#94a3b8" : "#64748b",
       },
@@ -121,6 +121,19 @@
     ctx.fillStyle = fill;
     ctx.fillText(text, x, y);
     ctx.restore();
+  }
+
+  // Break text into lines that fit maxW in the context's current font.
+  function wrapLines(ctx, text, maxW) {
+    const lines = [];
+    let line = "";
+    for (const word of text.split(" ")) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width > maxW) { lines.push(line); line = word; }
+      else line = next;
+    }
+    if (line) lines.push(line);
+    return lines;
   }
 
   function setupCanvas(canvas, cssW, cssH) {
@@ -374,7 +387,7 @@
       ctx.font = `600 12.5px ${T.sans}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText("Four editions of the proof (log scale, code vs. physical lines)", lx0, ly0);
+      ctx.fillText(stacked ? "Four editions of the proof (lines, log scale)" : "Four editions of the proof (log scale, code vs. physical lines)", lx0, ly0);
 
       const eds = D.editions;
       const barX0 = lx0 + 4;
@@ -413,7 +426,7 @@
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = isHov ? col : T.fg;
         ctx.font = `600 11.5px ${T.sans}`;
-        ctx.fillText(ed.label, barX0, y + 12);
+        ctx.fillText(stacked ? ed.label.replace("Compact ", "") : ed.label, barX0, y + 12);
 
         // Exponent badge right-aligned
         ctx.textAlign = "right";
@@ -469,7 +482,7 @@
       ctx.font = `600 12.5px ${T.sans}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText("Tactic density per 1k code lines (grh/ → grh-compact/)", rx0, ry0);
+      ctx.fillText(stacked ? "Tactics per 1k lines (grh/ → grh-compact/)" : "Tactic density per 1k code lines (grh/ → grh-compact/)", rx0, ry0);
 
       // Show the 8 non-simp tactics on a clean shared axis + simp callout at bottom so scale isn't crushed!
       const tacs = D.tactics.filter((t) => t.key !== "simp");
@@ -616,7 +629,7 @@
         [2e6, "2M"],
         [3e6, "3M"],
         [4e6, "4M"],
-        [4967428, "Main (4.97M)"],
+        [4967428, W < 650 ? "Main" : "Main (4.97M)"],
         [6e6, "6M"],
         [tot, "7.28M"],
       ]) {
@@ -704,6 +717,7 @@
     ribbonCanvas.addEventListener("pointerdown", (ev) => { draggingRibbon = true; scrubRibbon(ev); });
     window.addEventListener("pointermove", (ev) => { if (draggingRibbon) scrubRibbon(ev); });
     window.addEventListener("pointerup", () => { draggingRibbon = false; });
+    window.addEventListener("pointercancel", () => { draggingRibbon = false; });
 
     const redraw = () => {
       if (state.tab === "compression") drawCompression();
@@ -752,7 +766,7 @@
       `</div>` +
       `<div class="rm-legend">` +
         `<span><i class="rm-dot" style="background:var(--rm-blue)"></i>Real sieved √x · R<sub>M</sub>(x) (up to 500,000)</span>` +
-        `<span><i class="rm-dot dash" style="color:var(--rm-amber)"></i>One-sided ceiling x<sup>8ε</sup></span>` +
+        `<span><i class="rm-dot dash" style="color:var(--rm-amber)"></i>One-sided ceiling 0.65·x<sup>8ε</sup></span>` +
         `<span><i class="rm-dot" style="background:var(--rm-bad)"></i>Off-line zero wave (β &gt; ½)</span>` +
         `<span><i class="rm-dot sq" style="background:var(--rm-good)"></i>Zero-free region Re s &gt; ½ + 8ε</span>` +
       `</div>` +
@@ -830,18 +844,19 @@
 
       // Compute curves: base = sqrt(x) * R_M(x); with off-line zero wave scaled for visibility
       // Exact residue at rho in R_M(x) is -2 Re( x^{rho - 1} / (rho*(1-rho)) ) / phi(M) -> times sqrt(x) is x^{beta-1/2}
-      // Since |rho*(1-rho)| ~ 200 at gamma=14.13, at x=500,000 the raw wave amplitude is ~2*500000^(beta-0.5)/(200*phi(M)).
-      // Use authentic asymptotic amplitude scaled cleanly with x^(beta-1/2) so the onset of breach is crystal-clear!
+      // Since |rho*(1-rho)| ~ 200 at gamma=14.13, the true wave stays far below the ceiling on this range.
+      // It is drawn about 45x larger so the breach is visible; the figure caption says so.
       const phiM = info.phiM;
       const denom = Math.hypot(state.beta, state.gamma) * Math.hypot(1 - state.beta, state.gamma);
-      const ampScale = 3.2 / phiM; // illustrates lower-lying / multiplicity-enhanced pole clearly on [12, 5e5]
+      const ampScale = 3.2 / phiM;
       const baseVals = new Float64Array(us.length);
       const waveVals = new Float64Array(us.length);
       const totalVals = new Float64Array(us.length);
       const ceilVals = new Float64Array(us.length);
 
       let maxBreach = 0;
-      let firstBreachX = 0;
+      let firstBreachX = 0; // first x where the injected wave, not the sieved curve, causes the crossing
+      let baseMin = Infinity, baseMax = -Infinity, lastBaseBreachX = 0;
       for (let i = 0; i < us.length; i++) {
         const u = us[i];
         const sqx = Math.exp(0.5 * u);
@@ -856,10 +871,13 @@
           wv = (ampScale * 2.0 * grow * Math.cos(state.gamma * u)) / Math.sqrt(denom);
         }
         waveVals[i] = wv;
+        baseMin = Math.min(baseMin, bv);
+        baseMax = Math.max(baseMax, bv);
+        if (bv > cv) lastBaseBreachX = Math.exp(u);
         const tv = state.twistCancels ? bv : bv + wv;
         totalVals[i] = tv;
         if (tv > cv) {
-          if (firstBreachX === 0) firstBreachX = Math.exp(u);
+          if (firstBreachX === 0 && bv <= cv) firstBreachX = Math.exp(u);
           if (tv - cv > maxBreach) maxBreach = tv - cv;
         }
       }
@@ -999,7 +1017,7 @@
       ctx.stroke();
 
       // Ceiling label cleanly on left side where wave is small
-      haloText(ctx, "one-sided ceiling x^(8ε)", px0 + 8, yOfV(ceilVals[8]) - 11, T.amber, T.bg, "left", `600 10.5px ${T.mono}`);
+      haloText(ctx, stacked ? "ceiling 0.65·x^(8ε)" : "one-sided ceiling 0.65·x^(8ε)", px0 + 8, yOfV(ceilVals[8]) - 11, T.amber, T.bg, "left", `600 10.5px ${T.mono}`);
 
       // Hover crosshair
       if (state.hovIdx >= 0 && state.hovIdx < us.length) {
@@ -1158,13 +1176,13 @@
       const xShow = Math.exp(us[hi]);
       const vShow = totalVals[hi];
       const statusText = !hasOff
-        ? "Inside ceiling ✓"
+        ? lastBaseBreachX ? "Crosses the drawn ceiling" : "Inside ceiling ✓"
         : state.twistCancels
         ? "Residue cancelled! (bad d)"
-        : maxBreach > 0
-        ? `Ceiling breached at x ≈ ${fmtInt(firstBreachX)}!`
+        : firstBreachX > 0
+        ? `Illustrative breach at x ≈ ${fmtInt(firstBreachX)}`
         : "Growing toward ceiling…";
-      const statusCls = !hasOff ? "good" : state.twistCancels ? "amber" : "bad";
+      const statusCls = !hasOff ? (lastBaseBreachX ? "amber" : "good") : state.twistCancels ? "amber" : "bad";
 
       metricsEl.innerHTML =
         `<div class="rm-metric-row">` +
@@ -1175,10 +1193,13 @@
         `</div>`;
 
       takeawayEl.innerHTML = !hasOff
-        ? `<strong>Under RH (β = 0.50):</strong> across all 500,000 sieved integers, <code>√x·R_${state.M}(x)</code> for <code>d = ${state.d}</code> stays inside <code>[${info.minSqrtR.toFixed(3)}, ${info.maxSqrtR >= 0 ? "+" : ""}${info.maxSqrtR.toFixed(3)}]</code>—well below the one-sided ceiling <code>x<sup>8ε</sup></code>.`
+        ? `<strong>Under RH (β = 0.50):</strong> on the plotted grid up to 500,000, <code>√x·R_${state.M}(x)</code> for <code>d = ${state.d}</code> stays inside <code>[${baseMin.toFixed(3)}, ${baseMax >= 0 ? "+" : ""}${baseMax.toFixed(3)}]</code>` +
+          (lastBaseBreachX
+            ? ` and crosses this illustrative ceiling, last at x ≈ ${fmtInt(lastBaseBreachX)}. The theorem only claims the bound <code>x<sup>8ε</sup></code> for all sufficiently large x.`
+            : `, below the drawn ceiling <code>0.65·x<sup>8ε</sup></code>.`)
         : state.twistCancels
         ? `<strong>Why the proof needs a quadratic twist:</strong> the Mellin pole residue at ρ is <code>ord<sub>ρ</sub> L̃(χ) − ord<sub>ρ</sub> L̃(χ·χ<sub>K</sub>)</code>. If a bad prime <code>d</code> also vanishes at ρ, the pole cancels and the spikes vanish! <code>exists_entireL_quadTwist_ne_zero</code> picks a prime <code>d</code> where <code>L̃(χ·χ<sub>K</sub>, ρ) ≠ 0</code>.`
-        : `<strong>Off-line contradiction:</strong> moving ρ to <code>Re ρ = ${state.beta.toFixed(2)}</code> drives a wave growing like <code>x<sup>${(state.beta - 0.5).toFixed(2)}</sup></code> right through the one-sided ceiling <code>x<sup>${state.eightEps.toFixed(3)}</sup></code>. In <code>New.grh</code>, choosing <code>ε = (β − ½)/51</code> forces <code>8ε &lt; β − ½</code>, triggering Landau's lemma.`;
+        : `<strong>Off-line contradiction:</strong> moving ρ to <code>Re ρ = ${state.beta.toFixed(2)}</code> adds a wave growing like <code>x<sup>${(state.beta - 0.5).toFixed(2)}</sup></code> against a one-sided ceiling growing like <code>x<sup>${state.eightEps.toFixed(3)}</sup></code>. The wave is drawn about 45 times its true size. In <code>New.grh</code>, choosing <code>ε = (β − ½)/51</code> forces <code>8ε &lt; β − ½</code>, triggering Landau's lemma.`;
     }
 
     dBtns.forEach((b) => b.addEventListener("click", () => { state.d = +b.dataset.d; syncControls(); draw(); }));
@@ -1360,7 +1381,7 @@
       const T = readTokens();
       const W = Math.max(300, wrap.clientWidth || 860);
       const stacked = W < 650;
-      const H = stacked ? 580 : 370;
+      const H = stacked ? 685 : 370;
       wrap.style.height = H + "px";
       const ctx = setupCanvas(canvas, W, H);
       ctx.fillStyle = T.bg;
@@ -1370,14 +1391,16 @@
 
       // ---- LEFT: 3D Covolume Vise
       const lW = stacked ? W : splitX;
-      const lH = stacked ? 290 : H;
+      const lH = stacked ? 330 : H;
       ctx.fillStyle = T.fg;
       ctx.font = `600 12px ${T.sans}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillText("The covolume vise: squeezing (V + 2δ) / D", 18, 12);
 
-      const cx = lW * 0.5;
+      const cx = stacked ? 98 : lW * 0.5;
+      const labelX = lW * 0.5;
+      const blockScale = stacked ? 0.6 : 1;
       const stageBot = lH - 46;
       const stageTop = 44;
 
@@ -1392,14 +1415,14 @@
       // Base pedestal (Theorem C lower jaw)
       const lowerH = 26;
       drawIsoBox(ctx, cx, stageBot, 160, 74, lowerH, T.good, T.dark, 0.95);
-      haloText(ctx, "Thm C · Lower jaw (h_main − 3L)", cx, stageBot + 32, T.good, T.bg, "center", `600 10.5px ${T.mono}`);
+      haloText(ctx, "Thm C · Lower jaw (h_main − 3L)", labelX, stageBot + 32, T.good, T.bg, "center", `600 10.5px ${T.mono}`);
 
       // Stack remaining uncancelled main blocks + core residual crystal
       let curY = stageBot - lowerH;
       for (const b of blocks) {
         const remain = clamp(b.k - state.stepVis, 0, 1);
         if (remain > 0.02) {
-          const bh = b.hMax * remain;
+          const bh = b.hMax * blockScale * remain;
           drawIsoBox(ctx, cx, curY, 134, 62, bh, b.col, T.dark, 0.30 + 0.55 * remain);
           if (bh > 15) {
             haloText(ctx, b.lbl, cx + 78, curY - bh * 0.5, b.col, T.bg, "left", `500 10px ${T.sans}`);
@@ -1453,7 +1476,7 @@
       haloText(
         ctx,
         state.stepVis >= 3.85 ? "Thms A + B · Upper jaw (−m·rem + L)" : "Thms A + B · Upper jaw (h_main − m·rem + L)",
-        cx,
+        labelX,
         Math.max(stageTop - 4, topY - upperH - 34),
         T.blue,
         T.bg,
@@ -1461,9 +1484,9 @@
         `600 10.5px ${T.mono}`
       );
 
-      // When fully cancelled (step 4), show crisp (⋆) equation badge cleanly on the left!
+      // When fully cancelled (step 4), show the (⋆) badge beside the jaws
       if (state.stepVis >= 3.7) {
-        const bx = 18, by = Math.max(54, lH * 0.36);
+        const bx = stacked ? lW - 164 : 18, by = stacked ? 40 : 54;
         rrect(ctx, bx, by, 146, 52, 8);
         ctx.fillStyle = rgba(T.blue, T.dark ? 0.16 : 0.08);
         ctx.fill();
@@ -1491,15 +1514,15 @@
       } else {
         ctx.strokeStyle = T.line;
         ctx.beginPath();
-        ctx.moveTo(16, 294.5);
-        ctx.lineTo(W - 16, 294.5);
+        ctx.moveTo(16, 334.5);
+        ctx.lineTo(W - 16, 334.5);
         ctx.stroke();
       }
 
       // ---- RIGHT TOP: sqrt(x) tug-of-war (m = x^a -> max(1-a, a) locks at a = 1/2!)
       const rx0 = stacked ? 24 : splitX + 24;
       const rx1 = W - 20;
-      const ry0 = stacked ? 306 : 12;
+      const ry0 = stacked ? 346 : 12;
       const plotTop = ry0 + 24;
       const plotBot = ry0 + 132;
       const gx0 = rx0 + 28, gx1 = rx1 - 8;
@@ -1613,7 +1636,19 @@
     function drawProductFormula() {
       const T = readTokens();
       const W = Math.max(300, wrap.clientWidth || 860);
-      const H = 335;
+      const narrow = W < 650;
+      const sumFont = `600 11.5px ${T.mono}`, noteFont = `500 11px ${T.sans}`;
+      const measure = canvas.getContext("2d");
+      measure.font = sumFont;
+      const sumLines = wrapLines(measure, "EXACT SUM = 0.000000 ⇒ HeightLe c 1 implies 0 ≤ c" + (narrow ? "" : " (New.Heights.Heights.HeightLe.nonneg)"), W - 60);
+      measure.font = noteFont;
+      const noteLines = wrapLines(
+        measure,
+        "Theorem C applies this identity to (𝔷(θ)/𝔷(1))² · (𝔷(1)²/𝔷(θ)²) = 1: small Archimedean covolume V + small index δ cannot push total height below 0.",
+        W - 60
+      );
+      const cardH = 14 + sumLines.length * 17 + noteLines.length * 16;
+      const H = 288 + cardH;
       wrap.style.height = H + "px";
       const ctx = setupCanvas(canvas, W, H);
       ctx.fillStyle = T.bg;
@@ -1624,12 +1659,18 @@
       ctx.font = `600 12.5px ${T.sans}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(`Product formula on ℚ: log |q|_∞ + ∑_p log |q|_p = 0  (q = ${ex.label})`, 18, 12);
+      ctx.fillText(
+        narrow
+          ? `log |q|_∞ + ∑_p log |q|_p = 0  (q = ${ex.label})`
+          : `Product formula on ℚ: log |q|_∞ + ∑_p log |q|_p = 0  (q = ${ex.label})`,
+        18,
+        12
+      );
 
       // Horizontal zero-balance bar chart!
       const cx = W * 0.5;
       const maxSpan = Math.max(4.5, Math.abs(ex.logArch) * 1.15, ...ex.padics.map((p) => Math.abs(p.logNorm) * 1.25));
-      const halfBar = Math.min(W * 0.40, 340);
+      const halfBar = narrow ? W * 0.27 : Math.min(W * 0.5 - 170, 340); // leaves room for the value labels
       const scale = halfBar / maxSpan;
 
       const items = [
@@ -1643,7 +1684,7 @@
       ];
 
       const topY = 48;
-      const botY = H - 78;
+      const botY = 257;
       const rowH = Math.min(44, (botY - topY) / items.length);
 
       // Zero vertical axis
@@ -1654,8 +1695,8 @@
       ctx.lineTo(cx, topY + items.length * rowH + 6);
       ctx.stroke();
 
-      haloText(ctx, "← smaller (divisible by p)", cx - 12, topY - 12, T.fg3, T.bg, "right", `500 10px ${T.sans}`);
-      haloText(ctx, "larger (denominator / archimedean) →", cx + 12, topY - 12, T.fg3, T.bg, "left", `500 10px ${T.sans}`);
+      haloText(ctx, narrow ? "← smaller" : "← smaller (divisible by p)", cx - 12, topY - 12, T.fg3, T.bg, "right", `500 10px ${T.sans}`);
+      haloText(ctx, narrow ? "larger →" : "larger (denominator / archimedean) →", cx + 12, topY - 12, T.fg3, T.bg, "left", `500 10px ${T.sans}`);
 
       items.forEach((it, idx) => {
         const y = topY + idx * rowH + 6;
@@ -1677,38 +1718,35 @@
           ctx.fillText(it.lbl, cx - 10, midY);
           ctx.textAlign = "left";
           ctx.fillStyle = it.col;
-          ctx.fillText(`${it.val >= 0 ? "+" : ""}${it.val.toFixed(4)}  (${it.sub})`, cx + bw + 8, midY);
+          ctx.fillText(narrow ? `+${it.val.toFixed(4)}` : `+${it.val.toFixed(4)}  (${it.sub})`, cx + bw + 8, midY);
         } else {
           ctx.textAlign = "left";
           ctx.fillStyle = T.fg;
           ctx.fillText(it.lbl, cx + 10, midY);
           ctx.textAlign = "right";
           ctx.fillStyle = it.col;
-          ctx.fillText(`(${it.sub})  ${it.val.toFixed(4)}`, cx - bw - 8, midY);
+          ctx.fillText(narrow ? it.val.toFixed(4) : `(${it.sub})  ${it.val.toFixed(4)}`, cx - bw - 8, midY);
         }
       });
 
       // Bottom balance summary card connecting directly to Theorem C
-      const cardY = H - 62;
-      rrect(ctx, 18, cardY, W - 36, 48, 9);
+      const cardY = 273;
+      rrect(ctx, 18, cardY, W - 36, cardH, 9);
       ctx.fillStyle = rgba(T.good, T.dark ? 0.14 : 0.08);
       ctx.fill();
       ctx.strokeStyle = rgba(T.good, 0.4);
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      ctx.font = `600 11.5px ${T.mono}`;
+      ctx.font = sumFont;
       ctx.fillStyle = T.good;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(`EXACT SUM = 0.000000   ⇒   HeightLe c 1  implies  0 ≤ c  (New.Heights.Heights.HeightLe.nonneg)`, 30, cardY + 8);
-      ctx.font = `500 11px ${T.sans}`;
+      let lineY = cardY + 8;
+      for (const line of sumLines) { ctx.fillText(line, 30, lineY); lineY += 17; }
+      ctx.font = noteFont;
       ctx.fillStyle = T.fg2;
-      ctx.fillText(
-        "Theorem C applies this identity to (𝔷(θ)/𝔷(1))² · (𝔷(1)²/𝔷(θ)²) = 1: small Archimedean covolume V + small index δ cannot push total height below 0.",
-        30,
-        cardY + 26
-      );
+      for (const line of noteLines) { ctx.fillText(line, 30, lineY); lineY += 16; }
 
       metricsEl.innerHTML =
         `<div class="rm-metric-row">` +
@@ -1910,7 +1948,7 @@
       const T = readTokens();
       const W = Math.max(300, wrap.clientWidth || 860);
       const stacked = W < 650;
-      const H = stacked ? 570 : 375;
+      const H = stacked ? 604 : 375;
       wrap.style.height = H + "px";
       const ctx = setupCanvas(canvas, W, H);
       ctx.fillStyle = T.bg;
@@ -1938,8 +1976,8 @@
       ctx.textBaseline = "top";
       ctx.fillText(
         is3
-          ? `3D Behrend sphere: {0,1,2}³ ∩ {a²+b²+c² = 5}  (drag to orbit)`
-          : `3D Behrend sphere: {0..4}³ ∩ {a²+b²+c² = 17}  (9 pts, drag to orbit)`,
+          ? `3D Behrend sphere: {0,1,2}³ ∩ {a²+b²+c² = 5}${stacked ? "" : "  (drag to orbit)"}`
+          : `3D Behrend sphere: {0..4}³ ∩ {a²+b²+c² = 17}${stacked ? "" : "  (9 pts, drag to orbit)"}`,
         16,
         12
       );
@@ -2257,7 +2295,7 @@
       ctx.font = `600 12px ${T.sans}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(`Spanning D = ${cov.D} target rows with k = ${cov.k} translates (η = ${cov.eta})`, 18, 12);
+      ctx.fillText(stacked ? `Spanning D = ${cov.D} rows, k = ${cov.k} (η = ${cov.eta})` : `Spanning D = ${cov.D} target rows with k = ${cov.k} translates (η = ${cov.eta})`, 18, 12);
 
       const xOfS = (s) => lerp(lx0, lx1, s / maxS);
       const yOfD = (d) => lerp(ly1, ly0, d / cov.D);
@@ -2457,6 +2495,7 @@
       drawBehrend();
     });
     canvas.addEventListener("pointerup", () => { dragging = false; });
+    canvas.addEventListener("pointercancel", () => { dragging = false; });
 
     tabBtns.forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
     latBtns.forEach((b) => b.addEventListener("click", () => {
@@ -2625,28 +2664,26 @@
       }
     }
 
-    // Fast log-stable Gamma CDF fraction inside [t, t^2] using normal approximation for large k
+    // Gamma(k + 1, rate 3) mass inside [t, t^2]: P(v > a) is the Poisson sum of e^(-3a) (3a)^j / j! for j <= k
     function gammaMass(t) {
       const k = Math.ceil((t * t) / 9);
-      const mean = (k + 1) / 3;
-      const sd = Math.sqrt(k + 1) / 3;
-      // Error function approx (Abramowitz-Stegun 7.1.26)
-      const erf = (z) => {
-        const s = z < 0 ? -1 : 1;
-        const x = Math.abs(z);
-        const a = 1 / (1 + 0.3275911 * x);
-        const y = 1 - (((((1.061405429 * a - 1.453152027) * a + 1.421413741) * a - 0.284496736) * a + 0.254829592) * a) * Math.exp(-x * x);
-        return s * y;
+      const tail = (a) => {
+        const logA = Math.log(3 * a);
+        let logTerm = -3 * a, sum = Math.exp(logTerm);
+        for (let j = 1; j <= k; j++) {
+          logTerm += logA - Math.log(j);
+          sum += Math.exp(logTerm);
+        }
+        return sum;
       };
-      const phi = (v) => 0.5 * (1 + erf((v - mean) / (sd * Math.SQRT2)));
-      return clamp(phi(t * t) - phi(t), 0, 1);
+      return clamp(tail(t) - tail(t * t), 0, 1);
     }
 
     function drawKernel() {
       const T = readTokens();
       const W = Math.max(300, wrap.clientWidth || 860);
       const stacked = W < 650;
-      const H = stacked ? 550 : 350;
+      const H = stacked ? 566 : 350;
       wrap.style.height = H + "px";
       const ctx = setupCanvas(canvas, W, H);
       ctx.fillStyle = T.bg;
@@ -2668,7 +2705,7 @@
       ctx.font = `600 12px ${T.sans}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(`Gamma spotlight v^k e^(−3v) vs. window [t, t²]  (k = ${fmtInt(k)})`, 18, 12);
+      ctx.fillText(stacked ? `v^k e^(−3v) vs. window [t, t²]  (k = ${fmtInt(k)})` : `Gamma spotlight v^k e^(−3v) vs. window [t, t²]  (k = ${fmtInt(k)})`, 18, 12);
 
       // Show v on [0, max(peak * 2.4, t * 2.6)] capped nicely so both t and peak are clearly visible!
       const vHi = Math.min(t * t * 1.15, Math.max(peak * 2.35, t * 2.6));
@@ -2881,7 +2918,7 @@
       const T = readTokens();
       const W = Math.max(300, wrap.clientWidth || 860);
       const stacked = W < 650;
-      const H = stacked ? 550 : 350;
+      const H = stacked ? 566 : 350;
       wrap.style.height = H + "px";
       const ctx = setupCanvas(canvas, W, H);
       ctx.fillStyle = T.bg;
@@ -2911,7 +2948,7 @@
       ctx.font = `600 12px ${T.sans}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(`Real sieved E(u) − ${X}·E′(u)  (d = 7, M = 4, u = log x₁)`, 18, 12);
+      ctx.fillText(stacked ? `Real sieved E(u) − ${X}·E′(u)  (u = log x₁)` : `Real sieved E(u) − ${X}·E′(u)  (d = 7, M = 4, u = log x₁)`, 18, 12);
 
       // Zero line & negative region shading
       const y0 = yOfV(0);
@@ -2951,7 +2988,7 @@
       ctx.lineWidth = 1.8;
       ctx.stroke();
       haloText(ctx, `dip ${dip.minDiff.toFixed(3)} at u=${dip.bestU.toFixed(1)}`, bx + 8, by + 2, T.good, T.bg, "left", `600 10px ${T.mono}`);
-      haloText(ctx, `≤ 0 on ${(100 * dip.negFraction).toFixed(1)}% of range`, lx1 - 6, ly1 - 14, T.good, T.bg, "right", `600 10.5px ${T.mono}`);
+      haloText(ctx, `≤ 0 on ${(100 * dip.negFraction).toFixed(1)}% of range`, lx1 - 6, ly1 - (stacked ? 32 : 14), T.good, T.bg, "right", `600 10.5px ${T.mono}`);
 
       // X ticks
       ctx.font = `500 9.5px ${T.mono}`;
@@ -3018,7 +3055,8 @@
         ctx.font = `500 10px ${T.sans}`;
         ctx.fillStyle = T.fg2;
         ctx.textAlign = "left";
-        ctx.fillText(`${e.lines} · ${e.howX1}`, rx0 + 12, y + 46);
+        const note = `${e.lines} · ${e.howX1}`;
+        ctx.fillText(ctx.measureText(note).width > rx1 - rx0 - 24 ? note.replace(/ \(.*?\)/, "").split(";")[0] : note, rx0 + 12, y + 46);
       });
 
       metricsEl.innerHTML =
@@ -3138,28 +3176,29 @@
           `</div>` +
         `</div>` +
         `<div class="rm-bar-group">` +
-          `<button type="button" class="rm-btn amber" data-pack aria-pressed="false" title="Morph between radial proof cosmos and physical Line 1 (U)">⇄ Line 1</button>` +
-          `<button type="button" class="rm-btn primary" data-cascade aria-pressed="false" title="Replay inward verification wave (Space)">▶ Cascade</button>` +
+          `<button type="button" class="rm-btn amber" data-pack aria-pressed="false" title="Morph between radial proof cosmos and physical Line 1">⇄ Line 1</button>` +
+          `<button type="button" class="rm-btn primary" data-cascade aria-pressed="false" title="Replay inward verification wave">▶ Cascade</button>` +
           `<button type="button" class="rm-btn" data-cosmos aria-pressed="false" title="Toggle deep-space Cosmos backdrop">Cosmos</button>` +
-          `<button type="button" class="rm-btn" data-code aria-pressed="false" title="Toggle Lean 4 / Line-1 inspector (I)">{ } Code</button>` +
-          `<button type="button" class="rm-btn" data-fs title="Fullscreen (F / Esc)">⤢</button>` +
+          `<button type="button" class="rm-btn" data-code aria-pressed="false" title="Toggle Lean 4 / Line-1 inspector">{ } Code</button>` +
+          `<button type="button" class="rm-btn" data-fs title="Fullscreen; Esc closes" aria-label="Fullscreen">⤢</button>` +
         `</div>` +
       `</div>` +
       `<div class="rm-obs-viewport" data-vp>` +
         `<canvas class="rm-canvas grab" data-canvas aria-label="Interactive 794-module radial observatory of grh-compact and OneLineRH.lean"></canvas>` +
         `<div class="rm-obs-hud-tl"><b>${fmtInt(meta.srcFiles)}</b><span class="rm-long"> modules · <b>${fmtInt(meta.codeLines)}</b> lines · <b>${fmtInt(meta.edges)}</b> imports</span> → <span class="blue">13 lines</span></div>` +
         `<div class="rm-obs-search-wrap">` +
-          `<input type="search" class="rm-obs-search" data-search placeholder="Search modules… (/)" aria-label="Search 794 Lean modules and 45 spine landmarks">` +
+          `<input type="search" class="rm-obs-search" data-search placeholder="Search modules…" aria-label="Search 794 Lean modules and 45 spine landmarks">` +
           `<div class="rm-obs-search-pop" data-search-pop hidden></div>` +
         `</div>` +
         `<div class="rm-obs-zoom">` +
-          `<button type="button" data-z="in" title="Zoom in (+)">+</button>` +
-          `<button type="button" data-z="out" title="Zoom out (−)">−</button>` +
-          `<button type="button" data-z="reset" title="Reset view (R)">Reset</button>` +
+          `<button type="button" data-z="in" title="Zoom in">+</button>` +
+          `<button type="button" data-z="out" title="Zoom out">−</button>` +
+          `<button type="button" data-z="reset" title="Reset view">Reset</button>` +
         `</div>` +
         `<div class="rm-obs-jumps" data-jumps>` +
           JUMPS.map((j, i) => `<button type="button" data-jump="${esc(j.id)}" aria-pressed="${i === 0}">${esc(j.label)}</button>`).join("") +
         `</div>` +
+        `<div class="rm-obs-hint" data-hint hidden>Two fingers to move and zoom</div>` +
         `<aside class="rm-obs-drawer" data-drawer hidden aria-label="Lean 4 and Line-1 proof inspector"></aside>` +
       `</div>` +
       `<div class="rm-obs-foot" data-foot></div>`;
@@ -3607,9 +3646,9 @@
 
         // Zone labels along Line 1
         const zones = [
-          { col: 2.4e6, txt: "src/Lib/ · cols 86k–4.97M (67%)", c: T.teal, dy: -46 },
+          { col: 2.4e6, txt: W < 650 ? "src/Lib/ (67%)" : "src/Lib/ · cols 86k–4.97M (67%)", c: T.teal, dy: -46 },
           { col: 4967700, txt: "src/Main.lean (hinge)", c: T.blue, dy: 58 },
-          { col: 6.15e6, txt: "src/New/ · cols 4.97M–7.28M (32%)", c: T.amber, dy: -46 },
+          { col: 6.15e6, txt: W < 650 ? "src/New/ (32%)" : "src/New/ · cols 4.97M–7.28M (32%)", c: T.amber, dy: -46 },
         ];
         for (const z of zones) {
           const wx = lerp(-PACK_HALF, PACK_HALF, z.col / meta.lineChars);
@@ -3822,7 +3861,11 @@
         ctx.globalAlpha = clamp((u - 0.65) / 0.35, 0, 1);
         for (const [list, side] of [[rightLabels, 1], [leftLabels, -1]]) {
           for (const it of list) {
-            const lx = side > 0 ? Math.min(W - 12, it.x + 8) : Math.max(12, it.x - 8);
+            const txt = `${it.tb.short} · ${it.tb.files}`;
+            ctx.font = `600 10.5px ${T.sans}`;
+            // Keep the whole label on screen while the sector it names is visible.
+            const room = it.ax > 0 && it.ax < W ? ctx.measureText(txt).width + 6 : 12;
+            const lx = side > 0 ? Math.min(W - room, it.x + 8) : Math.max(room, it.x - 8);
             // Delicate leader line
             ctx.strokeStyle = rgba(it.col, 0.45);
             ctx.lineWidth = 1;
@@ -3832,7 +3875,6 @@
             ctx.lineTo(lx - side * 3, it.y);
             ctx.stroke();
 
-            const txt = `${it.tb.short} · ${it.tb.files}`;
             haloText(ctx, txt, lx, it.y, it.col, T.bg, side > 0 ? "left" : "right", `600 10.5px ${T.sans}`);
           }
         }
@@ -3840,7 +3882,7 @@
       }
 
       // 9. Subtle zero-backflow wall legend positioned cleanly at top & bottom of wall (no star clash!)
-      if (u > 0.7 && showNew && kZoom < 2.2) {
+      if (W >= 650 && u > 0.7 && showNew && kZoom < 2.2) {
         const c = w2s(0, 0);
         const rWall = world.wallR * S.cam.k;
         haloText(
@@ -3975,20 +4017,64 @@
       return best;
     }
 
-    let pan = null;
+    let pan = null, pinch = null, hintTimer = 0;
+    const touches = new Map();
+    const hintEl = $("[data-hint]", shell);
+    function showHint() {
+      hintEl.hidden = false;
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => { hintEl.hidden = true; }, 1800);
+    }
+    function pinchState() {
+      const r = canvas.getBoundingClientRect();
+      const [a, b] = [...touches.values()];
+      return { d: Math.hypot(b.x - a.x, b.y - a.y), mx: 0.5 * (a.x + b.x) - r.left, my: 0.5 * (a.y + b.y) - r.top };
+    }
+    // On touch, one finger scrolls the page (touch-action: pan-y) and two move the map.
+    for (const type of ["touchstart", "touchmove"]) {
+      canvas.addEventListener(type, (ev) => { if (ev.touches.length >= 2 && ev.cancelable) ev.preventDefault(); }, { passive: false });
+    }
     canvas.addEventListener("pointerdown", (ev) => {
       if (ev.button !== 0) return;
       const r = canvas.getBoundingClientRect();
+      if (ev.pointerType === "touch") {
+        touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        if (touches.size === 2) {
+          pinch = pinchState();
+          pan = null;
+          S.camTarget = null;
+          return;
+        }
+        if (touches.size > 2) return;
+      }
       pan = { x0: ev.clientX, y0: ev.clientY, cx0: S.cam.x, cy0: S.cam.y, moved: false, sx: ev.clientX - r.left, sy: ev.clientY - r.top };
       S.camTarget = null;
-      canvas.setPointerCapture(ev.pointerId);
+      if (ev.pointerType !== "touch" || S.fullscreen) canvas.setPointerCapture(ev.pointerId);
     });
     canvas.addEventListener("pointermove", (ev) => {
       const r = canvas.getBoundingClientRect();
       const sx = ev.clientX - r.left, sy = ev.clientY - r.top;
+      const touch = ev.pointerType === "touch";
+      if (touch && touches.has(ev.pointerId)) {
+        touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        if (pinch && touches.size === 2) {
+          const now = pinchState();
+          const at = s2w(pinch.mx, pinch.my);
+          if (pinch.d > 4 && now.d > 4) S.cam.k = clamp((S.cam.k * now.d) / pinch.d, fitK * 0.65, 6.5);
+          S.cam.x = at.x - (now.mx - W * 0.5) / S.cam.k;
+          S.cam.y = at.y - (now.my - H * 0.5) / S.cam.k;
+          pinch = now;
+          draw();
+          return;
+        }
+      }
       if (pan) {
         const dx = ev.clientX - pan.x0, dy = ev.clientY - pan.y0;
-        if (Math.hypot(dx, dy) > 4) pan.moved = true;
+        if (Math.hypot(dx, dy) > (touch ? 10 : 4)) pan.moved = true;
+        if (pan.moved && touch && !S.fullscreen) {
+          if (Math.abs(dx) > 26 && Math.abs(dx) > 1.4 * Math.abs(dy)) showHint();
+          return;
+        }
         if (pan.moved) {
           S.cam.x = pan.cx0 - dx / S.cam.k;
           S.cam.y = pan.cy0 - dy / S.cam.k;
@@ -3996,6 +4082,7 @@
           return;
         }
       }
+      if (touch) return;
       const h = hitTest(sx, sy);
       const changed = (h && !S.hov) || (!h && S.hov) || (h && S.hov && (h.kind !== S.hov.kind || h.idx !== S.hov.idx));
       if (changed) {
@@ -4005,7 +4092,13 @@
         else draw();
       }
     });
+    function dropTouch(ev) {
+      touches.delete(ev.pointerId);
+      if (touches.size < 2) pinch = null;
+    }
+    canvas.addEventListener("pointercancel", (ev) => { dropTouch(ev); pan = null; });
     canvas.addEventListener("pointerup", (ev) => {
+      dropTouch(ev);
       if (!pan) return;
       const wasMoved = pan.moved;
       const r = canvas.getBoundingClientRect();
@@ -4019,7 +4112,8 @@
         }
       }
     });
-    canvas.addEventListener("pointerleave", () => {
+    canvas.addEventListener("pointerleave", (ev) => {
+      dropTouch(ev);
       if (S.hov) { S.hov = null; draw(); }
     });
     canvas.addEventListener("wheel", (ev) => {
@@ -4179,24 +4273,24 @@
   const atlasUrl = atlasFig && atlasFig.dataset.atlas;
 
   if (dataUrl) {
+    const dataFigs = ["rm-editions", "rm-primes", "rm-squeeze", "rm-geometry", "rm-window"].map((id) => document.getElementById(id));
     fetch(dataUrl)
       .then((r) => {
         if (!r.ok) throw new Error("Failed to load " + dataUrl);
         return r.json();
       })
       .then((D) => {
-        const f1 = document.getElementById("rm-editions");
-        const f2 = document.getElementById("rm-primes");
-        const f3 = document.getElementById("rm-squeeze");
-        const f4 = document.getElementById("rm-geometry");
-        const f5 = document.getElementById("rm-window");
+        const [f1, f2, f3, f4, f5] = dataFigs;
         if (f1) mountFig1(f1, D);
         if (f2) mountFig2(f2, D);
         if (f3) mountFig3(f3, D);
         if (f4) mountFig4(f4, D);
         if (f5) mountFig5(f5, D);
       })
-      .catch((err) => console.error("[riemann-minimal] data load error:", err));
+      .catch((err) => {
+        console.error("[riemann-minimal] data load error:", err);
+        dataFigs.filter((fig) => fig && !$(".rm-shell", fig)).forEach((fig) => window.figureFailed(fig));
+      });
   }
 
   if (atlasFig && atlasUrl) {
@@ -4206,6 +4300,9 @@
         return r.json();
       })
       .then((A) => mountFig6(atlasFig, A))
-      .catch((err) => console.error("[riemann-minimal] atlas load error:", err));
+      .catch((err) => {
+        console.error("[riemann-minimal] atlas load error:", err);
+        if (!$(".rm-shell", atlasFig)) window.figureFailed(atlasFig);
+      });
   }
 })();

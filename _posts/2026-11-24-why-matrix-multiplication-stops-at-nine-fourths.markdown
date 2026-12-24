@@ -1,8 +1,11 @@
 ---
 layout: post
 title: "Why matrix multiplication stops at nine fourths"
+series: lean
+tags: [math, lean, matrix-multiplication, openai, algorithms]
+summary: OpenAI's proof that the matrix multiplication exponent is exactly 9/4, in six figures.
 description: >-
-  An interactive visual guide to OpenAI's November 24, 2026 preprint and Lean 4
+  A visual guide to OpenAI's November 24, 2026 preprint and Lean 4
   proof showing that the matrix multiplication exponent is exactly 9/4 over
   every field.
 image: /assets/social/why-matrix-multiplication-stops-at-nine-fourths.png
@@ -35,7 +38,7 @@ For fifty-seven years, theoretical computer science bet that $$\omega = 2$$. On 
     <span class="mm-stat-sub">Every field F · with division</span>
   </a>
   <a class="mm-stat act" href="#mm-history" data-tab="finite" data-n="256">
-    <span class="mm-stat-val bad">2¹⁸</span>
+    <span class="mm-stat-val bad">≥ 2¹⁸</span>
     <span class="mm-stat-k">Border rank at n = 256</span>
     <span class="mm-stat-sub">Refutes Sun's 2¹⁷ &amp; Strassen</span>
   </a>
@@ -54,7 +57,7 @@ For fifty-seven years, theoretical computer science bet that $$\omega = 2$$. On 
 At every finite $$n \ge 2$$, the matrix multiplication tensor $$T_n$$ requires border rank $$\ge n^{9/4}$$ and $$\ge \lceil n^{9/4}/2\rceil$$ nonlinear gates. Press **▶ Replay 57 yrs**, toggle <a class="act" href="#mm-history" data-tab="race" data-zoom="1">Fall 2026 cliff</a>, or orbit the <a class="act" href="#mm-history" data-tab="finite" data-n="256">3D tensor wall at n = 256</a>.
 
 <figure class="fig wide mm" id="mm-history" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 440px">
-<figcaption>Left: 57 years of bounds slamming shut at $$9/4$$. Right: orbitable 3D tensor $$T_n$$ alongside the finite-size $$n^{9/4}$$ rank &amp; gate wall.</figcaption>
+<figcaption>First tab: 57 years of bounds slamming shut at $$9/4$$. Second tab: an orbitable 3D tensor $$T_n$$ beside the finite-size $$n^{9/4}$$ rank &amp; gate wall.</figcaption>
 </figure>
 
 ## 1. Why 9/4? A negatively curved tripod
@@ -91,7 +94,7 @@ Multiplying $$n \times n^t$$ by $$n^t \times n$$ stays completely free at $$\ome
 
 Assuming $$\omega_F < 9/4$$ forbids moving sites, locking one synchronized spectral metric across rational families. Evaluating **free-fermion sphere tensors** at $$z_1, \dots, z_k \in \mathbb{P}^1$$ gives self-conjugate Young-diagram state spaces with $$\log \dim V_h \sim \frac{\pi}{\sqrt{3}}\sqrt{h}$$ and Wick Pfaffian propagators $$K_{ij} = (z_j - z_i)^{-1}$$.
 
-<a class="act" href="#mm-fermion" data-mode="wick" data-collide="1">Collide z₄ → z₁</a> to watch the $$u^{-1}$$ pole fire a wire into the $$\operatorname{CAT}(0)$$ barycenter, then open <a class="act" href="#mm-fermion" data-mode="seam" data-step="1">3D Seam Portal</a> to see Möbius inversion $$V = 1/U$$ (Lemma 14.1) sweep high-arity tables onto $$O(W/\sqrt{D})$$ frozen collectors.
+<a class="act" href="#mm-fermion" data-mode="wick" data-collide="1">Collide z₄ → z₁</a> to watch the $$u^{-1}$$ pole fire a wire into the $$\operatorname{CAT}(0)$$ barycenter, then open <a class="act" href="#mm-fermion" data-mode="seam" data-step="1">3D Seam Portal</a> to see Möbius inversion $$V = 1/U$$ (Lemma 19.2) sweep high-arity tables onto $$O(W/(DT))$$ frozen collectors of total arity $$O(W/\sqrt{D})$$.
 
 <figure class="fig wide mm" id="mm-fermion" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 515px">
 <figcaption>Spin the 3D glass sphere $$\mathbb{P}^1$$ or drag $$z_i$$ to trigger Wick poles and Young diagrams; switch tabs to launch a table through a 3D seam throat.</figcaption>
@@ -108,15 +111,15 @@ $$
 which shaves a real power **iff $$p < 2$$**. Iterated on Batcher's $$O(w^2)$$ network for **list distinctness** $$D_w$$, volume per bit crashes under Theorem 2.2's unbreakable $$w^\sigma$$ wall (Zariski specialization then lifts $$\omega_k \ge 9/4$$ to every field $$F$$). Watch <a class="act" href="#mm-engine" data-p="1.72" data-run="1">Shaving at p = 1.72</a> shatter the wall, or flip to <a class="act" href="#mm-engine" data-p="2.02" data-run="1">Overload at p = 2.02</a>.
 
 <figure class="fig wide mm" id="mm-engine" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 515px">
-<figcaption>Live 96-node reactor: drag $$p$$ across $$p = 2$$ or scrub rounds directly on the right-hand curve to watch the network collapse and shatter $$w^\sigma$$.</figcaption>
+<figcaption>Live 96-node reactor: drag $$p$$ across $$p = 2$$ or scrub rounds directly on the right-hand curve to watch the network collapse and shatter $$w^\sigma$$. This is a toy model: $$a = 1.65$$, $$\sigma = 0.44$$ and $$\eta = 0.24$$ are illustrative choices, because the paper only proves that some $$\sigma > 0$$ exists.</figcaption>
 </figure>
 
 ## 5. The 97-star proof observatory
 
-All 28 `.tex` files, 48 parsed declarations, and 21 spine milestones converge into $$\omega_F = 9/4$$ and `ExactExponent.lean` below. <a class="act" href="#mm-map" data-filter="spine">Trace contradiction spine</a> or fly to <a class="act" href="#mm-map" data-node="lean:exact">ExactExponent.lean</a>.
+All 28 `.tex` files and 48 parsed declarations, plus 21 highlighted milestones (20 of them drawn again from those declarations), converge into $$\omega_F = 9/4$$ and `ExactExponent.lean` below. <a class="act" href="#mm-map" data-filter="spine">Trace contradiction spine</a> or fly to <a class="act" href="#mm-map" data-node="lean:exact">ExactExponent.lean</a>.
 
 <figure class="fig wide mm" id="mm-map" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 640px">
-<figcaption>Pan, zoom, search (<code>/</code>), click any of the 97 stars for verbatim LaTeX or Lean 4, or press <code>▶ Cascade</code> (<code>Space</code>).</figcaption>
+<figcaption>Pan, zoom, search, or press <code>▶ Cascade</code>. Click a theorem star for its verbatim LaTeX or Lean 4; file stars show size and citations. Once you have clicked the map, <code>/</code> opens search and <code>Space</code> runs the cascade.</figcaption>
 </figure>
 
 <div class="mm-caveats">
@@ -137,7 +140,7 @@ All 28 `.tex` files, 48 parsed declarations, and 21 spine milestones converge in
 <details class="mm-methods" markdown="1">
 <summary>Sources &amp; verification ledger</summary>
 
-Parsed directly from [`openai/math`](https://github.com/openai/math) (Nov 24, 2026) via `_tools/matrix-exponent/build_data.py` into a 71.6 KB [dataset]({{ '/assets/data/matrix-exponent/data.json' | relative_url }}):
+Parsed directly from [`openai/math`](https://github.com/openai/math) (Nov 24, 2026) via `_tools/matrix-exponent/build_data.py` into a 71.8 KB [dataset]({{ '/assets/data/matrix-exponent/data.json' | relative_url }}):
 
 - **Preprints:** [*The matrix multiplication exponent is nine fourths*](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026) (111 pp., 28 `.tex` files, 7,415 lines, 48 declarations), [*Euclidean geometry in the asymptotic spectrum of tensors*](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026), and [*Circuit lower bounds for Hamiltonian cycle and the permanent*](https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026).
 - **Lean 4 (Family 107):** [`ExactExponent.lean`](https://github.com/openai/math/blob/main/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean), [`ComparatorChallenges/MatrixExponent.lean`](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/MatrixExponent.lean), [`MatrixExponent.json`](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/MatrixExponent.json), [`docs/107.md`](https://github.com/openai/math/blob/main/lean/docs/107.md).

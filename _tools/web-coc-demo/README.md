@@ -25,6 +25,13 @@ figures replay recordings instead of running the simulation in the page.
 
 - Ember Keep: point 4 (northeast) is wiped out at 37%; point 6 takes three
   stars in 42 s. The raid figure opens on point 6.
-- Routes: Giants go through a wall from 20 of 64 points; Barbarians from none.
+- Routes: Giants go through a wall from 20 of 64 points; Barbarians from none (two of
+  them reach the Air Sweeper through a gap).
 - Sweep: the Air army three-stars villages 1–8, then falls off.
-- Determinism: a 16 s raid recorded as 45 actions and 317 steps, under 10 KB.
+- Determinism: a 16 s raid recorded as 45 actions and 317 steps, 9,860 bytes.
+  At 10.4 s the 0.05 s run is at 40% and the 0.1 s run at 50%.
+- Recording sizes not in the JSON, measured as `JSON.stringify(replay).length`
+  at web-coc `bbd7508c`: 14,077 to 23,173 bytes for the twelve Ember Keep raids,
+  the largest being the 131 s one from point 5.
+- Code size at the same commit: 72,216 lines in `src/**/*.ts`, 55 files
+  importing Phaser.

@@ -90,6 +90,27 @@
     if (!('IntersectionObserver' in window)) return;
     new IntersectionObserver(function (es) { if (es[0].isIntersecting) fn(); else if (leave) leave(); }, { threshold: 0.5 }).observe(el);
   }
+  // Stops a clock while its figure is off screen, and carries on afterwards.
+  function pauseOffscreen(fig, clock) {
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (es) {
+      if (es[es.length - 1].isIntersecting) clock.resume(); else clock.suspend();
+    }).observe(fig);
+  }
+  // A labelled 1..n slider: the keyboard's way to what the pointer picks on a drawing.
+  function picker(label, n, onPick) {
+    var input = h('input', { type: 'range', min: '1', max: String(n), step: '1', 'aria-label': label });
+    var num = h('span', { class: 'fig-num' });
+    input.addEventListener('input', function () { onPick(Number(input.value) - 1); });
+    return {
+      el: h('div', { class: 'transport' }, [h('span', { class: 'pick-label', text: label, 'aria-hidden': 'true' }), input, num]),
+      show: function (i, text) {
+        input.value = String(i + 1);
+        input.setAttribute('aria-valuetext', (i + 1) + ' of ' + n + ', ' + text);
+        num.textContent = (i + 1) + ' of ' + n;
+      },
+    };
+  }
   // The deploy red zone: 1.5 tiles around every building except walls and traps.
   function drawZone(v, layout) {
     var g = svg('g', { class: 'zone' }, v.L.under);
@@ -222,7 +243,8 @@
 
   // A playback clock driven by requestAnimationFrame.
   function player(onTime, getEnd) {
-    var state = { t: 0, playing: false, speed: 4, last: 0 };
+    var state = { t: 0, playing: false, suspended: false, speed: 4, last: 0 };
+    var raf = 0;
     function tick(now) {
       if (!state.playing) return;
       var dt = Math.min(0.1, (now - state.last) / 1000);
@@ -230,18 +252,22 @@
       state.t = Math.min(getEnd(), state.t + dt * state.speed);
       onTime(state.t);
       if (state.t >= getEnd()) { stop(); return; }
-      requestAnimationFrame(tick);
+      raf = requestAnimationFrame(tick);
     }
     function play() {
       if (state.t >= getEnd()) state.t = 0;
       state.playing = true;
+      state.suspended = false;
       state.last = performance.now();
       if (btn) btn.setIcon('pause');
-      requestAnimationFrame(tick);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
     }
-    function stop() { state.playing = false; if (btn) btn.setIcon('play'); }
+    function stop() { state.playing = state.suspended = false; if (btn) btn.setIcon('play'); }
+    function suspend() { if (state.playing) { stop(); state.suspended = true; } }
+    function resume() { if (state.suspended) play(); }
     var btn = iconButton('play', 'Play or pause', function () { if (state.playing) stop(); else play(); });
-    return { state: state, play: play, stop: stop, button: btn, seek: function (t) { state.t = Math.max(0, Math.min(getEnd(), t)); onTime(state.t); } };
+    return { state: state, play: play, stop: stop, suspend: suspend, resume: resume, button: btn, seek: function (t) { state.t = Math.max(0, Math.min(getEnd(), t)); onTime(state.t); } };
   }
 
   // =========================================================================
@@ -254,8 +280,9 @@
     var v = makeVillage(layout, data.villages[R.index].name + ': twelve landing points around the village');
     var runs = R.runs.map(function (r) { return decodeRun(r, 0.4); });
     var state = { i: 0 };
-    var score = h('div', { class: 'score', 'aria-live': 'polite' });
+    var score = h('div', { class: 'score' });
     var where = h('div', { class: 'fig-num' });
+    var pick = picker('Landing point', R.runs.length, function (i) { played = true; select(i, true); });
     var counter = h('span', { class: 'fig-num' });
     var slider = h('input', { type: 'range', min: '0', max: '100', step: '0.1', 'aria-label': 'Battle time' });
     var W = 360, H = 120, P = { l: 38, r: 6, t: 8, b: 18 };
@@ -287,7 +314,8 @@
     // raid's curve; click plays it.
     R.runs.forEach(function (r, i) {
       var c = svg('circle', { class: 'pt s' + r.stars, cx: r.at[0], cy: r.at[1], r: 0.75 }, v.L.pts);
-      svg('text', { class: 'ptl', x: r.at[0], y: r.at[1] + 1.45 }, v.L.pts).textContent = r.stars + '★';
+      var below = r.at[1] + 2 <= v.bb.y + v.bb.h;
+      svg('text', { class: 'ptl', x: r.at[0], y: r.at[1] + (below ? 1.45 : -1.3) }, v.L.pts).textContent = r.stars + '★';
       svg('title', {}, c).textContent = r.stars + (r.stars === 1 ? ' star, ' : ' stars, ') + r.destruction + '%';
       c.addEventListener('click', function () { select(i, true); });
       c.addEventListener('pointerenter', function () { if (i !== state.i) curves[i].setAttribute('class', 'pre'); });
@@ -315,7 +343,9 @@
       chart.appendChild(curves[i]);
       chart.appendChild(cursor);
       var r = R.runs[i];
-      where.textContent = 'Landing point ' + (i + 1) + ' of ' + R.runs.length + ': ' + r.stars + (r.stars === 1 ? ' star, ' : ' stars, ') + r.destruction + '% in ' + r.seconds.toFixed(0) + ' s';
+      var result = r.stars + (r.stars === 1 ? ' star, ' : ' stars, ') + r.destruction + '% in ' + r.seconds.toFixed(0) + ' s';
+      where.textContent = 'Result from here: ' + result;
+      pick.show(i, result);
       clock.stop();
       clock.seek(0);
       if (autoplay && !REDUCE) clock.play();
@@ -325,7 +355,7 @@
     body.appendChild(h('div', { class: 'two' }, [
       h('div', { class: 'col' }, [v.el, h('div', { class: 'transport' }, [clock.button, slider, counter])]),
       h('div', { class: 'col' }, [
-        score, where, chart,
+        score, pick.el, where, chart,
         h('div', { class: 'fig-controls', style: 'margin:0' }, [h('span', { class: 'fig-num', text: 'Speed' }), speedTabs.el]),
         legend(TROOP_LEGEND), legend(BUILDING_LEGEND),
       ]),
@@ -334,6 +364,7 @@
     show(0);
     var played = false;
     onView(v.el, function () { if (!played && !REDUCE) { played = true; clock.play(); } });
+    pauseOffscreen(fig, clock);
 
     fig.coc = {
       set: function (o) {
@@ -356,6 +387,7 @@
     var firstBreach = Math.max(0, P.routes.giant.findIndex(function (r) { return r.walls > 0; }));
     var state = { troop: 'giant', i: firstBreach, t: 0, visible: false };
     var read = h('div', { class: 'ring-sum' });
+    var pick = picker('Starting point', P.routes.giant.length, function (i) { state.i = i; drawOne(); });
     var faint = svg('g', {}, v.L.under), live = svg('g', {}, v.L.over), dots = svg('g', {}, v.L.pts);
     var walker = svg('circle', { class: 'walker', r: 0.5 }, v.L.units);
     var pts = [];
@@ -383,7 +415,9 @@
         if (walls[Math.floor(p[0]) + ',' + Math.floor(p[1])]) { crossed++; svg('rect', { class: 'breach', x: Math.floor(p[0]) + 0.05, y: Math.floor(p[1]) + 0.05, width: 0.9, height: 0.9 }, live); }
       });
       var through = routes.filter(function (x) { return x.walls > 0; }).length;
-      read.textContent = (NAMES[t[0]] || t[0]) + (crossed ? ', through ' + crossed + (crossed === 1 ? ' wall' : ' walls') : ', around the walls') + ' · ' + through + ' of ' + routes.length + ' routes break a wall';
+      var way = (NAMES[t[0]] || t[0]) + (crossed ? ', through ' + crossed + (crossed === 1 ? ' wall' : ' walls') : ', around the walls');
+      pick.show(state.i, way);
+      read.textContent = way + ' · ' + through + ' of ' + routes.length + ' routes break a wall';
       state.t = 0;
     }
     // A troop walking the route, at a steady pace, again and again.
@@ -411,6 +445,7 @@
     var troopTabs = tabs('Troop', [['barbarian', 'Barbarian'], ['giant', 'Giant'], ['goblin', 'Goblin']], state.troop, function (t) { state.troop = t; drawAll(); });
     body.appendChild(h('div', { class: 'fig-controls' }, [troopTabs.el, h('span', { class: 'grow' }), read]));
     body.appendChild(v.el);
+    body.appendChild(h('div', { style: 'margin-top:10px' }, [pick.el]));
     body.appendChild(h('div', { style: 'margin-top:10px' }, [legend(BUILDING_LEGEND)]));
     drawAll();
     fig.coc = { set: function (o) { if (o.troop) troopTabs.set(o.troop); if (o.start !== undefined) { state.i = Number(o.start); drawOne(); } } };
@@ -422,7 +457,7 @@
   function sweep(fig, data) {
     var body = mount(fig);
     var S = data.sweep;
-    var W = 640, H = 220, P = { l: 36, r: 8, t: 12, b: 30 };
+    var W = 640, H = 228, P = { l: 36, r: 8, t: 12, b: 38 };
     var n = data.villages.length;
     var chart = svg('svg', { class: 'sweep', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Destruction by village for three armies' });
     var cw = (W - P.l - P.r) / n;
@@ -435,9 +470,9 @@
     var bars = [];
     for (var i = 0; i < n; i++) {
       bars.push(svg('rect', { class: 'bar', x: P.l + cw * i + 2, y: P.t, width: cw - 4, height: H - P.t - P.b, rx: 3, opacity: 0 }, chart));
-      svg('text', { x: gx(i), y: H - 12, 'text-anchor': 'middle' }, chart).textContent = String(i + 1);
+      svg('text', { x: gx(i), y: H - 20, 'text-anchor': 'middle' }, chart).textContent = String(i + 1);
     }
-    svg('text', { x: W - P.r, y: H - 1, 'text-anchor': 'end' }, chart).textContent = 'village, easiest to hardest';
+    svg('text', { class: 'axis', x: W - P.r, y: H - 4, 'text-anchor': 'end' }, chart).textContent = 'village, easiest to hardest';
     S.forEach(function (a, ai) {
       var pts = a.results.map(function (r, i) { return gx(i).toFixed(1) + ',' + gy(r.destruction).toFixed(1); });
       svg('polyline', { class: 'ln a' + ai, points: pts.join(' ') }, chart);
@@ -448,7 +483,12 @@
     var info = h('div');
     side.appendChild(thumb);
     side.appendChild(info);
+    var pick = picker('Village', n, function (i) { select(i); });
     function select(i) {
+      pick.show(i, data.villages[i].name + ': ' + S.map(function (a) {
+        var r = a.results[i];
+        return a.name + ' ' + r.stars + (r.stars === 1 ? ' star, ' : ' stars, ') + r.destruction + '%';
+      }).join('; '));
       bars.forEach(function (b, j) { b.setAttribute('opacity', j === i ? '1' : '0'); b.setAttribute('class', j === i ? 'bar on' : 'bar'); });
       clear(thumb);
       var vv = makeVillage(data.villages[i].layout, data.villages[i].name, 1.2);
@@ -473,6 +513,7 @@
       hit.addEventListener('click', function () { select(j); });
     })(j);
     body.appendChild(chart);
+    body.appendChild(h('div', { style: 'margin:10px 0' }, [pick.el]));
     body.appendChild(legend(S.map(function (a, ai) { return [a.name + ': ' + Object.keys(a.army).map(function (k) { return a.army[k] + ' ' + troopName(data, k); }).join(', ') + ', level ' + a.level, ['var(--fg-3)', 'var(--fg)', 'var(--accent)'][ai]]; })));
     body.appendChild(side);
     select(5);
@@ -526,7 +567,8 @@
     show(0);
     var played = false;
     onView(a.el, function () { if (!played && !REDUCE) { played = true; clock.play(); } });
-    fig.coc = { set: function (o) { if (o.time !== undefined) { clock.stop(); clock.seek(Number(o.time)); } } };
+    pauseOffscreen(fig, clock);
+    fig.coc = { set: function (o) { if (o.time !== undefined) { played = true; clock.stop(); clock.seek(Number(o.time)); } } };
   }
 
   // ---- Boot ------------------------------------------------------------------
@@ -540,10 +582,9 @@
     }).then(function (data) {
       var builders = { 'coc-raid': raid, 'coc-paths': paths, 'coc-sweep': sweep, 'coc-det': determinism };
       figs.forEach(function (fig) { builders[fig.id](fig, data); });
-    }, function (err) {
-      figs.forEach(function (fig) {
-        mount(fig).appendChild(h('p', { class: 'fig-loading', text: 'The figure data did not load (' + err.message + ').' }));
-      });
+    }).catch(function (err) {
+      console.error(err);
+      figs.forEach(function (fig) { if (!fig.coc) window.figureFailed(fig); });
     });
   }
 

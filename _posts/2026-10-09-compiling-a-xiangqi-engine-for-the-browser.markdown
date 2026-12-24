@@ -3,9 +3,10 @@ layout: post
 title: "Compiling a xiangqi engine for the browser"
 series: engines
 description: >-
-  How web-xiangqi compiles Pikafish to WebAssembly, streams its 53.7 MB neural
-  network from a static host, and implements xiangqi's blocking rules, notation,
-  halfmove clock, and repetition laws in the browser.
+  Running Pikafish, the strongest open-source xiangqi engine, in a browser with
+  WebAssembly, and getting xiangqi's rules, notation and repetition laws right.
+summary: "Pikafish, the strongest open-source Chinese chess engine, in a browser tab."
+tags: [chinese chess, pikafish, webassembly]
 image: /assets/social/compiling-a-xiangqi-engine-for-the-browser.png
 date: 2026-10-09 12:00:00 -0400
 excerpt: >-
@@ -28,10 +29,12 @@ Xiangqi, Chinese chess, looks familiar for about a minute. Then a horse can't mo
 
 **web-xiangqi** is an analysis and game-review app built around Pikafish, the strongest open-source xiangqi engine: a C++ fork of Stockfish for a nine-by-ten board with a river across the middle and a palace at each end. I compiled Pikafish to WebAssembly and serve its 53.7 MB neural network from a static host. The boards below run the app's own rules and notation code, paired with evaluations from the Pikafish build the app ships.
 
+This post describes the app as of October 2026. Since December it has run a newer Pikafish with a 50.3 MB network, six cores and Emscripten 7.0.5, and it asks the engine to rule on repetitions.
+
 ## The rules
 
 <figure class="fig" id="xq-rules">
-<figcaption>web-xiangqi's own move validation for the piece picked up. Dots are legal; crosses are moves a rule refuses, and the piece in the way is ringed.</figcaption>
+<figcaption>web-xiangqi's own move validation for the piece picked up. Dots are legal; crosses are moves a rule refuses. Point at or tap a cross to ring any piece in the way.</figcaption>
 </figure>
 
 Even if you play chess every day, four xiangqi rules will catch you out. Pick up each piece on the board above to see them:
@@ -46,9 +49,9 @@ Before the app sends a position to the engine, its own TypeScript move generator
 ## Writing a move down
 
 <figure class="fig">
-<svg class="anatomy" viewBox="0 0 640 150" role="img" aria-label="The move 炮二平五 split into its parts: piece 炮 (cannon), file 二 (two, counted from the mover's right), action 平 (across), target 五 (file five). In WXF letters: C2=5.">
+<svg class="anatomy" viewBox="0 0 640 150" preserveAspectRatio="xMinYMid slice" role="img" aria-label="The move 炮二平五 split into its parts: piece 炮 (cannon), file 二 (two, counted from the mover's right), action 平 (across), target 五 (file five). In WXF letters: C2=5.">
 <g class="cell"><rect x="20" y="20" width="110" height="64" rx="8"/><text class="big cjk" x="75" y="56">炮</text><text class="cap" x="75" y="108">piece</text><text class="sub" x="75" y="126">cannon · C</text></g>
-<g class="cell"><rect x="150" y="20" width="110" height="64" rx="8"/><text class="big cjk" x="205" y="56">二</text><text class="cap" x="205" y="108">file</text><text class="sub" x="205" y="126">2, from your right</text></g>
+<g class="cell"><rect x="150" y="20" width="110" height="64" rx="8"/><text class="big cjk" x="205" y="56">二</text><text class="cap" x="205" y="108">file</text><text class="sub" x="205" y="126">2, from right</text></g>
 <g class="cell em"><rect x="280" y="20" width="110" height="64" rx="8"/><text class="big cjk" x="335" y="56">平</text><text class="cap" x="335" y="108">direction</text><text class="sub" x="335" y="126">across · =</text></g>
 <g class="cell"><rect x="410" y="20" width="110" height="64" rx="8"/><text class="big cjk" x="465" y="56">五</text><text class="cap" x="465" y="108">to</text><text class="sub" x="465" y="126">file 5</text></g>
 <text class="wxf" x="545" y="52">= C2=5</text>
@@ -63,6 +66,7 @@ You can <a class="act" href="#xq-rules" data-preset="start" data-play="h2e2">pla
 ## Compiling Pikafish
 
 <figure class="fig">
+<div class="arch-scroll" tabindex="0" role="region" aria-label="Build diagram, scrolls sideways">
 <svg class="arch" viewBox="0 0 680 372" role="img" aria-label="The build: Pikafish's C++ source at a pinned commit and a 340-line patch go through Emscripten 6.0.1 to four WebAssembly cores of about 0.7 MB each; the 53.7 MB network ships beside them and is 97.6% of a first visit's bytes. With the isolation headers, the threaded core searches 3.7 million nodes a second on eight threads against 414,000 on one.">
 <defs>
 <marker id="xq-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="head" d="M0,1 L9,5 L0,9 z"/></marker>
@@ -103,6 +107,7 @@ You can <a class="act" href="#xq-rules" data-preset="start" data-play="h2e2">pla
 <text class="bl mid" x="24" y="353">eight threads</text>
 <text class="bl r in" x="650" y="353">3.7 million</text>
 </svg>
+</div>
 <figcaption>One patched source tree, four cores chosen at load time by what the browser supports, a network that is almost all of the download, and what the threads buy.</figcaption>
 </figure>
 
@@ -123,10 +128,10 @@ Beside the 700 KB core sits `pikafish.nnue`, a 53.7 MB weight file that makes up
 ## The halfmove clock
 
 <figure class="fig" id="xq-clock" style="--reserve: 360px" data-src="{{ '/assets/data/web-xiangqi-demo.json' | relative_url }}">
-<figcaption>One endgame, searched by Pikafish at depth 14 for every value of the FEN's halfmove clock. Blue is a forced mate.</figcaption>
+<figcaption>Two endgames, each searched by Pikafish at depth 14 for every value of the FEN's halfmove clock. Blue is a forced mate; black is an ordinary score.</figcaption>
 </figure>
 
-A position is passed to the engine as a FEN string, one line of text describing the board, and every FEN ends with a halfmove clock: the number of plies since the last capture. Where chess draws after 50 moves (100 plies) without a capture, xiangqi draws after 60 (120 plies), and Pikafish reads the counter straight from the FEN.
+A position is passed to the engine as a FEN string, one line of text describing the board, and its second-to-last field is a halfmove clock: the number of plies since the last capture. Where chess draws after 50 moves (100 plies) without a capture or a pawn move, xiangqi draws after 60 (120 plies) without a capture, and Pikafish reads the counter straight from the FEN.
 
 In the horse-and-advisor endgame above, mate in three takes five plies. So the forced mate is still there <a class="act" href="#xq-clock" data-position="0" data-clock="115">with the clock at 115</a> (115 + 5 = 120, mate on the last legal ply) and turns into a `0.00` draw <a class="act" href="#xq-clock" data-position="0" data-clock="116">at 116</a>.
 

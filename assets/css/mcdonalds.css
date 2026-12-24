@@ -4,7 +4,7 @@
 figure.fig.mcd {
   --m-blue: var(--accent);
   --m-teal: #1d6f63;
-  --m-amber: #b36b14;
+  --m-amber: var(--amber);
   --m-red: #b53a2d;
   --m-paper: rgba(24, 24, 23, 0.028);
   --m-fill: rgba(24, 24, 23, 0.09);
@@ -23,18 +23,6 @@ figure.fig.mcd {
   --m-fill-strong: rgba(255, 255, 255, 0.26);
   --m-select: rgba(122, 167, 255, 0.16);
   --m-shadow: 0 2px 12px rgba(0, 0, 0, 0.34);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) figure.fig.mcd {
-    --m-teal: #49b6a4;
-    --m-amber: #e2a24a;
-    --m-red: #e56b5d;
-    --m-paper: rgba(255, 255, 255, 0.032);
-    --m-fill: rgba(255, 255, 255, 0.10);
-    --m-fill-strong: rgba(255, 255, 255, 0.26);
-    --m-select: rgba(122, 167, 255, 0.16);
-    --m-shadow: 0 2px 12px rgba(0, 0, 0, 0.34);
-  }
 }
 
 .mcd-body { display: block; min-height: var(--reserve, 340px); }
@@ -73,7 +61,8 @@ figure.fig.mcd [hidden] { display: none !important; }
 /* Minimalist pill actions (at most 1–3 per figure) */
 .mcd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-left: auto; }
 .mcd-actions button {
-  font: 500 0.72rem/1 var(--sans);
+  min-height: 28px;
+  font: 500 12px/1 var(--sans);
   padding: 0.4rem 0.66rem;
   border: 1px solid var(--line-2);
   border-radius: 999px;
@@ -84,16 +73,16 @@ figure.fig.mcd [hidden] { display: none !important; }
   transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 .mcd-actions button:hover { color: var(--fg); border-color: var(--fg-3); }
-.mcd-actions button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.mcd-actions button[aria-pressed="true"] { background: var(--bg_code); color: var(--fg); border-color: var(--line-2); }
 .mcd-actions button.accent { border-color: color-mix(in srgb, var(--m-blue) 45%, var(--line)); color: var(--m-blue); }
 .mcd-actions button.accent[aria-pressed="true"] { background: var(--m-blue); color: #fff; border-color: var(--m-blue); }
-.mcd-actions button.red-act { border-color: color-mix(in srgb, var(--m-red) 45%, var(--line)); color: var(--m-red); }
-.mcd-actions button.red-act[aria-pressed="true"] { background: var(--m-red); color: #fff; border-color: var(--m-red); }
+.mcd-actions button.red-act[aria-pressed="false"] { border-color: color-mix(in srgb, var(--m-red) 45%, var(--line)); color: var(--m-red); }
 .mcd-actions button:focus-visible, .mcd-subpills button:focus-visible { outline: 2px solid var(--m-blue); outline-offset: 2px; }
 
 .mcd-subpills { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0 0 0.5rem; }
 .mcd-subpills button {
-  font: 500 0.7rem/1 var(--sans);
+  min-height: 28px;
+  font: 500 12px/1 var(--sans);
   padding: 0.32rem 0.58rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -102,10 +91,14 @@ figure.fig.mcd [hidden] { display: none !important; }
   cursor: pointer;
 }
 .mcd-subpills button:hover { color: var(--fg); border-color: var(--line-2); }
-.mcd-subpills button[aria-pressed="true"] { background: var(--m-select); color: var(--m-blue); border-color: color-mix(in srgb, var(--m-blue) 45%, transparent); }
+.mcd-subpills button[aria-pressed="true"] { background: var(--bg_code); color: var(--fg); border-color: var(--line-2); }
+@media (pointer: coarse) {
+  .mcd-actions button, .mcd-subpills button { min-height: 36px; padding-inline: 11px; }
+}
 
 /* Unobstructed stage */
-.mcd-stage { position: relative; width: 100%; outline: none; }
+.mcd-stage { position: relative; width: 100%; }
+.mcd-stage:focus-visible { outline-offset: 4px; border-radius: 4px; }
 
 svg.mcd-chart {
   display: block;
@@ -116,11 +109,11 @@ svg.mcd-chart {
   -webkit-user-select: none;
   touch-action: pan-y;
 }
-svg.mcd-chart.brushable { touch-action: none; cursor: crosshair; }
+svg.mcd-chart.brushable { cursor: crosshair; }
 
 svg.mcd-chart text { font: 400 11px/1 var(--sans); fill: var(--fg-2); }
-svg.mcd-chart text.mono { font-family: var(--mono); font-size: 10.5px; }
-svg.mcd-chart text.small { font-size: 10px; fill: var(--fg-3); }
+svg.mcd-chart text.mono { font-family: var(--mono); font-size: 11px; }
+svg.mcd-chart text.small { font-size: var(--label, 11px); fill: var(--fg-3); }
 svg.mcd-chart text.ink { fill: var(--fg); }
 svg.mcd-chart text.strong { font-weight: 600; fill: var(--fg); }
 svg.mcd-chart text.title { font: 600 11.5px/1 var(--sans); fill: var(--fg); }
@@ -163,14 +156,14 @@ svg.mcd-chart .zone-band.hi { fill: var(--m-red); opacity: 0.08; }
   width: 100%;
   border-radius: 6px;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   background: radial-gradient(ellipse at 50% 48%, var(--m-paper) 0%, transparent 74%);
 }
 .mcd-canvas-wrap:active { cursor: grabbing; }
 .mcd-canvas-wrap canvas { display: block; width: 100%; height: auto; }
 .mcd-canvas-hint {
   position: absolute; right: 8px; bottom: 6px;
-  font: 400 0.68rem/1 var(--mono); color: var(--fg-3); pointer-events: none; opacity: 0.85;
+  font: 400 12px/1 var(--mono); color: var(--fg-3); pointer-events: none; opacity: 0.85;
 }
 
 /* Slim minimalist timeline scrubber (matches google.css) */
@@ -180,7 +173,7 @@ svg.mcd-chart .zone-band.hi { fill: var(--m-red); opacity: 0.08; }
   align-items: center;
   gap: 0.5rem 0.75rem;
   margin-top: 0.42rem;
-  font: 400 0.72rem/1.3 var(--mono);
+  font: 400 12px/1.3 var(--mono);
   color: var(--fg-2);
 }
 .mcd-scrub-row input[type="range"] { flex: 1 1 160px; min-width: 120px; accent-color: var(--m-blue); cursor: pointer; }
@@ -218,16 +211,16 @@ svg.mcd-chart .zone-band.hi { fill: var(--m-red); opacity: 0.08; }
 .mcd-coupon-strip.is-low { border-color: color-mix(in srgb, var(--m-teal) 55%, var(--line)); background: color-mix(in srgb, var(--m-teal) 5%, var(--bg)); }
 .mcd-coupon-strip.is-hm { border-color: color-mix(in srgb, var(--m-red) 55%, var(--line)); background: color-mix(in srgb, var(--m-red) 5%, var(--bg)); }
 .mcd-coupon-strip .c-left { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; }
-.mcd-coupon-strip .c-eye { font: 600 0.65rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); }
+.mcd-coupon-strip .c-eye { font: 600 12px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); }
 .mcd-coupon-strip.is-low .c-eye { color: var(--m-teal); }
 .mcd-coupon-strip.is-hm .c-eye { color: var(--m-red); }
 .mcd-coupon-strip .c-title { font: 600 0.88rem/1.25 var(--sans); color: var(--fg); }
-.mcd-coupon-strip .c-slug { font: 400 0.66rem/1.2 var(--mono); color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
+.mcd-coupon-strip .c-slug { font: 400 12px/1.2 var(--mono); color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
 .mcd-coupon-strip .c-right { text-align: right; padding-left: 0.8rem; border-left: 1px dashed var(--line-2); }
 .mcd-coupon-strip .c-num { font: 700 1.4rem/1 var(--mono); color: var(--fg); display: block; }
 .mcd-coupon-strip.is-low .c-num { color: var(--m-teal); }
 .mcd-coupon-strip.is-hm .c-num { color: var(--m-red); }
-.mcd-coupon-strip .c-delta { font: 600 0.64rem/1.2 var(--mono); color: var(--fg-3); }
+.mcd-coupon-strip .c-delta { font: 600 12px/1.2 var(--mono); color: var(--fg-3); }
 .mcd-coupon-strip.is-hm .c-delta { color: var(--m-red); }
 @media (max-width: 520px) {
   .mcd-coupon-strip .c-right {
@@ -251,22 +244,22 @@ svg.mcd-chart .zone-band.hi { fill: var(--m-red); opacity: 0.08; }
   background: var(--bg); box-shadow: var(--m-shadow); min-height: 222px;
 }
 .mcd-phone-notch { width: 56px; height: 10px; border-radius: 999px; background: var(--line-2); margin: 0 auto 0.4rem; }
-.mcd-phone-status { display: flex; justify-content: space-between; font: 500 0.64rem/1 var(--mono); color: var(--fg-3); margin-bottom: 0.4rem; }
+.mcd-phone-status { display: flex; justify-content: space-between; font: 500 12px/1 var(--mono); color: var(--fg-3); margin-bottom: 0.4rem; }
 .mcd-phone-screen {
   flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.34rem;
   border: 1px solid var(--line); border-radius: 11px; padding: 0.56rem;
-  background: var(--m-paper); font: 400 0.7rem/1.32 var(--sans); color: var(--fg); cursor: pointer;
+  background: var(--m-paper); font: 400 12px/1.32 var(--sans); color: var(--fg); cursor: pointer;
 }
 .mcd-phone-screen.is-error { border-color: color-mix(in srgb, var(--m-red) 60%, transparent); background: color-mix(in srgb, var(--m-red) 7%, var(--bg)); }
 .mcd-phone-screen.is-pay { border-color: color-mix(in srgb, var(--m-teal) 58%, transparent); background: color-mix(in srgb, var(--m-teal) 7%, var(--bg)); }
 .mcd-phone-screen.is-scan { border-color: color-mix(in srgb, var(--m-blue) 52%, transparent); background: color-mix(in srgb, var(--m-blue) 6%, var(--bg)); }
-.mcd-phone-badge { align-self: flex-start; font: 600 0.62rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; padding: 0.2rem 0.4rem; border-radius: 4px; background: var(--m-fill); color: var(--fg-2); }
+.mcd-phone-badge { align-self: flex-start; font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; padding: 0.2rem 0.4rem; border-radius: 4px; background: var(--m-fill); color: var(--fg-2); }
 .mcd-phone-screen.is-error .mcd-phone-badge { background: var(--m-red); color: #fff; }
 .mcd-phone-screen.is-pay .mcd-phone-badge { background: var(--m-teal); color: #fff; }
 .mcd-phone-screen.is-scan .mcd-phone-badge { background: var(--m-blue); color: #fff; }
 .mcd-phone-ev { font: 600 0.76rem/1.22 var(--sans); color: var(--fg); word-break: break-word; }
-.mcd-phone-detail { font: 400 0.68rem/1.35 var(--mono); color: var(--fg-2); word-break: break-word; }
-.mcd-phone-tap { margin-top: auto; padding-top: 0.25rem; font: 500 0.61rem/1 var(--mono); color: var(--fg-3); text-align: right; letter-spacing: 0.03em; }
+.mcd-phone-detail { font: 400 12px/1.35 var(--mono); color: var(--fg-2); word-break: break-word; }
+.mcd-phone-tap { margin-top: auto; padding-top: 0.25rem; font: 500 12px/1 var(--mono); color: var(--fg-3); text-align: right; letter-spacing: 0.03em; }
 .mcd-phone-qr { display: grid; grid-template-columns: repeat(5, 8px); gap: 2px; margin: 0.14rem auto 0; padding: 4px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg); }
 .mcd-phone-qr i { display: block; width: 8px; height: 8px; background: var(--fg); opacity: 0.85; }
 .mcd-phone-qr i.w { background: transparent; }

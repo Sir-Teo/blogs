@@ -383,9 +383,9 @@ def main() -> None:
     cmeta = {
         5: ("Unicorn Hub Bigs", "Hub Bigs", "#ad2111"),
         1: ("Primary On-Ball Engines", "On-Ball Engines", "#0155bf"),
-        3: ("Vertical Rim Anchors", "Rim Anchors", "#0e9972"),
-        4: ("Stretch Modern Bigs", "Stretch Bigs", "#0891b2"),
-        2: ("Secondary Scoring Wings", "Scoring Wings", "#b57614"),
+        3: ("Vertical Rim Anchors", "Rim Anchors", "#087353"),
+        4: ("Stretch Modern Bigs", "Stretch Bigs", "#0e7490"),
+        2: ("Secondary Scoring Wings", "Scoring Wings", "#8a5700"),
         0: ("Perimeter Gravity Shooters", "Gravity Shooters", "#6d52b3"),
         6: ("Low-Usage 3&D Disruptors", "3&D Disruptors", "#676767"),
     }

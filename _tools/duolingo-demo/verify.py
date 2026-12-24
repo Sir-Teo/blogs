@@ -49,17 +49,29 @@ w_mar24 = next(w for w in league_weeks if w["week"] == "2024-03-04")
 w_sep26 = next(w for w in league_weeks if w["week"] == "2026-09-27")
 assert w_mar24["xp"] == 5272 and w_sep26["xp"] == 266
 
-# 3. Store items, active days, and study hours.
+# Diamond: one week each in March 2024, July 2024 and January 2026, then October 2026.
+assert [w["week"] for w in league_weeks if w["tier"] == 9] == [
+    "2024-03-11", "2024-07-08", "2026-01-05", "2026-10-05", "2026-10-19"]
+assert sum(w["xp"] > 5000 for w in climb) == 3
+
+# 3. Store items and active days, by UTC date. Times of day must stay out of the file.
 events = d["events"]
 assert len(events) == 1266
+assert all(re.fullmatch(r"\d{4}-\d\d-\d\d", e["t"]) for e in events)
+assert len(d["clockHours"]) == 12 and sum(d["clockHours"]) == 1266
 non_sub = [e for e in events if e["kind"] != "subscription"]
 assert len(non_sub) == 1263
-assert sum(1 for e in events if e["kind"] == "boost") == 1011
-assert sum(1 for e in events if e["kind"] == "boost" and e["t"].startswith("2024-02")) == 147
+boosts = [e for e in events if e["kind"] == "boost"]
+assert len(boosts) == 1025 and all(0 < e["min"] <= 60 for e in boosts)
+assert sum(e["min"] in (10, 15, 30) for e in boosts) > len(boosts) / 2
+by_month = Counter(e["t"][:7] for e in boosts)
+assert by_month.most_common(1) == [("2024-02", 150)]
+assert [e["t"] for e in events if e["kind"] == "streak"] == ["2026-11-09"] * 2
 
 days = d["days"]
-assert len(days) == 535
-assert max(days.items(), key=lambda kv: kv[1]) == ("2024-03-20", 15)
+assert days == Counter(e["t"] for e in non_sub)
+assert len(days) == 532
+assert max(days.items(), key=lambda kv: kv[1]) == ("2024-02-04", 18)
 
 sorted_days = sorted(date.fromisoformat(k) for k in days)
 best = cur = 1
@@ -68,19 +80,12 @@ for a, b in zip(sorted_days, sorted_days[1:]):
     cur = cur + 1 if (b - a).days == 1 else 1
     if cur > best:
         best, best_end = cur, b
-assert (best, best_end.isoformat()) == (36, "2024-03-07")
+assert (best, best_end.isoformat()) == (33, "2024-03-13")
 
-hours = Counter(int(e["t"][11:13]) for e in non_sub)
-assert round(hours[23] / len(non_sub) * 100) == 23
-night_all = sum(v for h, v in hours.items() if h >= 20 or h < 5) / len(non_sub)
-assert round(night_all * 100) == 79
-after_midnight = sum(v for h, v in hours.items() if h < 5) / len(non_sub)
-assert after_midnight > 0.25
-
-for yr, expected in [("2024", 75), ("2026", 88)]:
-    sub = [e for e in non_sub if e["t"].startswith(yr)]
-    share = sum(1 for e in sub if int(e["t"][11:13]) >= 20 or int(e["t"][11:13]) < 5) / len(sub)
-    assert round(share * 100) == expected
+# Path steps carry real timestamps: 80% between 8 pm and 5 am, 27 in the 11 pm hour.
+hours = Counter(int(c["t"][11:13]) for c in d["path"]["credits"])
+night = sum(v for h, v in hours.items() if h >= 20 or h < 5)
+assert hours[23] == 27 and night == 70 and round(night / 88 * 100) == 80
 
 # 4. Courses, path, and tracked skills.
 courses = {c["name"]: c["xp"] for c in d["courses"]}

@@ -4,18 +4,20 @@ neutral: true
 title: "Building a demand model from an unfinished curve"
 description: >-
   A busy start can mean more searches overall, or the same searches arriving
-  earlier. Build a forecast, test it on synthetic histories, and check what remains.
+  earlier. Build a forecast, test it on a synthetic history, and check what remains.
+summary: Forecasting flight searches when a busy start may only be an early one
 date: 2026-10-26 20:00:00 -0400
 excerpt: >-
   Searches for a flight are running ahead of the usual pace. Raising the whole
   forecast seems reasonable—until the lead starts to fade. A visual experiment
   in separating how much interest arrives from when it arrives.
+tags: [flights, airlines, forecasting, statistics, data-visualization]
 styles:
-  - /assets/css/two-step.css?v=20261027.2
+  - /assets/css/two-step.css?v=20261224.1
 scripts:
   - /assets/js/volume-timing-fit.js?v=20261027.2
   - /assets/js/two-step-core.js?v=20261027.2
-  - /assets/js/two-step.js?v=20261027.2
+  - /assets/js/two-step.js?v=20261224.1
 ---
 
 In one of my research projects at ATPCO, I explored a question: when ticket searches for a flight arrive faster than usual, how many are still to come before takeoff?
@@ -76,7 +78,7 @@ The live $$F$$ readout changes with timing. Raising the total alone leaves this 
 
 ## Fitting the visible part
 
-To choose a timing curve, compare shares of searches seen so far. Write the recorded count in interval $$c$$ as $$Y_c$$, so each black dot below is $$Y_c/N$$.
+To choose a timing curve, compare shares of searches seen so far. Write the recorded count in interval $$c$$ as $$Y_c$$, so each open dot below is $$Y_c/N$$.
 
 For the blue bars, multiply each full-interval share $$p_c$$ by the fraction of that interval already elapsed, $$I_c$$, then divide by the arrived fraction $$F$$. Call this visible share $$q_c$$. We adjust $$\theta$$ until the fitted and recorded average arrival times agree. Matching one average like this is a method-of-moments fit: one equation for one unknown.
 
@@ -90,7 +92,7 @@ $$
 The two sides of the second line are the **Fitted** and **Recorded** averages. The markers below show when they agree.
 
 <figure class="fig wide ts" id="ts-fit" data-stage="timing" data-src="{{ '/assets/data/two-step/experiment.json?v=20261027.2' | relative_url }}">
-<figcaption>Blue bars show q; black dots show Y/N. The two markers underneath summarize their average arrival times. Only observed intervals enter the fit.</figcaption>
+<figcaption>Blue bars show q; open dots show Y/N. The two markers underneath summarize their average arrival times. Only observed intervals enter the fit.</figcaption>
 </figure>
 
 ## Forecasting the rest
@@ -105,7 +107,7 @@ $$
 $$
 
 <figure class="fig wide ts" id="ts-future" data-stage="forecast" data-src="{{ '/assets/data/two-step/experiment.json?v=20261027.2' | relative_url }}">
-<figcaption>The blue R bar is the remaining count from the formula. Reveal the curve used to generate the hidden searches to check it. Here, allowing earlier searches brings the forecast closer to what remains.</figcaption>
+<figcaption>The blue R bar is the remaining count from the formula. To check it, reveal the generating curve: the pattern the hidden searches were drawn from. Here, allowing earlier searches brings the forecast closer to it.</figcaption>
 </figure>
 
 The original multiplier was waiting for searches that had, in effect, already happened.
@@ -118,6 +120,6 @@ Move today farther back. With only one observed interval, changing the total or 
 <figcaption>The blue band shows different totals and timings that explain the same snapshot. Move the clock forward and the possibilities narrow. The cross is the setting used to generate the searches.</figcaption>
 </figure>
 
-Until a second interval arrives, the forecast keeps the baseline timing, which gives the same answer as the first multiplier. More data doesn't guarantee the timing fit wins, either: on short, noisy histories it can be misled, and the plain multiplier sometimes lands closer.
+Until a second interval arrives, the forecast above can't estimate timing, so it holds the original baseline, total included, rather than trusting the multiplier. More data doesn't guarantee the timing fit wins, either: on short, noisy histories it can be misled, and the plain multiplier sometimes lands closer.
 
 Two checks remain. A brief burst of searches, after a fare sale for example, is a good test case, because $$\theta$$ can only tilt the baseline smoothly toward earlier or later. And predicting ticket sales would need one more step: how often those searches turn into purchases.

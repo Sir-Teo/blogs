@@ -2,6 +2,7 @@
 layout: post
 title: "What my camera roll taught a diffusion model"
 series: exports
+tags: [apple-photos, diffusion-models, lora, machine-learning, personal-data]
 date: 2026-12-11 08:10:42 -0500
 description: "Inside a 256-pixel photo generator, from 25,002 Apple Photos previews and 125,010 training steps to a controlled study of prompts and seeds."
 excerpt: "I captioned every still in my Apple Photos library, trained a rank-32 adapter for Ming-Image on one Colab L4 at a time, and followed the same noise through the base and personalized models."
@@ -18,7 +19,7 @@ The first prompt I tried after training was a wet city street. One seed gave me 
 
 <figure class="fig wide pl" id="pl-hero" data-photo-lora="{{ '/assets/data/photo-lora' | relative_url }}" style="--reserve: 420px">
 <div class="pl-body"><img src="{{ '/assets/data/photo-lora/first-sixteen.webp' | relative_url }}" alt="Four rows of generated samples. Columns show wet streets, mountain lakes, dogs by windows, and bowls of noodles." width="1024" height="1024" style="max-width:min(100%,640px)"></div>
-<figcaption>The first 16 outputs, in generation order across each row. Read down a column to keep the prompt fixed. Filter by column or hover any frame to inspect it at full size: <a class="act" href="#pl-hero" data-do="hero-floating">the floating windows (#05)</a>, <a class="act" href="#pl-hero" data-do="hero-dog">the third dog disappearing into window light (#11)</a>, and <a class="act" href="#pl-hero" data-do="hero-noodles">the third bowl that looks more like a plated entrée (#12)</a>. These are all the outputs from that run.</figcaption>
+<figcaption>The first 16 outputs, in generation order across each row. Read down a column to keep the prompt fixed. Filter by column or hover any frame to inspect it at full size: <a class="act" href="#pl-hero" data-do="hero-floating">the floating windows (#01)</a>, <a class="act" href="#pl-hero" data-do="hero-dog">the third dog disappearing into window light (#11)</a>, and <a class="act" href="#pl-hero" data-do="hero-noodles">the third bowl that looks more like a plated entrée (#12)</a>. These are all the outputs from that run.</figcaption>
 </figure>
 
 In my [earlier Apple Photos essay]({{ site.baseurl }}{% post_url 2026-12-01-reading-my-own-apple-photos-library %}), I embedded each photograph to find its neighbors. This time I reversed the question. Given words and random noise, could a generator make a *new* photograph in the visual world of the archive? I chose a pretrained text-conditioned generator, gave it a factual caption for every image, and updated a small pair of matrices inside each of 238 projections. A single NVIDIA L4 at a time handled five passes over the library. The fifth ended at 8:10 a.m. Eastern on December 11.
@@ -44,11 +45,11 @@ Try the <a href="?sample=1536#pl-gallery" data-open-sample="1536" data-open-mode
 <figcaption>Drag the divider across matched-seed pairs, starting with “a bus stop with an empty bench” and “a laundromat seen through glass” on seed 20261210. Switch to <strong>Sobel Edge Alignment</strong> to see which contours stay locked in place, or open the <strong>|Δ Pixel| Heatmap</strong>.</figcaption>
 </figure>
 
-The <a class="act" href="#pl-noise" data-do="noise-edges">blue panel on the left</a> stopped me. I changed a bus stop into a laundromat and got almost the same patch of invented lettering in almost the same place. On <a class="act" href="#pl-noise" data-do="noise-frame">the right</a>, the uprights of the glass frame survive the change while a line of circular washer doors appears in the bottom image. The words changed the contents of the frame much more readily than its geometry. You can inspect the neighboring seeds for the <a href="?sample=65#pl-gallery" data-open-sample="65">bus stop</a> and <a href="?sample=129#pl-gallery" data-open-sample="129">laundromat</a>.
+The <a class="act" href="#pl-noise" data-do="noise-edges">blue panel</a> stopped me. I changed a bus stop into a laundromat and got almost the same patch of invented lettering in almost the same place. In the <a class="act" href="#pl-noise" data-do="noise-frame">glass-frame pair</a>, the uprights survive the change while a line of circular washer doors appears in the laundromat image. The words changed the contents of the frame much more readily than its geometry. You can inspect the neighboring seeds for the <a href="?sample=65#pl-gallery" data-open-sample="65">bus stop</a> and <a href="?sample=129#pl-gallery" data-open-sample="129">laundromat</a>.
 
 ## The library that actually reached the GPU
 
-On December 8 the Photos database contained 25,002 active personal stills, up from the 24,984 in the earlier snapshot. I copied the live SQLite database with its backup API and selected assets with `ZTRASHEDSTATE=0`, `ZBUNDLESCOPE=0` and `ZKIND=0`. For each catalog identifier I searched Apple's derivative cache for a readable rendered preview. That gave me an image for every row without fetching half a terabyte of originals from iCloud.
+On December 8 the Photos database contained 25,002 active personal stills, up from the 24,984 in the earlier snapshot. I copied the live SQLite database with its backup API and selected assets with `ZTRASHEDSTATE=0`, `ZBUNDLESCOPE=0` and `ZKIND=0`. For each catalog identifier I searched Apple's derivative cache for a readable rendered preview. That gave me an image for every row without fetching roughly 120 GB of still originals from iCloud.
 
 The export applied EXIF orientation, handled embedded color profiles, cut a centered square, and resized it to 256 × 256 with Lanczos resampling. It took **110.59 seconds**. The resulting tar was 2,629,601,280 bytes. I recorded the source dimensions, crop rectangle and pixel hash before handing the archive to Colab. The private manifest also lets the training code verify that every caption still points to the correct image after a restart.
 

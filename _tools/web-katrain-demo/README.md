@@ -25,8 +25,13 @@ one:
 
 - Figure 4's caption ("after move 20") and the paragraph after it: F6 is the
   network's favourite, H4 takes 89 of 100 playouts at c = 1, and F6 gets 26
-  at c = 4. The links in that paragraph replay those settings.
+  at c = 4. The links in that paragraph replay those settings. The playouts
+  are simulated in `web-katrain.js` from the searched win rates plus noise.
 - The swing paragraph: move 37 (Black J3, lost 14 points, a planted slip),
-  with 15 points passing to White in the top right and 12 moving toward Black.
+  with 15 points passing to White in the top right and 12 moving toward Black,
+  nine of them on the left.
+- The last paragraph: the change in summed ownership and the change in score
+  lead differ by at most 2.4 points on a single move (move 30). Changes under a
+  quarter point cover about 60% of the board on an average move.
 - The golden paragraph: four ownership values off by one permille, policy
   exact. This one only changes if web-katrain's engine does.

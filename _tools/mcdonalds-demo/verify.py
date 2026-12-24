@@ -2,7 +2,7 @@
 """
 Audit assets/data/mcdonalds/overview.json and the McDonald's export blog post:
   1. Privacy firewall (no PII, IDs, device tokens, street addresses, or Greater Boston suburbs)
-  2. Exact arithmetic invariants across all 6 figures
+  2. Exact arithmetic invariants across all 7 figures
   3. House style rules (succinctness, no intensifiers, self-containment, action links wired)
 """
 from __future__ import annotations
@@ -14,8 +14,8 @@ from privacy import private_tokens  # noqa: E402
 
 import json
 import re
-import sys
-from pathlib import Path
+import statistics
+from datetime import date
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = ROOT / "assets" / "data" / "mcdonalds" / "overview.json"
@@ -56,8 +56,27 @@ def main() -> None:
     assert s["unique_stores"] == 36 and s["states_visited"] == 15
     assert s["total_miles"] == 23812 and s["home_orders"] == 45 and s["road_orders"] == 26
     assert s["home_deal_pct"] == 80.0 and s["road_deal_pct"] == 52.0
-    assert s["breakfast_total"] == 4 and s["breakfast_road"] == 4
+    assert s["breakfast_total"] == 3 and s["breakfast_road"] == 3
     assert s["dinner_peak_total"] == 27 and s["dinner_peak_home"] == 26
+    # Weekdays come from the business date; an order that posted on a later day has no hour
+    for o in data["orders"]:
+        assert o["local_wd"] == date.fromisoformat(o["date"]).weekday() and o["local_date"] == o["date"]
+    assert [o["idx"] for o in data["orders"] if o["local_hour"] is None] == [2, 22, 23, 33]
+    wd = {w["name"]: (w["total"], w["home"], w["road"]) for w in data["rhythm"]["by_weekday"]}
+    assert wd["Wed"] == (13, 11, 2) and wd["Sun"] == (18, 6, 12)
+    assert sum(h["total"] for h in data["rhythm"]["by_hour"]) == 67
+    midday = [data["rhythm"]["by_hour"][h] for h in (11, 12)]
+    assert sum(h["total"] for h in midday) == 16 and sum(h["road"] for h in midday) == 11
+
+    pos = [o["spend"] for o in data["orders"] if o["in_pos"]]
+    assert statistics.median(pos) == 9.99 and max(pos) == 18.79 and pos.count(5.0) == 7
+    nyc = [o["spend"] for o in data["orders"] if o["era"] == "nyc" and o["date"] < "2025"]
+    assert len(nyc) == 16 and round(sum(nyc) / 16, 2) == 7.57
+    home = {"NY", "NJ", "PA", "MA"}
+    road_states = {o["state"] for o in data["orders"] if not o["is_home"]}
+    assert len(road_states) == 14 and len(road_states - home) == 11
+    assert sum(m["holdout"] for m in data["monthly"] if m["m"] <= "2024-06") == 3
+    assert sum("French Fries" in r["name"] for r in data["rewards"]) == 9
     assert data["points_ledger"][-1]["bal"] == 16163
     assert len(data["menu"]["categories"]) == 18
 
@@ -107,6 +126,9 @@ def main() -> None:
     assert sum(1 for o in gaps if o["state"] == "CA" and o["gap_pts"] == 10) == 3
     assert sum(1 for o in gaps if o["state"] == "MA" and o["gap_pts"] == 5) == 3
     assert all("rounding" not in (o["gap_reason"] or "") for o in gaps), "Unexplained tax gap!"
+
+    year = [o for o in data["orders"] if o["date"] >= "2025-11-24"]
+    assert sum(1 for o in year if o["gap_pts"]) == 7
 
     # 3. Prose & wiring audit
     body = raw_post.split("---", 2)[2]

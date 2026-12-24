@@ -3,7 +3,8 @@
 Reads whitelisted files from _tools/openai-demo/cache/raw/ and writes
 assets/data/openai/overview.json. No email addresses, street addresses,
 phone numbers, IPs, birthdates, account/customer IDs, or raw message
-bodies are written.
+bodies are written. Prompt times are rounded to the half hour, and only the
+chat titles drawn in the figures are kept.
 """
 import csv
 import glob
@@ -35,8 +36,8 @@ FAMILIES = [
     "GPT-6 Thinking & Pro",
 ]
 
-# 9 semantic clusters with 2D manifold anchor coordinates (arranged by empirical co-occurrence similarity:
-# technical math/ML/code on left/top, markets & career in center/bottom-left, writing & daily life on right)
+# Nine hand-written keyword topics with hand-set map anchors: technical math/ML/code on the left and top,
+# markets and career in the center and bottom left, writing and daily life on the right.
 CLUSTERS = [
     {
         "id": 0,
@@ -334,7 +335,7 @@ def main():
     for f in sorted(glob.glob(str(CONV_DIR / "conversations-*.json"))):
         convs.extend(json.loads(Path(f).read_text()))
 
-    # 1. Pre-compute TF-IDF semantic projection for all 12,429 conversations
+    # 1. Score each topic's hand-written keywords (TF-IDF weighted) for all 12,429 conversations
     kw_to_ci = {}
     for cl in CLUSTERS:
         for kw in cl["kws"]:
@@ -367,7 +368,7 @@ def main():
     N_convs = len(convs)
     idf = {w: math.log((N_convs + 1) / (df_kw[w] + 1)) + 1.0 for w in kw_to_ci}
 
-    # 1b. Compute data-derived 2D Spectral / Classical MDS embedding from empirical co-occurrence
+    # 1b. Assign each chat its highest-scoring topic; no keyword match falls back to topic 8
     K_cl = len(CLUSTERS)
     conv_scores = []
     conv_dom = []
@@ -381,7 +382,7 @@ def main():
         conv_scores.append((scores, tot_s))
         conv_dom.append(best_ci)
 
-        # Secondary lexical sub-vector from actual title + prompt words (feature hashing PCA)
+        # Offset inside the topic: a hash of the title and matched words, not a measure of meaning
         title_w = re.findall(r"[a-z]{3,}", (c.get("title") or "").lower())
         sx_lex = 0.0
         sy_lex = 0.0
@@ -441,7 +442,7 @@ def main():
 
     ev1 = power_eigen(centered)
     ev2 = power_eigen(centered, ortho=ev1)
-    # Blend spectral eigenvectors with initial layout & run stress-majorization repulsion so islands never overlap
+    # Blend the eigenvectors (22%) with the hand-set layout (78%), then push topics apart so they do not overlap
     c_anchors = []
     for i in range(K_cl):
         sx = 0.22 * (ev1[i] * 1.4) + 0.78 * CLUSTERS[i]["ax"]
@@ -461,7 +462,7 @@ def main():
                     c_anchors[j][0] = max(-0.82, min(0.82, c_anchors[j][0] - ux * push))
                     c_anchors[j][1] = max(-0.78, min(0.78, c_anchors[j][1] - uy * push))
 
-    # Project each conversation into 2D spectral TF-IDF space + compute empirical cluster covariances
+    # Place each conversation near its topic anchor and compute topic covariances
     cluster_counts = Counter()
     cluster_by_qtr = defaultdict(Counter)
     cluster_by_year = defaultdict(Counter)
@@ -578,7 +579,6 @@ def main():
 
     effort_durs = defaultdict(list)
     model_durs = defaultdict(list)
-    longest_turns = []
     xray_candidates = []
 
     code_langs = Counter()
@@ -734,7 +734,7 @@ def main():
                                     break
                     if reas_flag:
                         day_reas_prompts[mday] += 1
-                    day_events[mday].append([mdt.hour * 60 + mdt.minute, reas_flag])
+                    day_events[mday].append([mdt.hour * 2 + mdt.minute // 30, reas_flag])
 
                     parts = [p for p in m["content"].get("parts", []) if isinstance(p, str)]
                     txt = "\n".join(parts)
@@ -960,13 +960,6 @@ def main():
                     ms = md.get("model_slug") or conv_default_slug or "unknown"
                     model_durs[ms].append(dur)
                     slug_think_sec[ms].append(dur)
-                    longest_turns.append({
-                        "sec": int(dur),
-                        "date": mday,
-                        "model": ms,
-                        "effort": eff,
-                        "title": c.get("title") or "Untitled",
-                    })
 
         u_turns_dist[min(um_count, 15)] += 1
         if has_branch:
@@ -1162,33 +1155,15 @@ def main():
         dur_summary("standard", "effort", effort_durs["standard"]),
     ]
 
-    longest_turns.sort(key=lambda x: -x["sec"])
-    SAFE_TITLES = {
-        "Minecraft Explainer Video": "Minecraft Explainer Video",
-        "RelFlow competitor analysis": "RelFlow competitor analysis",
-        "TabPFN Explainer Video": "TabPFN Explainer Video",
-        "Competitor Analysis Benchmark": "Competitor Analysis Benchmark",
-        "Compare OPT Volume": "Compare OPT Volume",
-        "Poker Solver PowerPoint": "Poker Solver PowerPoint",
-        "Create Azure Explainer Video": "Create Azure Explainer Video",
-        "Create Interview Excel File": "Create Interview Excel File",
-        "Deep Comparison Report": "Deep Comparison Report",
-        "尽调报告撰写": "Due-diligence report (尽调报告撰写)",
-        "Create Navier Stokes Explainer": "Create Navier Stokes Explainer",
-        "Build Trading System": "Build Trading System",
-        "Create 3b1b Video": "Create 3b1b Video",
-        "New chat": "Untitled research run",
+    # Titles checked by hand before publishing. Anything else is written as untitled.
+    SHOWN_TITLES = {
+        "Minecraft Explainer Video",
+        "RelFlow competitor analysis",
+        "TabPFN Explainer Video",
+        "Competitor Analysis Benchmark",
+        "Compare OPT Volume",
+        "Poker Solver PowerPoint",
     }
-    top_longest = [
-        {
-            "sec": item["sec"],
-            "date": item["date"],
-            "model": item["model"],
-            "effort": item["effort"],
-            "title": SAFE_TITLES.get(item["title"], item["title"]),
-        }
-        for item in longest_turns[:15]
-    ]
 
     xray_candidates.sort(key=lambda x: -x["sec"])
     seen_xray = set()
@@ -1197,7 +1172,8 @@ def main():
         if item["title"] in seen_xray:
             continue
         seen_xray.add(item["title"])
-        item["title"] = SAFE_TITLES.get(item["title"], item["title"])
+        if item["title"] not in SHOWN_TITLES:
+            item["title"] = "Untitled run"
         turn_xrays.append(item)
         if len(turn_xrays) == 6:
             break
@@ -1260,22 +1236,19 @@ def main():
     billing_events = []
     for cid, r in sorted(charges_by_id.items(), key=lambda kv: int(kv[1]["created"])):
         dt = datetime.fromtimestamp(int(r["created"]), ET).strftime("%Y-%m-%d")
-        bd = json.loads(r.get("billing_details") or "{}")
-        state = (bd.get("address") or {}).get("state") or ""
         amt = round(int(r["amount"]) / 100, 2)
         paid = r.get("paid") == "true"
         kind = "plus"
         if amt > 50:
             kind = "pro"
         elif amt < 15:
-            kind = "api"
+            kind = "other"
         elif not paid:
             kind = "failed"
         billing_events.append({
             "date": dt,
             "amount": amt,
             "paid": paid,
-            "state": state,
             "kind": kind,
         })
 
@@ -1293,14 +1266,16 @@ def main():
 
     days_out = {}
     for d in sorted(day_prompts.keys()):
-        ev_packed = sorted(m * 2 + r for m, r in day_events[d])
+        # Prompt times are rounded down to the half hour: slot (0-47) * 2 + reasoning flag.
+        ev_packed = sorted(slot * 2 + r for slot, r in day_events[d])
         days_out[d] = [day_prompts[d], day_reas_prompts[d], ev_packed]
 
     duo_hours = None
     duo_path = ROOT / "assets" / "data" / "duolingo" / "overview.json"
     if duo_path.exists():
         duo_data = json.loads(duo_path.read_text())
-        dh = Counter(int(e["t"][11:13]) for e in duo_data["events"] if e["kind"] != "subscription")
+        # The shop log has no AM or PM, so only the path steps carry a usable hour.
+        dh = Counter(int(s["t"][11:13]) for s in duo_data["path"]["credits"])
         duo_hours = [dh[h] for h in range(24)]
 
     su = sorted(u_word_arr)
@@ -1386,7 +1361,6 @@ def main():
         "topSlugs": top_slugs,
         "thinkingModels": thinking_groups,
         "thinkingEfforts": effort_groups,
-        "longestTurns": top_longest,
         "turnXrays": turn_xrays,
         "turns": {
             "survival": survival_rows,

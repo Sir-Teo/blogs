@@ -2,11 +2,12 @@
 layout: post
 title: "Unpacking the one-line Lean proof of the Riemann Hypothesis"
 description: >-
-  How a 17.4-million-line Lean proof of the Riemann Hypothesis shrank 228× into
-  76,149 lines and one 7.28-million-character file, audited across four editions
-  and explained through six interactive proof visualizations.
+  How a 17.4-million-line Lean proof of the Riemann Hypothesis shrank 228× and
+  then fit on one line, with six interactive figures of how it works.
 image: /assets/social/unpacking-the-one-line-lean-proof-of-the-riemann-hypothesis.png
 date: 2026-11-30 01:00:00 -0500
+series: lean
+tags: [lean, riemann hypothesis, number theory, formal verification]
 excerpt: >-
   Six days after Levent Alpöge's 17.4-million-line Riemann Hypothesis archive,
   a 228× smaller rewrite landed in 76,149 lines of Lean 4, then packed onto one
@@ -33,7 +34,7 @@ I unpacked all 807 files from `OneLineRH.lean`, verified every byte against `grh
 
 ## Two compressions, not one
 
-Rewriting the [November 20 archive]({{ '/2026/11/21/walking-through-the-lean-proof-of-the-riemann-hypothesis.html' | relative_url }}) into `grh/` cut 58× by replacing 175,187 comment-free files with 803 clean modules. Shrinking `grh/` to `grh-compact/` cut another 3.94× without dropping a theorem.
+Rewriting the [November 20 archive]({{ '/2026/11/21/walking-through-the-lean-proof-of-the-riemann-hypothesis.html' | relative_url }}) into `grh/` cut 58× by replacing 175,187 comment-free files with 803 clean modules. Shrinking `grh/` to `grh-compact/` cut another 3.94× while still proving the same five exported theorems.
 
 Compare the four editions and tactic jumps below, or open the <a class="act" href="#rm-editions" data-fig="rm-editions" data-cmd='{"tab":"xray","cp":"main"}'>Line-1 X-Ray</a> to scrub the physical line and inspect escaped tuples beside their decoded Lean 4 source.
 
@@ -43,7 +44,7 @@ Compare the four editions and tactic jumps below, or open the <a class="act" hre
   </figcaption>
 </figure>
 
-`grh-compact/` packs **more** total `grind` calls (2,713 vs. 1,779) into a quarter as many lines, alongside 13× denser `aesop`, 14× denser `bound`, and 11,141 merged helper lemmas. `OneLineRH.lean` then stores all 807 files as escaped string pairs (2.17% overhead, 807/807 SHA-256 identical) in alphabetical order, placing `src/Lib/` across the first 67%, <a class="act" href="#rm-editions" data-fig="rm-editions" data-cmd='{"tab":"xray","cp":"main"}'>`src/Main.lean`</a> at the hinge (column 4,967,428), and `src/New/` across the final third.
+`grh-compact/` packs **more** total `grind` calls (2,713 vs. 1,779) into a quarter as many lines, alongside 13× denser `aesop`, 14× denser `bound`, and 11,141 fewer theorems and lemmas. `OneLineRH.lean` then stores all 807 files as escaped string pairs (2.17% overhead, 807/807 SHA-256 identical) in alphabetical order, placing `src/Lib/` across the first 67%, <a class="act" href="#rm-editions" data-fig="rm-editions" data-cmd='{"tab":"xray","cp":"main"}'>`src/Main.lean`</a> at the hinge (column 4,967,428), and `src/New/` across the final third.
 
 ## Counting non-split primes to trap zeros
 
@@ -55,11 +56,11 @@ $$
 
 Here $$\Lambda(\nu)$$ is $$\log p$$ on prime powers $$p^k$$ (zero elsewhere), $$\chi_K(\nu) = (\nu/d)$$ is the Legendre symbol, and $$c_M$$ is the exact constant offset so $$R_M(x)$$ oscillates around zero.
 
-Try <a class="act" href="#rm-primes" data-fig="rm-primes" data-cmd='{"d":7,"M":4,"beta":0.72,"twistCancels":false}'>injecting an off-line zero at Re ρ = 0.72</a> to watch its growing wave break through the one-sided ceiling $$x^{8\varepsilon - 1/2}$$, then toggle <a class="act" href="#rm-primes" data-fig="rm-primes" data-cmd='{"d":7,"M":4,"beta":0.72,"twistCancels":true}'>Simulate bad d</a> to see a bad quadratic twist erase the spike.
+Try <a class="act" href="#rm-primes" data-fig="rm-primes" data-cmd='{"d":7,"M":4,"beta":0.72,"twistCancels":false}'>injecting an off-line zero at Re ρ = 0.72</a> to watch its growing wave, drawn about 45 times its true size, break through the one-sided ceiling $$x^{8\varepsilon - 1/2}$$, then toggle <a class="act" href="#rm-primes" data-fig="rm-primes" data-cmd='{"d":7,"M":4,"beta":0.72,"twistCancels":true}'>Simulate bad d</a> to see a bad quadratic twist erase the spike.
 
 <figure class="fig wide rm-fig" id="rm-primes" style="--reserve: 515px">
   <figcaption>
-    <strong>Prime detector and Landau's one-sided trap.</strong> <em>Left:</em> real sieved $$\sqrt{x}\,R_M(x)$$ up to 500,000 against the ceiling $$x^{8\varepsilon}$$. <em>Right:</em> critical strip showing real zeta zeros, movable $$\rho$$ and $$1-\rho$$, and the zero-free zone $$\operatorname{Re} s > \tfrac{1}{2} + 8\varepsilon$$.
+    <strong>Prime detector and Landau's one-sided trap.</strong> <em>Left:</em> real sieved $$\sqrt{x}\,R_M(x)$$ up to 500,000 against a ceiling drawn as $$0.65\,x^{8\varepsilon}$$. The injected off-line wave is exaggerated about 45× so the breach is visible by 500,000; at true size, a zero at $$\operatorname{Re}\rho = 0.72$$ would not reach this ceiling until $$x$$ is around $$10^{11}$$. <em>Right:</em> critical strip showing real zeta zeros, movable $$\rho$$ and $$1-\rho$$, and the zero-free zone $$\operatorname{Re} s > \tfrac{1}{2} + 8\varepsilon$$.
   </figcaption>
 </figure>
 
@@ -131,18 +132,18 @@ Every module is reachable from `Main.lean` in at most 22 hops, and the dashed ci
 
 <figure class="fig wide rm-fig" id="rm-atlas" data-atlas="{{ '/assets/data/riemann-minimal/atlas.json' | relative_url }}" style="--reserve: 700px">
   <figcaption>
-    <strong>The 794-module proof observatory.</strong> Outer ring: 573 background modules in <code>src/Lib/</code> across 12 sectors. Dashed wall: 0 imports <code>Lib → New</code>. Middle ring: 219 proof modules in <code>src/New/</code>. Center: 45 landmarks converging into <code>src/Main.lean</code>. Toggle <code>Cosmos</code>, filter to <code>Spine</code>, or search with <code>/</code>.
+    <strong>The 794-module proof observatory.</strong> Outer ring: 573 background modules in <code>src/Lib/</code> across 12 sectors. Dashed wall: 0 imports <code>Lib → New</code>. Middle ring: 219 proof modules in <code>src/New/</code>. Center: 45 landmarks converging into <code>src/Main.lean</code>. Toggle <code>Cosmos</code>, filter to <code>Spine</code>, or search by module name.
   </figcaption>
 </figure>
 
-Auditing the trust boundary surfaced one easy false alarm. Grepping the unpacked archive for `sorry` returns 5 hits, all inside top-level `Challenge.lean`. Nothing imports `Challenge.lean`; it is the empty specification stub used by Comparator (`comparator.json`) to verify `src/Main.lean` against `src/Statements.lean`. Across all 794 files in `src/`, scans find **0 `sorry`**, **0 `axiom`**, **0 `native_decide`**, **0 `unsafe`**, and **0 elaborator shortcuts** (`kexactB`/`run_tac`), with all five exported theorems resting strictly on `[propext, Classical.choice, Quot.sound]`.
+Auditing the trust boundary surfaced one easy false alarm. Outside comments and documentation, `sorry` appears 5 times in the unpacked archive, all inside top-level `Challenge.lean`. Nothing imports `Challenge.lean`; it is the empty specification stub used by Comparator (`comparator.json`) to verify `src/Main.lean` against `src/Statements.lean`. Across all 794 files in `src/`, scans find **0 `sorry`**, **0 `axiom`**, **0 `native_decide`**, **0 `unsafe`**, and **0 elaborator shortcuts** (`kexactB`/`run_tac`), with all five exported theorems resting strictly on `[propext, Classical.choice, Quot.sound]`.
 
 What happened in those six days matters far more than a golfed one-liner. November 20 showed a machine could assemble and kernel-check a 17.4-million-line monument no human could read. Five days later, the same argument compressed into 76,149 dead-code-free lines—small enough to inspect, test numerically, and read spine-first from one 204-line file. No human mathematician has yet verified every lemma in prose, yet the distance between machine-checked truth and human understanding just shrank by two orders of magnitude.
 
 <details class="rm-methods" markdown="1">
   <summary>Reproducibility, audit scripts, and datasets</summary>
 
-All tallies, offsets, and numerical checks come from four zero-dependency Python scripts in [`_tools/riemann-minimal/`](https://github.com/Sir-Teo/blogs/tree/main/_tools/riemann-minimal):
+All tallies, offsets, and numerical checks come from five zero-dependency Python scripts in [`_tools/riemann-minimal/`](https://github.com/Sir-Teo/blogs/tree/main/_tools/riemann-minimal):
 
 - **`exp1_editions_audit.py`:** Parsed `OneLineRH.lean` (`1337isnot1337/riemann-hypothesis-minimal@a035fea0`, 7,279,198 chars, 7,663,685 UTF-8 bytes, 2.60 MB zlib-9), verified 807/807 SHA-256 identity against `lsernau/grh-lean@72fead10/grh-compact/`, and audited `grh/` (803 `src/` files, 299,902 code lines, 18,234 theorems, 885 PNT lines) vs. `grh-compact/` (794 `src/` files, 76,149 code lines, 7,093 theorems, 0 PNT lines, 1,398 imports, 100% reachable, max BFS depth 22, max DAG chain 54, 0 `Lib → New`, 102 `New → Lib`, 0 `sorry`/`axiom`/`native_decide`/`unsafe` in `src/`).
 - **`exp2_prime_and_window.py`:** Sieved $$\Lambda(n)$$ up to 500,000, evaluated exact $$L'(1,\psi)/L(1,\psi)$$ via Euler–Maclaurin on Hurwitz zeta for $$d \in \{7, 23, 31, 47\}$$, $$M \in \{1, 4, 8\}$$, cross-checked `primeError_eq_sum` to $$< 10^{-12}$$, computed 60 zeta zeros, and verified the Gamma-kernel three-thirds inequality and sieved $$E(u) - X E'(u)$$ dips.

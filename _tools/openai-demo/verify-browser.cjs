@@ -52,17 +52,21 @@ function renderPostHtml() {
   <header class="site-header">
     <a class="site-name" href="/blogs/">Teo's blog</a>
   </header>
-  <main id="main">
-    <article class="post">
+  <div id="wrapper">
+  <main id="main" class="post">
+    <article class="post-article">
       <header class="post-head">
         <h1>${title}</h1>
         <p class="meta"><time datetime="2026-11-15">November 15, 2026</time><span>7 min read</span></p>
       </header>
-      <div class="post-content">
+      <div class="post-content-shell">
+      <div class="post-content content">
         ${body}
+      </div>
       </div>
     </article>
   </main>
+  </div>
 </body>
 </html>`;
 }
@@ -188,13 +192,27 @@ async function checkBounds(page, label) {
 
     // Exercise interactive pill sub-filters across figures.
     await page.setViewportSize({ width: 1200, height: 900 });
-    for (const sel of ['#oai-atlas [data-yr]', '#oai-thinking [data-xray-pick]', '#oai-trees [data-tree-pick]', '#oai-drift [data-m]', '#oai-rhythm [data-cal-yr]']) {
+    assert.equal(await page.locator('#oai-atlas [data-yr]').first().isVisible(), false, 'Year filter shows on the stream tab, where it does nothing');
+    for (const sel of ['#oai-atlas [data-yr]', '#oai-thinking g[data-i]', '#oai-trees [data-tree-pick]', '#oai-drift [data-m]', '#oai-rhythm [data-cal-yr]']) {
+      await page.locator(`${sel.split(' ')[0]} [data-choice]`).first().click();
+      await settle(page);
       const n = await page.locator(sel).count();
+      assert(n > 0, `No controls match ${sel}`);
       for (let i = 0; i < n; i++) {
         await page.locator(sel).nth(i).click();
         await settle(page);
         await checkBounds(page, `pill-${sel}-${i}`);
       }
+    }
+
+    for (const id of ['oai-run', 'oai-models', 'oai-arbitrage']) {
+      const view = page.locator(`#${id} .oai-view`);
+      assert.equal(await view.getAttribute('role'), 'group');
+      assert.match(await view.getAttribute('aria-label'), /arrow keys/);
+      const before = await page.locator(`#${id} .oai-readout`).innerText();
+      await view.focus();
+      await page.keyboard.press('ArrowLeft');
+      assert.notEqual(await page.locator(`#${id} .oai-readout`).innerText(), before, `${id}: arrow key did nothing`);
     }
 
     // Exercise every inline action link in the prose.

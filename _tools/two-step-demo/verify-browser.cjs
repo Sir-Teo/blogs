@@ -34,6 +34,8 @@ async function checkBounds(page){
 }
 async function settle(page){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
 async function range(page,id,value){await page.locator('#'+id).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));},String(value));await settle(page);}
+// The Move Now sliders count elapsed days; the checks name cutoffs by percent.
+const day=progress=>Math.round(78*progress/100);
 (async()=>{
   const browser=await chromium.launch({headless:true,...(fs.existsSync(chrome)?{executablePath:chrome}:{})});
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
@@ -41,7 +43,7 @@ async function range(page,id,value){await page.locator('#'+id).evaluate((e,v)=>{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto(url);await page.waitForSelector('#ts-information.ready');
   assert.equal(await page.locator('figure.ts.ready').count(),6);
-  assert.equal(await page.locator('.ts-error').count(),0);
+  assert.equal(await page.locator('.figure-failed').count(),0);
   const forbidden=/\b(PassengerSim|PaxSim|SciPy|Brent|Poisson|BOS|ORD|GitHub|Teo)\b/i;
   assert(!forbidden.test(await page.locator('body').innerText()),'No identifying names or software in the page');
   assert(!forbidden.test(await page.title()),'Neutral page title');
@@ -51,6 +53,9 @@ async function range(page,id,value){await page.locator('#'+id).evaluate((e,v)=>{
   assert.equal(await page.locator('.ts-tag,.ts-subcontrols').count(),0);
   assert.equal(await page.locator('#ts-knobs .ts-stat').count(),2);
   assert.equal(await page.locator('#ts-knobs [data-choice]').count(),3);
+  const opening=await page.locator('#ts-volume').inputValue();
+  await page.locator('#ts-knobs [data-choice="volume"]').click();
+  assert.equal(await page.locator('#ts-volume').inputValue(),opening,'The figure opens on the preset its selected tab names');
   assert.equal(await page.locator('#ts-information [data-choice]').count(),0);
 
   for(const [theme,w] of [['light',1440],['dark',1440],['light',390],['dark',390],['light',320]]){
@@ -83,7 +88,7 @@ async function range(page,id,value){await page.locator('#'+id).evaluate((e,v)=>{
   assert.equal(means.length,2);
   assert(Math.abs(means[0]-means[1])<1e-10,'The fitted and recorded average arrival markers align');
   assert.equal(await page.locator('#ts-future').getAttribute('data-future'),'hidden');
-  assert.equal(await page.locator('#ts-future [data-known-future],#ts-future [data-known-remainder]').count(),0,'Make the forecast before revealing the known future');
+  assert.equal(await page.locator('#ts-future [data-known-future],#ts-future [data-known-remainder]').count(),0,'Make the forecast before revealing the generating curve');
   await page.locator('#ts-future .ts-reveal').click();
   assert.equal(await page.locator('#ts-future').getAttribute('data-future'),'revealed');
   assert.equal(await page.locator('#ts-future [data-known-future]').count(),1);
@@ -109,20 +114,28 @@ async function range(page,id,value){await page.locator('#'+id).evaluate((e,v)=>{
   assert.equal(await page.locator('#ts-input [data-choice="today"]').getAttribute('aria-pressed'),'true');
   await page.locator('a.act[data-preset="earlier"]').click();
   assert.equal(await page.locator('#ts-volume').inputValue(),'100');
+  assert.match(await page.locator('output[for="ts-timing"]').innerText(),/earlier$/,'The timing readout names its direction');
   const before=await page.evaluate(()=>DemandStory.snapshot);
   for(const progress of [4,17,49,72,96]){
-    await range(page,'ts-observe-day',progress);await checkBounds(page);
+    await range(page,'ts-observe-day',day(progress));await checkBounds(page);
     assert.equal(await page.locator('#ts-forecast-day').inputValue(),await page.locator('#ts-observe-day').inputValue());
     const shared=await page.locator('figure.ts:not(#ts-information)').evaluateAll(figs=>figs.map(f=>f.dataset.observationDay));
     assert.equal(new Set(shared).size,1,'The same observation cutoff flows through the build');
     if(progress===17)assert.equal(await page.locator('#ts-fit').getAttribute('data-fit'),'unresolved');
     if(progress===72)assert.equal(await page.locator('#ts-fit').getAttribute('data-fit'),'resolved');
   }
-  await range(page,'ts-forecast-day',72);
+  await range(page,'ts-forecast-day',day(72));
   assert.deepEqual((await page.evaluate(()=>DemandStory.snapshot)).counts,before.counts,'Moving back reveals the same counts, not a new draw');
-  await page.locator('#ts-observe-day').focus();await page.keyboard.press('ArrowLeft');
+  await page.locator('#ts-observe-day').focus();
+  for(const [key,step] of [['ArrowRight',1],['ArrowLeft',-1]]){
+    await range(page,'ts-observe-day',day(72));
+    for(let expected=day(72)+step;expected>=3&&expected<=75;expected+=step){
+      await page.keyboard.press(key);
+      assert.equal(await page.locator('#ts-observe-day').inputValue(),String(expected),'Every arrow press moves Now by one day');
+    }
+  }
   assert.equal(await page.locator('#ts-forecast-day').inputValue(),await page.locator('#ts-observe-day').inputValue());
-  await range(page,'ts-observe-day',72);
+  await range(page,'ts-observe-day',day(72));
   assert.deepEqual(errors,[]);
   // Save selected alternate states for visual review.
   await page.setViewportSize({width:1440,height:1000});
@@ -144,8 +157,8 @@ async function range(page,id,value){await page.locator('#'+id).evaluate((e,v)=>{
   await phone.locator('#ts-information').screenshot({animations:"disabled",path:path.join(screenshots,'retina-touch-likelihood.png')});
   const failed=await browser.newPage();
   await failed.route('**/assets/data/two-step/experiment.json*',route=>route.abort());
-  await failed.goto(url);await failed.waitForSelector('#ts-information .ts-error');
-  assert.equal(await failed.locator('.ts-error').count(),6);
+  await failed.goto(url);await failed.waitForSelector('#ts-information .figure-failed');
+  assert.equal(await failed.locator('.figure-failed').count(),6);
   // Verify that no-script readers still get the entire narrative and captions.
   const plain=await browser.newContext({javaScriptEnabled:false});
   const fallback=await plain.newPage();await fallback.goto(url);

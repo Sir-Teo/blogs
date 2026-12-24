@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Render the built Google export post in headless Chrome and verify all 7 figures,
-   tabs, pills, inline prose links, themes, and SVG viewBox bounds at desktop and phone widths. */
+   buttons, inline prose links, themes, and SVG viewBox bounds at desktop and phone widths. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -18,7 +18,7 @@ try {
 const { chromium } = playwright;
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const ROOT = path.resolve(__dirname, '../..');
-const SITE = path.join(ROOT, '_site');
+const SITE = path.resolve(process.env.SITE_DIR || path.join(ROOT, '_site'));
 const BASE = '/blogs';
 const SHOT_DIR = process.env.SHOT_DIR || '';
 const ids = [
@@ -112,7 +112,7 @@ async function checkBounds(page, label) {
     await page.waitForSelector('#goog-account.ready');
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator('figure.goog.ready').count(), 7);
-    assert.equal(await page.locator('.goog-error').count(), 0);
+    assert.equal(await page.locator('.figure-failed').count(), 0);
 
     // Check default views across light/dark and desktop/mobile widths
     for (const [theme, w] of [['light', 1440], ['dark', 1440], ['light', 390], ['dark', 390], ['light', 320]]) {
@@ -138,38 +138,26 @@ async function checkBounds(page, label) {
       await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
     }
 
-    // Exercise every tab choice at 1440px, 390px, and 320px
+    // Exercise every figure button at 1440px, 390px, and 320px
     for (const w of [1440, 390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
       for (const id of ids) {
-        const choices = await page.locator(`#${id} [data-choice]`).evaluateAll(bs => bs.map(b => b.dataset.choice));
-        for (const choice of choices) {
-          await page.locator(`#${id} [data-choice="${choice}"]`).click();
+        const n = await page.locator(`#${id} .goog-actions button, #${id} .goog-subpills button`).count();
+        for (let i = 0; i < n; i++) {
+          await page.locator(`#${id} .goog-actions button, #${id} .goog-subpills button`).nth(i).click();
           await settle(page);
-          await checkBounds(page, `${w}-${id}-${choice}`);
+          await checkBounds(page, `${w}-${id}-button-${i}`);
         }
       }
     }
 
-    // Exercise interactive sub-pills across figures
+    // Rotation pauses on request, and vertical swipes on the 3D stages scroll the page
     await page.setViewportSize({ width: 1200, height: 900 });
-    await page.locator('#goog-rhythm [data-choice="dial"]').click();
-    await settle(page);
-    for (const sel of ['#goog-rhythm [data-pri]', '#goog-rhythm [data-ovl]']) {
-      const n = await page.locator(sel).count();
-      for (let i = 0; i < n; i++) {
-        await page.locator(sel).nth(i).click();
-        await settle(page);
-        await checkBounds(page, `pill-${sel}-${i}`);
-      }
+    for (const id of ['goog-rhythm', 'goog-geo', 'goog-pings']) {
+      assert.equal(await page.locator(`#${id} [data-rotate]`).count(), 1);
+      assert.equal(await page.locator(`#${id} .goog-3d-stage`).evaluate(e => getComputedStyle(e).touchAction), 'pan-y');
     }
-    await page.locator('#goog-sessions [data-choice="xrays"]').click();
-    await settle(page);
-    for (let i = 0; i < 6; i++) {
-      await page.locator('#goog-sessions [data-xr]').nth(i).click();
-      await settle(page);
-      await checkBounds(page, `xray-${i}`);
-    }
+    assert.equal(await page.locator('.goog-view[tabindex="0"]:not([role][aria-label])').count(), 0);
 
     // Exercise every inline action link in prose
     const nActs = await page.locator('a.act[href^="#goog-"]').count();
@@ -182,12 +170,10 @@ async function checkBounds(page, label) {
 
     // Verify home page index row & series block
     await page.goto(`http://127.0.0.1:${port}${BASE}/`, { waitUntil: 'networkidle' });
-    const firstItem = page.locator('.post-index > li').first();
-    assert((await firstItem.innerText()).includes('Reading my own Google export'));
-    assert.equal(await firstItem.locator('svg.post-thumb').count(), 1);
+    assert.equal(await page.locator('.post-index a', { hasText: 'Reading my own Google export' }).count(), 1);
 
     assert.deepEqual(errors, []);
-    console.log('Browser checks: all 7 figures, 21 tabs, pills, prose links, themes, and viewBox bounds passed.');
+    console.log('Browser checks: all 7 figures, buttons, prose links, themes, and viewBox bounds passed.');
   } finally {
     await browser.close();
     server.close();

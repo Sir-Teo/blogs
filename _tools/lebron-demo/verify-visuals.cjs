@@ -56,6 +56,8 @@ for(const season of overview.seasons.filter(s=>s.phase==='rs')){
   assert(season.pts/season.g>=18&&season.pts/season.g<=34,'The role trajectory includes every season on its scoring axis');
   assert(season.ast/season.g>=4&&season.ast/season.g<=12,'The role trajectory includes every season on its passing axis');
 }
+const located=phase=>overview.seasons.filter(s=>s.phase===phase).reduce((sum,s)=>sum+s.zones.reduce((n,z)=>n+z[0],0),0);
+assert.deepEqual([located('rs'),located('po')],[31500,6167],'The figure 2 caption separates regular-season and playoff attempts');
 assert.equal(missingLocations,2,'Unlocated attempts remain excluded from location shares');
 const rookieMix=shotMix(overview.seasons.find(s=>s.year===2004&&s.phase==='rs'));
 assert.deepEqual(rookieMix.counts,[515,209,551,217]);
@@ -108,6 +110,8 @@ assert.deepEqual(comeback.map(p=>p.facingElimination),[false,false,false,false,t
 assert.deepEqual(seriesProgress(finals(2011)).at(-1),{wins:2,losses:4,facingElimination:true});
 const run=overview.games.filter(g=>g.year===2016&&g.phase==='po').sort((a,b)=>a.date.localeCompare(b.date));
 assert.deepEqual(seriesProgress(run).slice(-7),comeback,'Series records reset with each opponent');
+const run2018=overview.games.filter(g=>g.year===2018&&g.phase==='po').sort((a,b)=>a.date.localeCompare(b.date));
+assert.deepEqual(seriesProgress(run2018).flatMap((p,i)=>p.facingElimination?[run2018[i].opp+(p.wins+p.losses)]:[]),['IND7','BOS6','BOS7','GSW4'],'The 2018 run shades its four elimination games');
 assert.deepEqual(seriesProgress([]),[]);
 // A different season's sample size must not change the same shot-share color.
 for(const [attempts,total] of [[1,1492],[5,919],[15,1354],[200,1354]]){

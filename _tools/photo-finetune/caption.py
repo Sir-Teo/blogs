@@ -24,7 +24,7 @@ Return only the caption, with no heading, evaluation or introductory phrase.'''
 INPUT_PRICE = 1 / 1_000_000
 OUTPUT_PRICE = 5 / 1_000_000
 MAX_OUTPUT = 320
-PERSONAL_ORG = 'org-g1CX4u9WQCByQ41kOx204HXb'
+PERSONAL_ORG = os.environ.get('OPENAI_ORG_ID')
 
 
 def sha(path):

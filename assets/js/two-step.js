@@ -29,8 +29,8 @@
   }
   function tabs(name,items,current){return `<div class="tabs" role="group" aria-label="${name}">${items.map(([id,label])=>`<button type="button" data-choice="${id}" aria-pressed="${id===current}">${label}</button>`).join('')}</div>`;}
   function slider(id,label,min,max,step,value){return `<label class="ts-slider" for="${id}"><span>${label}</span><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output for="${id}"></output></label>`;}
-  function clock(id,data){return `<div class="ts-clock">${slider(id,'Move Now',4,96,1,Math.round((1-data.day/78)*100))}<span>All forecasts update together</span></div>`;}
-  function syncClock(el,id,data){const input=$('#'+id,el),value=Math.round((1-data.day/78)*100);input.value=value;$('output[for="'+id+'"]',el).textContent=value+'% elapsed';input.setAttribute('aria-valuetext',value+' percent elapsed; '+data.day+' days before takeoff');}
+  function clock(id,data){return `<div class="ts-clock">${slider(id,'Move Now',3,75,1,78-data.day)}<span>All forecasts update together</span></div>`;}
+  function syncClock(el,id,data){const input=$('#'+id,el),value=Math.round((1-data.day/78)*100);input.value=78-data.day;$('output[for="'+id+'"]',el).textContent=value+'% elapsed';input.setAttribute('aria-valuetext',value+' percent elapsed; '+data.day+' days before takeoff');}
   function bindClock(el,id,data){$('#'+id,el).addEventListener('input',e=>data.setClock(Number(e.target.value)));}
   function listenClock(fig,draw){fig.addEventListener('ts:clock',draw);}
   function futureShade(x,pw,i){return x+C.sum(i)/8*pw;}
@@ -119,7 +119,7 @@
   }
 
   function knobs(fig,data){
-    let v=data.sample.flat_v,theta=0,preset='volume';
+    let v=data.experiment.volumeLog,theta=0,preset='volume';
     const el=shell(fig,'The total and the timing','EXPECTED COUNTS',
       tabs('Change the search pattern',[['volume','More total'],['earlier','Earlier'],['both','Both']],'volume')+`<div class="ts-controls">${slider('ts-volume','Total searches',60,180,1,Math.round(Math.exp(v)*100))}${slider('ts-timing','Timing shift',-.045,.045,.001,0)}</div>`);
     const view=$('.ts-view',el),note=$('.ts-note',el),vi=$('#ts-volume',el),ti=$('#ts-timing',el);
@@ -127,9 +127,10 @@
       const w=width(view),mu=C.mean(v,theta),i=C.exposure(data.day),base=C.mean(0,0);
       const seen=C.dot(mu,i),remaining=C.remaining(mu,i),baseSeen=C.dot(base,i),baseRemaining=C.remaining(base,i);
       $('output[for="ts-volume"]',el).textContent=pct(Math.exp(v)-1);
-      $('output[for="ts-timing"]',el).textContent=signed(C.shift(theta)/C.edges[0]*100)+'%';
+      const moved=num(Math.abs(C.shift(theta))/C.edges[0]*100),direction=moved==='0'?'':theta<0?' earlier':' later';
+      $('output[for="ts-timing"]',el).textContent=moved+'%'+direction;
       vi.setAttribute('aria-valuetext',pct(Math.exp(v)-1)+' change in total searches');
-      ti.setAttribute('aria-valuetext',num(Math.abs(C.shift(theta))/C.edges[0]*100)+' percent of the window '+(theta<=0?'earlier':'later'));
+      ti.setAttribute('aria-valuetext',moved+' percent of the window'+direction);
       const x=45,y=30,pw=w-62,ph=w<500?225:265,h=y+ph+57,xx=d=>x+(78-d)/78*pw;
       const max=2000,yy=n=>y+ph-n/max*ph;
       const points=[78,...C.edges.slice(1)],model=points.map(d=>[xx(d),yy(C.cumulative(mu,d))]),baseline=points.map(d=>[xx(d),yy(C.cumulative(base,d))]);
@@ -197,14 +198,14 @@
   function forecast(fig,data){
     let revealed=false,period=5;
     const el=shell(fig,'Forecasting the remaining searches','',
-      clock('ts-forecast-day',data)+'<button type="button" class="btn ts-reveal" aria-pressed="false" aria-controls="ts-future-result">Reveal hidden future</button>');
+      clock('ts-forecast-day',data)+'<button type="button" class="btn ts-reveal" aria-pressed="false" aria-controls="ts-future-result">Reveal generating curve</button>');
     const view=$('.ts-view',el),note=$('.ts-note',el),reveal=$('.ts-reveal',el);
     function draw(){
       const sample=data.sample,i=sample.exposure,fittedShare=C.dot(sample.fitted,i)/C.sum(sample.fitted);syncClock(el,'ts-forecast-day',data);
       const w=width(view),x=42,pw=w-60,y=43,ph=230,max=Math.ceil(Math.max(330,...sample.fitted,...sample.flat,...sample.counts.map((v,j)=>i[j]?v/i[j]:0))/100)*100,yy=v=>y+ph-v/max*ph;
       fig.dataset.future=revealed?'revealed':'hidden';
       reveal.setAttribute('aria-pressed',String(revealed));
-      reveal.textContent=revealed?'Hide future again':'Reveal hidden future';
+      reveal.textContent=revealed?'Hide generating curve':'Reveal generating curve';
       let s=rect(futureShade(x,pw,i),y,x+pw-futureShade(x,pw,i),ph,'var(--subtle)')+text(x,14,'Searches (% of baseline total)','small')+exposureRail(x,27,pw,i);
       s+=rect(x+period*pw/8,y,pw/8,ph,'var(--ts-blue)','opacity=".055" data-period-cursor="true"');
       s+=yAxis(x,y,pw,ph,max,[0,max/2,max]);
@@ -224,22 +225,22 @@
       s+=line(futureShade(x,pw,i),y,futureShade(x,pw,i),y+ph,'today');if(C.sum(i)<6)s+=text(futureShade(x,pw,i)+7,y+15,'Future','small');
       s+=periodAxis(x,y+ph+20,pw)+periodHits(x,y,pw,ph);
       const rows=[['Baseline',C.remaining(C.mean(0,0),i),'var(--ts-base)'],['Scale only',C.remaining(sample.flat,i),'var(--ts-amber)'],[sample.resolved?'Fitted · R':'Baseline held',C.remaining(sample.fitted,i),'var(--ts-blue)']];
-      if(revealed)rows.push(['Known future',C.remaining(sample.truth,i),'var(--fg)']);
-      const left=w<450?98:122,barW=w-left-62,barMax=Math.max(800,...rows.map(r=>r[1]));
+      if(revealed)rows.push(['Generating curve',C.remaining(sample.truth,i),'var(--fg)']);
+      const left=w<450?108:122,barW=w-left-62,barMax=Math.max(800,...rows.map(r=>r[1]));
       let bars='';rows.forEach(([label,n,color],j)=>{
         const rowY=22+j*32;
         const body=text(0,rowY+5,label,label.startsWith('Fitted')?'strong':'')+rect(left,rowY-7,n/barMax*barW,14,color,'rx="1"')+text(left+n/barMax*barW+8,rowY+5,amount(n,1),'strong');
-        bars+=label==='Known future'?`<g data-known-remainder="true">${body}</g>`:body;
+        bars+=label==='Generating curve'?`<g data-known-remainder="true">${body}</g>`:body;
       });
       const items=[['bar','Baseline'],['blue bar',sample.resolved?'Fitted':'Baseline held'],['amber','Scale only'],['dots','Observed, adjusted']];
-      if(revealed)items.push(['truth','Known future']);
-      view.innerHTML=legend(items)+svg(w,y+ph+56,revealed?'The known future is revealed as a dashed curve, after making the forecast.':'Predicted searches in each interval. The known future is hidden while the forecast is made.',s)+periodInspector('ts-forecast-period',period)+`<div class="ts-result" id="ts-future-result"><div class="ts-head"><span class="ts-title">${revealed?'Now check what remained':'Predicted searches still to come'}</span></div>${svg(w,rows.length*32+14,'Compare predicted future searches as shares of baseline total searches.',bars)}</div>`;
+      if(revealed)items.push(['truth','Generating curve']);
+      view.innerHTML=legend(items)+svg(w,y+ph+56,revealed?'The generating curve is revealed as a dashed line, after making the forecast.':'Predicted searches in each interval. The generating curve is hidden while the forecast is made.',s)+periodInspector('ts-forecast-period',period)+`<div class="ts-result" id="ts-future-result"><div class="ts-head"><span class="ts-title">${revealed?'Now check against the generating curve':'Predicted searches still to come'}</span></div>${svg(w,rows.length*32+14,'Compare predicted future searches as shares of baseline total searches.',bars)}</div>`;
       bindInspector(view,'ts-forecast-period',period,x,pw,j=>{
         period=j;
-        return inspectorValue(amount(C.mix[j]*1000,1),'Baseline')+inspectorValue(amount(sample.fitted[j],1),'Fitted','blue')+inspectorValue(amount(sample.flat[j],1),'Scale only','amber');
+        return inspectorValue(amount(C.mix[j]*1000,1),'Baseline')+inspectorValue(amount(sample.fitted[j],1),sample.resolved?'Fitted':'Baseline held','blue')+inspectorValue(amount(sample.flat[j],1),'Scale only','amber');
       });
       const truthR=C.remaining(sample.truth,i),fittedError=Math.abs(C.remaining(sample.fitted,i)-truthR),flatError=Math.abs(C.remaining(sample.flat,i)-truthR);
-      const story=!sample.resolved?'Observe a second interval before estimating timing. The blue bar keeps the baseline.':revealed?(fittedError<flatError?'The timing fit is closer to the known future at this cutoff.':'The scale-only forecast is closer here. Short, noisy histories can mislead the timing fit.'):'The blue R bar is the forecast still to come. Reveal the hidden future to check it.';
+      const story=!sample.resolved?'Observe a second interval before estimating timing. The blue bar holds the original baseline, total included.':revealed?(fittedError<flatError?'The timing fit is closer to the generating curve at this cutoff.':'The scale-only forecast is closer here. Short, noisy histories can mislead the timing fit.'):'The blue R bar is the forecast still to come. Reveal the generating curve to check it.';
       note.innerHTML=(sample.resolved?'Fitted ':'Unresolved · baseline held. ')+mathInline(String.raw`F\approx${num(fittedShare*100)}\%`,'Fraction expected by Now')+' · '+story;
     }
     reveal.addEventListener('click',()=>{revealed=!revealed;draw();});
@@ -305,7 +306,7 @@
       }
       for(const ratio of zoom?[.9,1,1.3,1.5,1.8]:[.5,1,1.5,2,2.5]){const y0=yy(Math.log(ratio));s+=text(x-8,y0+4,pct(ratio-1),'small','end');}
       for(const t of zoom?[-.05,-.04,-.03,-.02,-.01]:[-.06,-.03,0,.03])s+=text(xx(t),top+ph+22,t===0?'0':signed(t*C.edges[0],1),'small','middle');
-      s+=text(x+pw/2,top+ph+45,zoom?'Timing · zoomed around known setting':'Timing · earlier ← 0 → later','small','middle');
+      s+=text(x+pw/2,top+ph+45,zoom?'Timing θ × window length · zoomed in':'Timing θ × window length · earlier ← 0 → later','small','middle');
       const cx=xx(data.experiment.timing),cy=yy(data.experiment.volumeLog);
       s+=`<path d="M${cx-6},${cy}h12M${cx},${cy-6}v12" stroke="var(--bg)" stroke-width="5"/><path d="M${cx-6},${cy}h12M${cx},${cy-6}v12" stroke="var(--fg)" stroke-width="1.6"/>`;
       s+=text(cx+12,cy-10,'Known setting','direct strong');
@@ -323,11 +324,10 @@
   if(!first)return;
   fetch(first.dataset.src).then(r=>{if(!r.ok)throw Error('Figure data unavailable');return r.json();}).then(data=>{
     data.day=data.experiment.cutoff;
-    data.setClock=progress=>{data.day=Math.round(78*(1-progress/100));data.sample=C.snapshot(data.dailyCounts,data.sample.truth,data.day);for(const [id] of figures){const fig=document.getElementById(id);if(fig){fig.dataset.observationDay=data.day;fig.dispatchEvent(new CustomEvent('ts:clock'));}}};
+    data.setClock=daysElapsed=>{data.day=78-daysElapsed;data.sample=C.snapshot(data.dailyCounts,data.sample.truth,data.day);for(const [id] of figures){const fig=document.getElementById(id);if(fig){fig.dataset.observationDay=data.day;fig.dispatchEvent(new CustomEvent('ts:clock'));}}};
     window.DemandStory={get snapshot(){return {day:data.day,counts:[...data.sample.counts],resolved:data.sample.resolved,remaining:C.remaining(data.sample.fitted,data.sample.exposure)};}};
-    for(const [id,name] of figures){const fig=document.getElementById(id);if(!fig)continue;try{F.mounts[name](fig,data);}catch(error){console.error(id,error);failure(fig);}}
-  }).catch(error=>{console.error(error);figures.forEach(([id])=>{const f=document.getElementById(id);if(f)failure(f);});});
-  function failure(fig){const el=document.createElement('p');el.className='ts-error';el.innerHTML=`The interactive figure could not load. <a href="${first.dataset.src}">Open the figure data</a> or reload this page to try again.`;fig.insertBefore(el,$('figcaption',fig));fig.classList.add('ready');}
+    for(const [id,name] of figures){const fig=document.getElementById(id);if(!fig)continue;try{F.mounts[name](fig,data);}catch(error){console.error(id,error);window.figureFailed(fig);}}
+  }).catch(error=>{console.error(error);figures.forEach(([id])=>{const f=document.getElementById(id);if(f)window.figureFailed(f);});});
   document.addEventListener('click',event=>{
     const a=event.target.closest('a.act[href^="#ts-"]');if(!a)return;
     const fig=document.getElementById(a.getAttribute('href').slice(1));

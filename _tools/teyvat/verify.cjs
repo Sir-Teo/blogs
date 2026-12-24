@@ -54,6 +54,48 @@ async function check(page) {
       }
     }
   }
+  await reset();
+  const focused = () => page.evaluate(() => document.activeElement.className || document.activeElement.dataset.open);
+  const rows = find('.ty-list button');
+  assert.equal(await find('.ty-list [tabindex="0"]').count(), 1);
+  await rows.first().focus();
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await focused(), await rows.nth(1).getAttribute('data-open'));
+  await page.keyboard.press('Tab');
+  assert.equal(await focused(), 'ty-link');
+  await rows.nth(1).focus();
+  await page.keyboard.press('End');
+  assert.equal(await focused(), await rows.last().getAttribute('data-open'));
+  assert.equal(await find('.ty-list [tabindex="0"]').count(), 1);
+  await page.keyboard.press('Enter');
+  assert.equal(await focused(), 'ty-page');
+  assert.equal(await find('.ty-title').innerText(), await rows.last().locator('span').last().evaluate(el => el.firstChild.data));
+  await reset();
+  await click('[data-action=expand]');
+  assert(await page.evaluate(() => [.5,.75,.97].every(y =>
+    document.elementFromPoint(innerWidth/2,innerHeight*y).closest('.ty-expanded'))), 'Expanded atlas covered');
+  await find('[data-star="1405"] circle').last().click();
+  assert.equal(await find('.ty-title').innerText(), stories.find(s => s.ids[0] === '1405').title);
+  await page.keyboard.press('Escape');
+  assert.equal(await find('.ty-expanded').count(), 0);
+  for (const link of await page.locator('a.act[href="#teyvat"]').all()) {
+    await link.click();
+    const top = await find('.ty-page').evaluate(el => {
+      const text = el.querySelector('p').getBoundingClientRect();
+      return text.top + 40 < innerHeight && text.top > 0;
+    });
+    assert(top, 'Story text out of view after a link in the prose');
+  }
+
+  await reset();
+  await click('[data-kind=Index]');
+  for (const [id, quest] of Object.entries(quests).filter(([, q]) => !q.slug)) {
+    await find('.ty-controls input').fill(id);
+    const link = find('.ty-page details:last-of-type a');
+    assert.equal(await link.count(), quest.aza ? 1 : 0, 'Source link for quest '+id);
+    if (quest.aza) assert.equal(await link.getAttribute('href'), 'https://genshin.aza.gg/quest/'+id+'?l=en');
+  }
+  await reset();
   await click('[data-kind=Index]');
   assert.equal(await find('.ty-list button').count(), Object.keys(quests).length);
   await find('.ty-controls input').fill('77702');

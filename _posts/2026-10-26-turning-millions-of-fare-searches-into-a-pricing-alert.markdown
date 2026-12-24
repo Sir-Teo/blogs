@@ -2,20 +2,20 @@
 layout: post
 title: "How I’d build an airline pricing analysis product"
 description: >-
-  From supplier queues to comparable fares, anomaly detection and an
-  analyst’s investigation: the schemas, calculations and query paths
-  I’d build for an airline pricing analysis product.
+  The schemas, calculations and query paths I’d build for an airline pricing
+  product, from supplier queues to anomaly detection and an analyst’s review.
 image: /assets/social/turning-millions-of-fare-searches-into-a-pricing-alert.png
 date: 2026-10-26 21:00:00 -0400
 excerpt: >-
   One fictional flight, followed through a pricing data pipeline.
   How I’d collect offers, model comparable prices, detect changes
   and make the evidence easy to query.
+tags: [flights, airlines, pricing, data-engineering, anomaly-detection]
 styles:
-  - /assets/css/fare-system.css?v=20261027.2
+  - /assets/css/fare-system.css?v=20261224.1
 scripts:
   - /assets/js/fare-anomaly.js?v=20261027.2
-  - /assets/js/fare-system-dashboard.js?v=20261027.2
+  - /assets/js/fare-system-dashboard.js?v=20261224.1
   - /assets/js/fare-system-live.js?v=20261027.2
 ---
 
@@ -62,7 +62,7 @@ The comparison rule matters: use the lowest product, match the same group, or us
 
 I’d detect unexpected movement against a **context-aware forecast**: the same market, product, weekday and days before departure. The prototype takes the median of eight matching historical weekdays and calibrates a range from fifty-six past walk-forward forecast errors. Today never helps set its own threshold.
 
-Our competitor’s **$220** offer is **$15 below its $235 expected price**. That differs from its $20 gap to us. I’d require a move of at least $10 or 3%, whichever is larger, confirmed by two of three fresh observations in the same direction, at least ten minutes apart. Stale data, a missing selected source or changed product scope stops the pricing decision. Duplicate cache reads cannot provide extra confirmations.
+Our competitor’s **$220** offer is **$15 below its $235 expected price**. That differs from its $20 gap to us. I’d require a move of at least $10 or 3%, whichever is larger, confirmed by two of the latest three observations in the same direction. Those must be at least ten minutes apart and no more than 45 minutes old, with the latest no more than 15. Stale data, a missing selected source or changed product scope stops the pricing decision. Duplicate cache reads cannot provide extra confirmations.
 
 Configured fare/class benchmarks remain separate. A $15 gap rule can match a perfectly ordinary price; that alone should not create an anomaly.
 

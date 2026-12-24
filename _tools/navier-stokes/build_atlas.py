@@ -14,6 +14,9 @@ Lean 4 formalization of finite-time blow-up for the 3D Navier–Stokes equations
      exact real transitive-reduced dependency arcs, verbatim Lean 4 signatures,
      exact #L line anchors, and pinned GitHub URLs.
 
+Usage:
+  python3 _tools/navier-stokes/build_atlas.py <clone of navier-stokes at that commit>
+
 Output:
   assets/data/navier-stokes/atlas.json
 """
@@ -24,10 +27,11 @@ import json
 import math
 import re
 import subprocess
+import sys
 from pathlib import Path
 
-REPO_ROOT = Path("/Users/teo/Developer/blogs")
-NS_REPO = Path("/Users/teo/.gemini/antigravity/brain/f0c3fec5-2ac3-4c37-98db-0a81dfbd4a73/scratch/ns-repo")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+NS_REPO = Path(sys.argv[1] if len(sys.argv) > 1 else "navier-stokes")
 LEAN_DIR = NS_REPO / "lean"
 OUT = REPO_ROOT / "assets/data/navier-stokes/atlas.json"
 COMMIT = "ad53419de079eb8f95f60313473374624a348546"
@@ -233,7 +237,7 @@ CURATED_META = {
         "arith",
         "engine",
         "Piecewise-weighted multiplier density inequality using only weak second derivatives of the model.",
-        "Proved in Lean only (omitted from the prose paper's Appendix B).",
+        "Stated in the paper; full proof only in Lean.",
     ),
     "sol-ext-coerc": (
         "Solution",
@@ -315,7 +319,7 @@ CURATED_META = {
         "arith",
         "engine",
         "Assembles quadratic-form lower bounds on each meridian rectangle Q = [r₁,r₂]×[z₁,z₂].",
-        "Second Appendix B step proved exclusively in the Lean formalization.",
+        "Stated in the paper; full proof only in Lean.",
     ),
     "mod-stmt-defs": (
         "Breakdown.CertCell.StatementDefs",
@@ -324,7 +328,7 @@ CURATED_META = {
         "arith",
         "def",
         "Defines the 7 kinds of cell-layer data, tree matrices, and 15 conditions of CellSystemCondition.",
-        "Single largest file in the repository (6,263 lines).",
+        "Largest file in Breakdown/ (6,263 lines).",
     ),
     "mod-spectral": (
         "Breakdown.Spectral.RealDichotomy",
@@ -347,19 +351,19 @@ CURATED_META = {
     "mod-cutoff": (
         "Breakdown.Uniqueness.CutoffBounds",
         "contDiff_cutoffPow",
-        "Vector-potential cutoff curl(η(·/r)A)",
+        "Radial cutoff bounds",
         "ana",
         "engine",
-        "Truncates the profile at radius r via its vector potential while keeping div = 0 and O(r⁻¹/²) Ḣ¹ error.",
-        "Turns infinite-energy self-similar profiles into compactly supported finite-energy initial data.",
+        "Bounds the gradient of a smooth radial cutoff by c/r and its Laplacian by c/r², for every radius r.",
+        "Localizes the energy estimates in the whole-space uniqueness argument.",
     ),
     "mod-torus-red": (
         "Breakdown.Torus.Reduction",
         "breakdownOnTorus_of_torusBlowup",
-        "Galilean frame & Neumann torus reduction",
+        "Galilean frame & torus reduction",
         "ana",
         "engine",
-        "Removes non-periodic pressure drift by Galilean shift and inverts the period-L torus linearization.",
+        "Turns blow-up on the torus into breakdown, removing non-periodic pressure drift by a Galilean shift.",
         "Completes Theorem 1.1 on T³ = R³/Z³.",
     ),
     "mod-freqtr": (

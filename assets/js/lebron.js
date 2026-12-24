@@ -128,6 +128,10 @@
     }).observe(container);
   }
 
+  // Hover must not change the shared season: a prose link scrolls these charts
+  // under a resting cursor, and the next twitch would discard its season.
+  const dragging = e => e.pointerType !== 'touch' && e.buttons === 1;
+
   // Piecewise RGB ramp for court FG% delta vs NBA zone baseline (-10 pp .. +10 pp).
   function effColor(shrunkDelta, dark) {
     const stops = dark
@@ -606,7 +610,7 @@
         sharedSeason.select(Math.round(2003.5 + (px - left) / (right - left) * 23), source);
       }
       root.addEventListener('click', scrub);
-      root.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') scrub(e); });
+      root.addEventListener('pointermove', e => { if (dragging(e)) scrub(e); });
       root.addEventListener('keydown', e => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
         e.preventDefault();
@@ -627,7 +631,7 @@
 
     const section = el('section', { class: 'lbj-court-evolution', id: 'lbj-court-time', 'aria-label': 'Half-court shot map' }, outer);
     let year = sharedSeason.year, phase = 'rs', zone = -1, view = 'profile';
-    let rows = [], bins = [], selected = -1, hovered = -1, serial = 0, pending = true, warmed = false, loadError = false;
+    let rows = [], bins = [], selected = -1, hovered = -1, serial = 0, near = false, pending = true, warmed = false, loadError = false;
 
     const bar = el('div', { class: 'fig-controls' }, section);
     const viewTabs = tabs(bar, 'Court display mode', [
@@ -683,9 +687,9 @@
       if (view === 'profile') {
         el('span', { text: 'Hex size: attempts' }, scaleRow);
         const ramp = el('span', { class: 'lbj-scale-ramp' }, scaleRow);
-        ramp.append(document.createTextNode('−8%'));
+        ramp.append(document.createTextNode('−10%'));
         el('i', { class: 'lbj-scale-bar' }, ramp);
-        ramp.append(document.createTextNode('+8% vs NBA'));
+        ramp.append(document.createTextNode('+10% vs NBA'));
       } else if (view === 'frequency') {
         el('span', { text: '% of season shots' }, scaleRow);
         const cells = el('span', { class: 'lbj-share-cells' }, scaleRow);
@@ -904,6 +908,7 @@
       });
 
       draw();
+      if (!near) return;
       try {
         const result = await get(new URL(`shots-${year}-${phase}.json`, fig.dataset.src).href);
         if (token !== serial) return;
@@ -971,6 +976,7 @@
     responsive(court, draw);
     new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     load();
+    window.whenNear(fig, () => { near = true; load(); });
   }
 
   /* ------------------------------ Figure 3: Age Trends & Role Chapters */
@@ -1020,6 +1026,13 @@
       });
     }
 
+    function peerAbsence(peer, age) {
+      const ages = peer.seasons.map(s => s.age).filter(a => a != null);
+      if (age < Math.min(...ages)) return { short: `not in the NBA yet at ${age}`, long: `had not entered the NBA by age ${age}` };
+      if (age > Math.max(...ages)) return { short: `retired before ${age}`, long: `had retired before age ${age}` };
+      return { short: `did not play at ${age}`, long: `did not play at age ${age}` };
+    }
+
     function renderTrends(chosen, peer, sameAge) {
       legend.replaceChildren();
       const l1 = el('span', {}, legend);
@@ -1027,7 +1040,7 @@
       l1.append(document.createTextNode(BRON + ' (Age ' + chosen.age + ')'));
       const l2 = el('span', {}, legend);
       el('i', { class: 'dashed', style: 'color:var(--lbj-rival)' }, l2);
-      l2.append(document.createTextNode(other + (sameAge ? ' (Age ' + chosen.age + ')' : ' (retired before ' + chosen.age + ')')));
+      l2.append(document.createTextNode(other + (sameAge ? ' (Age ' + chosen.age + ')' : ' (' + peerAbsence(peer, chosen.age).short + ')')));
 
       const w = Math.max(280, Math.round(holder.getBoundingClientRect().width));
       const cols = w >= 580 ? 2 : 1, gap = 28, panelW = (w - gap * (cols - 1)) / cols, rowH = 176;
@@ -1117,12 +1130,12 @@
         sharedSeason.select(Math.round(first + (local - 28) / (panelW - 34) * (last - first)), fig.id);
       }
       root.addEventListener('click', inspect);
-      root.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') inspect(e); });
+      root.addEventListener('pointermove', e => { if (dragging(e)) inspect(e); });
       bindKeys(root);
 
       const peerSummary = sameAge
         ? `vs ${shortName(other)} (${dec(sameAge.pts / sameAge.g)} PPG · ${dec(sameAge.ast / sameAge.g)} APG · ${sameAge.g} GP).`
-        : `(${shortName(other)} had retired before age ${chosen.age}).`;
+        : `(${shortName(other)} ${peerAbsence(peer, chosen.age).long}).`;
       describe(
         detail,
         `Age ${chosen.age} (${season(year)} · ${chosen.team})`,
@@ -1154,7 +1167,7 @@
       const meanAst = total(seasons, 'ast') / total(seasons, 'g');
       svg('line', { x1: c.x(meanPts), x2: c.x(meanPts), y1: c.pad.top, y2: c.y(4), class: 'lbj-benchmark' }, c.root);
       svg('line', { x1: c.pad.left, x2: c.w - c.pad.right, y1: c.y(meanAst), y2: c.y(meanAst), class: 'lbj-benchmark' }, c.root);
-      svg('text', { x: c.w - c.pad.right - 4, y: c.y(meanAst) - 5, 'text-anchor': 'end', text: `Career avg (${dec(meanPts)} / ${dec(meanAst)})`, class: 'lbj-range-label' }, c.root);
+      const avgLabel = svg('text', { x: c.w - c.pad.right - 4, y: c.y(meanAst) - 5, 'text-anchor': 'end', text: `Career avg (${dec(meanPts)} / ${dec(meanAst)})`, class: 'lbj-range-label' }, c.root);
 
       // Faint era-colored connectors across all 23 seasons
       seasons.slice(1).forEach((s, i) => {
@@ -1194,7 +1207,8 @@
         }, c.root);
       });
 
-      const placed = [];
+      const avgRight = c.w - c.pad.right - 4, avgY = c.y(meanAst) - 5;
+      const placed = [{ left: avgRight - avgLabel.getComputedTextLength(), right: avgRight, top: avgY - 11, bottom: avgY + 3 }];
       [year, 2004, 2006, 2013, 2020, 2026].filter((v, i, a) => a.indexOf(v) === i).forEach(ly => {
         const s = seasons.find(r => r.year === ly);
         const px = c.x(s.pts / s.g), py = c.y(s.ast / s.g);
@@ -1231,7 +1245,7 @@
       c.root.setAttribute('aria-valuemax', '2026');
       c.root.setAttribute('aria-valuenow', String(year));
       c.root.addEventListener('click', inspect);
-      c.root.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') inspect(e); });
+      c.root.addEventListener('pointermove', e => { if (dragging(e)) inspect(e); });
       bindKeys(c.root);
 
       const era = eraForYear(chosen.year);
@@ -1288,7 +1302,7 @@
       ['var(--accent)', 'LeBron'],
       ['var(--lbj-teal)', '10k+ AST'],
       ['var(--lbj-rival)', '10k+ REB'],
-      ['var(--lbj-peer)', 'Top-40 scorer']
+      ['var(--lbj-peer)', 'Under 10k in both']
     ].forEach(([col, text]) => {
       const sp = el('span', {}, key);
       el('i', { class: 'round', style: `background:${col}` }, sp);
@@ -1509,6 +1523,11 @@
       const kRef = el('span', {}, key);
       el('i', { class: 'dashed', style: 'color:var(--fg-3)' }, kRef);
       kRef.append(document.createTextNode(`Regular season (${dec(ref)})`));
+      if (progress.some(p => p.facingElimination)) {
+        const kElim = el('span', {}, key);
+        el('i', { style: 'background:var(--lbj-elim);box-shadow:inset 0 0 0 1px var(--line-2)' }, kElim);
+        kElim.append(document.createTextNode('Facing elimination'));
+      }
 
       const ymax = metric === 'pts' ? 60 : 20;
       const c = chart(holder, {
@@ -1522,22 +1541,13 @@
         label: `${year} postseason ${STAT_NAMES[metric]} game log.`
       });
 
-      if (scope === 'finals') {
-        const firstElim = progress.findIndex(p => p.facingElimination);
-        if (firstElim >= 0) {
-          svg('rect', {
-            x: c.x(firstElim), y: c.pad.top,
-            width: c.x(rows.length) - c.x(firstElim), height: c.y(0) - c.pad.top,
-            fill: 'var(--lbj-elim)', 'aria-hidden': 'true'
-          }, c.root);
-          if (rows.length - firstElim >= 2) {
-            svg('text', {
-              x: c.x((firstElim + rows.length) / 2), y: c.pad.top + 13,
-              'text-anchor': 'middle', text: 'Facing elimination', class: 'lbj-elimination-label'
-            }, c.root);
-          }
-        }
-      }
+      progress.forEach((p, i) => {
+        if (!p.facingElimination) return;
+        svg('rect', {
+          x: c.x(i), y: c.pad.top, width: c.x(1) - c.x(0), height: c.y(0) - c.pad.top,
+          class: 'lbj-elimination', 'aria-hidden': 'true'
+        }, c.root);
+      });
 
       svg('line', { x1: c.x(0), x2: c.x(rows.length), y1: c.y(ref), y2: c.y(ref), class: 'lbj-benchmark' }, c.root);
 
@@ -1591,7 +1601,7 @@
       describe(
         detail,
         `${scope === 'finals' ? 'Game ' + (selected + 1) : g.date} · ${g.win ? 'W' : 'L'} ${g.home ? 'vs' : '@'} ${g.opp}`,
-        `${g.pts} PTS · ${g.trb} REB · ${g.ast} AST · ${g.stl} STL · ${g.blk} BLK (${g.fg}/${g.fga} FG).`
+        `${g.pts} PTS · ${g.trb} REB · ${g.ast} AST · ${g.stl} STL · ${g.blk} BLK (${g.fg}/${g.fga} FG)${progress[selected].facingElimination ? ' · facing elimination' : ''}.`
       );
 
       c.root.setAttribute('tabindex', '0');
@@ -1671,7 +1681,7 @@
     const fig = document.getElementById(id);
     if (!fig) return;
     fig.dataset.src = new URL(fig.dataset.src, location.href).href;
-    const loading = el('p', { class: 'lbj-loading', text: 'Loading archived career…' });
+    const loading = el('p', { class: 'lbj-loading', role: 'status', text: 'Loading archived career…' });
     fig.prepend(loading);
     function boot() {
       get(fig.dataset.src).then(data => {
@@ -1681,6 +1691,7 @@
       }).catch(err => {
         console.error('LeBron figure ' + id, err);
         fig.querySelector('.fig-body')?.remove();
+        fig.classList.add('ready');
         loading.textContent = 'The figure could not load. ';
         const retry = el('button', { class: 'btn', type: 'button', text: 'Retry' }, loading);
         retry.addEventListener('click', boot, { once: true });

@@ -8,7 +8,7 @@ const num=(v,p=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:p,max
 const cash=c=>c===null?'unknown':'$'+num(c/100,c%100?2:0);
 const pct=v=>num(v*100,Math.abs(v*100-Math.round(v*100))<1e-8?0:1)+'%';
 const code=s=>`<code>${esc(s)}</code>`;
-const comparisonSQL='SELECT route, departure, stops, cabin, trip,\n       stay_nights, country_of_sale, carrier,\n       product_group, MIN(total_usd_minor) AS fare\nFROM offers\nWHERE customer = :customer AND reporting_day = :day\n  AND collection_run = :run\nGROUP BY 1,2,3,4,5,6,7,8,9;';
+const comparisonSQL='SELECT route, departure, stops,\n       cabin, trip, stay_nights,\n       country_of_sale, carrier,\n       product_group,\n       MIN(total_usd_minor) AS fare\nFROM offers\nWHERE customer = :customer\n  AND reporting_day = :day\n  AND collection_run = :run\nGROUP BY 1,2,3,4,5,6,7,8,9;';
 const pre=s=>`<pre><code>${esc(s)}</code></pre>`;
 function quantile(xs,p){const v=[...xs].sort((a,b)=>a-b),h=(v.length-1)*p,i=Math.floor(h);return v[i]+(v[Math.min(i+1,v.length-1)]-v[i])*(h-i);}
 function price(row,policy){

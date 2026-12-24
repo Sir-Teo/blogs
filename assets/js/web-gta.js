@@ -76,6 +76,20 @@
     return [(e.clientX - r.left) / r.width * w, (e.clientY - r.top) / r.height * hgt];
   }
 
+  // Charts keep about one drawing unit per CSS pixel, so on a phone they are
+  // laid out again at half the width instead of being shrunk.
+  var SMALL = window.matchMedia ? window.matchMedia('(max-width: 620px)') : { matches: false };
+  function onWidth(fn) {
+    fn(SMALL.matches);
+    if (SMALL.addEventListener) SMALL.addEventListener('change', function () { fn(SMALL.matches); });
+  }
+  function resize(el, w, hgt) { el.setAttribute('viewBox', '0 0 ' + w + ' ' + hgt); }
+  // Arrow keys for a drawn control: -1, 1 or 0, leaving browser shortcuts alone.
+  function arrow(e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return 0;
+    return { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key] || 0;
+  }
+
   // =========================================================================
   // Streaming the world ahead of the car
   // =========================================================================
@@ -102,10 +116,10 @@
     var body = mount(fig);
     var state = { speed: 70, latency: 1.6, adaptive: false, k: 0, playing: false };
     var sim;
-    var W = 640, H = 300;
-    var road = svg('svg', { class: 'road', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Top-down view of the car, its loaded window and the next one' });
-    var TW = 640, TH = 58, TP = { l: 8, r: 8 };
-    var timeline = svg('svg', { class: 'chart', viewBox: '0 0 ' + TW + ' ' + TH, role: 'img', 'aria-label': 'Sixty seconds of driving; red marks time the game held for loading' });
+    var W, H;
+    var road = svg('svg', { class: 'road', role: 'img', 'aria-label': 'Top-down view of the car, its loaded window and the next one' });
+    var TW, TH = 58, TP = { l: 8, r: 8 };
+    var timeline = svg('svg', { class: 'chart', role: 'img', 'aria-label': 'Sixty seconds of driving; red marks time the game held for loading' });
     var factsBox = h('div');
     var speedS = slider('Speed', 10, 80, 1, state.speed, function (v) { return v + ' m/s'; }, function (v) { state.speed = v; restart(); });
     var latS = slider('Loading time', 0.2, 4, 0.1, state.latency, function (v) { return v.toFixed(1) + ' s'; }, function (v) { state.latency = v; restart(); });
@@ -114,7 +128,7 @@
 
     function restart() {
       sim = driveSim(state.speed, state.latency, state.adaptive);
-      drawTimeline();
+      if (W) drawTimeline();
       clear(factsBox);
       factsBox.appendChild(facts([
         ['Distance in 60 s', Math.round(sim.distance) + ' m'],
@@ -122,7 +136,7 @@
         ['Holds', sim.holds + (sim.holds ? ', ' + sim.held.toFixed(1) + ' s' : '')],
       ]));
       state.k = Math.min(state.k, sim.frames.length - 1);
-      if (!state.playing) draw(state.k);
+      if (!state.playing && W) draw(state.k);
     }
     function drawTimeline() {
       clear(timeline);
@@ -193,27 +207,39 @@
 
     // What the port's own probe measured in the game (from its notes): window
     // load times and holds on a scripted 90-second drive, before and after the
-    // streaming worker stopped re-decoding models it already had.
-    var MW = 640, MH = 78;
-    var meas = svg('svg', { class: 'chart measured', viewBox: '0 0 ' + MW + ' ' + MH, role: 'img', 'aria-label': 'In the game, on a scripted 90-second drive: windows took 1.3 to 1.9 seconds and the game held 53 times; after the fix, 60 to 350 milliseconds and one hold' });
-    var mx = function (s) { return 96 + 200 * s / 2; };
-    svg('text', { class: 'mh', x: 8, y: 12 }, meas).textContent = 'In the game, a 90 s drive';
-    svg('text', { x: 96, y: 72 }, meas).textContent = '0';
-    svg('text', { x: mx(2), y: 72, 'text-anchor': 'end' }, meas).textContent = '2 s to load a window';
-    svg('text', { x: 350, y: 72 }, meas).textContent = 'holds';
-    [['before', 1.3, 1.9, 53], ['after', 0.06, 0.35, 1]].forEach(function (r, i) {
-      var y = 30 + i * 22;
-      svg('text', { class: 'ml', x: 8, y: y + 3.5 }, meas).textContent = r[0];
-      svg('line', { class: 'gl', x1: mx(0), x2: mx(2), y1: y, y2: y }, meas);
-      svg('rect', { class: 'range', x: mx(r[1]), y: y - 4, width: Math.max(2, mx(r[2]) - mx(r[1])), height: 8, rx: 1 }, meas);
-      svg('text', { x: mx(r[2]) + 6, y: y + 3.5 }, meas).textContent = r[1] >= 1 ? r[1] + ' to ' + r[2] + ' s' : Math.round(r[1] * 1000) + ' to ' + Math.round(r[2] * 1000) + ' ms';
-      for (var k = 0; k < r[3]; k++) svg('line', { class: 'held', x1: 350 + k * 4.6, x2: 350 + k * 4.6, y1: y - 7, y2: y + 7 }, meas);
-      svg('text', { x: 350 + r[3] * 4.6 + 4, y: y + 3.5 }, meas).textContent = r[3] + (r[3] === 1 ? ' hold' : ' holds');
-    });
+    // streaming fixes. The times are the worker's alone.
+    var meas = svg('svg', { class: 'chart measured', role: 'img', 'aria-label': 'In the game, on a scripted 90-second drive: windows took 1.3 to 1.9 seconds in the worker and the game held 53 times; after the fixes, 60 to 350 milliseconds and one hold' });
+    function drawMeasured(small) {
+      var left = small ? 48 : 96, x0 = small ? 48 : 350;
+      var mx = function (s) { return left + 200 * s / 2; };
+      clear(meas);
+      resize(meas, small ? 340 : 640, small ? 124 : 78);
+      svg('text', { class: 'mh', x: 8, y: 12 }, meas).textContent = 'In the game, a 90 s drive';
+      svg('text', { x: left, y: 72 }, meas).textContent = '0';
+      svg('text', { x: mx(2), y: 72, 'text-anchor': 'end' }, meas).textContent = '2 s in the worker per window';
+      if (!small) svg('text', { x: x0, y: 72 }, meas).textContent = 'holds';
+      [['before', 1.3, 1.9, 53], ['after', 0.06, 0.35, 1]].forEach(function (r, i) {
+        var y = 30 + i * 22, hy = small ? y + 64 : y;
+        svg('text', { class: 'ml', x: 8, y: y + 3.5 }, meas).textContent = r[0];
+        if (small) svg('text', { class: 'ml', x: 8, y: hy + 3.5 }, meas).textContent = r[0];
+        svg('line', { class: 'gl', x1: mx(0), x2: mx(2), y1: y, y2: y }, meas);
+        svg('rect', { class: 'range', x: mx(r[1]), y: y - 4, width: Math.max(2, mx(r[2]) - mx(r[1])), height: 8, rx: 1 }, meas);
+        svg('text', { class: 'halo', x: mx(r[2]) + 6, y: y + 3.5 }, meas).textContent = r[1] >= 1 ? r[1] + ' to ' + r[2] + ' s' : Math.round(r[1] * 1000) + ' to ' + Math.round(r[2] * 1000) + ' ms';
+        for (var k = 0; k < r[3]; k++) svg('line', { class: 'held', x1: x0 + 1 + k * 4.3, x2: x0 + 1 + k * 4.3, y1: hy - 7, y2: hy + 7 }, meas);
+        svg('text', { x: x0 + r[3] * 4.3 + 4, y: hy + 3.5 }, meas).textContent = r[3] + (r[3] === 1 ? ' hold' : ' holds');
+      });
+    }
     body.appendChild(meas);
 
     restart();
-    draw(0);
+    onWidth(function (small) {
+      W = small ? 340 : 640; H = small ? 170 : 300; TW = W;
+      resize(road, W, H);
+      resize(timeline, TW, TH);
+      drawTimeline();
+      draw(state.k);
+      drawMeasured(small);
+    });
     var seen = false;
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { if (es[0].isIntersecting && !seen) { seen = true; run(); } }, { threshold: 0.5 }).observe(road);
@@ -221,6 +247,7 @@
 
     fig.gta = {
       set: function (o) {
+        seen = true;
         if (o.speed) speedS.set(Number(o.speed));
         if (o.latency) latS.set(Number(o.latency));
         if (o.lead) leadTabs.set(o.lead);
@@ -429,61 +456,68 @@
       var r = G.slowCarDownForOtherCar(me, other, CRUISE, CRUISE);
       return r ? r.speed : CRUISE;
     }
-    var RW = 640, RH = 96, sx = RW / SPAN;
-    var road = svg('svg', { class: 'road2', viewBox: '0 0 ' + RW + ' ' + RH, role: 'img', 'aria-label': 'A lane with two cars; drag the grey car' });
-    svg('rect', { class: 'bg', x: 0, y: 30, width: RW, height: 36 }, road);
-    svg('line', { class: 'edge', x1: 0, x2: RW, y1: 30, y2: 30 }, road);
-    svg('line', { class: 'edge', x1: 0, x2: RW, y1: 66, y2: 66 }, road);
-    var gapLine = svg('line', { class: 'gapl', y1: 22, y2: 22 }, road);
+    var RW, RH = 96, sx, FAR = SPAN - LEN / 2;
+    var road = svg('svg', { class: 'road2', tabindex: 0, role: 'slider', 'aria-label': 'The grey car’s place on a lane, ahead of the blue one', 'aria-valuemin': 0, 'aria-valuemax': Math.floor(FAR) });
+    svg('rect', { class: 'bg', x: 0, y: 30, width: 640, height: 36 }, road);
+    svg('line', { class: 'edge', x1: 0, x2: 640, y1: 30, y2: 30 }, road);
+    svg('line', { class: 'edge', x1: 0, x2: 640, y1: 66, y2: 66 }, road);
+    var gapLine = svg('path', { class: 'gapl' }, road);
     var gapText = svg('text', { class: 'gapt', y: 16 }, road);
-    var me = svg('rect', { class: 'me', y: 38, height: 20, rx: 4, width: LEN * sx }, road);
-    var them = svg('rect', { class: 'them', y: 38, height: 20, rx: 4, width: LEN * sx }, road);
+    var me = svg('rect', { class: 'me', y: 38, height: 20, rx: 4 }, road);
+    var them = svg('rect', { class: 'them', y: 38, height: 20, rx: 4 }, road);
+    // A finger-sized target over the grey car.
+    var grab = svg('rect', { class: 'grab', y: 26, height: 44 }, road);
     var speedText = svg('text', { class: 'spd', y: 86 }, road);
 
-    var W = 640, H = 190, P = { l: 34, r: 10, t: 10, b: 26 }, GMIN = 5, GMAX = 40;
-    var chart = svg('svg', { class: 'chart', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Target speed by gap, with the blue car’s path' });
+    var W, H = 190, P = { l: 34, r: 10, t: 10, b: 26 }, GMIN = 5, GMAX = 40, trail, dot;
+    var chart = svg('svg', { class: 'chart', role: 'img', 'aria-label': 'Target speed by gap, with the blue car’s path' });
     var gx = function (g) { return P.l + (W - P.l - P.r) * (Math.max(GMIN, Math.min(GMAX, g)) - GMIN) / (GMAX - GMIN); };
     var gy = function (v) { return P.t + (H - P.t - P.b) * (1 - v / CRUISE); };
-    [0, 10, 20].forEach(function (v) {
-      svg('line', { class: 'gl', x1: P.l, x2: W - P.r, y1: gy(v), y2: gy(v) }, chart);
-      svg('text', { x: P.l - 6, y: gy(v) + 3.5, 'text-anchor': 'end' }, chart).textContent = String(v);
-    });
-    [5, 10, 20, 30, 40].forEach(function (g) { svg('text', { x: gx(g), y: H - 8, 'text-anchor': 'middle' }, chart).textContent = String(g); });
-    svg('text', { x: P.l + 6, y: P.t + 10 }, chart).textContent = 'target speed, by gap';
-    // The formula's branches, as bands: where it says stop, crawl, brake or cruise.
-    var zones = [], cur = null;
-    for (var z = GMIN; z <= GMAX + 1e-9; z += 0.05) {
-      var tz = targetAt(z), flat = Math.abs(targetAt(z + 0.05) - tz) < 0.02;
-      var kind = tz <= 0.01 ? 'stop' : tz >= CRUISE - 0.01 ? 'cruise' : flat && tz < CRUISE * 0.15 ? 'crawl' : 'brake';
-      if (!cur || cur.kind !== kind) { cur = { kind: kind, from: z, to: z }; zones.push(cur); } else cur.to = z;
+    function drawChart() {
+      clear(chart);
+      [0, 10, 20].forEach(function (v) {
+        svg('line', { class: 'gl', x1: P.l, x2: W - P.r, y1: gy(v), y2: gy(v) }, chart);
+        svg('text', { x: P.l - 6, y: gy(v) + 3.5, 'text-anchor': 'end' }, chart).textContent = String(v);
+      });
+      [5, 10, 20, 30, 40].forEach(function (g) { svg('text', { x: gx(g), y: H - 8, 'text-anchor': 'middle' }, chart).textContent = String(g); });
+      svg('text', { x: P.l + 6, y: P.t + 10 }, chart).textContent = 'target speed, by gap';
+      // The formula's branches, as bands: where it says stop, crawl, brake or cruise.
+      var zones = [], cur = null;
+      for (var z = GMIN; z <= GMAX + 1e-9; z += 0.05) {
+        var tz = targetAt(z), flat = Math.abs(targetAt(z + 0.05) - tz) < 0.02;
+        var kind = tz <= 0.01 ? 'stop' : tz >= CRUISE - 0.01 ? 'cruise' : flat && tz < CRUISE * 0.15 ? 'crawl' : 'brake';
+        if (!cur || cur.kind !== kind) { cur = { kind: kind, from: z, to: z }; zones.push(cur); } else cur.to = z;
+      }
+      // Slivers at a boundary belong to the zone before them.
+      zones = zones.filter(function (zn, i) {
+        if (i && zn.to - zn.from < 0.2) { zones[i - 1].to = zn.to; return false; }
+        return true;
+      });
+      zones.forEach(function (zn) {
+        var x0 = gx(zn.from), x1 = gx(Math.min(GMAX, zn.to + 0.05));
+        svg('rect', { class: 'zone ' + zn.kind, x: x0, y: P.t, width: Math.max(0, x1 - x0), height: H - P.t - P.b }, chart);
+        // Narrow neighbouring zones get their labels on separate lines.
+        if (zn.kind !== 'cruise') svg('text', { class: 'zl', x: Math.max(P.l + 13, (x0 + x1) / 2), y: H - P.b - (zn.kind === 'crawl' ? 26 : zn.kind === 'stop' && zn.from > 7 && W < 640 ? 38 : 14), 'text-anchor': 'middle' }, chart).textContent = zn.kind;
+      });
+      var d = '';
+      for (var g = GMIN; g <= GMAX + 1e-9; g += 0.05) d += (g === GMIN ? 'M' : 'L') + gx(g).toFixed(1) + ' ' + gy(targetAt(g)).toFixed(1);
+      svg('path', { class: 'ln faint', d: d }, chart);
+      trail = svg('polyline', { class: 'ln acc' }, chart);
+      dot = svg('circle', { class: 'knob', r: 5 }, chart);
     }
-    // Slivers at a boundary belong to the zone before them.
-    zones = zones.filter(function (zn, i) {
-      if (i && zn.to - zn.from < 0.2) { zones[i - 1].to = zn.to; return false; }
-      return true;
-    });
-    zones.forEach(function (zn) {
-      var x0 = gx(zn.from), x1 = gx(Math.min(GMAX, zn.to + 0.05));
-      svg('rect', { class: 'zone ' + zn.kind, x: x0, y: P.t, width: Math.max(0, x1 - x0), height: H - P.t - P.b }, chart);
-      // Narrow neighbouring zones get their labels on two lines.
-      if (zn.kind !== 'cruise') svg('text', { class: 'zl', x: (x0 + x1) / 2, y: H - P.b - (zn.kind === 'crawl' ? 18 : 6), 'text-anchor': 'middle' }, chart).textContent = zn.kind;
-    });
-    var d = '';
-    for (var g = GMIN; g <= GMAX + 1e-9; g += 0.05) d += (g === GMIN ? 'M' : 'L') + gx(g).toFixed(1) + ' ' + gy(targetAt(g)).toFixed(1);
-    svg('path', { class: 'ln faint', d: d }, chart);
-    var trail = svg('polyline', { class: 'ln acc' }, chart);
-    var dot = svg('circle', { class: 'knob', r: 5 }, chart);
 
     function draw() {
       var gap = state.lead - state.x;
       me.setAttribute('x', ((state.x - LEN / 2) * sx).toFixed(1));
       them.setAttribute('x', ((state.lead - LEN / 2) * sx).toFixed(1));
-      gapLine.setAttribute('x1', ((state.x + LEN / 2) * sx).toFixed(1));
-      gapLine.setAttribute('x2', ((state.lead - LEN / 2) * sx).toFixed(1));
+      grab.setAttribute('x', (state.lead * sx - grab.w / 2).toFixed(1));
+      gapLine.setAttribute('d', 'M' + (state.x * sx).toFixed(1) + ' 38V22H' + (state.lead * sx).toFixed(1) + 'V38');
       gapText.setAttribute('x', (((state.x + state.lead) / 2) * sx).toFixed(1));
       gapText.textContent = 'gap ' + gap.toFixed(1);
-      speedText.setAttribute('x', ((state.x - LEN / 2) * sx).toFixed(1));
+      speedText.setAttribute('x', Math.min(RW - 112, (state.x - LEN / 2) * sx).toFixed(1));
       speedText.textContent = 'speed ' + state.v.toFixed(1) + (state.v < 0.05 ? ', stopped' : '');
+      road.setAttribute('aria-valuenow', Math.round(state.lead));
+      road.setAttribute('aria-valuetext', gapText.textContent + ', ' + speedText.textContent);
       trail.setAttribute('points', state.trail.map(function (p) { return gx(p[0]).toFixed(1) + ',' + gy(p[1]).toFixed(1); }).join(' '));
       dot.setAttribute('cx', gx(gap)); dot.setAttribute('cy', gy(state.v));
     }
@@ -522,24 +556,45 @@
     }
     var dragging = false;
     function dragTo(e) {
-      var p = local(road, e, RW, RH);
-      state.lead = Math.max(state.x + LEN + 0.3, Math.min(SPAN - LEN / 2, p[0] / sx));
+      moveTo(local(road, e, RW, RH)[0] / sx);
+    }
+    function moveTo(x) {
+      state.lead = Math.max(state.x + LEN + 0.3, Math.min(FAR, x));
       draw();
       run();
     }
-    them.addEventListener('pointerdown', function (e) { dragging = true; road.setPointerCapture(e.pointerId); dragTo(e); });
+    road.addEventListener('keydown', function (e) {
+      var by = arrow(e);
+      if (!by) return;
+      e.preventDefault();
+      moveTo(state.lead + by);
+    });
+    grab.addEventListener('pointerdown', function (e) { dragging = true; road.setPointerCapture(e.pointerId); dragTo(e); });
     road.addEventListener('pointermove', function (e) { if (dragging) dragTo(e); });
     road.addEventListener('pointerup', function () { dragging = false; });
+    road.addEventListener('pointercancel', function () { dragging = false; });
     var again = h('button', { class: 'btn', type: 'button', text: 'From the back', onclick: function () { restart(40, CRUISE); } });
     body.appendChild(h('div', { class: 'fig-controls' }, [h('span', { class: 'grow' }), again]));
     body.appendChild(road);
     body.appendChild(chart);
+    onWidth(function (small) {
+      W = RW = small ? 340 : 640;
+      sx = RW / SPAN;
+      resize(road, RW, RH);
+      resize(chart, W, H);
+      me.setAttribute('width', LEN * sx);
+      them.setAttribute('width', LEN * sx);
+      grab.w = Math.max(44, LEN * sx);
+      grab.setAttribute('width', grab.w);
+      drawChart();
+      draw();
+    });
     restart(40, CRUISE);
     var seen = false;
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { if (es[0].isIntersecting && !seen) { seen = true; restart(40, CRUISE); } }, { threshold: 0.6 }).observe(road);
     }
-    fig.gta = { set: function (o) { if (o.place) restart(Number(o.place), 0); } };
+    fig.gta = { set: function (o) { seen = true; if (o.place) restart(Number(o.place), 0); } };
   }
 
   // =========================================================================
@@ -565,8 +620,8 @@
   function resolution(fig) {
     var body = mount(fig);
     var state = { kind: 'gpu', base: 45 };
-    var W = 640, H = 250, P = { l: 40, r: 10, t: 12, b: 28 }, SPLIT = 150;
-    var chart = svg('svg', { class: 'chart', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Frame time and resolution scale over three minutes' });
+    var W, H = 250, P = { l: 40, r: 10, t: 12, b: 28 }, SPLIT = 150;
+    var chart = svg('svg', { class: 'chart', role: 'img', 'aria-label': 'Frame time and resolution scale over three minutes' });
     function render() {
       var sim = resSim(state.kind, state.base);
       clear(chart);
@@ -579,7 +634,7 @@
         svg('line', { class: 'gl', x1: P.l, x2: W - P.r, y1: fy(ms), y2: fy(ms) }, chart);
         svg('text', { x: P.l - 6, y: fy(ms) + 3.5, 'text-anchor': 'end' }, chart).textContent = ms + ' ms';
       });
-      svg('text', { x: W - P.r, y: fy(1000 / 26) - 4, 'text-anchor': 'end' }, chart).textContent = 'slower than 26 fps';
+      svg('text', { x: W - P.r, y: fy(maxMs) + 12, 'text-anchor': 'end' }, chart).textContent = 'slower than 26 fps';
       [1, 0.85, 0.72, 0.6].forEach(function (s) {
         svg('line', { class: 'gl', x1: P.l, x2: W - P.r, y1: sy(s), y2: sy(s) }, chart);
         svg('text', { x: P.l - 6, y: sy(s) + 3.5, 'text-anchor': 'end' }, chart).textContent = Math.round(s * 100) + '%';
@@ -613,14 +668,14 @@
         lastUp = down ? null : e[0];
       });
       svg('text', { x: W - P.r, y: SPLIT + 8, 'text-anchor': 'end' }, chart).textContent = 'resolution scale';
-      if (!sim.events.length) svg('text', { class: 'ev', x: W - P.r, y: sy(1) - 6, 'text-anchor': 'end' }, chart).textContent = 'keeps up at full resolution';
+      if (!sim.events.length) svg('text', { class: 'ev', x: P.l + 6, y: sy(1) - 6 }, chart).textContent = 'keeps up at full resolution';
     }
     var kindTabs = tabs('Device', [['gpu', 'GPU-bound phone'], ['cpu', 'CPU-bound phone'], ['warm', 'A phone that warms up']], state.kind, function (v) { state.kind = v; render(); });
     var baseS = slider('Frame at full resolution', 20, 70, 1, state.base, function (v) { return v + ' ms'; }, function (v) { state.base = v; render(); });
     body.appendChild(h('div', { class: 'fig-controls' }, [kindTabs.el]));
     body.appendChild(h('div', { class: 'fig-controls' }, [baseS.el]));
     body.appendChild(chart);
-    render();
+    onWidth(function (small) { W = small ? 340 : 640; resize(chart, W, H); render(); });
     fig.gta = { set: function (o) { if (o.kind) kindTabs.set(o.kind); if (o.base) baseS.set(Number(o.base)); } };
   }
 
@@ -640,6 +695,10 @@
     e1.addEventListener('input', function () { state.c1 = e1.value; render(); });
     var swap = h('button', { class: 'btn', type: 'button', text: 'Swap endpoints', onclick: function () { var t = state.c0; state.c0 = state.c1; state.c1 = t; e0.value = state.c0; e1.value = state.c1; render(); } });
     var gIdx = h('div', { class: 'blk idx' }), gRgba = h('div', { class: 'blk' }), g5551 = h('div', { class: 'blk' });
+    // Made once and relabelled, so a cell keeps the keyboard's focus.
+    var cells = state.idx.map(function (_, p) {
+      return gIdx.appendChild(h('button', { type: 'button', onclick: function () { state.idx[p] = (state.idx[p] + 1) % 4; render(); } }));
+    });
     var pal = h('div', { class: 'pal' });
     var mode = h('p', { class: 'fig-note' });
     function render() {
@@ -651,11 +710,10 @@
       block[4] = bits & 255; block[5] = bits >>> 8 & 255; block[6] = bits >>> 16 & 255; block[7] = bits >>> 24 & 255;
       var rgba = G.decodeDxt(block, 4, 4, 'DXT1');
       var narrow = G.decodeDxt1To5551(block, 4, 4);
-      clear(gIdx); clear(gRgba); clear(g5551);
+      clear(gRgba); clear(g5551);
       for (var p = 0; p < 16; p++) (function (p) {
-        var cell = h('span', { text: String(state.idx[p]) });
-        cell.addEventListener('click', function () { state.idx[p] = (state.idx[p] + 1) % 4; render(); });
-        gIdx.appendChild(cell);
+        cells[p].textContent = String(state.idx[p]);
+        cells[p].setAttribute('aria-label', 'Row ' + ((p >> 2) + 1) + ', column ' + ((p & 3) + 1) + ': index ' + state.idx[p]);
         var A = rgba[p * 4 + 3];
         gRgba.appendChild(h('span', { class: A ? '' : 'clear', style: A ? 'background:rgb(' + rgba[p * 4] + ',' + rgba[p * 4 + 1] + ',' + rgba[p * 4 + 2] + ')' : '' }));
         var v = narrow[p];
@@ -686,20 +744,25 @@
     }
     body.appendChild(h('div', { class: 'fig-controls' }, [h('span', { class: 'ends' }, ['Endpoints', e0, e1]), swap]));
     body.appendChild(h('div', { class: 'dxt' }, [
-      h('div', {}, [h('h4', { text: 'Index per pixel · 8 bytes with the endpoints' }), gIdx]),
-      h('div', {}, [h('h4', { text: 'RGBA, 32 bits · 64 bytes' }), gRgba]),
-      h('div', {}, [h('h4', { text: '5551, 16 bits · 32 bytes' }), g5551]),
+      h('div', {}, [h('p', { class: 'dxt-label', text: 'Index per pixel · 8 bytes with the endpoints' }), gIdx]),
+      h('div', {}, [h('p', { class: 'dxt-label', text: 'RGBA8, 32 bits · 64 bytes' }), gRgba]),
+      h('div', {}, [h('p', { class: 'dxt-label', text: 'RGB5A1, 16 bits · 32 bytes' }), g5551]),
     ]));
     body.appendChild(pal);
     body.appendChild(mode);
     // What that halving comes to in the game, from the port's notes.
-    var sz = svg('svg', { class: 'chart sizes', viewBox: '0 0 640 54', role: 'img', 'aria-label': 'The textures around Grove Street: 93 megabytes at 32 bits, 46 at 16' });
-    svg('text', { class: 'mh', x: 8, y: 12 }, sz).textContent = 'Textures around Grove Street';
-    [['32-bit', 93], ['16-bit', 46]].forEach(function (r, i) {
-      var y = 24 + i * 14;
-      svg('text', { class: 'ml', x: 8, y: y + 8 }, sz).textContent = r[0];
-      svg('rect', { class: 'range' + (i ? ' acc' : ''), x: 64, y: y, width: 560 * r[1] / 93, height: 10, rx: 1 }, sz);
-      svg('text', { class: 'in', x: 64 + 560 * r[1] / 93 - 5, y: y + 8, 'text-anchor': 'end' }, sz).textContent = r[1] + ' MB';
+    var sz = svg('svg', { class: 'chart sizes', role: 'img', 'aria-label': 'The DXT1 textures around Grove Street: 93 megabytes at 32 bits, 46 at 16' });
+    onWidth(function (small) {
+      var wide = small ? 268 : 560;
+      clear(sz);
+      resize(sz, small ? 340 : 640, 54);
+      svg('text', { class: 'mh', x: 8, y: 12 }, sz).textContent = 'DXT1 textures around Grove Street';
+      [['32-bit', 93], ['16-bit', 46]].forEach(function (r, i) {
+        var y = 24 + i * 14;
+        svg('text', { class: 'ml', x: 8, y: y + 8 }, sz).textContent = r[0];
+        svg('rect', { class: 'range' + (i ? ' acc' : ''), x: 64, y: y, width: wide * r[1] / 93, height: 10, rx: 1 }, sz);
+        svg('text', { class: 'in', x: 64 + wide * r[1] / 93 - 5, y: y + 8, 'text-anchor': 'end' }, sz).textContent = r[1] + ' MB';
+      });
     });
     body.appendChild(sz);
     render();
@@ -722,7 +785,7 @@
   function steering(fig) {
     var body = mount(fig);
     var R = 70, state = { x: 0, dragging: false };
-    var pad = svg('svg', { class: 'stick', viewBox: '-100 -100 200 200', role: 'img', 'aria-label': 'A touch stick; drag the knob left or right' });
+    var pad = svg('svg', { class: 'stick', viewBox: '-100 -100 200 200', role: 'slider', 'aria-label': 'A touch stick; drag the knob or use the arrow keys', 'aria-valuemin': -100, 'aria-valuemax': 100 });
     svg('circle', { class: 'base', r: R + 26 }, pad);
     svg('line', { class: 'axis', x1: -R, x2: R, y1: 0, y2: 0 }, pad);
     var knob = svg('circle', { class: 'nub', r: 26 }, pad);
@@ -745,6 +808,7 @@
       port.g.setAttribute('transform', 'rotate(' + (out * 120).toFixed(1) + ')');
       flat.t.textContent = 'one for one: ' + Math.round(Math.abs(state.x) * 100) + '%';
       port.t.textContent = 'web-gta: ' + Math.round(Math.abs(out) * 100) + '%';
+      pad.setAttribute('aria-valuenow', Math.round(state.x * 100));
       var a = Math.abs(state.x);
       mark.setAttribute('cx', gx(a)); mark.setAttribute('cy', gy(Math.abs(out)));
     }
@@ -771,7 +835,7 @@
     pad.addEventListener('pointercancel', release);
     pad.setAttribute('tabindex', '0');
     pad.addEventListener('keydown', function (e) {
-      var step = { ArrowLeft: -0.05, ArrowRight: 0.05 }[e.key];
+      var step = arrow(e) * 0.05;
       if (!step) return;
       e.preventDefault();
       state.x = Math.max(-1, Math.min(1, state.x + step));
@@ -800,11 +864,12 @@
 
   // ---- Boot ------------------------------------------------------------------
   function boot() {
-    if (!G) return;
     var builders = { 'gta-stream': stream, 'gta-vm': vmFigure, 'gta-traffic': traffic, 'gta-res': resolution, 'gta-dxt': dxt, 'gta-steer': steering };
     Object.keys(builders).forEach(function (id) {
       var fig = document.getElementById(id);
-      if (fig) builders[id](fig);
+      if (!fig) return;
+      if (G) builders[id](fig);
+      else if (window.figureFailed) window.figureFailed(fig);
     });
   }
 

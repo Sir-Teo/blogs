@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency Chrome CDP verifier, visual screenshotter, and 1200x630 social-card renderer
+"""Zero-dependency Chrome CDP verifier, visual screenshotter, and 1200x630 social-card preview
 for 'Unpacking the one-line Lean proof of the Riemann Hypothesis'.
 
 Verifies:
@@ -9,13 +9,14 @@ Verifies:
     mount cleanly, respond to tabs/buttons/sliders/action-links, look crisp in Light & Dark
     themes, and have zero horizontal overflow at 1440px, 390px, and 320px
   - Saves visual inspection screenshots of every figure + every alternate tab + dark mode + mobile
-  - Renders crisp 1200x630 social card to assets/social/unpacking-the-one-line-lean-proof-of-the-riemann-hypothesis.png
+  - Saves a 1200x630 social-card preview beside the screenshots
 """
 from __future__ import annotations
 
 import base64
 import http.server
 import json
+import math
 import os
 import re
 import socket
@@ -32,13 +33,14 @@ CHROME = os.environ.get("CHROME_PATH", "/Applications/Google Chrome.app/Contents
 BASE = "/blogs"
 SLUG = "unpacking-the-one-line-lean-proof-of-the-riemann-hypothesis"
 POST_FILE = ROOT / "_posts" / f"2026-11-30-{SLUG}.markdown"
-SOCIAL_OUT = ROOT / "assets" / "social" / f"{SLUG}.png"
 SHOT_DIR = Path(
     os.environ.get(
         "SHOT_DIR",
         "/Users/teo/.gemini/antigravity/brain/8e3cc54d-7c78-4315-89bd-d655e33096b4/scratch/after",
     )
 )
+# The published card comes from _tools/social-cards/render.cjs; this one is only for inspection.
+SOCIAL_OUT = SHOT_DIR / "social-card.png"
 
 MIME = {
     ".html": "text/html; charset=utf-8",
@@ -330,6 +332,17 @@ def main():
         assert info["kErr"] == 0, f"KaTeX errors: {info['kErr']}"
         assert info["shells"] == 6, f"Expected 6 mounted figures, got {info['shells']}"
         assert info["overflow"] <= 1, f"Horizontal overflow at 1440px: {info['overflow']}"
+
+        ranges = json.loads(cdp.eval("""JSON.stringify([7, 23, 31, 47].flatMap(d => [1, 4, 8].map(m => {
+            document.querySelector(`#rm-primes [data-d="${d}"]`).click();
+            document.querySelector(`#rm-primes [data-m="${m}"]`).click();
+            return [`d${d}_M${m}`, document.querySelector('#rm-primes [data-metrics]').textContent.includes('Crosses the drawn ceiling')];
+        })))"""))
+        primes = json.loads((ROOT / "assets/data/riemann-minimal/data.json").read_text())["primes"]
+        for key, shown in ranges:
+            crosses = any(r * math.exp(u / 2) > 0.65 * math.exp(0.035 * u) for r, u in zip(primes["curves"][key], primes["us"]))
+            assert shown == crosses, f"Ceiling status is wrong for {key}"
+        cdp.eval("document.querySelector('#rm-primes [data-d=\"7\"]').click(); document.querySelector('#rm-primes [data-m=\"4\"]').click();")
 
         def snap(name: str):
             shot = cdp.send("Page.captureScreenshot", {"format": "png"})

@@ -3,7 +3,8 @@
 
 Verifies all 7 Google export figures, all 21 tabs, sub-pills, inline action links,
 light/dark themes, and SVG text viewBox/overlap bounds at 1440px, 390px, and 320px,
-and renders assets/social/reading-my-own-google-export.png.
+and with RENDER_SOCIAL=1 redraws assets/social/reading-my-own-google-export.png
+(_tools/social-cards/render.cjs draws the published card).
 """
 from __future__ import annotations
 
@@ -26,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CHROME = os.environ.get("CHROME_PATH", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 BASE = "/blogs"
 SHOT_DIR = Path(os.environ.get("SHOT_DIR", "")) if os.environ.get("SHOT_DIR") else None
-RENDER_SOCIAL = os.environ.get("RENDER_SOCIAL", "1") == "1"
+RENDER_SOCIAL = os.environ.get("RENDER_SOCIAL", "0") == "1"
 
 MIME = {
     ".html": "text/html; charset=utf-8",
@@ -365,7 +366,7 @@ def main():
                     break
                 time.sleep(0.1)
             assert cdp.eval("document.querySelectorAll('figure.goog.ready').length") == 7, "Figures failed to mount"
-            assert cdp.eval("document.querySelectorAll('.goog-error').length") == 0, "Figure load error"
+            assert cdp.eval("document.querySelectorAll('.figure-failed').length") == 0, "Figure load error"
             cdp.eval("document.fonts.ready")
             cdp.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 

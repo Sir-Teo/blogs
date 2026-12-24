@@ -52,8 +52,8 @@
       line2: g('--line-2') || '#c8c7c4',
       blue: g('--accent') || '#0155bf',
       azure: g('--brand-azure') || '#0387e7',
-      good: g('--good') || '#0e9972',
-      amber: g('--amber') || '#b57614',
+      good: g('--good') || '#087353',
+      amber: g('--amber') || '#8a5700',
       gold: g('--brand-amber') || '#f7a224',
       bad: g('--bad') || '#ad2111',
       purple: g('--purple') || '#8f3f71',
@@ -98,6 +98,11 @@
     ctx.fillText(str, x, y);
   }
 
+  // The first string that fits maxW in the current font, or the last one.
+  function fitLabel(ctx, maxW, ...options) {
+    return options.find(s => ctx.measureText(s).width <= maxW) || options[options.length - 1];
+  }
+
   function sizeCanvas(canvas, desktopH, mobileH) {
     const parent = canvas.parentElement;
     const w = Math.max(280, Math.round(parent.clientWidth || 860));
@@ -129,6 +134,40 @@
     fig.insertBefore(shell, cap || null);
     fig.style.removeProperty('--reserve');
     return shell;
+  }
+
+  // Runs frame(dt) once per animation frame, only while the figure is on screen.
+  function animateWhileVisible(fig, state, frame) {
+    let raf = 0, last = 0;
+    function loop(now) {
+      raf = 0;
+      if (!state.visible) return;
+      const dt = clamp((now - last) / 1000, 0, 0.05);
+      last = now;
+      frame(dt);
+      raf = requestAnimationFrame(loop);
+    }
+    new IntersectionObserver(entries => {
+      state.visible = entries[entries.length - 1].isIntersecting;
+      if (state.visible && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+    }, { threshold: 0.05 }).observe(fig);
+  }
+
+  // pointercancel fires when the browser takes a touch over to scroll the page.
+  function onDragEnd(end) {
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  }
+
+  // Announces the figure's note after a button press, not on every frame or drag.
+  function announceOnClick(shell, getText) {
+    const live = document.createElement('p');
+    live.className = 'visually-hidden';
+    live.setAttribute('role', 'status');
+    shell.appendChild(live);
+    shell.addEventListener('click', e => {
+      if (e.target.closest('button')) live.textContent = getText();
+    });
   }
 
   function renderMathSafe(el) {
@@ -223,7 +262,7 @@
   function initHistory(fig, data) {
     const shell = insertShell(fig, `
       <div class="mm-head">
-        <div class="mm-tabs" role="tablist">
+        <div class="mm-tabs" role="group" aria-label="View">
           <button type="button" data-tab="race" aria-pressed="true">57-year race (1969–2026)</button>
           <button type="button" data-tab="finite" aria-pressed="false">3D Tensor Tₙ &amp; finite wall</button>
         </div>
@@ -241,7 +280,7 @@
       </div>
       <div class="mm-legend" data-legend></div>
       <div class="mm-stage">
-        <canvas class="mm-canvas interactive"></canvas>
+        <canvas class="mm-canvas interactive" role="img" aria-label="Chart of the matrix multiplication exponent from 1969 to 2026: the best upper bound falls from 3 to 9/4 across 20 results, and the lower bound rises from 2 to meet it on November 24, 2026."></canvas>
       </div>
       <div class="mm-foot">
         <div class="mm-controls-row" data-finite-slider hidden>
@@ -256,6 +295,7 @@
       </div>
     `);
 
+    announceOnClick(shell, () => noteEl.textContent);
     const canvas = shell.querySelector('canvas');
     const legendEl = shell.querySelector('[data-legend]');
     const readoutEl = shell.querySelector('[data-readout]');
@@ -286,10 +326,13 @@
       dragMode: null,
       lastX: 0, lastY: 0,
       pulse: 0,
-      visible: true,
+      visible: false,
     };
 
+    const RACE_LABEL = canvas.getAttribute('aria-label');
     function updateChrome() {
+      canvas.setAttribute('aria-label', state.tab === 'race' ? RACE_LABEL
+        : 'A cube of index triples beside a log chart of matrix side n: the rank bound n to the 9/4 and the gate bound at half of it, above the older Bläser bound for large n.');
       tabBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === state.tab)));
       raceActs.hidden = state.tab !== 'race';
       finiteActs.hidden = state.tab !== 'finite';
@@ -307,7 +350,7 @@
           <span class="blue"><i></i>3D Tensor Tₙ · rank ≥ ⌈n^(9/4)⌉</span>
           <span class="good"><i></i>Circuit gates ≥ ⌈n^(9/4)/2⌉</span>
           <span class="bad"><i></i>Sun's refuted 2¹⁷ claim (n=256)</span>
-          <span class="dash"><i></i>Prior LBs (Bläser, Landsberg–Michałek)</span>
+          <span class="dash"><i></i>Prior LB (Bläser)</span>
         `;
       }
       updateReadout();
@@ -371,7 +414,7 @@
 
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       const xTicks = z > 0.5
-        ? [{ v: 2026.64, l: 'Aug' }, { v: 2026.73, l: 'Sep 24' }, { v: 2026.753, l: 'Oct 2' }, { v: 2026.833, l: 'Nov 1' }, { v: 2026.898, l: 'Nov 24' }]
+        ? [{ v: 2026.64, l: 'Aug' }, { v: 2026.73, l: 'Sep 24' }, ...(w < 520 ? [] : [{ v: 2026.753, l: 'Oct 2' }]), { v: 2026.833, l: 'Nov 1' }, { v: 2026.898, l: 'Nov 24' }]
         : [{ v: 1970, l: '1970' }, { v: 1980, l: '1980' }, { v: 1990, l: '1990' }, { v: 2000, l: '2000' }, { v: 2010, l: '2010' }, { v: 2020, l: '2020' }, { v: 2026.9, l: '2026' }];
       for (const xt of xTicks) {
         const x = sx(xt.v);
@@ -400,7 +443,9 @@
           ctx.fillStyle = rgba(T.bad, 0.82 * slam);
           ctx.font = `600 10.5px ${T.sans}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
           ctx.fillText(
-            z >= 0.7 ? 'Forbidden zone (ω < 9/4) — sealed Nov 24, 2026' : 'Ruled out Nov 24, 2026: no formal arithmetic circuit over any field F can enter ω < 9/4',
+            z >= 0.7
+              ? fitLabel(ctx, xExact - pad.l - 20, 'Forbidden zone (ω < 9/4) — sealed Nov 24, 2026', 'Ruled out: ω < 9/4')
+              : fitLabel(ctx, pw - 20, 'Ruled out Nov 24, 2026: no formal arithmetic circuit over any field F can enter ω < 9/4', 'Ruled out: ω < 9/4'),
             pad.l + 10, (curWallY + Math.min(pad.t + ph, y200)) * 0.5
           );
         }
@@ -497,10 +542,10 @@
       const annots = z > 0.5
         ? [
             { idx: 15, dx: 8, dy: -12, align: 'left', txt: 'AlphaEvolve 2.371177' },
-            { idx: 16, dx: -8, dy: -14, align: 'right', txt: 'Staggered 2.371055' },
-            { idx: 17, dx: -10, dy: 4, align: 'right', txt: 'Polynomial < 2.258 (Sep 24)' },
-            { idx: 18, dx: 6, dy: -16, align: 'left', txt: 'ω ≤ 9/4 (Oct 2)' },
-            { idx: 19, dx: -10, dy: -14, align: 'right', txt: 'EXACT ω = 9/4 (Nov 24)', col: T.bad },
+            { idx: 16, dx: w < 520 ? 8 : -8, dy: 14, align: w < 520 ? 'left' : 'right', txt: 'Staggered 2.371055' },
+            { idx: 17, dx: -10, dy: w < 520 ? -8 : 4, align: 'right', txt: w < 520 ? '< 2.258 (Sep 24)' : 'Polynomial < 2.258 (Sep 24)' },
+            { idx: 18, dx: 6, dy: w < 520 ? 14 : -16, align: 'left', txt: 'ω ≤ 9/4 (Oct 2)' },
+            { idx: 19, dx: -10, dy: -14, align: 'right', txt: w < 520 ? 'Exact (Nov 24)' : 'EXACT ω = 9/4 (Nov 24)', col: T.bad },
           ]
         : [
             { idx: 1, dx: 8, dy: -6, align: 'left', txt: 'Strassen 1969 (2.807)' },
@@ -688,7 +733,7 @@
         { fn: n => Math.pow(n, 3), col: rgba(T.fg3, 0.5), w: 1.2, dash: [3, 3], lbl: 'n³', at: 460, dy: -11 },
         { fn: n => Math.pow(n, Math.log2(7)), col: rgba(T.fg3, 0.72), w: 1.3, dash: [], lbl: 'Strassen', at: 420, dy: 12 },
         { fn: n => Math.pow(n, 2.25), col: T.blue, w: 2.6, dash: [], lbl: 'n^(9/4) wall', at: 280, dy: -20 },
-        { fn: n => Math.pow(n, 2.25) / 2, col: T.good, w: 2.0, dash: [], lbl: 'n^(9/4)/2 gates', at: 430, dy: 16 },
+        { fn: n => Math.pow(n, 2.25) / 2, col: T.good, w: 2.0, dash: [], lbl: 'n^(9/4)/2 gates', at: 430, dy: pw < 320 ? 32 : 16 },
         { fn: n => Math.max(1, 2.5 * n * n - 3 * n), col: T.amber, w: 1.5, dash: [5, 3], lbl: 'Bläser 2.5n²', at: 26, dy: -16 },
       ];
       for (const c of curves) {
@@ -786,7 +831,7 @@
       } else if (state.dragMode === 'finite') scrubFinitePlot(pt);
       else if (state.tab === 'race' && !state.replaying && e.target === canvas) scrubRace(pt);
     });
-    window.addEventListener('pointerup', () => { state.dragMode = null; canvas.classList.remove('dragging'); });
+    onDragEnd(() => { state.dragMode = null; canvas.classList.remove('dragging'); });
 
     tabBtns.forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.tab; updateChrome(); draw(); }));
     zoomBtn.addEventListener('click', () => {
@@ -811,54 +856,48 @@
       updateReadout(); draw();
     });
 
-    let lastT = performance.now(), prevStep = -1;
-    function tick(now) {
-      const dt = clamp((now - lastT) / 1000, 0, 0.05);
-      lastT = now;
-      if (state.visible) {
-        let dirty = false;
-        const dz = state.zoomTarget - state.zoomCur;
-        if (Math.abs(dz) > 0.001) { state.zoomCur += dz * Math.min(1, dt * 9); dirty = true; }
-        else if (state.zoomCur !== state.zoomTarget) { state.zoomCur = state.zoomTarget; dirty = true; }
+    let prevStep = -1;
+    function tick(dt) {
+      let dirty = false;
+      const dz = state.zoomTarget - state.zoomCur;
+      if (Math.abs(dz) > 0.001) { state.zoomCur += dz * Math.min(1, dt * 9); dirty = true; }
+      else if (state.zoomCur !== state.zoomTarget) { state.zoomCur = state.zoomTarget; dirty = true; }
 
-        if (state.replaying) {
-          state.replayProg = Math.min(1, state.replayProg + dt * 0.24);
-          const idx = Math.floor(state.replayProg * (upper.length - 1));
-          if (idx !== prevStep) {
-            prevStep = idx;
-            state.selectedIdx = idx;
-            Sound.chime(Math.round((idx / (upper.length - 1)) * 8), 0.1, idx === upper.length - 1);
-            updateReadout();
-          }
-          if (state.replayProg >= 1) {
-            state.replaying = false;
-            state.shockR = 0.02;
-            replayBtn.setAttribute('aria-pressed', 'false');
-            updateReadout();
-          }
-          dirty = true;
+      if (state.replaying) {
+        state.replayProg = Math.min(1, state.replayProg + dt * 0.24);
+        const idx = Math.floor(state.replayProg * (upper.length - 1));
+        if (idx !== prevStep) {
+          prevStep = idx;
+          state.selectedIdx = idx;
+          Sound.chime(Math.round((idx / (upper.length - 1)) * 8), 0.1, idx === upper.length - 1);
+          updateReadout();
         }
-        if (state.shockR > 0) {
-          state.shockR += dt * 1.1;
-          if (state.shockR > 1.2) state.shockR = 0;
-          dirty = true;
+        if (state.replayProg >= 1) {
+          state.replaying = false;
+          state.shockR = 0.02;
+          replayBtn.setAttribute('aria-pressed', 'false');
+          updateReadout();
         }
-        if (!reducedMotion()) {
-          state.pulse += dt;
-          if (state.tab === 'finite') {
-            if (state.dragMode !== 'cube') state.cubeYaw += dt * 0.22;
-            state.cubeSlice += dt * 1.45;
-          }
-          dirty = true;
-        }
-        if (dirty) draw();
+        dirty = true;
       }
-      requestAnimationFrame(tick);
+      if (state.shockR > 0) {
+        state.shockR += dt * 1.1;
+        if (state.shockR > 1.2) state.shockR = 0;
+        dirty = true;
+      }
+      if (!reducedMotion()) {
+        state.pulse += dt;
+        if (state.tab === 'finite') {
+          if (state.dragMode !== 'cube') state.cubeYaw += dt * 0.22;
+          state.cubeSlice += dt * 1.45;
+        }
+        dirty = true;
+      }
+      if (dirty) draw();
     }
 
-    new IntersectionObserver(e => { state.visible = e[0].isIntersecting; }, { threshold: 0.05 }).observe(fig);
     new ResizeObserver(() => draw()).observe(shell);
-    updateChrome(); draw(); requestAnimationFrame(tick);
+    updateChrome(); draw(); animateWhileVisible(fig, state, tick);
 
     controllers.set('mm-history', ds => {
       if (ds.tab) state.tab = ds.tab;
@@ -882,7 +921,7 @@
   function initTripod(fig) {
     const shell = insertShell(fig, `
       <div class="mm-head">
-        <div class="mm-tabs" role="tablist">
+        <div class="mm-tabs" role="group" aria-label="Geometry">
           <button type="button" data-geom="cat0" aria-pressed="true">3D CAT(0) Saddle (9/4)</button>
           <button type="button" data-geom="euclid" aria-pressed="false">Euclidean Flat (2.00)</button>
         </div>
@@ -900,7 +939,7 @@
         <span class="good"><i></i>Sculpted AM–HM peak at 9/4</span>
       </div>
       <div class="mm-stage">
-        <canvas class="mm-canvas interactive"></canvas>
+        <canvas class="mm-canvas interactive" role="img" aria-label="Three sites joined by a tripod, beside a triangular map of arm lengths. The bound on the exponent peaks at 9/4 when the three arms are equal and falls to 2 at the edges."></canvas>
       </div>
       <div class="mm-foot">
         <div class="mm-controls-row">
@@ -913,6 +952,7 @@
       </div>
     `);
 
+    announceOnClick(shell, () => noteEl.textContent);
     const canvas = shell.querySelector('canvas');
     const readoutEl = shell.querySelector('[data-readout]');
     const noteEl = shell.querySelector('[data-note]');
@@ -934,7 +974,7 @@
       dragMode: null,
       lastX: 0, lastY: 0,
       animT: 0,
-      visible: true,
+      visible: false,
     };
 
     // Normal-mapped directional hillshaded topographic simplex bitmap!
@@ -1018,7 +1058,7 @@
           '<b>Stage 1 (4-branch disk tree):</b> Four branches of length ℓ radiate from O. Tip 4 slides toward tip 3 while the central trunk stretches to 2ℓ − h.',
           '<b>Stage 2 (5-arm harmonic star):</b> Balancing all 4 depths across the 5 star arms gives 0 ≤ 3(1 − D̄) + D̄, capping the 4-site rate at <b>D̄ ≤ 3/2</b>.',
           '<b>Stage 3 (Contact at infinity):</b> Near collision, the sparse-row rectangular decoder forces D(1, 1, b) − D*(1, 1, b) → 0 as b → ∞.',
-          '<b>Stage 4 (Polynomial propagation to 9/4):</b> Proposition 4.1 carries Δ = 0 straight down the simplex ridge into (1, 1, 1), locking D = 8/3 and <b>ω ≥ 6 ÷ (8/3) = 9/4</b>!',
+          '<b>Stage 4 (Polynomial propagation to 9/4):</b> Proposition 8.1 carries Δ = 0 straight down the simplex ridge into (1, 1, 1), locking D = 8/3 and <b>ω ≥ 6 ÷ (8/3) = 9/4</b>!',
         ];
         const si = p < 0.32 ? 0 : p < 0.62 ? 1 : p < 0.84 ? 2 : 3;
         readoutEl.innerHTML = `
@@ -1390,7 +1430,7 @@
         draw();
       }
     });
-    window.addEventListener('pointerup', () => { state.dragMode = null; canvas.classList.remove('dragging'); });
+    onDragEnd(() => { state.dragMode = null; canvas.classList.remove('dragging'); });
 
     geomBtns.forEach(b => b.addEventListener('click', () => {
       state.geom = b.dataset.geom;
@@ -1423,32 +1463,25 @@
       updateReadout(); draw();
     }));
 
-    let lastT = performance.now();
-    function tick(now) {
-      const dt = clamp((now - lastT) / 1000, 0, 0.05);
-      lastT = now;
-      if (state.visible) {
-        let dirty = false;
-        const df = state.flatTarget - state.flatCur;
-        if (Math.abs(df) > 0.001) { state.flatCur += df * Math.min(1, dt * 7); dirty = true; }
-        else if (state.flatCur !== state.flatTarget) { state.flatCur = state.flatTarget; dirty = true; }
+    function tick(dt) {
+      let dirty = false;
+      const df = state.flatTarget - state.flatCur;
+      if (Math.abs(df) > 0.001) { state.flatCur += df * Math.min(1, dt * 7); dirty = true; }
+      else if (state.flatCur !== state.flatTarget) { state.flatCur = state.flatTarget; dirty = true; }
 
-        if (state.colliding) {
-          state.colT = Math.min(1, state.colT + dt * 0.17);
-          updateReadout(); dirty = true;
-        } else if (!reducedMotion()) {
-          state.animT += dt;
-          if (state.dragMode !== 'orbit') state.yaw += dt * 0.12;
-          dirty = true;
-        }
-        if (dirty) draw();
+      if (state.colliding) {
+        state.colT = Math.min(1, state.colT + dt * 0.17);
+        updateReadout(); dirty = true;
+      } else if (!reducedMotion()) {
+        state.animT += dt;
+        if (state.dragMode !== 'orbit') state.yaw += dt * 0.12;
+        dirty = true;
       }
-      requestAnimationFrame(tick);
+      if (dirty) draw();
     }
 
-    new IntersectionObserver(e => { state.visible = e[0].isIntersecting; }, { threshold: 0.05 }).observe(fig);
     new ResizeObserver(() => draw()).observe(shell);
-    syncSliders(); updateReadout(); draw(); requestAnimationFrame(tick);
+    syncSliders(); updateReadout(); draw(); animateWhileVisible(fig, state, tick);
 
     controllers.set('mm-tripod', ds => {
       if (ds.collide) { state.colliding = true; state.colT = 0; state.geom = 'cat0'; state.flatTarget = 0; collideBtn.setAttribute('aria-pressed', 'true'); }
@@ -1465,7 +1498,7 @@
   function initRect(fig, data) {
     const shell = insertShell(fig, `
       <div class="mm-head">
-        <div class="mm-tabs">
+        <div class="mm-tabs" role="group" aria-label="Inner dimension">
           <button type="button" data-t="0.30" aria-pressed="false">Free wing (t = 0.30)</button>
           <button type="button" data-t="0.50" aria-pressed="false">Dual knee (t = ½)</button>
           <button type="button" data-t="1.00" aria-pressed="true">Square peak (t = 1)</button>
@@ -1483,7 +1516,7 @@
         <span class="bad"><i></i>Sunlit +¼ summit at (1, 1, 1)</span>
       </div>
       <div class="mm-stage">
-        <canvas class="mm-canvas interactive"></canvas>
+        <canvas class="mm-canvas interactive" role="img" aria-label="Two views of the rectangular exponent. The excess over the input and output size is zero up to t = 1/2, then rises to its peak of 1/4 at the square case."></canvas>
       </div>
       <div class="mm-foot">
         <div class="mm-controls-row">
@@ -1498,6 +1531,7 @@
       </div>
     `);
 
+    announceOnClick(shell, () => noteEl.textContent);
     const canvas = shell.querySelector('canvas');
     const readoutEl = shell.querySelector('[data-readout]');
     const noteEl = shell.querySelector('[data-note]');
@@ -1514,7 +1548,7 @@
       dragging: null,
       lastX: 0, lastY: 0,
       sweepT: 0,
-      visible: true,
+      visible: false,
     };
 
     // Precompute high-res 40x40 height & analytical surface normal grid!
@@ -1572,7 +1606,7 @@
 
     function drawPhongMountain(ctx, box, T) {
       ctx.fillStyle = T.fg3; ctx.font = `600 11px ${T.sans}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText('Drag to orbit · 40×40 Phong-lit excess terrain ω(1,b,c) − I/O', box.x + 14, box.y + 12);
+      ctx.fillText(fitLabel(ctx, box.w - 28, 'Drag to orbit · 40×40 Phong-lit excess terrain ω(1,b,c) − I/O', 'Drag to orbit · excess terrain ω(1,b,c) − I/O'), box.x + 14, box.y + 12);
 
       // Subtle floating drop-shadow base plinth at z = -0.05
       const basePts = [project3D(lo, lo, -0.04, box), project3D(hi, lo, -0.04, box), project3D(hi, hi, -0.04, box), project3D(lo, hi, -0.04, box)];
@@ -1663,8 +1697,8 @@
       const pB = project3D(hi + 0.12, lo + 0.05, 0, box);
       const pC = project3D(hi + 0.06, hi + 0.14, 0, box);
       const pPeak = project3D(1, 1, 0.25, box);
-      haloText(ctx, 'b →', pB.sx, pB.sy + 6, T.fg2, T.bg, 'center', `600 10.5px ${T.mono}`);
-      haloText(ctx, 'c →', pC.sx, pC.sy + 6, T.fg2, T.bg, 'center', `600 10.5px ${T.mono}`);
+      haloText(ctx, 'b →', clamp(pB.sx, box.x + 14, box.x + box.w - 14), pB.sy + 6, T.fg2, T.bg, 'center', `600 10.5px ${T.mono}`);
+      haloText(ctx, 'c →', clamp(pC.sx, box.x + 14, box.x + box.w - 14), pC.sy + 6, T.fg2, T.bg, 'center', `600 10.5px ${T.mono}`);
       haloText(ctx, '+¼ peak (1,1,1)', pPeak.sx, pPeak.sy - 14, T.bad, T.bg, 'center', `700 10.5px ${T.mono}`);
     }
 
@@ -1738,7 +1772,9 @@
       // 3D Isometric Animated Matrix Block Multiplier inset!
       const mx = box.x + pad.l + 10, my = box.y + pad.t + 14;
       const side = 32, inner = clamp(side * (0.28 + 0.56 * state.t), 8, 48);
-      const cardW = inner + side * 2 + 52;
+      const sizes = `n×n^${state.t.toFixed(2)}  ·  n^${state.t.toFixed(2)}×n  =  n×n`;
+      ctx.font = `500 9.5px ${T.mono}`;
+      const cardW = Math.max(inner + side * 2 + 52, ctx.measureText(sizes).width + 12);
       ctx.fillStyle = rgba(T.bg, 0.94);
       rrect(ctx, mx - 6, my - 10, cardW, side + 30, 8); ctx.fill();
       ctx.strokeStyle = T.line; ctx.lineWidth = 1; ctx.stroke();
@@ -1773,7 +1809,7 @@
       ctx.fillStyle = T.bad;
       ctx.fillRect(cx2 + swCol * (side - 4) - 1, my + swRow * (side - 4) - 1, 5, 5);
       ctx.fillStyle = T.fg3; ctx.font = `500 9.5px ${T.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText(`n×n^${state.t.toFixed(2)}  ·  n^${state.t.toFixed(2)}×n  =  n×n`, mx, my + side + 6);
+      ctx.fillText(sizes, mx, my + side + 6);
 
       ctx.strokeStyle = T.line2; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(box.x + pad.l, box.y + pad.t); ctx.lineTo(box.x + pad.l, box.y + pad.t + ph); ctx.lineTo(box.x + pad.l + pw, box.y + pad.t + ph); ctx.stroke();
@@ -1824,7 +1860,7 @@
         state.lastX = pt.x; state.lastY = pt.y; draw();
       } else scrubSlice(pt);
     });
-    window.addEventListener('pointerup', () => { state.dragging = null; canvas.classList.remove('dragging'); });
+    onDragEnd(() => { state.dragging = null; canvas.classList.remove('dragging'); });
 
     presetBtns.forEach(b => b.addEventListener('click', () => { state.t = Number(b.dataset.t); updateReadout(); draw(); }));
     orbitBtn.addEventListener('click', () => {
@@ -1834,21 +1870,16 @@
     shell.querySelector('[data-reset-cam]').addEventListener('click', () => { state.yaw = -0.66; state.pitch = 0.56; draw(); });
     tRange.addEventListener('input', () => { state.t = Number(tRange.value); updateReadout(); draw(); });
 
-    let lastT = performance.now();
-    function tick(now) {
-      const dt = clamp((now - lastT) / 1000, 0, 0.05);
-      lastT = now;
-      if (state.visible && !reducedMotion()) {
+    function tick(dt) {
+      if (!reducedMotion()) {
         if (state.autoOrbit && state.dragging !== '3d') state.yaw += dt * 0.18;
         state.sweepT += dt;
         draw();
       }
-      requestAnimationFrame(tick);
     }
 
-    new IntersectionObserver(e => { state.visible = e[0].isIntersecting; }, { threshold: 0.05 }).observe(fig);
     new ResizeObserver(() => draw()).observe(shell);
-    updateReadout(); draw(); requestAnimationFrame(tick);
+    updateReadout(); draw(); animateWhileVisible(fig, state, tick);
 
     controllers.set('mm-rect', ds => {
       if (ds.t !== undefined) { state.t = clamp(Number(ds.t), 0.05, 2.0); updateReadout(); draw(); }
@@ -1861,7 +1892,7 @@
   function initFermion(fig, data) {
     const shell = insertShell(fig, `
       <div class="mm-head">
-        <div class="mm-tabs" role="tablist">
+        <div class="mm-tabs" role="group" aria-label="View">
           <button type="button" data-mode="wick" aria-pressed="true">3D Riemann sphere &amp; Wick braids</button>
           <button type="button" data-mode="seam" aria-pressed="false">3D seam portal &amp; concentration</button>
         </div>
@@ -1880,7 +1911,7 @@
       </div>
       <div class="mm-legend" data-legend></div>
       <div class="mm-stage">
-        <canvas class="mm-canvas interactive"></canvas>
+        <canvas class="mm-canvas interactive" role="img" aria-label="A sphere with four marked points joined by weighted pairings, beside a chart in which the logarithm of the state count stays under its square-root bound."></canvas>
       </div>
       <div class="mm-foot">
         <div class="mm-controls-row" data-wick-slider>
@@ -1895,6 +1926,7 @@
       </div>
     `);
 
+    announceOnClick(shell, () => noteEl.textContent);
     const canvas = shell.querySelector('canvas');
     const legendEl = shell.querySelector('[data-legend]');
     const readoutEl = shell.querySelector('[data-readout]');
@@ -1928,7 +1960,7 @@
       h: 4.5,
       seamT: 0, seamTarget: 0, seamPlaying: false,
       animT: 0,
-      visible: true,
+      visible: false,
     };
 
     function chordDist(a, b) {
@@ -1955,7 +1987,10 @@
       return norm3([x2, y1, z2]);
     }
 
+    const WICK_LABEL = canvas.getAttribute('aria-label');
     function updateChrome() {
+      canvas.setAttribute('aria-label', state.mode === 'wick' ? WICK_LABEL
+        : 'A table crossing the seam between two spheres in four steps, from planted to frozen, with bars for the arity budgets.');
       modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
       wickActs.hidden = state.mode !== 'wick';
       seamActs.hidden = state.mode !== 'seam';
@@ -2000,7 +2035,7 @@
         const msgs = [
           '<b>Step 0 (Planted on paired 3D spheres):</b> Each cell holds a translucent sewn sphere A joined by a glowing seam throat, plus private sphere B below.',
           '<b>Step 1 (Collide with seam throat):</b> Movable station glides to the seam at Laurent order j ≤ −L, ready to cross to the neighboring cell.',
-          '<b>Step 2 (Möbius inversion V = 1/U):</b> Lemma 14.1 transposes near and far fusion coefficients via S_j x, narrowing the seam throat (e: 24 → 14) while leaving a thin residue filament on sphere B.',
+          '<b>Step 2 (Möbius inversion V = 1/U):</b> Lemma 19.2 transposes near and far fusion coefficients via S_j x, narrowing the seam throat (e: 24 → 14) while leaving a thin residue filament on sphere B.',
           '<b>Step 3 (Docked at frozen collector):</b> High-arity stations collect at O(W/(DT)) frozen sites (total arity O(W/√D)), keeping the squared budget Σ tᵢ² ≤ WT conserved.',
         ];
         readoutEl.innerHTML = `
@@ -2016,7 +2051,7 @@
     let sphereGeom = null;
 
     function drawYoungCrystal(ctx, x, y, boxSz, modes) {
-      const palette = ['#0155bf', '#0e9972', '#b57614', '#8f3f71', '#ad2111', '#1d6f72', '#0387e7'];
+      const palette = ['#0155bf', '#087353', '#8a5700', '#8f3f71', '#ad2111', '#1d6f72', '#0387e7'];
       const desc = [...modes].sort((a, b) => b - a);
       if (!desc.length) {
         ctx.beginPath(); ctx.arc(x + 7, y + 7, 4, 0, Math.PI * 2);
@@ -2355,7 +2390,7 @@
       const nCx = w * 0.26, fCx = w * 0.74;
 
       ctx.fillStyle = T.fg3; ctx.font = `600 11px ${T.sans}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText('Part III (Lemma 14.1) · 3D sewn-sphere seam portal & Möbius inversion V = 1/U', 14, 12);
+      ctx.fillText(fitLabel(ctx, w - 28, 'Part III (Lemma 19.2) · 3D sewn-sphere seam portal & Möbius inversion V = 1/U', 'Seam portal (Lemma 19.2) · V = 1/U'), 14, 12);
 
       // 3D cylindrical wormhole throat between Near Sphere A and Far Sphere A!
       const seamL = nCx + orbR * 0.9, seamR = fCx - orbR * 0.9;
@@ -2454,16 +2489,16 @@
       // Bottom quantitative budget meters
       const mY = topH + 14, mW = (w - 48) / 3, prog = clamp(t / 3, 0, 1);
       const meters = [
-        { lbl: 'Frozen total arity', sub: 'O(W/√D)', pct: lerp(0.94, 0.32, prog), col: T.good },
-        { lbl: 'Core max arity', sub: '≤ D^(−ℓ)T', pct: lerp(0.88, 0.14, prog), col: T.blue },
-        { lbl: 'Squared budget Σ tᵢ²', sub: '≤ WT (conserved)', pct: 0.72, col: T.amber },
+        { lbl: 'Frozen total arity', short: 'Frozen total', sub: 'O(W/√D)', pct: lerp(0.94, 0.32, prog), col: T.good },
+        { lbl: 'Core max arity', short: 'Core max', sub: '≤ D^(−ℓ)T', pct: lerp(0.88, 0.14, prog), col: T.blue },
+        { lbl: 'Squared budget Σ tᵢ²', short: 'Budget Σ tᵢ²', sub: '≤ WT (conserved)', pct: 0.72, col: T.amber },
       ];
       meters.forEach((m, i) => {
-        const x0 = 16 + i * (mW + 8);
+        const x0 = 16 + i * (mW + 8), narrow = w < 520;
         ctx.fillStyle = T.fg2; ctx.font = `600 10.5px ${T.sans}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-        ctx.fillText(m.lbl, x0, mY);
-        ctx.fillStyle = m.col; ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'right';
-        ctx.fillText(m.sub, x0 + mW, mY);
+        ctx.fillText(narrow ? m.short : m.lbl, x0, mY);
+        ctx.fillStyle = m.col; ctx.font = `600 10px ${T.mono}`; ctx.textAlign = narrow ? 'left' : 'right';
+        ctx.fillText(m.sub, narrow ? x0 : x0 + mW, narrow ? mY + 34 : mY);
         ctx.fillStyle = T.subtle; rrect(ctx, x0, mY + 18, mW, 10, 5); ctx.fill();
         ctx.fillStyle = m.col; rrect(ctx, x0, mY + 18, mW * m.pct, 10, 5); ctx.fill();
       });
@@ -2511,7 +2546,7 @@
         updateReadout(); draw();
       }
     });
-    window.addEventListener('pointerup', () => { state.dragMode = null; canvas.classList.remove('dragging'); });
+    onDragEnd(() => { state.dragMode = null; canvas.classList.remove('dragging'); });
 
     modeBtns.forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; updateChrome(); draw(); }));
     shell.querySelector('[data-collide-z]').addEventListener('click', () => {
@@ -2532,48 +2567,41 @@
     }));
     hRange.addEventListener('input', () => { state.h = Number(hRange.value); updateReadout(); draw(); });
 
-    let lastT = performance.now();
-    function tick(now) {
-      const dt = clamp((now - lastT) / 1000, 0, 0.05);
-      lastT = now;
-      if (state.visible) {
-        let dirty = false;
-        if (!reducedMotion()) {
-          state.animT += dt;
-          if (state.mode === 'wick' && !state.dragMode && !state.collidingZ) state.yaw += dt * 0.14;
-          dirty = true;
-        }
-        if (state.mode === 'wick' && state.collidingZ) {
-          const tgt = norm3([state.pts3[0][0] + 0.08, state.pts3[0][1] + 0.06, state.pts3[0][2] + 0.04]);
-          state.pts3[3] = norm3([
-            lerp(state.pts3[3][0], tgt[0], Math.min(1, dt * 4.5)),
-            lerp(state.pts3[3][1], tgt[1], Math.min(1, dt * 4.5)),
-            lerp(state.pts3[3][2], tgt[2], Math.min(1, dt * 4.5)),
-          ]);
-          if (chordDist(state.pts3[3], tgt) < 0.02) state.collidingZ = false;
-          updateReadout(); dirty = true;
-        }
-        if (state.mode === 'seam') {
-          if (state.seamPlaying) {
-            state.seamT = Math.min(3, state.seamT + dt * 0.72);
-            state.seamTarget = state.seamT;
-            if (state.seamT >= 3) { state.seamPlaying = false; Sound.chime(9, 0.12, true); }
-            updateReadout(); dirty = true;
-          } else if (Math.abs(state.seamTarget - state.seamT) > 0.005) {
-            state.seamT += (state.seamTarget - state.seamT) * Math.min(1, dt * 7.5);
-            updateReadout(); dirty = true;
-          } else if (state.seamT !== state.seamTarget) {
-            state.seamT = state.seamTarget; updateReadout(); dirty = true;
-          }
-        }
-        if (dirty) draw();
+    function tick(dt) {
+      let dirty = false;
+      if (!reducedMotion()) {
+        state.animT += dt;
+        if (state.mode === 'wick' && !state.dragMode && !state.collidingZ) state.yaw += dt * 0.14;
+        dirty = true;
       }
-      requestAnimationFrame(tick);
+      if (state.mode === 'wick' && state.collidingZ) {
+        const tgt = norm3([state.pts3[0][0] + 0.08, state.pts3[0][1] + 0.06, state.pts3[0][2] + 0.04]);
+        state.pts3[3] = norm3([
+          lerp(state.pts3[3][0], tgt[0], Math.min(1, dt * 4.5)),
+          lerp(state.pts3[3][1], tgt[1], Math.min(1, dt * 4.5)),
+          lerp(state.pts3[3][2], tgt[2], Math.min(1, dt * 4.5)),
+        ]);
+        if (chordDist(state.pts3[3], tgt) < 0.02) state.collidingZ = false;
+        updateReadout(); dirty = true;
+      }
+      if (state.mode === 'seam') {
+        if (state.seamPlaying) {
+          state.seamT = Math.min(3, state.seamT + dt * 0.72);
+          state.seamTarget = state.seamT;
+          if (state.seamT >= 3) { state.seamPlaying = false; Sound.chime(9, 0.12, true); }
+          updateReadout(); dirty = true;
+        } else if (Math.abs(state.seamTarget - state.seamT) > 0.005) {
+          state.seamT += (state.seamTarget - state.seamT) * Math.min(1, dt * 7.5);
+          updateReadout(); dirty = true;
+        } else if (state.seamT !== state.seamTarget) {
+          state.seamT = state.seamTarget; updateReadout(); dirty = true;
+        }
+      }
+      if (dirty) draw();
     }
 
-    new IntersectionObserver(e => { state.visible = e[0].isIntersecting; }, { threshold: 0.05 }).observe(fig);
     new ResizeObserver(() => draw()).observe(shell);
-    updateChrome(); draw(); requestAnimationFrame(tick);
+    updateChrome(); draw(); animateWhileVisible(fig, state, tick);
 
     controllers.set('mm-fermion', ds => {
       if (ds.mode) state.mode = ds.mode;
@@ -2589,7 +2617,7 @@
   function initEngine(fig) {
     const shell = insertShell(fig, `
       <div class="mm-head">
-        <div class="mm-tabs">
+        <div class="mm-tabs" role="group" aria-label="Sorting exponent">
           <button type="button" data-p="1.72" aria-pressed="true">ω &lt; 9/4 (p = 1.72 → Shatter)</button>
           <button type="button" data-p="1.98" aria-pressed="false">Knife-edge (p ≈ 2)</button>
           <button type="button" data-p="2.08" aria-pressed="false">p = 2.08 (Overload)</button>
@@ -2608,7 +2636,7 @@
         <span class="amber"><i></i>Batched lookup overhead when p ≥ 2</span>
       </div>
       <div class="mm-stage">
-        <canvas class="mm-canvas interactive"></canvas>
+        <canvas class="mm-canvas interactive" role="img" aria-label="A toy network that shrinks round by round, beside a log chart of its volume per bit against a wall. Volume crosses the wall only when p is well below 2."></canvas>
       </div>
       <div class="mm-foot">
         <div class="mm-controls-row">
@@ -2628,6 +2656,7 @@
       </div>
     `);
 
+    announceOnClick(shell, () => noteEl.textContent);
     const canvas = shell.querySelector('canvas');
     const readoutEl = shell.querySelector('[data-readout]');
     const noteEl = shell.querySelector('[data-note]');
@@ -2684,11 +2713,13 @@
       running: false,
       animT: 0,
       shatterBurst: 0.85,
-      visible: true,
+      visible: false,
     };
 
     function simulate() {
-      const delta = 0.01, a = 1.65;
+      // Toy constants. As in the paper, delta shrinks with 2 - p so that every p < 2 saves.
+      const delta = state.p < 2 ? Math.min(0.01, (2 - state.p) / (2 * state.p)) : 0.01;
+      const a = 1.65;
       const netExp = a * ((1 - delta) - (1 + delta) * (state.p - 1));
       const sigma = 0.44, eta = 0.24, w = state.w;
       const floorWall = Math.pow(w, sigma), targetWall = Math.pow(w, eta);
@@ -2704,7 +2735,8 @@
         pts.push({ j, x: nextX, log2t });
         if (crashRound < 0 && nextX < floorWall) crashRound = j;
       }
-      return { netExp, floorWall, targetWall, pts, crashRound };
+      const limit = netExp > 0 ? targetWall / (1 - Math.pow(w, -netExp)) : Infinity;
+      return { netExp, floorWall, targetWall, pts, crashRound, reachesWall: limit < floorWall };
     }
 
     function updateReadout() {
@@ -2716,7 +2748,7 @@
 
       const status = sim.crashRound >= 0
         ? `CONTRADICTION at round ${sim.crashRound}`
-        : (sim.netExp > 0 ? 'Slow shaving (needs > 10 rounds)' : 'OVERLOAD (lookup ≥ saving)');
+        : (state.p >= 2 ? 'OVERLOAD (lookup ≥ saving)' : sim.reachesWall ? 'Slow shaving (needs > 10 rounds)' : 'Levels off above the wall');
       readoutEl.innerHTML = `
         <span class="mm-kv"><span class="mm-k">Net exp / round</span><span class="mm-v ${sim.netExp > 0 ? 'good' : 'bad'}">${sim.netExp >= 0 ? '−' + sim.netExp.toFixed(3) : '+' + (-sim.netExp).toFixed(3)}</span></span>
         <span class="mm-kv"><span class="mm-k">Batcher x₀</span><span class="mm-v">${fmtInt(state.w * state.w)}</span></span>
@@ -2726,10 +2758,10 @@
       `;
       if (sim.crashRound >= 0) {
         noteEl.innerHTML = `<b>Reactor shatters the w^σ barrier (p = ${state.p.toFixed(2)} &lt; 2):</b> By round ${sim.crashRound}, seam concentration + wire-halving beats crush the 96-node Batcher web down to <b>${sim.pts[sim.crashRound].x.toFixed(1)} &lt; ${sim.floorWall.toFixed(1)}</b> per bit—violating Theorem 2.2 (${state.regime === 'noports' ? 'graph entropy Ω(√w)' : 'universal signed-counting batch bound'}).`;
-      } else if (sim.netExp > 0) {
-        noteEl.innerHTML = `<b>Near the knife-edge (p = ${state.p.toFixed(2)} &lt; 2):</b> Net shaving exponent is still positive (−${sim.netExp.toFixed(3)}), so enough rounds still crash through w^σ.`;
+      } else if (state.p < 2) {
+        noteEl.innerHTML = `<b>Near the knife-edge (p = ${state.p.toFixed(2)} &lt; 2):</b> Net shaving exponent is still positive (−${sim.netExp.toFixed(3)}), ${sim.reachesWall ? 'so more than ten rounds take this toy curve below w^σ' : 'so the asymptotic argument still works, but at this small w the toy curve levels off above w^σ'}.`;
       } else {
-        noteEl.innerHTML = `<b>Reactor overload (p = ${state.p.toFixed(2)} ≥ 2):</b> Batched lookup wires explode faster than beats prune them, proving why Part II's subquadratic sort (p &lt; 2) is essential.`;
+        noteEl.innerHTML = `<b>Reactor overload (p = ${state.p.toFixed(2)} ≥ 2):</b> Batched lookup wires explode faster than beats prune them, illustrating why Part II's subquadratic sort (p &lt; 2) is essential.`;
       }
     }
 
@@ -2883,7 +2915,7 @@
       // Status pill at bottom of reactor
       const pillTxt = breached
         ? 'BARRIER SHATTERED · Volume < w^σ (CONTRADICTION!)'
-        : (collapsing ? `Compressing into 6 frozen colonies · ${Math.round((1 - compFrac * 0.84) * 100)}% wires` : 'OVERLOAD · Batched lookup wires outrun compression!');
+        : (collapsing ? `Compressing into 6 frozen colonies` : 'OVERLOAD · Batched lookup wires outrun compression!');
       const pillCol = breached ? T.bad : (collapsing ? T.blue : T.amber);
       ctx.fillStyle = rgba(pillCol, 0.11);
       rrect(ctx, box.x + 14, box.y + box.h - 32, box.w - 28, 22, 11); ctx.fill();
@@ -2921,7 +2953,7 @@
       ctx.strokeStyle = T.bad; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(box.x + pad.l, yFloor); ctx.lineTo(box.x + pad.l + pw, yFloor); ctx.stroke();
       ctx.fillStyle = T.bad; ctx.font = `600 9.5px ${T.sans}`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      ctx.fillText(`w^σ = ${sim.floorWall.toFixed(1)} (Thm 2.2)`, box.x + pad.l + 6, yFloor - 4);
+      ctx.fillText(`w^σ = ${sim.floorWall.toFixed(1)} ${pw < 320 ? '(toy)' : '(toy σ = 0.44)'}`, box.x + pad.l + 6, yFloor - 4);
 
       const yTarget = sy(sim.targetWall);
       ctx.strokeStyle = T.good; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
@@ -2971,8 +3003,8 @@
       ctx.fillStyle = rc; ctx.font = `600 9.5px ${T.sans}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(
         isNoPorts
-          ? 'No-ports regime: 2×D_w → Tag(h,h) → graph entropy forces Ω(√w)'
-          : 'With-ports regime: cheap D_w^⊗t → oracle descent breaks (U_ℓ*)^⊗j LB',
+          ? fitLabel(ctx, box.w - 40, 'No-ports regime: 2×D_w → Tag(h,h) → graph entropy forces Ω(√w)', 'No ports: graph entropy forces Ω(√w)')
+          : fitLabel(ctx, box.w - 40, 'With-ports regime: cheap D_w^⊗t → oracle descent breaks (U_ℓ*)^⊗j LB', 'With ports: oracle descent breaks (U_ℓ*)^⊗j LB'),
         box.x + 20, regY + 16
       );
     }
@@ -3014,7 +3046,7 @@
       }
     });
     window.addEventListener('pointermove', e => { if (engineScrub) scrubEngineRound(canvasXY(canvas, e)); });
-    window.addEventListener('pointerup', () => { engineScrub = false; canvas.classList.remove('dragging'); });
+    onDragEnd(() => { engineScrub = false; canvas.classList.remove('dragging'); });
 
     pRange.addEventListener('input', () => { state.p = Number(pRange.value); state.animRound = 10; state.running = false; updateReadout(); draw(); });
     wRange.addEventListener('input', () => { state.w = Number(wRange.value); updateReadout(); draw(); });
@@ -3022,34 +3054,28 @@
     regBtns.forEach(b => b.addEventListener('click', () => { state.regime = b.dataset.regime; updateReadout(); draw(); }));
     shell.querySelector('[data-run]').addEventListener('click', () => { state.animRound = 0; state.running = true; state.shatterBurst = 0; });
 
-    let lastT = performance.now(), crashSounded = false;
-    function tick(now) {
-      const dt = clamp((now - lastT) / 1000, 0, 0.05);
-      lastT = now;
-      if (state.visible) {
-        let dirty = false;
-        if (!reducedMotion()) { state.animT += dt; dirty = true; }
-        if (state.running) {
-          state.animRound = Math.min(10, state.animRound + dt * 3.4);
-          const sim = simulate();
-          if (sim.crashRound >= 0 && state.animRound >= sim.crashRound && !crashSounded) {
-            crashSounded = true; state.shatterBurst = 0.01; Sound.chime(2, 0.16, true);
-          }
-          if (state.animRound >= 10) { state.running = false; crashSounded = false; }
-          dirty = true;
+    let crashSounded = false;
+    function tick(dt) {
+      let dirty = false;
+      if (!reducedMotion()) { state.animT += dt; dirty = true; }
+      if (state.running) {
+        state.animRound = Math.min(10, state.animRound + dt * 3.4);
+        const sim = simulate();
+        if (sim.crashRound >= 0 && state.animRound >= sim.crashRound && !crashSounded) {
+          crashSounded = true; state.shatterBurst = 0.01; Sound.chime(2, 0.16, true);
         }
-        if (state.shatterBurst > 0 && state.shatterBurst < 1) {
-          state.shatterBurst = Math.min(1, state.shatterBurst + dt * 2.2);
-          dirty = true;
-        }
-        if (dirty) draw();
+        if (state.animRound >= 10) { state.running = false; crashSounded = false; }
+        dirty = true;
       }
-      requestAnimationFrame(tick);
+      if (state.shatterBurst > 0 && state.shatterBurst < 1) {
+        state.shatterBurst = Math.min(1, state.shatterBurst + dt * 2.2);
+        dirty = true;
+      }
+      if (dirty) draw();
     }
 
-    new IntersectionObserver(e => { state.visible = e[0].isIntersecting; }, { threshold: 0.05 }).observe(fig);
     new ResizeObserver(() => draw()).observe(shell);
-    updateReadout(); draw(); requestAnimationFrame(tick);
+    updateReadout(); draw(); animateWhileVisible(fig, state, tick);
 
     controllers.set('mm-engine', ds => {
       if (ds.p !== undefined) state.p = Number(ds.p);
@@ -3060,12 +3086,12 @@
 
   // =========================================================================
   // FIGURE 6: #mm-map — Pan/Zoom/Fullscreen Radial Cosmic Proof Singularity
-  // All 28 .tex files · All 48 real declarations · 21 spine milestones · Lean 4
+  // All 28 .tex files · All 48 real declarations · 21 milestones · Lean 4
   // =========================================================================
   function initMap(fig, data) {
     const shell = insertShell(fig, `
       <div class="mm-head">
-        <div class="mm-tabs" role="tablist">
+        <div class="mm-tabs" role="group" aria-label="Highlight">
           <button type="button" data-filter="all" aria-pressed="true">Full cosmos (97)</button>
           <button type="button" data-filter="spine" aria-pressed="false">Spine</button>
           <button type="button" data-filter="spheres" aria-pressed="false">Part I · Spheres</button>
@@ -3091,11 +3117,12 @@
           <button type="button" data-z="out">−</button>
           <button type="button" data-z="reset">Reset</button>
         </div>
-        <canvas class="mm-canvas interactive"></canvas>
+        <canvas class="mm-canvas interactive" tabindex="0" role="img" aria-label="Map of the proof: files, declarations and milestones as 97 points in rings around the main theorem. The selected point is described below the map. With the map focused, Space plays the cascade and slash opens search."></canvas>
       </div>
       <div class="mm-inspector" data-inspector></div>
     `);
 
+    announceOnClick(shell, () => { const st = starById.get(state.selected); return `${st.title}. ${st.summary}`; });
     const canvas = shell.querySelector('canvas');
     const inspEl = shell.querySelector('[data-inspector]');
     const hudEl = shell.querySelector('[data-hud]');
@@ -3116,12 +3143,12 @@
     // Wide 2:1 elliptical galactic projection so all 97 stars fill the landscape observatory cleanly!
     const EX = 1.56, EY = 0.94;
     const SECTORS = {
-      'Main':        { ang: -Math.PI * 0.50, col: '#10b981', colL: '#0e9972', label: 'Main & Corollaries' },
-      'Lean 4':      { ang: -Math.PI * 0.22, col: '#34d399', colL: '#0e9972', label: 'Lean 4 Exact Exponent' },
+      'Main':        { ang: -Math.PI * 0.50, col: '#10b981', colL: '#087353', label: 'Main & Corollaries' },
+      'Lean 4':      { ang: -Math.PI * 0.22, col: '#34d399', colL: '#087353', label: 'Lean 4 Exact Exponent' },
       'Part I':      { ang:  Math.PI * 0.14, col: '#5ca2ff', colL: '#0155bf', label: 'Part I · Tripod & Spheres' },
       'Part II':     { ang:  Math.PI * 0.52, col: '#2dd4bf', colL: '#1d6f72', label: 'Part II · Sorting (p < 2)' },
       'Part III':    { ang:  Math.PI * 0.80, col: '#c084fc', colL: '#8f3f71', label: 'Part III · Sewn Seams' },
-      'Part IV':     { ang:  Math.PI * 1.08, col: '#fbbf24', colL: '#b57614', label: 'Part IV · Compression' },
+      'Part IV':     { ang:  Math.PI * 1.08, col: '#fbbf24', colL: '#8a5700', label: 'Part IV · Compression' },
       'Obstruction': { ang:  Math.PI * 1.32, col: '#f87171', colL: '#ad2111', label: 'Obstruction & Lists' },
     };
 
@@ -3233,7 +3260,7 @@
       addEdge('file:' + d.file, d.id, 'file');
       if (starById.has(d.rawLabel)) addEdge(d.id, d.rawLabel, 'decl');
       else {
-        const msInFile = milestones.find(m => m.file === d.file);
+        const msInFile = milestones.find(m => (m.proof_file || m.file) === d.file);
         if (msInFile) addEdge(d.id, msInFile.id, 'decl');
       }
     });
@@ -3266,7 +3293,7 @@
       cascading: false, cascadeT: 0,
       leanTab: 'solution',
       animT: 0,
-      visible: true,
+      visible: false,
     };
 
     function getBaseScale(w, h) {
@@ -3583,16 +3610,16 @@
             <button type="button" class="mm-btn" data-ltab="challenge" aria-pressed="${state.leanTab === 'challenge'}">ComparatorChallenges/MatrixExponent.lean</button>
             <span style="font:500 10.5px var(--font-mono);color:var(--fg3)">Axioms: propext, Quot.sound, Classical.choice · enable_nanoda: false</span>
           </div>
-          <div class="mm-code-box">${highlightLean(code)}</div>
+          <div class="mm-code-box no-math">${highlightLean(code)}</div>
         `;
       } else if (st.tex) {
-        codeBlock = `<div class="mm-code-box" style="white-space:pre-wrap">${esc(st.tex)}</div>`;
+        codeBlock = `<div class="mm-code-box no-math" style="white-space:pre-wrap">${esc(st.tex)}</div>`;
       }
 
       const locTag = st.line ? `${st.file}:${st.line}` : (st.lines ? `${st.file} (${st.lines} lines)` : st.file);
       inspEl.innerHTML = `
         <div class="mm-insp-top">
-          <h4 class="mm-insp-title">${esc(st.title)}</h4>
+          <div class="mm-insp-title" role="heading" aria-level="3">${esc(st.title)}</div>
           <span class="mm-insp-badge">${esc(st.part)} · ${esc(locTag)}</span>
         </div>
         ${st.math ? `<div class="mm-insp-math"><span class="math-display" data-tex="${esc(st.math)}">${esc(st.math)}</span></div>` : ''}
@@ -3642,10 +3669,10 @@
         if (hit !== state.hovered) { state.hovered = hit; canvas.style.cursor = hit ? 'pointer' : 'grab'; draw(); }
       }
     });
-    window.addEventListener('pointerup', e => {
+    onDragEnd(e => {
       if (!state.dragging) return;
       state.dragging = false; canvas.classList.remove('dragging');
-      if (!state.dragMoved) {
+      if (!state.dragMoved && e.type === 'pointerup') {
         const hit = hitStar(canvasXY(canvas, e));
         if (hit) {
           state.selected = hit; state.filter = 'all';
@@ -3657,7 +3684,7 @@
     });
 
     canvas.addEventListener('wheel', e => {
-      if (!e.ctrlKey && !fig.classList.contains('mm-fullscreen') && Math.abs(e.deltaY) < 40) return;
+      if (!(e.ctrlKey || e.metaKey) && !fig.classList.contains('mm-fullscreen')) return;
       e.preventDefault();
       const pt = canvasXY(canvas, e);
       const w = canvas.clientWidth || 860, h = canvas.clientHeight || 470;
@@ -3690,7 +3717,7 @@
       if (!hits.length) { popEl.innerHTML = `<div style="padding:8px;font:11px var(--font-sans);color:var(--fg3)">No matching star</div>`; return; }
       popEl.innerHTML = hits.map(s => {
         const kCls = s.tier === 'milestone' ? 'node' : (s.tier === 'decl' ? 'decl' : 'file');
-        const kLbl = s.tier === 'milestone' ? 'spine' : s.tier;
+        const kLbl = s.tier === 'milestone' ? 'milestone' : s.tier;
         return `<button type="button" data-pick="${esc(s.id)}"><span class="sp-k ${kCls}">${kLbl}</span><span class="sp-txt">${esc(s.title)}</span></button>`;
       }).join('');
       popEl.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
@@ -3703,12 +3730,16 @@
     });
     document.addEventListener('click', e => { if (!searchEl.parentElement.contains(e.target)) popEl.hidden = true; });
     document.addEventListener('keydown', e => {
-      if (e.target.matches('input,textarea')) return;
       if (e.key === 'Escape' && fig.classList.contains('mm-fullscreen')) {
         fig.classList.remove('mm-fullscreen'); fsBtn.setAttribute('aria-pressed', 'false'); draw();
-      } else if (e.key === '/' && state.visible) {
+      }
+    });
+    // On the figure, so it runs before the site-wide "/" shortcut on the document.
+    fig.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '/' && !e.target.closest('input')) {
         e.preventDefault(); searchEl.focus();
-      } else if (e.key === ' ' && state.visible) {
+      } else if (e.key === ' ' && e.target === canvas) {
         e.preventDefault();
         state.cascading = true; state.cascadeT = 0;
         cascadeBtn.setAttribute('aria-pressed', 'true');
@@ -3742,43 +3773,37 @@
       setTimeout(draw, 40);
     });
 
-    let lastT = performance.now(), lastWaveRing = 7;
-    function tick(now) {
-      const dt = clamp((now - lastT) / 1000, 0, 0.05);
-      lastT = now;
-      if (state.visible) {
-        let dirty = false;
-        if (!reducedMotion()) { state.animT += dt; dirty = true; }
-        if (!state.dragging) {
-          const ease = Math.min(1, dt * 8.5);
-          if (Math.abs(state.camTX - state.camX) > 0.2 || Math.abs(state.camTY - state.camY) > 0.2 || Math.abs(state.camTZ - state.camZ) > 0.003) {
-            state.camX += (state.camTX - state.camX) * ease;
-            state.camY += (state.camTY - state.camY) * ease;
-            state.camZ += (state.camTZ - state.camZ) * ease;
-            dirty = true;
-          }
-        }
-        if (state.cascading) {
-          state.cascadeT = Math.min(1, state.cascadeT + dt * 0.34);
-          const curRing = Math.floor(lerp(6.4, 0, state.cascadeT));
-          if (curRing < lastWaveRing) {
-            lastWaveRing = curRing;
-            Sound.chime(8 - Math.max(0, curRing), 0.1, curRing <= 0);
-          }
-          if (state.cascadeT >= 1) {
-            state.cascading = false; lastWaveRing = 7;
-            cascadeBtn.setAttribute('aria-pressed', 'false');
-          }
+    let lastWaveRing = 7;
+    function tick(dt) {
+      let dirty = false;
+      if (!reducedMotion()) { state.animT += dt; dirty = true; }
+      if (!state.dragging) {
+        const ease = Math.min(1, dt * 8.5);
+        if (Math.abs(state.camTX - state.camX) > 0.2 || Math.abs(state.camTY - state.camY) > 0.2 || Math.abs(state.camTZ - state.camZ) > 0.003) {
+          state.camX += (state.camTX - state.camX) * ease;
+          state.camY += (state.camTY - state.camY) * ease;
+          state.camZ += (state.camTZ - state.camZ) * ease;
           dirty = true;
         }
-        if (dirty) draw();
       }
-      requestAnimationFrame(tick);
+      if (state.cascading) {
+        state.cascadeT = Math.min(1, state.cascadeT + dt * 0.34);
+        const curRing = Math.floor(lerp(6.4, 0, state.cascadeT));
+        if (curRing < lastWaveRing) {
+          lastWaveRing = curRing;
+          Sound.chime(8 - Math.max(0, curRing), 0.1, curRing <= 0);
+        }
+        if (state.cascadeT >= 1) {
+          state.cascading = false; lastWaveRing = 7;
+          cascadeBtn.setAttribute('aria-pressed', 'false');
+        }
+        dirty = true;
+      }
+      if (dirty) draw();
     }
 
-    new IntersectionObserver(e => { state.visible = e[0].isIntersecting; }, { threshold: 0.05 }).observe(fig);
     new ResizeObserver(() => draw()).observe(shell);
-    renderInspector(); draw(); requestAnimationFrame(tick);
+    renderInspector(); draw(); animateWhileVisible(fig, state, tick);
 
     controllers.set('mm-map', ds => {
       if (ds.filter) {
@@ -3829,5 +3854,8 @@
       wireActionLinks();
       document.documentElement.dataset.mmReady = '1';
     })
-    .catch(err => console.error('Matrix exponent figures failed to load:', err));
+    .catch(err => {
+      console.error('Matrix exponent figures failed to load:', err);
+      figs.forEach(fig => window.figureFailed && window.figureFailed(fig));
+    });
 })();

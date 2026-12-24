@@ -49,6 +49,7 @@
 .chart .wait { stroke: var(--fg-3); stroke-width: 1; stroke-dasharray: 2 2; }
 .chart .mh { fill: var(--fg-2); font: 600 11.5px var(--sans); }
 .chart .ml { fill: var(--fg-2); font: 11.5px var(--sans); }
+.chart .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
 .chart .range { fill: var(--fg); fill-opacity: 0.8; }
 .chart .range.acc { fill: var(--accent); fill-opacity: 0.85; }
 .chart .in { fill: var(--bg); font: 600 10.5px var(--sans); }
@@ -117,21 +118,22 @@
 .road .st.held { fill: var(--held); }
 
 /* -------------------------------------------------------------- traffic */
-.road2 { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; touch-action: none; }
+.road2 { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
 .road2 .bg { fill: var(--road); }
 .road2 .edge { stroke: var(--road-line); stroke-width: 1.5; }
 .road2 .me { fill: var(--accent); }
-.road2 .them { fill: var(--fg-3); cursor: grab; }
-.road2 .them:active { cursor: grabbing; }
-.road2 .gapl { stroke: var(--fg-3); stroke-width: 1; }
+.road2 .them { fill: var(--fg-3); }
+.road2 .grab { fill: transparent; cursor: grab; }
+.road2 .grab:active { cursor: grabbing; }
+.road2 .gapl { fill: none; stroke: var(--fg-3); stroke-width: 1; }
 .road2 text { fill: var(--fg-3); font: 11.5px var(--sans); }
 .road2 .gapt { text-anchor: middle; font-variant-numeric: tabular-nums; }
 .road2 .spd { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------- steering */
 .steer { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) minmax(0, 170px); gap: 24px; align-items: center; }
-@media (max-width: 620px) { .steer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .steer .stick { grid-column: 1 / -1; max-width: 200px; justify-self: center; } }
-.stick { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+@media (max-width: 620px) { .steer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .steer .stick { grid-column: 1 / -1; max-width: 200px; justify-self: center; } .steer .wheels { grid-column: 1 / -1; } }
+.stick { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .stick:active { cursor: grabbing; }
 .stick .base { fill: var(--subtle); stroke: var(--line-2); stroke-width: 1.5; }
 .stick .axis { stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 3 4; }
@@ -152,10 +154,10 @@
 /* ------------------------------------------------------------------ dxt */
 .dxt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
 @media (max-width: 600px) { .dxt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.dxt h4 { margin: 0 0 8px; font-size: 13px; font-weight: 400; color: var(--fg-3); }
+.dxt .dxt-label { margin: 0 0 8px; font-size: 13px; font-weight: 400; color: var(--fg-3); }
 .blk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; aspect-ratio: 1; }
-.blk span { border-radius: 2px; display: grid; place-items: center; font: 600 11px var(--sans); color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); }
-.blk.idx span { cursor: pointer; background: var(--subtle); color: var(--fg); text-shadow: none; box-shadow: inset 0 0 0 1px var(--line-2); }
+.blk :is(span, button) { border-radius: 2px; display: grid; place-items: center; font: 600 11px var(--sans); color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); }
+.blk.idx button { padding: 0; border: 0; cursor: pointer; background: var(--subtle); color: var(--fg); text-shadow: none; box-shadow: inset 0 0 0 1px var(--line-2); }
 .blk .clear { background-image: linear-gradient(45deg, var(--line-2) 25%, transparent 25%, transparent 75%, var(--line-2) 75%), linear-gradient(45deg, var(--line-2) 25%, transparent 25%, transparent 75%, var(--line-2) 75%); background-size: 8px 8px; background-position: 0 0, 4px 4px; }
 .pal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
 .pal div { display: grid; gap: 4px; }

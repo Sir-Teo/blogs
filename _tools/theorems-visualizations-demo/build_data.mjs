@@ -2,7 +2,7 @@
 // Generates:
 //   1. assets/js/theorems-visualizations-core.js — minified IIFE bundle of
 //      theorems-visualizations's canvas runtime (core.js, math.js, 17 kits)
-//      plus 37 live viz(v) functions across all 13 fields and 8 bridges.
+//      plus 50 live viz(v) functions across all 13 fields and 8 bridges.
 //   2. assets/data/theorems-visualizations-demo.json — compact catalog of all
 //      6,684 written items, 11,541 dependency edges, 85 collections, 13 fields,
 //      8 bridges, 450 landmark papers, and runtime/verification audit metrics.
@@ -26,7 +26,7 @@ const fieldById = new Map(indexData.fields.map((f, idx) => [f.id, { ...f, idx }]
 
 // 13 field flagships (one per field, each verified in light + dark)
 const FLAGSHIPS = [
-  { field: 'math', id: 'pma-4.19', highlight: 'Break compactness on (0, 2] to watch inf δ(p) collapse to 0' },
+  { field: 'math', id: 'pma-4.19', highlight: 'Break compactness on (0, 1] to watch inf δ(p) collapse to 0' },
   { field: 'physics', id: 'mech-8.22', highlight: 'Drag the launch velocity vector: Kepler velocities trace an exact circle' },
   { field: 'cs', id: 'cplx-13.9', highlight: 'Step Grover iterations k to rotate the state by 2θ toward |ω⟩' },
   { field: 'stats', id: 'causal-4.4', highlight: 'Switch Berkeley vs kidney stones or drag the confounder mix' },
@@ -38,7 +38,7 @@ const FLAGSHIPS = [
   { field: 'econ', id: 'macro-3.2', highlight: 'Shift saving rate s and depreciation δ in the Solow–Swan growth model' },
   { field: 'social', id: 'soc-1.2', highlight: 'Vary tolerance T% and watch mild preferences tip into segregation' },
   { field: 'arts', id: 'art-1.8', highlight: 'Slide vanishing points V_L, V_R while the station point tracks Thales’ circle' },
-  { field: 'humanities', id: 'tech-2.9', highlight: 'Turn the Antikythera b1 gear or break one tooth to watch the pointer drift' },
+  { field: 'humanities', id: 'tech-2.9', highlight: 'Take a tooth off the big gear in the Antikythera Metonic train to watch the pointer drift' },
 ];
 
 // Additional live visualizations across all 8 cross-field bridges
@@ -159,9 +159,11 @@ for (const [relFile, ids] of byFile) {
   }
 
   const fnBody = fnEntries.join(',\n');
+  // Some chapters declare helpers below the default export; those are hoisted, so keep them too.
+  const helpers = (rawSrc.slice(expIdx).match(/^(?:async )?function\b[\s\S]*?\}(?=\s*\n[^\s}]|\s*(?![\s\S]))/gm) || []).join('\n');
   const rawPreamble = rawSrc.slice(0, expIdx);
   const nonImportPreamble = rawPreamble.replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '');
-  const combinedCode = nonImportPreamble + '\n' + fnBody;
+  const combinedCode = nonImportPreamble + '\n' + helpers + '\n' + fnBody;
   const preamble = rawPreamble.replace(/import\s+\{([^}]+)\}\s+from\s+['"](\.[^'"]+)['"];?/g, (_, specs, rel) => {
     const kept = specs
       .split(',')
@@ -176,7 +178,7 @@ for (const [relFile, ids] of byFile) {
   });
 
   const wrapperPath = path.join(tmpDir, `mod_${fileCounter++}.mjs`);
-  fs.writeFileSync(wrapperPath, `${preamble}\nexport const ITEMS = {\n${fnBody}\n};\n`);
+  fs.writeFileSync(wrapperPath, `${preamble}\n${helpers}\nexport const ITEMS = {\n${fnBody}\n};\n`);
   entryLines.push(`import { ITEMS as I_${fileCounter} } from ${JSON.stringify(wrapperPath)}; Object.assign(VIZ, I_${fileCounter});`);
 }
 
@@ -409,12 +411,15 @@ const bridgesOut = indexData.bridges.map((b) => ({
 
 // Count verification test files by domain prefix
 const testFiles = fs.readdirSync(path.join(TV_ROOT, 'tests')).filter((f) => f.startsWith('verification-') && f.endsWith('.test.mjs'));
-let totalTestAssertions = 0;
+let totalTestAssertions = 0; // call sites in the source, not executions
 let totalTestCases = 0;
 for (const tf of testFiles) {
   const tsrc = fs.readFileSync(path.join(TV_ROOT, 'tests', tf), 'utf8');
   totalTestCases += (tsrc.match(/\btest\s*\(/g) || []).length;
-  totalTestAssertions += (tsrc.match(/\b(?:near|assert\.|ok\(|close\()/g) || []).length;
+  // near and close are the suites' own helpers; an assert that is the body of a helper is not a check.
+  const calls = (tsrc.match(/\bassert(?:\.\w+)*\s*\(|\b(?:near|close)\s*\(/g) || []).length;
+  const helpers = (tsrc.match(/\b\w+\s*=\s*\([^()]*\)\s*=>\s*\{?\s*assert\b/g) || []).length;
+  totalTestAssertions += calls - helpers;
 }
 
 const demoOut = {

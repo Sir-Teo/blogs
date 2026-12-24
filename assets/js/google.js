@@ -6,6 +6,7 @@
   if (!first) return;
 
   // ----------------------------------------------------------------- helpers
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s, e = document) => e.querySelector(s);
   const all = (s, e = document) => [...e.querySelectorAll(s)];
   const num = (n, d = 0) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -176,9 +177,12 @@
     view.addEventListener('pointermove', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
     view.addEventListener('click', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
   }
-  function keys(view, step) {
+  function keys(view, name, step) {
     view.tabIndex = 0;
+    view.setAttribute('role', 'group');
+    view.setAttribute('aria-label', name + '. Use left and right arrow keys to step through the data.');
     view.addEventListener('keydown', ev => {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 1, ArrowUp: -1 }[ev.key];
       if (d) { ev.preventDefault(); step(d); }
     });
@@ -200,13 +204,17 @@
       line2: get('--line-2', isDark ? '#3d3932' : '#cfc9be'),
       blue: get('--g-blue', isDark ? '#6ba3ff' : '#0056d2'),
       teal: get('--g-teal', isDark ? '#49b3b8' : '#1d6f72'),
-      amber: get('--g-amber', isDark ? '#e09e45' : '#b56e17'),
+      amber: get('--g-amber', isDark ? '#e09e45' : '#8a5700'),
     };
   }
 
   // Paper-haloed text helper on Canvas so floating 3D labels stay razor-clean
-  function label3d(ctx, txt, x, y, fill, bg, align = 'left', font = '500 10px -apple-system, BlinkMacSystemFont, sans-serif') {
+  function label3d(ctx, txt, x, y, fill, bg, align = 'left', font = '500 11px -apple-system, BlinkMacSystemFont, sans-serif') {
     ctx.font = font;
+    // Keep the whole label on the stage (the canvas is drawn at 2x).
+    const tw = ctx.measureText(txt).width;
+    const lead = align === 'right' ? tw : align === 'center' ? tw / 2 : 0;
+    x = clamp(x, 2 + lead, Math.max(2 + lead, ctx.canvas.width / 2 - 2 - tw + lead));
     ctx.textAlign = align;
     ctx.lineJoin = 'round';
     ctx.lineWidth = 3.5;
@@ -220,7 +228,7 @@
   function createOrbitStage(fig, view, opts) {
     const stage = document.createElement('div');
     stage.className = 'goog-3d-stage';
-    stage.innerHTML = `<canvas aria-label="${esc(opts.label)}"></canvas><span class="goog-3d-hint">Drag to orbit · Double-click to reset</span>`;
+    stage.innerHTML = `<canvas role="img" aria-label="${esc(opts.label)}"></canvas><span class="goog-3d-hint">Drag to orbit · Double-click to reset</span>`;
     view.appendChild(stage);
     const cv = $('canvas', stage);
     const ctx = cv.getContext('2d');
@@ -229,7 +237,7 @@
       yaw: opts.yaw, pitch: opts.pitch, zoom: opts.zoom || 1,
       tYaw: opts.yaw, tPitch: opts.pitch, tZoom: opts.zoom || 1,
       dragging: false, ptrIn: false, ptrX: -999, ptrY: -999,
-      cw: 720, ch: 368, tSec: 0, visible: true, raf: 0, lastTs: 0,
+      cw: 720, ch: 368, tSec: 0, paused: reducedMotion, visible: true, raf: 0, lastTs: 0,
       canvas: cv, ctx, stage,
       reset() {
         st.tYaw = opts.yaw; st.tPitch = opts.pitch; st.tZoom = opts.zoom || 1;
@@ -279,8 +287,8 @@
       if (!st.lastTs) st.lastTs = ts;
       const dt = Math.min(0.05, (ts - st.lastTs) / 1000);
       st.lastTs = ts;
-      st.tSec += dt;
-      if (!st.dragging && opts.drift) st.tYaw += dt * opts.drift;
+      if (!st.paused) st.tSec += dt;
+      if (!st.paused && !st.dragging && !st.ptrIn && opts.drift) st.tYaw += dt * opts.drift;
       st.yaw += (st.tYaw - st.yaw) * 0.11;
       st.pitch += (st.tPitch - st.pitch) * 0.11;
       st.zoom += (st.tZoom - st.zoom) * 0.12;
@@ -288,6 +296,14 @@
       st.renderOnce();
       st.raf = requestAnimationFrame(loop);
     }
+
+    const spinBtn = document.createElement('button');
+    spinBtn.type = 'button';
+    spinBtn.dataset.rotate = '';
+    const labelSpin = () => { spinBtn.textContent = st.paused ? '▶ Rotate' : '❚❚ Pause rotation'; };
+    spinBtn.addEventListener('click', () => { st.paused = !st.paused; labelSpin(); st.wake(); });
+    labelSpin();
+    opts.actions.appendChild(spinBtn);
 
     let lx = 0, ly = 0;
     stage.addEventListener('pointerdown', ev => {
@@ -424,7 +440,7 @@
       if (i24 >= 0) {
         const zx = X(i24) - stepW / 2;
         s += rect(zx, mid, x0 + pw - zx, downH, 'panel-box');
-        if (w >= 460) s += text((zx + x0 + pw) / 2, mid + 52, '0 ads logged across 31 days · pace jumps 7.7×', 'blue small', 'middle');
+        if (w >= 460) s += text((zx + x0 + pw) / 2, mid + 52, '0 ads logged across 31 days · pace jumps 7.8×', 'blue small', 'middle');
       }
 
       for (const v of [40, 80]) { s += line(x0, uy(v), x0 + pw, uy(v), 'grid') + text(x0 - 6, uy(v) + 3.5, '+' + v, '', 'end'); }
@@ -493,7 +509,7 @@
           : activeAd
             ? `<span class="amber">${activeAd.time} EDT</span> — Ad fired: <strong>${esc(activeAd.title)}</strong>`
             : '23:48:00 EDT — inside 3h 41m Google One lapse…';
-        ui.out.innerHTML = `<span>${status}</span><span>4.3/day → <span class="blue">33.6/day</span> (7.7×)</span>`;
+        ui.out.innerHTML = `<span>${status}</span><span>4.3/day → <span class="blue">33.6/day</span> (7.8×)</span>`;
       } else {
         const d = days[selD];
         const extra = d.d === '2026-10-23' ? ' · <span class="amber">7 leaked ads; stopped 149s before restoration</span>'
@@ -512,7 +528,7 @@
         if (i !== selD) { selD = i; draw(); }
       }
     });
-    keys(ui.view, d => { stopPlay(); selD = clamp(selD + d, 0, days.length - 1); draw(); });
+    keys(ui.view, 'Daily YouTube plays and ads', d => { stopPlay(); selD = clamp(selD + d, 0, days.length - 1); draw(); });
     observe(ui.view, draw);
     draw();
 
@@ -524,7 +540,7 @@
     };
   }
 
-  // ----------------------------------- Figure 2: Discovery Cloud & Live 33⅓ RPM Spinning Vinyl
+  // ----------------------------------- Figure 2: Top Channels & Live 33⅓ RPM Spinning Vinyl
   function figCulture(fig, D) {
     const chs = D.topChannels.slice(0, 16), songs = D.topYtmSongs.slice(0, 8);
     let selOrb = 0, selSong = 0, vinylSpin = false, vinylAngle = 0, vinylRaf = 0, lastTs = 0, geo = null;
@@ -533,7 +549,8 @@
       ['amber', 'My own channel (#1 · 179)'],
       ['blue', 'Chinese / Mandopop'],
       ['teal', 'YouTube Music grooves'],
-      ['ink', '787 one-off channels'],
+      ['grey', 'Other channels'],
+      ['dust', 'Sample of 787 one-off channels'],
     ], `<button type="button" class="accent" data-spin aria-pressed="false">▶ Spin vinyl (33⅓ RPM)</button>`);
 
     const spinBtn = $('[data-spin]', ui.actions);
@@ -548,7 +565,7 @@
       if (!lastTs) lastTs = ts;
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
-      vinylAngle = (vinylAngle + dt * 66) % 360;
+      vinylAngle = (vinylAngle + dt * 200) % 360;
       const g = $('.vinyl-platter', ui.view);
       if (g && geo) g.setAttribute('transform', `rotate(${f(vinylAngle)} ${f(geo.rightCX)} ${f(geo.rightCY)})`);
       vinylRaf = requestAnimationFrame(tickVinyl);
@@ -563,19 +580,19 @@
 
     function draw() {
       const w = width(ui.view), wide = w >= 560;
-      const H = wide ? 268 : 420;
+      const H = wide ? 268 : 436;
       const leftCX = wide ? w * 0.27 : w / 2, leftCY = wide ? 142 : 124;
-      const rightCX = wide ? w * 0.72 : w / 2 - 6, rightCY = wide ? 142 : 316;
+      const rightCX = wide ? w * 0.72 : w / 2 - 6, rightCY = wide ? 142 : 332;
       let s = '';
 
-      // Left: 1,076-channel Discovery Cloud + 787 one-off stipple dust
+      // Left: the 16 most-watched channels, ringed by a sample of dots for the 787 one-off channels
       const maxR = wide ? 27 : 22, maxC = chs[0].n;
       const nodes = chs.map((c, i) => ({ ...c, idx: i, r: clamp(Math.sqrt(c.n / maxC) * maxR, 7, maxR) }));
       const packed = packCircles(nodes, leftCX, leftCY, 2.2, 1.05);
       const maxW = wide ? w * 0.45 : w - 40, maxH = wide ? 194 : 168;
       const sc = Math.min(1, maxW / Math.max(1, packed.w + 36), maxH / Math.max(1, packed.h + 36));
 
-      s += text(leftCX, 14, 'YouTube Video · 91.8% one-off discovery', 'strong small', 'middle');
+      s += text(leftCX, 14, 'YouTube Video · 91.8% unique videos', 'strong small', 'middle');
       const haloR = (Math.max(packed.w, packed.h) * sc) / 2 + 12;
       for (let d = 0; d < 88; d++) {
         const ang = (d / 88) * Math.PI * 2 + (d % 3) * 0.04, rr = haloR + (d % 5) * 3.8;
@@ -597,7 +614,7 @@
 
       // Right: Minimalist spinning vinyl turntable + articulated hairline tonearm
       const maxPlay = songs[0].n, vTopY = wide ? 14 : 244;
-      s += text(rightCX, vTopY, 'YouTube Music · 39.5% repeat plays', 'strong small', 'middle');
+      s += text(rightCX, vTopY, 'YouTube Music · 25.2% repeat plays', 'strong small', 'middle');
       const rOut = wide ? 88 : 72, rStep = wide ? 9.1 : 7.4;
       s += circle(rightCX, rightCY, rOut + 5, 'panel-box');
       let platter = '';
@@ -610,7 +627,7 @@
         const x1 = rightCX + Math.cos(a1) * rr, y1 = rightCY + Math.sin(a1) * rr;
         const large = frac > 0.5 ? 1 : 0, isSel = i === selSong;
         platter += circle(rightCX, rightCY, rr, 'ring');
-        const col = isSel ? 'var(--g-amber)' : i < 3 ? 'var(--g-teal)' : 'var(--g-blue)';
+        const col = isSel ? 'var(--g-amber)' : 'var(--g-teal)';
         platter += `<path d="M${f(x0)},${f(y0)} A${f(rr)},${f(rr)} 0 ${large} 1 ${f(x1)},${f(y1)}" class="groove" style="stroke:${col};stroke-width:${isSel ? 5.2 : 3.8};opacity:${isSel ? 1 : 0.78}"/>`;
         grooveHits.push({ idx: i, rr });
       });
@@ -630,8 +647,8 @@
 
       s += text(rightCX, wide ? H - 8 : H - 6, w < 380 ? 'Top grooves: Good Day (17×), Out of Time (14×)' : 'Outer groove: It Was A Good Day (17×) → Out of Time (14×)', 'small', 'middle');
 
-      geo = { wide, splitX: wide ? w * 0.50 : 0, splitY: wide ? 0 : 235, orbHits, rightCX, rightCY, grooveHits };
-      ui.view.innerHTML = svg(w, H, 'Channel discovery cloud of 1,076 YouTube channels beside an interactive spinning vinyl turntable for YouTube Music', s);
+      geo = { wide, splitX: wide ? w * 0.50 : 0, splitY: wide ? 0 : 234, orbHits, rightCX, rightCY, grooveHits };
+      ui.view.innerHTML = svg(w, H, 'The 16 most-watched of 1,076 YouTube channels beside an interactive spinning vinyl turntable for YouTube Music', s);
 
       const ch = chs[selOrb] || chs[0], sg = songs[selSong] || songs[0];
       ui.out.innerHTML = `<span>Channel: <strong>${esc(ch.name)}</strong> (<span class="blue">${ch.n}</span> views)</span><span>Groove #${selSong + 1}: <strong>${esc(sg.song)}</strong> — ${esc(sg.artist)} (<span class="teal">${sg.n}×</span>)</span>`;
@@ -651,7 +668,7 @@
         if (best !== selSong) { selSong = best; draw(); }
       }
     });
-    keys(ui.view, d => { selSong = (selSong + d + songs.length) % songs.length; draw(); });
+    keys(ui.view, 'Most-played YouTube Music tracks', d => { selSong = (selSong + d + songs.length) % songs.length; draw(); });
     observe(ui.view, draw);
     draw();
 
@@ -677,37 +694,47 @@
     const rawBtn = $('[data-raw]', ui.actions), swpBtn = $('[data-sweep]', ui.actions);
     const sndBtn = $('[data-snd]', ui.actions), rstBtn = $('[data-rst]', ui.actions);
 
-    // Precompute all 7,259 3D points (both DST-corrected and unfixed raw EST for live morphing!)
+    // Takeout prints fixed UTC-5, so its clock runs an hour early while Eastern daylight time is on.
+    const HOUR = Math.PI / 12;
+    const dayOf = (iso, hr) => (ms(iso) - baseMs) / 864e5 + hr / 24;
+    const fall25 = dayOf('2025-11-02', 2), spring26 = dayOf('2026-03-08', 2), fall26 = dayOf('2026-11-01', 2);
+    const rawAngle = (day, min, a) => {
+      const t = day + min / 1440;
+      return t < fall25 || (t >= spring26 && t < fall26) ? a - HOUR : a;
+    };
+
+    // Precompute all 7,259 3D points, corrected (aT) and as exported (aR)
     const pts = [];
     for (let i = 0; i < sf.yt.length; i += 2) {
       const idx = i / 2, j = (hRand(idx * 3 + 1) - 0.5) * 0.14;
       const day = sf.yt[i], mTrue = sf.yt[i + 1], mRaw = sf.ytRaw[i + 1];
       const y = (day / (spanDays - 1) - 0.5) * 1.72, r = 0.65 + j;
-      const aT = (mTrue / 1440) * Math.PI * 2, aR = (mRaw / 1440) * Math.PI * 2;
-      pts.push({ day, type: 0, y, r, aT, aR });
+      const aT = (mTrue / 1440) * Math.PI * 2;
+      pts.push({ day, type: 0, y, r, aT, aR: mRaw === mTrue ? aT : aT - HOUR });
     }
     for (let i = 0; i < sf.ytm.length; i += 2) {
       const idx = 4000 + i / 2, j = (hRand(idx * 3 + 1) - 0.5) * 0.10;
       const day = sf.ytm[i], mTrue = sf.ytm[i + 1];
       const y = (day / (spanDays - 1) - 0.5) * 1.72, r = 0.34 + j, a = (mTrue / 1440) * Math.PI * 2;
-      pts.push({ day, type: 1, y, r, aT: a, aR: a });
+      pts.push({ day, type: 1, y, r, aT: a, aR: rawAngle(day, mTrue, a) });
     }
     for (let i = 0; i < sf.ads.length; i += 2) {
       const idx = 6000 + i / 2, j = (hRand(idx * 3 + 1) - 0.5) * 0.13;
       const day = sf.ads[i], mTrue = sf.ads[i + 1];
       const y = (day / (spanDays - 1) - 0.5) * 1.72, r = 0.96 + j, a = (mTrue / 1440) * Math.PI * 2;
-      pts.push({ day, type: 2, y, r, aT: a, aR: a });
+      pts.push({ day, type: 2, y, r, aT: a, aR: rawAngle(day, mTrue, a) });
     }
 
     const rings = [
       { day: 0, lbl: '', r: 1.02, side: -1, tone: 'muted' },
       { day: Math.round((ms('2026-01-01') - baseMs) / 864e5), lbl: 'Jan ’26', r: 1.02, side: 1, tone: 'muted' },
       { day: Math.round((ms('2026-03-03') - baseMs) / 864e5), lbl: 'Mar 3 · “Good” (0.10×)', r: 1.03, side: 1, tone: 'ink' },
-      { day: Math.round((ms('2026-10-19') - baseMs) / 864e5), lbl: 'Oct 19 · Music starts', r: 1.04, side: -1, tone: 'teal' },
-      { day: Math.round((ms('2026-10-23') - baseMs) / 864e5), lbl: 'Oct 23 · Ad guillotine', r: 1.07, side: 1, tone: 'amber' },
+      { day: Math.round((ms('2026-10-19') - baseMs) / 864e5), lbl: 'Oct 19 · Music starts', short: 'Oct 19', r: 1.04, side: -1, tone: 'teal' },
+      { day: Math.round((ms('2026-10-23') - baseMs) / 864e5), lbl: 'Oct 23 · Ad guillotine', short: 'Oct 23', r: 1.07, side: 1, tone: 'amber' },
     ];
 
     const orbit = createOrbitStage(fig, ui.view, {
+      actions: ui.actions,
       label: 'Draggable 3D circadian helix of all 7,259 YouTube videos, Music tracks, and Google Ads across 531 days',
       yaw: 0.58, pitch: 0.34, zoom: 0.86, scaleFactor: 0.38, cyFrac: 0.48, drift: 0.10,
       keepAlive: () => sweeping,
@@ -752,6 +779,9 @@
         ctx.fillStyle = C.isDark ? 'rgba(255,255,255,0.04)' : 'rgba(24,24,23,0.04)';
         ctx.fill();
 
+        // Labels are drawn last so the points do not cover them.
+        const labels = [];
+
         // Architectural hairline meridians (12 am, 6 am, noon, 6 pm)
         [[0, '12 am'], [6, '6 am'], [12, 'noon'], [18, '6 pm']].forEach(([hr, lbl]) => {
           const a = (hr / 24) * Math.PI * 2;
@@ -760,7 +790,7 @@
           ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
           ctx.strokeStyle = C.line; ctx.lineWidth = 0.8; ctx.stroke();
           const [tx, ty] = st.proj(Math.cos(a) * 1.14, -0.90, Math.sin(a) * 1.14);
-          label3d(ctx, lbl, tx, ty, hr === 0 ? C.fg : C.fg3, C.bg, 'center', '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace');
+          labels.push([lbl, tx, ty, hr === 0 ? C.fg : C.fg3, C.bg, 'center', '600 11px ui-monospace, SFMono-Regular, Menlo, monospace']);
         });
 
         // Architectural horizon rings
@@ -778,8 +808,8 @@
           if (rg.lbl && (st.cw >= 460 || rg.tone === 'amber' || rg.tone === 'teal')) {
             const [lx, ly] = st.proj(rg.side * (rg.r + 0.06), y, 0);
             const col = rg.tone === 'amber' ? C.amber : rg.tone === 'teal' ? C.teal : rg.tone === 'ink' ? C.fg2 : C.fg3;
-            label3d(ctx, rg.lbl, lx + rg.side * 4, ly + 3, col, C.bg, rg.side > 0 ? 'left' : 'right',
-              (rg.tone === 'amber' || rg.tone === 'teal' ? '600 ' : '500 ') + '9.5px ui-monospace, SFMono-Regular, Menlo, monospace');
+            labels.push([st.cw < 460 && rg.short ? rg.short : rg.lbl, lx + rg.side * 4, ly + 3, col, C.bg, rg.side > 0 ? 'left' : 'right',
+              (rg.tone === 'amber' || rg.tone === 'teal' ? '600 ' : '500 ') + '11px ui-monospace, SFMono-Regular, Menlo, monospace']);
           }
         });
 
@@ -802,6 +832,7 @@
           ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
+        labels.forEach(l => label3d(ctx, ...l));
 
         // Active sweep hairline laser ring
         if (filtered) {
@@ -893,7 +924,7 @@
   // ----------------------------------- Figure 4: Kinetic Rabbit-Hole Arc Replay
   function figSessions(fig, D) {
     const xrays = D.sessions.xrays;
-    const shortNames = ['Midnight 39v', 'NBA 42v', 'Shorts 48v', 'Uploads 30v', '130m binge', 'Mandopop 34t'];
+    const shortNames = ['Midnight 39v', 'Basketball 42v', 'Shorts 48v', 'Uploads 30v', '130m binge', 'Mandopop 34t'];
     let selXray = 0, selItem = 0, playing = false, timer = 0, geo = null;
 
     const ui = shell(fig, [
@@ -938,7 +969,7 @@
       const X = t => x0 + (clamp(t, 0, maxT) / maxT) * pw;
       let s = '';
 
-      s += text(x0, 15, trunc(`${xr.label} (${fmtDate(xr.date)}, ${xr.start})`, w < 440 ? 38 : 58), 'strong');
+      s += text(x0, 15, w < 440 ? trunc(`${xr.label} · ${fmtDate(xr.date)}`, pw / 5.6) : trunc(`${xr.label} (${fmtDate(xr.date)}, ${xr.start})`, 58), 'strong');
       if (w >= 540) s += text(x0 + pw, 15, xr.sub, 'small', 'end');
 
       for (let i = 1; i < xr.items.length; i++) {
@@ -994,7 +1025,7 @@
       geo.hits.forEach(h => { const d = Math.hypot(x - h.ix, y - h.iy); if (d < 24 && d < bd) { bd = d; best = h.i; } });
       if (best !== selItem) { selItem = best; draw(); }
     });
-    keys(ui.view, d => { stopPlay(); selItem = clamp(selItem + d, 0, xrays[selXray].items.length - 1); draw(); });
+    keys(ui.view, 'Session replay', d => { stopPlay(); selItem = clamp(selItem + d, 0, xrays[selXray].items.length - 1); draw(); });
     observe(ui.view, draw);
     draw();
 
@@ -1011,7 +1042,7 @@
 
   // ----------------------------------- Figure 5: Minimalist 3D Rotating Earth Travel Globe (Warm Paper!)
   function figGeo(fig, D) {
-    const hubs = D.geo.hubs, t0Ms = ms('2026-02-27'), t1Ms = ms('2026-11-23');
+    const hubs = D.geo.hubs, t0Ms = ms(D.geo.firstLogin), t1Ms = ms('2026-11-23');
     const homeHub = hubs.find(h => h.home) || hubs[0];
     let selHub = hubs.findIndex(h => h.name.includes('Black Hills'));
     if (selHub < 0) selHub = 1;
@@ -1057,6 +1088,7 @@
     const keyLabels = new Set(['Greater Boston, MA', 'Los Angeles, CA', 'SF Bay Area, CA', 'Black Hills, SD/WY/NE', 'Honolulu, HI', 'Dallas–Fort Worth, TX', 'Guangdong, CN (Linux remote)']);
 
     const orbit = createOrbitStage(fig, ui.view, {
+      actions: ui.actions,
       label: 'Draggable 3D minimalist Earth travel globe reconstructed from 2,058 Google Account IP logins',
       yaw: -1.68, pitch: 0.50, zoom: 0.94, scaleFactor: 0.37, cyFrac: 0.54, drift: 0.055,
       keepAlive: () => playing,
@@ -1174,7 +1206,7 @@
             if (d < bestD) { bestD = d; hoverHub = i; }
           }
           if (keyLabels.has(h.name) || isSel) {
-            const nm = h.name.replace(', MA', '').replace(', CA', '').replace(', ON', '').replace('–Fort Worth, TX', '').replace(', SD/WY/NE', '').replace(', HI', '').replace('Greater ', '').replace(' (Linux remote)', ' (CN remote)');
+            const nm = h.name.replace(', MA', '').replace(', CA', '').replace(', ON', '').replace('–Fort Worth, TX', '').replace(', SD/WY/NE', '').replace(', HI', '').replace('Greater ', '');
             const off = {
               'Greater Boston, MA': [r + 6, 3, 'left'],
               'SF Bay Area, CA': [-(r + 6), -5, 'right'],
@@ -1184,7 +1216,7 @@
               'Honolulu, HI': [-(r + 5), 3, 'right'],
             }[h.name] || [r + 5, 3, 'left'];
             label3d(ctx, nm, sx + off[0], sy + off[1], isSel || h.remote ? C.amber : h.home ? C.fg : C.fg2, C.bg, off[2],
-              (isSel || h.home || h.remote ? '600 ' : '500 ') + '10px -apple-system, BlinkMacSystemFont, sans-serif');
+              (isSel || h.home || h.remote ? '600 ' : '500 ') + '11px -apple-system, BlinkMacSystemFont, sans-serif');
           }
         });
         if (hoverHub >= 0 && hoverHub !== selHub) { selHub = hoverHub; updateReadout(); }
@@ -1198,7 +1230,7 @@
 
     const scRow = document.createElement('div');
     scRow.className = 'goog-scrub-row';
-    scRow.innerHTML = `<span>Feb 27</span><input type="range" min="0" max="100" value="100" aria-label="270-day travel replay scrubber"><span data-gdate>Nov 23, 2026</span>`;
+    scRow.innerHTML = `<span>${fmtDate(D.geo.firstLogin, false)}</span><input type="range" min="0" max="100" value="100" aria-label="270-day travel replay scrubber"><span data-gdate>Nov 23, 2026</span>`;
     ui.view.appendChild(scRow);
     const scInp = $('input', scRow), scDate = $('[data-gdate]', scRow);
 
@@ -1253,11 +1285,12 @@
       ['amber', 'Linux Chrome v155 storm (50.4k)'],
       ['ink', 'Blank UA surge (93.0k)'],
       ['blue', 'Mac, iOS & TV traffic'],
-    ], `<button type="button" data-sleep aria-pressed="false">2–6 am sleep view</button><button type="button" data-rst>↺ Reset</button>`);
+    ], `<button type="button" data-sleep aria-pressed="false">2–7 am sleep view</button><button type="button" data-rst>↺ Reset</button>`);
 
     const sleepBtn = $('[data-sleep]', ui.actions), rstBtn = $('[data-rst]', ui.actions);
 
     const orbit = createOrbitStage(fig, ui.view, {
+      actions: ui.actions,
       label: 'Draggable 3D isometric seismograph of all 672 hourly Access Log buckets across 28 days',
       yaw: -0.62, pitch: 0.56, zoom: 0.85, scaleFactor: 0.36, cyFrac: 0.49, drift: 0.035,
       draw(ctx, st, C) {
@@ -1265,9 +1298,9 @@
         const xOf = d => ((d / 27) - 0.5) * 2.18;
         const zOf = h => ((h / 23) - 0.5) * 1.48;
 
-        // Subtle 2–6 am sleep corridor highlight strip on floor
-        const s0 = st.proj(xOf(0), floorY, zOf(2)), s1 = st.proj(xOf(27), floorY, zOf(2));
-        const s2 = st.proj(xOf(27), floorY, zOf(6)), s3 = st.proj(xOf(0), floorY, zOf(6));
+        // 2–7 am strip: the hourly columns from 2 am through 6:59 am
+        const s0 = st.proj(xOf(0), floorY, zOf(1.5)), s1 = st.proj(xOf(27), floorY, zOf(1.5));
+        const s2 = st.proj(xOf(27), floorY, zOf(6.5)), s3 = st.proj(xOf(0), floorY, zOf(6.5));
         ctx.beginPath();
         ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.lineTo(s3[0], s3[1]); ctx.closePath();
         ctx.fillStyle = C.isDark ? 'rgba(255,255,255,0.045)' : 'rgba(24,24,23,0.045)';
@@ -1287,11 +1320,11 @@
         // Floor axis labels
         [[0, 'Oct 27'], [5, 'Nov 1'], [15, 'Nov 11'], [27, 'Nov 23']].forEach(([d, lbl]) => {
           const [lx, ly] = st.proj(xOf(d), floorY, zOf(23) + 0.14);
-          label3d(ctx, lbl, lx, ly, d === 5 ? C.amber : C.fg3, C.bg, 'center', '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace');
+          label3d(ctx, lbl, lx, ly, d === 5 ? C.amber : C.fg3, C.bg, 'center', '500 11px ui-monospace, SFMono-Regular, Menlo, monospace');
         });
         [[0, '12a'], [6, '6a'], [12, 'noon'], [18, '6p']].forEach(([h, lbl]) => {
           const [lx, ly] = st.proj(xOf(0) - 0.14, floorY, zOf(h));
-          label3d(ctx, lbl, lx, ly + 3, C.fg3, C.bg, 'right', '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace');
+          label3d(ctx, lbl, lx, ly + 3, C.fg3, C.bg, 'right', '500 11px ui-monospace, SFMono-Regular, Menlo, monospace');
         });
 
         // Depth-sorted architectural 3D pins for all 672 hourly buckets
@@ -1334,21 +1367,11 @@
         });
         ctx.globalAlpha = 1;
 
-        // Floating dashed 64/sec ceiling plane frame
-        const capY = floorY + maxH + 0.06;
-        const c0 = st.proj(xOf(0), capY, zOf(0)), c1 = st.proj(xOf(27), capY, zOf(0));
-        const c2 = st.proj(xOf(27), capY, zOf(23)), c3 = st.proj(xOf(0), capY, zOf(23));
-        ctx.beginPath();
-        ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(c3[0], c3[1]); ctx.closePath();
-        ctx.strokeStyle = C.teal; ctx.globalAlpha = 0.45; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.stroke();
-        ctx.setLineDash([]); ctx.globalAlpha = 1;
-
         // Clean architectural peak annotations
         const pNov1 = st.proj(xOf(5), floorY + maxH + 0.04, zOf(9));
-        label3d(ctx, 'Nov 1 · Linux storm (38.4k)', pNov1[0], pNov1[1] - 8, C.amber, C.bg, 'center', '600 10px -apple-system, BlinkMacSystemFont, sans-serif');
+        label3d(ctx, 'Nov 1 · Linux storm (34.2k)', pNov1[0], pNov1[1] - 8, C.amber, C.bg, 'center', '600 11px -apple-system, BlinkMacSystemFont, sans-serif');
         const pNov5 = st.proj(xOf(9), floorY + maxH * 0.84, zOf(18));
-        label3d(ctx, 'Nov 4–5 · Blank UA (50.3k)', pNov5[0] + 16, pNov5[1] - 8, C.fg, C.bg, 'left', '600 10px -apple-system, BlinkMacSystemFont, sans-serif');
-        label3d(ctx, '64/sec ceiling', c2[0] + 6, c2[1] + 3, C.teal, C.bg, 'left', '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace');
+        label3d(ctx, 'Nov 4–5 · Blank UA (50.3k)', pNov5[0] + 16, pNov5[1] - 8, C.fg, C.bg, 'left', '600 11px -apple-system, BlinkMacSystemFont, sans-serif');
 
         if (hitD >= 0 && (hitD !== selD || hitH !== selH)) { selD = hitD; selH = hitH; updateReadout(); }
       },
@@ -1412,7 +1435,7 @@
         }
         const barCls = isLast || isSel ? 'panel-box active' : 'panel-box';
         s += rect(x0, y, pw, layerH, barCls, `rx="4"${isLast ? ' style="stroke:var(--g-amber);fill:var(--g-amber-soft)"' : ''}`);
-        const leftLbl = w < 440 ? trunc(h.name, 19) : `${h.name} · ${h.span}`;
+        const leftLbl = w < 440 ? trunc(h.name, 24) : `${h.name} · ${h.span}`;
         const rightLbl = `${num(h.days)}d · ${num(h.rows)} rows`;
         s += text(x0 + 9, y + 18, leftLbl, isLast ? 'amber small' : isSel ? 'blue small' : 'strong small');
         s += text(x0 + pw - 9, y + 18, rightLbl, isLast ? 'amber small' : 'small ink', 'end');
@@ -1429,7 +1452,7 @@
       const i = clamp(Math.floor((y - geo.top) / geo.step), 0, geo.count - 1);
       if (i !== selL) { selL = i; draw(); }
     });
-    keys(ui.view, d => { selL = clamp(selL + d, 0, horizons.length - 1); draw(); });
+    keys(ui.view, 'Retention layers of the archive', d => { selL = clamp(selL + d, 0, horizons.length - 1); draw(); });
     observe(ui.view, draw);
     draw();
 
@@ -1463,17 +1486,12 @@
           if (fig && fig._setAct) {
             ev.preventDefault();
             fig._setAct(a.dataset);
-            fig.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            fig.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
           }
         });
       });
     })
     .catch(() => {
-      all('figure.goog').forEach(fig => {
-        const p = document.createElement('p');
-        p.className = 'goog-error';
-        p.textContent = 'Figure data could not be loaded.';
-        fig.insertBefore(p, $('figcaption', fig));
-      });
+      all('figure.goog').forEach(fig => { if (!$('.goog-body', fig)) window.figureFailed(fig); });
     });
 })();

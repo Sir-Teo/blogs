@@ -342,7 +342,7 @@ def fig4_archetypes_and_synergy() -> None:
 
     ax1.set_xlabel("PC1: Interior Size / Screening / Rim Axis ←  |  → Perimeter Creation / Ball Dominance", fontweight="bold")
     ax1.set_ylabel("PC2: High-Usage Hub / Playmaking ←  |  → Off-Ball / Spot-Up Wing", fontweight="bold")
-    ax1.set_title("Unsupervised 7-Archetype Behavioral Map (N=327, 29 Tracking/Synergy Features)")
+    ax1.set_title("Unsupervised 7-Archetype Behavioral Map (N=327, 29 Tracking Features + Synergy Shares)")
     ax1.legend(loc="lower left", fontsize=8.0, frameon=True, facecolor="white")
     ax1.grid(True, alpha=0.5)
 

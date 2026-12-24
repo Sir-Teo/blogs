@@ -7,7 +7,7 @@
   var world=Game.world,stage=0,views=[],pending=false,cache={},cacheVersion=-1,lastSaved='',dirty=false;
   var api=root.MinecraftBuild={stage:0,advance:advance,save:save,load:load,replay:replay,snapshot:snapshot};
   function el(tag,attrs,parent){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){if(k==='text')n.textContent=attrs[k];else n.setAttribute(k,attrs[k]);});if(parent)parent.appendChild(n);return n;}
-  function button(parent,text,fn,primary){var b=el('button',{type:'button',class:'mb-action'+(primary?' mb-primary':''),text:text},parent);b.addEventListener('click',fn);return b;}
+  function button(parent,text,fn,primary){var b=el('button',{type:'button',class:'mb-action'+(primary?' mb-primary':''),text:text},parent);b.addEventListener('click',function(){if(b.getAttribute('aria-disabled')!=='true')fn();});return b;}
   function emit(){document.dispatchEvent(new Event('minecraft:build-stage'));schedule();}
   function advance(next){
     next=Math.max(0,Math.min(8,Math.floor(next)));
@@ -44,6 +44,14 @@
   function refreshCache(){if(cacheVersion!==world.version){cacheVersion=world.version;cache={};}}
   function currentView(mode){refreshCache();if(!cache[mode])cache[mode]=Core.view(world,mode);return cache[mode];}
   function worldCounts(){refreshCache();return cache.counts||(cache.counts=Core.counts(world));}
+  // Step 6 lights this torch itself, so from then on it belongs to the terrain, not to the reader's edits.
+  function readerEdits(){
+    if(stage<2)return 0;
+    var changes=worldCounts().changes,type=world.get(5,7,7);
+    return stage<6?changes:type===8?changes-1:type===0?changes+1:changes;
+  }
+  function setText(node,text){if(node.textContent!==text)node.textContent=text;}
+  function finishStep(button,done,label){button.setAttribute('aria-disabled',String(done));setText(button,label);}
   function cutawayMesh(){refreshCache();return cache.mesh||(cache.mesh=Story.faces(currentView('terrain'),false));}
   function metrics(parent){return el('div',{class:'mb-metrics'},parent);}
   function setMetrics(node,items){
@@ -59,24 +67,24 @@
     var number=+fig.dataset.buildStage,mode=number===0?'empty':number===1?'cell':'terrain';
     var body=el('div',{class:'mb'},null);fig.insertBefore(body,fig.querySelector('figcaption'));
     var host=el('div',{class:'mb-canvas-wrap'},body),canvas=el('canvas',{tabindex:'0',role:'img','aria-label':fig.dataset.sceneLabel||'The same voxel world at this build stage. Drag or use arrow keys to rotate.'},host);
-    var controls=el('div',{class:'mb-controls'},body),action,status=el('span',{class:'mb-status'},controls),readout=metrics(body),angle=42;
+    var controls=el('div',{class:'mb-controls'},body),action,status=el('span',{class:'mb-status',role:'status'},controls),readout=metrics(body),angle=42;
     if(number===0){action=button(controls,'Replay from an empty grid',replay);}
     if(number===1){action=button(controls,'Write the first block',function(){if(stage<1)advance(1);else Game.writeCell(Core.target,world.get.apply(world,Core.target)?0:7);},true);}
     if(number===2){action=button(controls,'Generate the terrain',function(){advance(2);},true);}
     if(number===3){action=button(controls,'Build the mesh',function(){advance(3);},true);}
     if(number===7){
       action=button(controls,'Save world',save,true);button(controls,'Restore saved world',load);
-      status.classList.add('mb-save-message');status.setAttribute('role','status');
+      status.classList.add('mb-save-message');
       try{status.textContent=localStorage.getItem(Core.saveKey)?'A saved world is available.':'No saved world yet.';}catch(ignore){status.textContent='Save and restore this world in your browser.';}
     }
     var view={visible:false,dirty:true,update:function(){
       var ready=stage>=number,c=worldCounts(),sample=world.get.apply(world,Core.target),mesh=number===3?cutawayMesh():null;
       fig.dataset.ready=String(ready);fig.dataset.worldVersion=world.version;fig.dataset.blocks=number===0?'0':String(c.blocks);
-      if(number===0){action.hidden=stage===0;status.textContent='The starting point: coordinates, air, and no blocks.';setMetrics(readout,[['0','blocks'],['16 × 16','ground grid'],['Air','every cell']]);}
-      if(number===1){action.textContent=stage<1?'Write the first block':sample?'Clear this cell':'Write stone here';status.textContent='One address in the shared world array.';setMetrics(readout,[[sample?'Stone':'Air','cell (8, 7, 7)'],['1,912','array index'],['4,096','cells per section']]);}
-      if(number===2){action.disabled=ready;action.textContent=ready?'Terrain added':'Generate the terrain';status.textContent=ready?'These are the blocks every later chapter uses.':'Fill the empty world with the same hillside and cave.';setMetrics(readout,[[c.blocks.toLocaleString(),'stored blocks'],[c.states,'block states'],['16 × 32 × 16','world dimensions']]);}
-      if(number===3){action.disabled=ready;action.textContent=ready?'Mesh added':'Build the mesh';status.textContent=ready?'Only the exposed faces become geometry.':'Read the generated blocks and keep their visible surfaces.';setMetrics(readout,[[mesh.blocks.toLocaleString(),'blocks in cutaway'],[mesh.count.toLocaleString(),'visible faces'],[(mesh.count*2).toLocaleString(),'triangles']]);}
-      if(number===7)setMetrics(readout,[[stage>=2?c.changes.toLocaleString():'0','edits since terrain'],[lastSaved?(new Blob([lastSaved]).size/1024).toFixed(1)+' KiB':'—','saved world'],[stage<7?'Pending':dirty?'Unsaved':lastSaved?'Saved':'Ready','current changes']]);
+      if(number===0){action.hidden=stage===0;setText(status,'The starting point: coordinates, air, and no blocks.');setMetrics(readout,[['0','blocks'],['16 × 16','ground grid'],['Air','every cell']]);}
+      if(number===1){action.textContent=stage<1?'Write the first block':sample?'Clear this cell':'Write stone here';setText(status,'One address in the shared world array.');setMetrics(readout,[[sample?'Stone':'Air','cell (8, 7, 7)'],['1,912','array index'],['4,096','cells per section']]);}
+      if(number===2){finishStep(action,ready,ready?'Terrain added':'Generate the terrain');setText(status,ready?'These are the blocks every later chapter uses.':'Fill the empty world with the same hillside and cave.');setMetrics(readout,[[c.blocks.toLocaleString(),'stored blocks'],[c.states,'block states'],['16 × 32 × 16','world dimensions']]);}
+      if(number===3){finishStep(action,ready,ready?'Mesh added':'Build the mesh');setText(status,ready?'Only the exposed faces become geometry.':'Read the generated blocks and keep their visible surfaces.');setMetrics(readout,[[mesh.blocks.toLocaleString(),'blocks in cutaway'],[mesh.count.toLocaleString(),'visible faces'],[(mesh.count*2).toLocaleString(),'triangles']]);}
+      if(number===7)setMetrics(readout,[[readerEdits().toLocaleString(),readerEdits()===1?'edit since terrain':'edits since terrain'],[lastSaved?(new Blob([lastSaved]).size/1024).toFixed(1)+' KiB':'—','saved world'],[stage<7?'Pending':dirty?'Unsaved':lastSaved?'Saved':'Ready','current changes']]);
     },draw:function(){
       if(!view.visible)return;
       var w=host.clientWidth;if(!w)return;

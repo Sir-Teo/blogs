@@ -6,11 +6,11 @@
 .nba {
   --n-blue: var(--brand-cobalt, #0155bf);
   --n-blue-soft: color-mix(in srgb, var(--n-blue) 12%, var(--bg));
-  --n-teal: var(--brand-emerald, #0e9972);
+  --n-teal: var(--good, #087353);
   --n-teal-soft: color-mix(in srgb, var(--n-teal) 12%, var(--bg));
-  --n-amber: var(--yellow, #b57614);
+  --n-amber: var(--amber, #8a5700);
   --n-amber-soft: color-mix(in srgb, var(--n-amber) 14%, var(--bg));
-  --n-gold: #c6840b;
+  --n-gold: var(--amber, #8a5700);
   --n-red: var(--red, #ad2111);
   --n-red-soft: color-mix(in srgb, var(--n-red) 12%, var(--bg));
   --n-slate: #647080;
@@ -74,86 +74,22 @@
   height: 0;
   border-radius: 0;
   background: none;
-  border-top: 1.6px dashed var(--n-red);
+  border-top: 1.6px dashed var(--fg-2);
 }
 
-.nba-actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-.nba-actions button {
-  padding: 2px 9.5px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fg-2);
-  font: 500 11px/1.5 var(--font-sans, var(--sans));
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.14s, border-color 0.14s, background 0.14s;
-}
-.nba-actions button:hover {
-  color: var(--fg);
-  border-color: var(--line-2);
-  background: var(--subtle);
-}
-.nba-actions button[aria-pressed="true"] {
-  color: var(--fg);
-  border-color: var(--fg);
-  background: color-mix(in srgb, var(--fg) 7%, var(--bg));
-}
-.nba-actions button.accent {
-  color: var(--n-blue);
-  border-color: color-mix(in srgb, var(--n-blue) 36%, var(--line));
-}
-.nba-actions button.accent[aria-pressed="true"] {
-  color: #fff;
-  background: var(--n-blue);
-  border-color: var(--n-blue);
-}
-.nba-actions button:focus-visible,
-.nba-subpills button:focus-visible {
-  outline: 2px solid var(--n-blue);
-  outline-offset: 2px;
-}
-
-/* Whisper-quiet borderless sub-pills (no boxy second toolbar) */
-.nba-subpills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 4px;
-  margin: -2px 0 6px;
-}
+.nba-actions { align-items: center; margin-left: auto; }
+.nba-actions button,
 .nba-subpills button {
-  padding: 1.5px 8px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: none;
-  color: var(--fg-3);
-  font: 500 11px/1.45 var(--font-sans, var(--sans));
-  cursor: pointer;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transition: color 0.13s, border-color 0.13s, background 0.13s;
 }
-.nba-subpills button:hover { color: var(--fg); }
-.nba-subpills button[aria-pressed="true"] {
-  color: var(--fg);
-  border-color: var(--line-2);
-  background: var(--subtle);
-}
-.nba-subpills button.gold-pill {
-  color: var(--n-gold);
-}
-.nba-subpills button.gold-pill[aria-pressed="true"] {
-  color: var(--n-gold);
-  border-color: color-mix(in srgb, var(--n-gold) 45%, var(--line));
-  background: color-mix(in srgb, var(--n-gold) 10%, var(--bg));
-}
+.nba-actions button.accent { color: var(--n-blue); }
+.nba-actions button.accent[aria-pressed="true"] { color: #fff; background: var(--n-blue); }
+
+.nba-subpills { display: flex; margin: -2px 0 6px; }
+.nba-subpills button { padding: 0 8px; font-size: 12px; }
+.nba-subpills button.gold-pill,
+.nba-subpills button.gold-pill[aria-pressed="true"] { color: var(--n-gold); }
 
 /* ----------------------------------------------------- open-paper interactive stages */
 .nba-view {
@@ -169,7 +105,7 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
+  touch-action: pan-y;
 }
 .nba-3d-stage:active { cursor: grabbing; }
 .nba-3d-stage canvas {
@@ -193,6 +129,7 @@
   height: 356px;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: pan-y;
 }
 .nba-canvas-stage canvas {
   display: block;
@@ -258,63 +195,16 @@
 .nba-readout .red { color: var(--n-red); font-weight: 500; }
 .nba-readout .ink { color: var(--fg-2); }
 
-/* ----------------------------------------------------- inline story trigger links */
-a.act {
-  color: var(--n-blue, #0155bf);
-  text-decoration: none;
-  border-bottom: 1px dashed color-mix(in srgb, var(--n-blue, #0155bf) 52%, transparent);
-  padding-bottom: 1px;
-  transition: color 0.12s, background 0.12s, border-color 0.12s;
-}
-a.act:hover {
-  background: color-mix(in srgb, var(--n-blue, #0155bf) 9%, transparent);
-  border-bottom-style: solid;
-}
-
-/* ----------------------------------------------------- collapsible methods footer */
-.nba-methods {
-  margin: 2.2rem 0 0;
-  border-top: 1px solid var(--line);
-  padding-top: 0.85rem;
-  font-size: 0.9rem;
-  color: var(--fg-2);
-}
-.nba-methods summary {
-  cursor: pointer;
-  font: 500 0.86rem/1.4 var(--font-sans, var(--sans));
-  color: var(--fg);
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.nba-methods summary::-webkit-details-marker { display: none; }
-.nba-methods summary::before {
-  content: "+";
-  font: 600 13px/1 var(--font-mono, var(--mono));
-  color: var(--fg-3);
-  width: 14px;
-}
-.nba-methods[open] summary::before { content: "−"; }
-.nba-methods p { margin: 0.65rem 0; line-height: 1.58; }
-
-.nba-error {
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  color: var(--fg-2);
-  font: 13px/1.55 var(--font-sans, var(--sans));
-}
-
 @media (max-width: 640px) {
+  .nba-body { min-height: calc(var(--reserve, 390px) + 100px); }
+  #nba-archetypes .nba-body { min-height: calc(var(--reserve) + 300px); }
   .nba-3d-stage { height: 300px; }
   .nba-canvas-stage { height: 305px; }
   .nba-hint { display: none; }
   .nba-legend { font-size: 10.8px; gap: 3px 9px; }
-  .nba-actions button { font-size: 10.5px; padding: 2px 8px; }
+  .nba-actions { margin-left: 0; }
+  /* One row that scrolls sideways, not three or four wrapped ones. */
+  .nba-subpills { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px; }
+  .nba-subpills button { flex: none; }
   .nba-readout { font-size: 11px; }
-}
-@media (pointer: coarse) {
-  .nba-actions button,
-  .nba-subpills button { min-height: 32px; }
 }

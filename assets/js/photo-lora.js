@@ -11,8 +11,8 @@
   const {
     FAM_COLORS, SEED_COLORS, VIEW_SHORT, VIEW_COLORS,
     $, all, clamp, lerp, esc, fmtInt, reducedMotion,
-    theme, rgba, mixHex, viridis, magma, setupCanvas, observeWidth,
-    makeShell, loadImage, sheetUrl, tileBgStyle, rankClass,
+    theme, rgba, mixHex, viridis, magma, fit, setupCanvas, observeWidth,
+    whenNear, figureFailed, tileLoader, showPressed, makeShell, loadImage, sheetUrl, tileBgStyle, rankClass,
   } = C0;
 
   const rootMarker = document.querySelector('[data-photo-lora]');
@@ -44,23 +44,23 @@
         desc: 'Frozen encoder maps 256×256×4 → 16×32×32 latent moments (×8.0064). A 2×2 patchify groups 64 values into each of 256 image tokens, projected to width 3,840.',
       },
       {
-        id: 'imgref', title: 'Image Refiners', shape: '2 blocks · r=32', rx: 0.495, ry: 0.25, w: 126, h: 62, col: '#0e9972',
+        id: 'imgref', title: 'Image Refiners', shape: '2 blocks · r=32', rx: 0.495, ry: 0.25, w: 126, h: 62, col: '#087353',
         desc: 'Two time-modulated blocks refine the 256 noisy image patches before concatenation. Both carry rank-32 LoRA updates (14 projections).',
       },
       {
-        id: 'mllm', title: 'BailingMM2 MoE', shape: '17.0B · 256 experts', rx: 0.115, ry: 0.72, w: 128, h: 72, col: '#b57614',
+        id: 'mllm', title: 'BailingMM2 MoE', shape: '17.0B · 256 experts', rx: 0.115, ry: 0.72, w: 140, h: 72, col: '#8a5700',
         desc: '20-layer MoE backbone (width 2,048 · 8 of 256 experts active per token) reads the “teophoto, …” caption and 256 learned queries. Quantized to NF4 during caching; absent during L4 training.',
       },
       {
-        id: 'query', title: 'Query Route', shape: '256 q → 28L Qwen2', rx: 0.315, ry: 0.58, w: 124, h: 52, col: '#b57614',
+        id: 'query', title: 'Query Route', shape: '256 q → 28L Qwen2', rx: 0.315, ry: 0.58, w: 124, h: 52, col: '#8a5700',
         desc: '16×16 learned image-query states pass through a 28-layer bidirectional Qwen2 connector (2,048 → 1,536 → 2,560).',
       },
       {
-        id: 'text', title: 'Direct Text Route', shape: 'L5+12+20 → 3,840', rx: 0.315, ry: 0.85, w: 124, h: 52, col: '#b57614',
+        id: 'text', title: 'Direct Text Route', shape: 'L5+12+20 → 3,840', rx: 0.315, ry: 0.85, w: 124, h: 52, col: '#8a5700',
         desc: 'Hidden states from layers 5, 12, and 20 concatenate to width 6,144, pass through RMSNorm and a linear projection to width 3,840.',
       },
       {
-        id: 'ctxref', title: 'Context Refiners', shape: '2 blocks · r=32', rx: 0.495, ry: 0.72, w: 126, h: 62, col: '#0e9972',
+        id: 'ctxref', title: 'Context Refiners', shape: '2 blocks · r=32', rx: 0.495, ry: 0.72, w: 126, h: 62, col: '#087353',
         desc: 'Two context blocks refine the combined query + text stream with zero-masked alignment padding and rank-32 LoRA updates.',
       },
       {
@@ -75,12 +75,12 @@
     const EDGES = [
       ['crop', 'vae', '#0155bf'],
       ['vae', 'imgref', '#0155bf'],
-      ['imgref', 'dit', '#0e9972'],
-      ['mllm', 'query', '#b57614'],
-      ['mllm', 'text', '#b57614'],
-      ['query', 'ctxref', '#b57614'],
-      ['text', 'ctxref', '#b57614'],
-      ['ctxref', 'dit', '#0e9972'],
+      ['imgref', 'dit', '#087353'],
+      ['mllm', 'query', '#8a5700'],
+      ['mllm', 'text', '#8a5700'],
+      ['query', 'ctxref', '#8a5700'],
+      ['text', 'ctxref', '#8a5700'],
+      ['ctxref', 'dit', '#087353'],
       ['dit', 'decode', '#6d52b3'],
     ];
 
@@ -101,8 +101,8 @@
       ['purple', '30 Joint DiT + 79.4M LoRA'],
     ], `
       <button type="button" data-mode="infer" aria-pressed="true">Dataflow &amp; Dual Route</button>
-      <button type="button" data-mode="block" class="accent" aria-pressed="false">Inside 1 DiT Block + LoRA</button>
-      <button type="button" data-mode="split" class="teal-act" aria-pressed="false">Split Training &amp; L4 VRAM</button>
+      <button type="button" data-mode="block" aria-pressed="false">Inside 1 DiT Block + LoRA</button>
+      <button type="button" data-mode="split" aria-pressed="false">Split Training &amp; L4 VRAM</button>
     `);
 
     const box = document.createElement('div');
@@ -130,15 +130,49 @@
           b.onclick = () => selectNode(Number(b.dataset.n));
         });
       }
+      showPressed(ui.subpills);
     }
 
+    // Phones and small tablets: image route left, text route right, then the
+    // shared blocks. The first three rows are the cached pass.
+    const STACK_W = 720;
+    const STACK_H = 474;
+    const STACK_SPLIT = 226;
     function nodeRect(n, w, h) {
-      const compact = w < 640;
-      const bw = compact ? Math.max(72, n.w * (w / 760)) : Math.min(n.w, w * 0.17);
-      const bh = compact ? n.h * 0.86 : n.h;
+      if (w < STACK_W) {
+        const col = (w - 44) / 2, right = col + 30;
+        const [x, y, bw, bh] = {
+          crop: [8, 28, col, 48],
+          vae: [8, 132, col, 48],
+          imgref: [8, 254, col, 48],
+          mllm: [right, 28, col, 48],
+          query: [right, 96, col, 48],
+          text: [right, 164, col, 48],
+          ctxref: [right, 254, col, 48],
+          dit: [8, 332, w - 22, 48],
+          decode: [8, 412, w - 22, 48],
+        }[n.id];
+        return { x, y, w: bw, h: bh, cx: x + bw / 2, cy: y + bh / 2 };
+      }
+      const bw = Math.min(n.w, w * 0.17);
       const cx = clamp(n.rx * w, bw / 2 + 6, w - bw / 2 - 6);
       const cy = n.ry * h;
-      return { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh, cx, cy };
+      return { x: cx - bw / 2, y: cy - n.h / 2, w: bw, h: n.h, cx, cy };
+    }
+
+    // Bezier control points for one edge, and the direction its arrow points.
+    function edgeCurve(aId, bId, a, b, stacked) {
+      if (!stacked) {
+        const mx = (a.x + a.w + b.x) / 2;
+        return { p: [a.x + a.w, a.cy, mx, a.cy, mx, b.cy, b.x, b.cy], dir: [1, 0] };
+      }
+      if (bId === 'text') {
+        const x = a.x + a.w;
+        return { p: [x, a.cy, x + 14, a.cy, x + 14, b.cy, b.x + b.w, b.cy], dir: [-1, 0] };
+      }
+      if (aId === 'query') return { p: [a.x, a.cy, a.x - 16, a.cy, a.x - 16, b.cy, b.x, b.cy], dir: [1, 0] };
+      const x0 = a.cx, y0 = a.y + a.h, x1 = bId === 'dit' ? a.cx : b.cx, my = (y0 + b.y) / 2;
+      return { p: [x0, y0, x0, my, x1, my, x1, b.y], dir: [0, 1] };
     }
 
     function drawMiniIcon(ctx, n, r, C) {
@@ -174,8 +208,8 @@
         // Concatenated [img | ctx] bar + 6 stacked layer lines
         const bx = r.x + 12, bw = r.w - 24, by = r.y + r.h - 40;
         ctx.fillStyle = rgba('#0155bf', 0.28); ctx.fillRect(bx, by, bw * 0.42, 7);
-        ctx.fillStyle = rgba('#b57614', 0.28); ctx.fillRect(bx + bw * 0.42 + 2, by, bw * 0.58 - 2, 7);
-        ctx.font = `500 8px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+        ctx.fillStyle = rgba('#8a5700', 0.28); ctx.fillRect(bx + bw * 0.42 + 2, by, bw * 0.58 - 2, 7);
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
         ctx.fillText('[256 img | ctx]', r.cx, by + 16);
         for (let k = 0; k < 5; k++) {
           ctx.fillStyle = rgba(n.col, 0.18 + k * 0.1);
@@ -206,19 +240,19 @@
       const bx = 18, bw = leftW - 28;
       ctx.fillStyle = rgba('#0155bf', 0.14); ctx.fillRect(bx, 34, bw * 0.44, 20);
       ctx.strokeStyle = rgba('#0155bf', 0.5); ctx.lineWidth = 1; ctx.strokeRect(bx, 34, bw * 0.44, 20);
-      ctx.fillStyle = rgba('#b57614', 0.14); ctx.fillRect(bx + bw * 0.44 + 4, 34, bw * 0.56 - 4, 20);
-      ctx.strokeStyle = rgba('#b57614', 0.5); ctx.strokeRect(bx + bw * 0.44 + 4, 34, bw * 0.56 - 4, 20);
-      ctx.font = `600 9.6px ${C.mono}`; ctx.textAlign = 'center';
-      ctx.fillStyle = '#0155bf'; ctx.fillText('256 Image Tokens (2×2 patch)', bx + bw * 0.22, 47);
-      ctx.fillStyle = '#b57614'; ctx.fillText('Context Tokens (256 Q + Text)', bx + bw * 0.72 + 2, 47);
+      ctx.fillStyle = rgba('#8a5700', 0.14); ctx.fillRect(bx + bw * 0.44 + 4, 34, bw * 0.56 - 4, 20);
+      ctx.strokeStyle = rgba('#8a5700', 0.5); ctx.strokeRect(bx + bw * 0.44 + 4, 34, bw * 0.56 - 4, 20);
+      ctx.font = `600 11px ${C.mono}`; ctx.textAlign = 'center';
+      ctx.fillStyle = '#0155bf'; ctx.fillText(fit(ctx, bw * 0.44 - 8, '256 Image Tokens (2×2 patch)', '256 image tokens'), bx + bw * 0.22, 47, bw * 0.44 - 8);
+      ctx.fillStyle = '#8a5700'; ctx.fillText(fit(ctx, bw * 0.56 - 12, 'Context Tokens (256 Q + Text)', '256 query + text'), bx + bw * 0.72 + 2, 47, bw * 0.56 - 12);
 
       // Joint Attention Stage
       const attnY = 70, attnH = 104;
       ctx.fillStyle = rgba('#6d52b3', 0.06);
       ctx.strokeStyle = rgba('#6d52b3', 0.35);
       ctx.beginPath(); ctx.roundRect(bx, attnY, bw, attnH, 7); ctx.fill(); ctx.stroke();
-      ctx.font = `600 10.6px ${C.sans}`; ctx.fillStyle = '#6d52b3'; ctx.textAlign = 'left';
-      ctx.fillText('30-Head Joint Attention · Q/K RMSNorm · 3D RoPE (32/48/48)', bx + 10, attnY + 18);
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = '#6d52b3'; ctx.textAlign = 'left';
+      ctx.fillText(fit(ctx, bw - 20, '30-Head Joint Attention · Q/K RMSNorm · 3D RoPE (32/48/48)', '30-Head Joint Attention · 3D RoPE'), bx + 10, attnY + 18);
 
       const hits = [];
       const qkvw = (bw - 38) / 4;
@@ -229,22 +263,22 @@
         ctx.strokeStyle = isSel ? '#0155bf' : C.line2;
         ctx.lineWidth = isSel ? 2 : 1;
         ctx.beginPath(); ctx.roundRect(px, py, qkvw, ph, 5); ctx.fill(); ctx.stroke();
-        ctx.font = `600 9.8px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'center';
+        ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'center';
         ctx.fillText(pr.short.split(' ')[0], px + qkvw / 2, py + 18);
-        ctx.font = `500 8.8px ${C.mono}`; ctx.fillStyle = isSel ? '#0155bf' : C.fg3;
-        ctx.fillText('3840→3840', px + qkvw / 2, py + 34);
-        ctx.fillStyle = '#0e9972';
-        ctx.fillText('LoRA r=32', px + qkvw / 2, py + 47);
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = isSel ? '#0155bf' : C.fg3;
+        ctx.fillText('3840→3840', px + qkvw / 2, py + 34, qkvw - 4);
+        ctx.fillStyle = '#087353';
+        ctx.fillText('LoRA r=32', px + qkvw / 2, py + 47, qkvw - 4);
         hits.push({ idx: i, x: px, y: py, w: qkvw, h: ph });
       });
 
       // SwiGLU FFN Stage
       const ffnY = 190, ffnH = 104;
-      ctx.fillStyle = rgba('#0e9972', 0.06);
-      ctx.strokeStyle = rgba('#0e9972', 0.35);
+      ctx.fillStyle = rgba('#087353', 0.06);
+      ctx.strokeStyle = rgba('#087353', 0.35);
       ctx.beginPath(); ctx.roundRect(bx, ffnY, bw, ffnH, 7); ctx.fill(); ctx.stroke();
-      ctx.font = `600 10.6px ${C.sans}`; ctx.fillStyle = '#0e9972'; ctx.textAlign = 'left';
-      ctx.fillText('SwiGLU Feed-Forward Network (hidden width 10,240)', bx + 10, ffnY + 18);
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = '#087353'; ctx.textAlign = 'left';
+      ctx.fillText(fit(ctx, bw - 20, 'SwiGLU Feed-Forward Network (hidden width 10,240)', 'SwiGLU Feed-Forward (width 10,240)'), bx + 10, ffnY + 18);
 
       const ffw = (bw - 32) / 3;
       PROJS.slice(4, 7).forEach((pr, k) => {
@@ -255,11 +289,11 @@
         ctx.strokeStyle = isSel ? '#0155bf' : C.line2;
         ctx.lineWidth = isSel ? 2 : 1;
         ctx.beginPath(); ctx.roundRect(px, py, ffw, ph, 5); ctx.fill(); ctx.stroke();
-        ctx.font = `600 9.8px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'center';
+        ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'center';
         ctx.fillText(pr.short, px + ffw / 2, py + 18);
-        ctx.font = `500 8.8px ${C.mono}`; ctx.fillStyle = isSel ? '#0155bf' : C.fg3;
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = isSel ? '#0155bf' : C.fg3;
         ctx.fillText(`${pr.din}→${pr.dout}`, px + ffw / 2, py + 34);
-        ctx.fillStyle = '#0e9972';
+        ctx.fillStyle = '#087353';
         ctx.fillText('LoRA r=32', px + ffw / 2, py + 47);
         hits.push({ idx: i, x: px, y: py, w: ffw, h: ph });
       });
@@ -268,7 +302,7 @@
       const p = PROJS[selProj];
       const ry0 = stacked ? 314 : 20;
       ctx.font = `600 11.4px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-      ctx.fillText(`Low-Rank Adapter Update: ${p.name}`, rightX, ry0);
+      ctx.fillText(fit(ctx, rightW, `Low-Rank Adapter Update: ${p.name}`, `LoRA: ${p.name}`), rightX, ry0);
 
       const boxY = ry0 + 20;
       const wSz = Math.min(92, rightW * 0.34);
@@ -283,7 +317,7 @@
       ctx.strokeRect(rightX, boxY, wW, wH);
       ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'center';
       ctx.fillText('Frozen W', rightX + wW / 2, boxY + wH / 2 - 6);
-      ctx.font = `500 9px ${C.mono}`; ctx.fillStyle = C.fg3;
+      ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3;
       ctx.fillText(`${p.dout.toLocaleString()}×${p.din.toLocaleString()}`, rightX + wW / 2, boxY + wH / 2 + 10);
 
       // "+" sign
@@ -293,11 +327,11 @@
 
       // B (d_out x 32)
       const bX = plusX + 16, bW = 16, bH = wH;
-      ctx.fillStyle = rgba('#0e9972', 0.24);
-      ctx.strokeStyle = '#0e9972';
+      ctx.fillStyle = rgba('#087353', 0.24);
+      ctx.strokeStyle = '#087353';
       ctx.fillRect(bX, boxY, bW, bH);
       ctx.strokeRect(bX, boxY, bW, bH);
-      ctx.font = `600 10px ${C.mono}`; ctx.fillStyle = '#0e9972';
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = '#087353';
       ctx.fillText('B', bX + bW / 2, boxY + bH / 2);
 
       // "×" sign
@@ -312,7 +346,7 @@
       ctx.strokeStyle = '#0155bf';
       ctx.fillRect(aX, aY, aW, aH);
       ctx.strokeRect(aX, aY, aW, aH);
-      ctx.font = `600 10px ${C.mono}`; ctx.fillStyle = '#0155bf';
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = '#0155bf';
       ctx.fillText(`A (32×${p.din.toLocaleString()})`, aX + aW / 2, aY + aH + 13);
 
       // Parameter count readout box underneath
@@ -322,12 +356,12 @@
       const ratio = (100 * loraN / frozenN).toFixed(2);
       ctx.fillStyle = C.subtle;
       ctx.beginPath(); ctx.roundRect(rightX, infoY, rightW, 82, 6); ctx.fill();
-      ctx.font = `600 10px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
       ctx.fillText(`Rank-32: 32 × (${p.din.toLocaleString()} + ${p.dout.toLocaleString()})`, rightX + 10, infoY + 20);
-      ctx.font = `600 10.6px ${C.mono}`; ctx.fillStyle = '#0e9972';
-      ctx.fillText(`${fmtInt(loraN)} vs ${fmtInt(frozenN)} frozen (${ratio}%)`, rightX + 10, infoY + 42);
-      ctx.font = `400 9.4px ${C.mono}`; ctx.fillStyle = C.fg3;
-      ctx.fillText('α/r = 1 · 2,334,720/block × 34 = 79.38M', rightX + 10, infoY + 64);
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = '#087353';
+      ctx.fillText(`${fmtInt(loraN)} vs ${fmtInt(frozenN)} frozen (${ratio}%)`, rightX + 10, infoY + 42, rightW - 20);
+      ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3;
+      ctx.fillText('α/r = 1 · 2,334,720/block × 34 = 79.38M', rightX + 10, infoY + 64, rightW - 20);
 
       box._blockHits = hits;
       ui.out.innerHTML =
@@ -338,8 +372,14 @@
     function draw() {
       const C = theme(fig);
       const w = Math.max(300, Math.round(box.getBoundingClientRect().width || 760));
-      const h = mode === 'block' ? (w < 640 ? 570 : 316) : mode === 'split' ? 360 : 306;
-      const { ctx } = setupCanvas(box, h);
+      const stacked = w < STACK_W;
+      const graphH = stacked ? STACK_H : mode === 'split' ? 248 : 306;
+      const h = mode === 'block' ? (w < 640 ? 570 : 316) : mode === 'split' ? graphH + (stacked ? 132 : 112) : graphH;
+      const { ctx } = setupCanvas(box, h, {
+        infer: 'Diagram. The square passes through the VAE and image refiners. The caption passes through BailingMM2, two text routes and the context refiners. Both meet in 30 joint transformer blocks, which predict a velocity for each of 12 steps.',
+        block: 'Diagram of one joint transformer block and its seven LoRA projections: four in attention and three in the feed-forward network.',
+        split: 'The same diagram split into two passes. The frozen encoders are cached first, so training needs a 12.31 GiB peak instead of all 49.23 GiB of stored weights.',
+      }[mode]);
       ctx.clearRect(0, 0, w, h);
 
       if (mode === 'block') {
@@ -349,29 +389,28 @@
       }
       box._blockHits = null;
 
-      const graphH = mode === 'split' ? 248 : h;
-
       // Split-training zone backdrops
+      const heads = [];
       if (mode === 'split') {
         const splitX = Math.round(w * 0.405);
-        ctx.fillStyle = rgba(C.amber, 0.06);
-        ctx.fillRect(4, 6, splitX - 9, graphH - 12);
-        ctx.strokeStyle = rgba(C.amber, 0.35);
-        ctx.setLineDash([4, 3]);
-        ctx.strokeRect(4, 6, splitX - 9, graphH - 12);
-
-        ctx.fillStyle = rgba(C.teal, 0.06);
-        ctx.fillRect(splitX + 5, 6, w - splitX - 9, graphH - 12);
-        ctx.strokeStyle = rgba(C.teal, 0.38);
-        ctx.strokeRect(splitX + 5, 6, w - splitX - 9, graphH - 12);
-        ctx.setLineDash([]);
-
-        ctx.font = `600 ${w < 640 ? 8.4 : 9.6}px ${C.mono}`;
+        const zones = stacked
+          ? [[2, 4, w - 4, STACK_SPLIT - 8], [2, STACK_SPLIT + 2, w - 4, graphH - STACK_SPLIT - 6]]
+          : [[4, 6, splitX - 9, graphH - 12], [splitX + 5, 6, w - splitX - 9, graphH - 12]];
+        ctx.font = `600 11px ${C.mono}`;
         ctx.textAlign = 'left';
-        ctx.fillStyle = C.amber;
-        ctx.fillText('PASS 1 · FROZEN CACHE (12.69 GiB → 113.6 GB)', 12, 20);
-        ctx.fillStyle = C.teal;
-        ctx.fillText('PASS 2 · L4 TRAINING (12.31 GiB peak · MLLM evicted)', splitX + 13, 20);
+        [
+          [C.amber, 'PASS 1 · FROZEN CACHE (12.69 GiB → 113.6 GB)', 'PASS 1 · CACHE (12.69 GiB peak)'],
+          [C.teal, 'PASS 2 · L4 TRAINING (12.31 GiB peak · MLLM evicted)', 'PASS 2 · TRAINING (12.31 GiB peak)'],
+        ].forEach(([col, ...texts], k) => {
+          const [zx, zy, zw, zh] = zones[k];
+          ctx.fillStyle = rgba(col, 0.06);
+          ctx.fillRect(zx, zy, zw, zh);
+          ctx.strokeStyle = rgba(col, 0.36);
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(zx, zy, zw, zh);
+          ctx.setLineDash([]);
+          heads.push([fit(ctx, zw - 12, ...texts), zx + 8, zy + 14, col]);
+        });
       }
 
       const rects = {};
@@ -380,12 +419,10 @@
       // Draw edges + animated signal packets
       EDGES.forEach(([aId, bId, col], eIdx) => {
         const a = rects[aId], b = rects[bId];
-        const x0 = a.x + a.w, y0 = a.cy;
-        const x1 = b.x, y1 = b.cy;
-        const mx = (x0 + x1) * 0.5;
+        const { p: [x0, y0, cx0, cy0, cx1, cy1, x1, y1], dir: [ux, uy] } = edgeCurve(aId, bId, a, b, stacked);
         ctx.beginPath();
         ctx.moveTo(x0, y0);
-        ctx.bezierCurveTo(mx, y0, mx, y1, x1, y1);
+        ctx.bezierCurveTo(cx0, cy0, cx1, cy1, x1, y1);
         ctx.strokeStyle = rgba(col, 0.36);
         ctx.lineWidth = 2;
         ctx.stroke();
@@ -393,19 +430,29 @@
         ctx.fillStyle = rgba(col, 0.65);
         ctx.beginPath();
         ctx.moveTo(x1, y1);
-        ctx.lineTo(x1 - 6, y1 - 3.5);
-        ctx.lineTo(x1 - 6, y1 + 3.5);
+        ctx.lineTo(x1 - ux * 6 - uy * 3.5, y1 - uy * 6 - ux * 3.5);
+        ctx.lineTo(x1 - ux * 6 + uy * 3.5, y1 - uy * 6 + ux * 3.5);
         ctx.closePath();
         ctx.fill();
 
         const u = (animT * 0.52 + eIdx * 0.17) % 1;
         const inv = 1 - u;
-        const px = inv * inv * inv * x0 + 3 * inv * inv * u * mx + 3 * inv * u * u * mx + u * u * u * x1;
-        const py = inv * inv * inv * y0 + 3 * inv * inv * u * y0 + 3 * inv * u * u * y1 + u * u * u * y1;
+        const px = inv * inv * inv * x0 + 3 * inv * inv * u * cx0 + 3 * inv * u * u * cx1 + u * u * u * x1;
+        const py = inv * inv * inv * y0 + 3 * inv * inv * u * cy0 + 3 * inv * u * u * cy1 + u * u * u * y1;
         ctx.fillStyle = col;
         ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = rgba(col, 0.24);
         ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Zone headings go over the edges that cross them
+      ctx.font = `600 11px ${C.mono}`;
+      ctx.textAlign = 'left';
+      heads.forEach(([text, x, y, col]) => {
+        ctx.lineWidth = 5; ctx.strokeStyle = C.bg; ctx.lineJoin = 'round';
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = col;
+        ctx.fillText(text, x, y);
       });
 
       // 12-step recurrence loop above decode → dit
@@ -415,14 +462,25 @@
       ctx.strokeStyle = rgba(C.red, 0.58);
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(decR.cx, decR.y);
-      ctx.quadraticCurveTo((decR.cx + dR.cx) / 2, Math.max(12, dR.y - 34), dR.cx + 12, dR.y);
+      if (stacked) {
+        const x = dR.x + dR.w;
+        ctx.moveTo(x, decR.cy);
+        ctx.bezierCurveTo(x + 14, decR.cy, x + 14, dR.cy, x, dR.cy);
+      } else {
+        ctx.moveTo(decR.cx, decR.y);
+        ctx.quadraticCurveTo((decR.cx + dR.cx) / 2, Math.max(12, dR.y - 34), dR.cx + 12, dR.y);
+      }
       ctx.stroke();
       ctx.restore();
-      ctx.font = `600 9.6px ${C.mono}`;
+      ctx.font = `600 11px ${C.mono}`;
       ctx.fillStyle = C.red;
-      ctx.textAlign = 'center';
-      ctx.fillText('×12 Euler steps (σ: 1→0)', (decR.cx + dR.cx) / 2, Math.max(18, dR.y - 22));
+      if (stacked) {
+        ctx.textAlign = 'right';
+        ctx.fillText(fit(ctx, dR.w / 2 - 14, '×12 Euler steps (σ: 1→0)', '×12 steps (σ: 1→0)'), dR.x + dR.w - 2, (dR.y + dR.h + decR.y) / 2 + 4);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillText('×12 Euler steps (σ: 1→0)', (decR.cx + dR.cx) / 2, Math.max(18, dR.y - 22));
+      }
 
       // Draw nodes with concrete tensor motifs
       NODES.forEach((n, idx) => {
@@ -441,19 +499,19 @@
         ctx.roundRect(r.x + 1, r.y + 1, r.w - 2, 3.5, [6, 6, 0, 0]);
         ctx.fill();
 
-        const hasMotif = ['crop', 'vae', 'mllm', 'dit', 'decode'].includes(n.id);
+        const hasMotif = !stacked && ['crop', 'vae', 'mllm', 'dit', 'decode'].includes(n.id);
         const textY = hasMotif ? r.y + 16 : r.cy - 6;
-        ctx.font = `600 ${w < 580 ? 9.2 : 10.6}px ${C.sans}`;
+        ctx.font = `600 ${stacked ? 12 : 11}px ${C.sans}`;
         ctx.fillStyle = C.fg;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(n.title, r.cx, textY);
+        ctx.fillText(n.title, r.cx, textY, r.w - 8);
 
-        ctx.font = `500 ${w < 580 ? 8.2 : 9.2}px ${C.mono}`;
+        ctx.font = `500 11px ${C.mono}`;
         ctx.fillStyle = sel ? n.col : C.fg3;
-        ctx.fillText(n.shape, r.cx, textY + 14);
+        ctx.fillText(n.shape, r.cx, textY + 15, r.w - 8);
 
-        if (hasMotif && w >= 480) drawMiniIcon(ctx, n, r, C);
+        if (hasMotif) drawMiniIcon(ctx, n, r, C);
       });
 
       // VRAM Memory Budget Bar in split mode
@@ -462,54 +520,60 @@
         const padL = 12, padR = 12, bw = w - padL - padR;
         const totGiB = 49.23;
         const comps = [
-          { lbl: 'MLLM 17.0B', gib: W.mllm.bytes / (1024 ** 3), col: '#b57614' },
-          { lbl: 'DiT 6.15B', gib: W.transformer.bytes / (1024 ** 3), col: '#6d52b3' },
-          { lbl: 'Connector 1.54B', gib: W.connector.bytes / (1024 ** 3), col: '#d48a1c' },
-          { lbl: 'VAE+MLP', gib: (W.vae.bytes + W.mlp.bytes) / (1024 ** 3), col: '#0155bf' },
+          { lbl: 'MLLM 17.0B', short: 'MLLM', gib: W.mllm.bytes / (1024 ** 3), col: '#8a5700' },
+          { lbl: 'DiT 6.15B', short: 'DiT', gib: W.transformer.bytes / (1024 ** 3), col: '#6d52b3' },
+          { lbl: 'Connector 1.54B', short: 'Conn', gib: W.connector.bytes / (1024 ** 3), col: '#d48a1c' },
+          { lbl: 'VAE+MLP', short: 'VAE', gib: (W.vae.bytes + W.mlp.bytes) / (1024 ** 3), col: '#0155bf' },
         ];
-        ctx.font = `600 10.4px ${C.sans}`;
+        ctx.font = `600 11px ${C.sans}`;
         ctx.fillStyle = C.fg;
         ctx.textAlign = 'left';
-        ctx.fillText('Stored SafeTensors (49.23 GiB across 16 shards) vs. Colab L4 Limit (22.03 GiB)', padL, by + 6);
+        const barTitle = 'Stored SafeTensors (49.23 GiB across 16 shards) vs. Colab L4 Limit (22.03 GiB)';
+        const oneLine = ctx.measureText(barTitle).width <= bw;
+        ctx.fillText(oneLine ? barTitle : 'Stored weights (49.23 GiB in 16 shards)', padL, by + 6);
+        if (!oneLine) ctx.fillText('against the Colab L4 limit (22.03 GiB)', padL, by + 21);
 
         let curX = padL;
-        const barY = by + 16, barH = 18;
+        const barY = by + (oneLine ? 16 : 32), barH = 18;
+        const l4X = padL + (22.03 / totGiB) * bw;
         comps.forEach(c => {
           const sw = (c.gib / totGiB) * bw;
           ctx.fillStyle = c.col;
           ctx.fillRect(curX, barY, Math.max(2, sw - 1), barH);
-          const lbl = sw > 125 ? `${c.lbl} (${c.gib.toFixed(1)}G)` : sw > 60 ? `Conn ${c.gib.toFixed(1)}G` : '';
+          ctx.font = `600 11px ${C.mono}`;
+          // The limit line crosses the first segment, so its label sits left of the line.
+          const room = curX < l4X ? l4X - curX : sw;
+          const lbl = fit(ctx, room - 6, `${c.lbl} (${c.gib.toFixed(1)}G)`, `${c.short} ${c.gib.toFixed(1)}G`, c.short, '');
           if (lbl) {
-            ctx.font = `600 9.3px ${C.mono}`;
             ctx.fillStyle = '#fff';
             ctx.textAlign = 'center';
-            ctx.fillText(lbl, curX + sw / 2, barY + barH / 2 + 0.5);
+            ctx.fillText(lbl, curX + room / 2, barY + barH / 2 + 0.5);
           }
           curX += sw;
         });
 
-        const l4X = padL + (22.03 / totGiB) * bw;
         const peakX = padL + (12.31 / totGiB) * bw;
         ctx.strokeStyle = C.red;
         ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(l4X, barY - 3); ctx.lineTo(l4X, barY + barH + 34); ctx.stroke();
-        ctx.font = `600 9.8px ${C.mono}`;
+        ctx.beginPath(); ctx.moveTo(l4X, barY - 3); ctx.lineTo(l4X, barY + barH + 24); ctx.stroke();
+        ctx.font = `600 11px ${C.mono}`;
         ctx.fillStyle = C.red;
         ctx.textAlign = 'left';
         ctx.fillText('L4 PyTorch cap: 22.03 GiB', l4X + 5, barY + barH + 14);
+        const peakY = barY + barH + (oneLine ? 8 : 28);
 
         ctx.fillStyle = rgba(C.teal, 0.25);
-        ctx.fillRect(padL, barY + barH + 8, peakX - padL, 14);
+        ctx.fillRect(padL, peakY, peakX - padL, 14);
         ctx.fillStyle = C.teal;
-        ctx.fillRect(padL, barY + barH + 8, 4, 14);
-        ctx.font = `600 9.5px ${C.mono}`;
+        ctx.fillRect(padL, peakY, 4, 14);
+        ctx.font = `600 11px ${C.mono}`;
         ctx.fillStyle = C.teal;
-        ctx.fillText(w < 700 ? 'Peak alloc: 12.31 GiB' : 'Peak L4 training alloc: 12.31 GiB (BF16 DiT + grad ckpt)', padL + 8, barY + barH + 18);
+        ctx.fillText(fit(ctx, (oneLine ? l4X : w) - padL - 14, 'Peak L4 training alloc: 12.31 GiB (BF16 DiT + grad ckpt)', 'Peak L4 training alloc: 12.31 GiB'), padL + 8, peakY + 7);
 
-        ctx.font = `400 9.5px ${C.mono}`;
+        ctx.font = `400 11px ${C.mono}`;
         ctx.fillStyle = C.fg3;
         ctx.textAlign = 'right';
-        ctx.fillText('Total stored: 49.23 GiB', w - padR, barY + barH + 30);
+        if (oneLine) ctx.fillText('Total stored: 49.23 GiB', w - padR, barY + barH + 14);
       }
 
       box._rects = rects;
@@ -619,7 +683,7 @@
       ['amber', 'High rank (up to 14)'],
     ], `
       <button type="button" data-view="2d" aria-pressed="true">238-Matrix Heatmap + SVD</button>
-      <button type="button" data-view="3d" class="accent" aria-pressed="false">3D Spectral Terrain</button>
+      <button type="button" data-view="3d" aria-pressed="false">3D Spectral Terrain</button>
       <button type="button" data-view="depth" aria-pressed="false">Attention vs FFN Depth</button>
     `);
 
@@ -656,7 +720,11 @@
       const w = Math.max(300, Math.round(box.getBoundingClientRect().width || 760));
       const stacked = w < 640;
       const h = view === '3d' ? 372 : (view === '2d' ? (stacked ? 470 : 300) : 292);
-      const { ctx } = setupCanvas(box, h);
+      const { ctx } = setupCanvas(box, h, {
+        '2d': 'Heatmap of 238 trained matrices beside a cumulative energy curve. In 137 of them, one direction holds at least 90% of the energy.',
+        '3d': 'The same 238 matrices as a 3D terrain. The last joint block\'s feed-forward up projection stands highest, at 14 directions.',
+        depth: 'Line chart of the chosen metric across 34 blocks, one line for each of the seven projections.',
+      }[view]);
       ctx.clearRect(0, 0, w, h);
 
       box.classList.toggle('orbit', view === '3d');
@@ -742,33 +810,33 @@
         });
 
         // Axis labels in 3D space
-        ctx.font = `500 10px ${C.mono}`;
+        ctx.font = `500 11px ${C.mono}`;
         ctx.fillStyle = 'rgba(220,230,245,0.72)';
         ctx.textAlign = 'center';
         const lStart = proj(-1.13, 0, 0.72), lMid = proj(0, 0, 0.72), lEnd = proj(1.13, 0, 0.72);
         ctx.fillText('Refiners (Img/Ctx)', lStart.x, lStart.y);
         ctx.fillText('Joint 15', lMid.x, lMid.y);
-        ctx.fillText('Joint 30', lEnd.x, lEnd.y);
+        ctx.fillText('Joint 30', Math.min(lEnd.x, w - 32), lEnd.y);
         const lFF = proj(1.30, 0, 0.45), lQ = proj(1.30, 0, -0.45);
-        ctx.fillText('FF Up', lFF.x, lFF.y);
-        ctx.fillText('Query', lQ.x, lQ.y);
+        ctx.fillText('FF Up', Math.min(lFF.x, w - 22), lFF.y);
+        ctx.fillText('Query', Math.min(lQ.x, w - 22), lQ.y);
 
         // Callout for Joint 30 FF Up spire
         const peak = proj(-1.13 + 33.5 * dx, 0.04 + getMetricVal(33, 6).u * 0.72 + 0.06, -0.53 + 6.5 * dz);
-        ctx.font = `600 10.5px ${C.sans}`;
+        ctx.font = `600 11px ${C.sans}`;
         ctx.fillStyle = '#fde68a';
         ctx.textAlign = 'right';
         ctx.fillText('Joint 30 · FF Up (k₉₀ = 14)', clamp(peak.x - 10, 140, w - 14), Math.max(22, peak.y - 6));
 
-        ctx.font = `400 10px ${C.mono}`;
+        ctx.font = `400 11px ${C.mono}`;
         ctx.fillStyle = 'rgba(220,230,245,0.62)';
         ctx.textAlign = 'left';
-        ctx.fillText('Drag to orbit 3D spectral terrain · click any prism to inspect', 12, 18);
+        ctx.fillText('Drag to turn · tap a prism to inspect it', 12, 18);
 
         box._3dHits = screenHits;
       } else if (view === 'depth') {
         // Attention vs FFN Depth Profile across blocks 0..33
-        const padL = 46, padR = 18, padT = 24, padB = 38;
+        const padL = 46, padR = 18, padT = stacked ? 40 : 24, padB = 38;
         const plotW = w - padL - padR, plotH = h - padT - padB;
         const xOf = b => padL + (b / (nBlocks - 1)) * plotW;
         const vals = Array.from({ length: nProjs }, (_, p) =>
@@ -782,7 +850,7 @@
           const val = (maxV * g) / 4;
           const y = Math.round(yOf(val)) + 0.5;
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-          ctx.font = `400 9.8px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+          ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
           ctx.fillText(val >= 10 ? Math.round(val) : val.toFixed(1), padL - 6, y + 3);
         }
 
@@ -790,8 +858,8 @@
         const refX = (xOf(3) + xOf(4)) * 0.5;
         ctx.fillStyle = rgba(C.blue, 0.05);
         ctx.fillRect(padL, padT, refX - padL, plotH);
-        ctx.font = `500 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
-        ctx.fillText('Refiners', (padL + refX) / 2, padT + 12);
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+        if (!stacked) ctx.fillText('Refiners', (padL + refX) / 2, padT + 12);
 
         const pCols = ['#0155bf', '#3b82f6', '#0ea5e9', '#14b8a6', '#d48a1c', '#d9583b', '#ad2111'];
         for (let p = 0; p < nProjs; p++) {
@@ -811,19 +879,20 @@
         ctx.strokeStyle = C.bg; ctx.lineWidth = 1.6; ctx.stroke();
 
         // X ticks
-        ctx.font = `400 9.8px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
-        [[0, 'Img1'], [2, 'Ctx1'], [4, 'J1'], [13, 'J10'], [23, 'J20'], [33, 'J30']].forEach(([b, lbl]) => {
+        ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+        [...(stacked ? [[1.5, 'Refiners']] : [[0, 'Img1'], [2, 'Ctx1'], [4, 'J1']]), [13, 'J10'], [23, 'J20'], [33, 'J30']].forEach(([b, lbl]) => {
           ctx.fillText(lbl, xOf(b), padT + plotH + 15);
         });
         // Legend strip top right
-        let lx = padL + 72;
+        let lx = stacked ? 8 : padL + 72, ly = 8;
         SP.labels.forEach((lbl, p) => {
+          ctx.font = `${p === selP ? 600 : 400} 11px ${C.sans}`;
+          if (lx + 12 + ctx.measureText(lbl).width > w) { lx = 8; ly += 15; }
           ctx.fillStyle = pCols[p];
-          ctx.fillRect(lx, 8, 9, 3);
-          ctx.font = `${p === selP ? 600 : 400} 9.8px ${C.sans}`;
+          ctx.fillRect(lx, ly, 9, 3);
           ctx.fillStyle = p === selP ? C.fg : C.fg3;
           ctx.textAlign = 'left';
-          ctx.fillText(lbl, lx + 12, 12);
+          ctx.fillText(lbl, lx + 12, ly + 5);
           lx += ctx.measureText(lbl).width + 24;
         });
         box._depthBox = { padL, padT, plotW, plotH };
@@ -857,14 +926,14 @@
         ctx.strokeRect(hm.x + selB * cw - 2, hm.y + selP * ch - 2, cw + 3.5, ch + 3.5);
 
         // Heatmap labels
-        ctx.font = `500 10.4px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.font = `500 11px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
         SP.labels.forEach((lbl, p) => ctx.fillText(lbl, hm.x - 7, hm.y + (p + 0.5) * ch));
-        ctx.font = `400 9.6px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
-        [[0.5, 'Img'], [2.5, 'Ctx'], [4.5, 'J1'], [13.5, 'J10'], [23.5, 'J20'], [33.5, 'J30']].forEach(([b, l]) => {
+        ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+        [...(stacked ? [[2, 'Refiners']] : [[0.5, 'Img'], [2.5, 'Ctx'], [4.5, 'J1']]), [13.5, 'J10'], [23.5, 'J20'], [33.5, 'J30']].forEach(([b, l]) => {
           ctx.fillText(l, hm.x + b * cw, hm.y + hm.h + 13);
         });
         ctx.font = `600 11.2px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-        ctx.fillText('238 LoRA Matrices (34 blocks × 7 projections)', hm.x, hm.y - 12);
+        ctx.fillText('238 LoRA Matrices (34 blocks × 7 projections)', hm.x, hm.y - 12, hm.w);
 
         // Right panel: Cumulative Energy Curve (r=1..32) + draggable Rank Scrubber!
         const xOf = r => cv.x + ((r - 1) / 31) * cv.w;
@@ -876,7 +945,7 @@
           if (pct === 90) { ctx.setLineDash([3, 3]); ctx.strokeStyle = C.amber; }
           ctx.beginPath(); ctx.moveTo(cv.x, y); ctx.lineTo(cv.x + cv.w, y); ctx.stroke();
           ctx.restore();
-          ctx.font = `400 9.5px ${C.mono}`;
+          ctx.font = `400 11px ${C.mono}`;
           ctx.fillStyle = pct === 90 ? C.amber : C.fg3;
           ctx.textAlign = 'right';
           ctx.fillText(`${pct}%`, cv.x - 5, y + 3);
@@ -918,8 +987,8 @@
         const svs = EX.blocks[selB][selP].sv;
         const maxSv = Math.max(...svs, 1e-6);
         const sbX = cv.x + cv.w * 0.45, sbY = cv.y + cv.h - 10, sbW = cv.w * 0.51, sbH = 44;
-        ctx.font = `500 8.8px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left';
-        ctx.fillText('Top 12 singular values (σ₁..σ₁₂)', sbX, sbY - sbH - 4);
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left';
+        ctx.fillText(fit(ctx, sbW, 'Top 12 singular values (σ₁..σ₁₂)', 'Top 12 singular values', 'Top 12 σ'), sbX, sbY - sbH - 4);
         svs.forEach((sv, k) => {
           const bw = sbW / 12 - 2;
           const bh = Math.max(2, (sv / maxSv) * sbH);
@@ -935,10 +1004,10 @@
         ctx.beginPath(); ctx.arc(tx, ty, 4.5, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = C.bg; ctx.lineWidth = 1.5; ctx.stroke();
 
-        ctx.font = `400 9.6px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+        ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
         [1, 8, 16, 24, 32].forEach(r => ctx.fillText(`r=${r}`, xOf(r), cv.y + cv.h + 14));
         ctx.font = `600 11.2px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-        ctx.fillText(`Cumulative energy · ${SP.blocks[selB].name} · ${SP.labels[selP]}`, cv.x, cv.y - 12);
+        ctx.fillText(`Cumulative energy · ${SP.blocks[selB].name} · ${SP.labels[selP]}`, cv.x, cv.y - 12, cv.w);
 
         box._2dBoxes = { hm, cv };
       }
@@ -953,13 +1022,14 @@
 
     let dragging3d = false, lastX = 0, lastY = 0, moved3d = false;
     box.addEventListener('pointerdown', ev => {
+      if (view !== '3d') inspect(ev);
       if (view === '3d') {
         dragging3d = true; moved3d = false;
         lastX = ev.clientX; lastY = ev.clientY;
         box.setPointerCapture(ev.pointerId);
       }
     });
-    box.addEventListener('pointermove', ev => {
+    const inspect = ev => {
       const cvs = $('canvas.pl-main-cvs', box);
       if (!cvs) return;
       const r = cvs.getBoundingClientRect();
@@ -991,7 +1061,9 @@
           draw();
         }
       }
-    });
+    };
+    box.addEventListener('pointermove', inspect);
+    box.addEventListener('pointercancel', () => { dragging3d = false; });
     box.addEventListener('pointerup', ev => {
       if (view === '3d' && dragging3d && !moved3d && box._3dHits) {
         const cvs = $('canvas.pl-main-cvs', box);
@@ -1046,8 +1118,8 @@
       ['dash', 'Restart checkpoint (59,411)'],
     ], `
       <button type="button" data-mode="heat" aria-pressed="true">Loss × Timestep Heatmap</button>
-      <button type="button" data-mode="bf16" class="red-act" aria-pressed="false">BF16 Collapse (267 / 1,488 zeros)</button>
-      <button type="button" data-mode="replay" class="teal-act" aria-pressed="false">289 Replayed Steps</button>
+      <button type="button" data-mode="bf16" aria-pressed="false">BF16 Collapse (267 / 1,488 zeros)</button>
+      <button type="button" data-mode="replay" aria-pressed="false">289 Replayed Steps</button>
     `);
 
     const box = document.createElement('div');
@@ -1064,7 +1136,11 @@
       const C = theme(fig);
       const w = Math.max(300, Math.round(box.getBoundingClientRect().width || 760));
       const h = mode === 'heat' ? 378 : 308;
-      const { ctx } = setupCanvas(box, h);
+      const { ctx } = setupCanvas(box, h, {
+        heat: 'Median loss stays near 0.67 across five epochs. A heatmap below shows that loss depends on the timestep, highest from 400 to 600.',
+        bf16: 'Update counts for the 267 timesteps that survive BF16 rounding. Timestep 1,000 took 1,488 updates, all with zero loss.',
+        replay: 'Loss difference for each of 289 replayed updates. The median is 0.000255 and five are exactly zero.',
+      }[mode]);
       ctx.clearRect(0, 0, w, h);
 
       if (mode === 'bf16') {
@@ -1087,8 +1163,8 @@
           const x0 = xOf(a), x1 = xOf(b);
           ctx.fillStyle = fill;
           ctx.fillRect(x0, padT, x1 - x0, plotH);
-          if (x1 - x0 > 42) {
-            ctx.font = `500 9.4px ${C.mono}`;
+          if (x1 - x0 > 60) {
+            ctx.font = `500 11px ${C.mono}`;
             ctx.fillStyle = C.fg3;
             ctx.textAlign = 'center';
             ctx.fillText(`ULP ${ulp}`, (x0 + x1) / 2, padT + 12);
@@ -1100,7 +1176,7 @@
         [0, 1000, 2000, 3000].forEach(v => {
           const y = Math.round(yOf(v)) + 0.5;
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-          ctx.font = `400 9.6px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+          ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
           ctx.fillText(fmtInt(v), padL - 6, y + 3);
         });
 
@@ -1124,15 +1200,15 @@
         const lx = xOf(815), ly = yOf(2460);
         ctx.strokeStyle = rgba(C.red, 0.6); ctx.lineWidth = 1.1;
         ctx.beginPath(); ctx.moveTo(lx + 4, ly + 4); ctx.lineTo(zx - 5, zy - 4); ctx.stroke();
-        ctx.font = `600 10.5px ${C.sans}`;
+        ctx.font = `600 11px ${C.sans}`;
         ctx.fillStyle = C.red;
         ctx.textAlign = 'right';
-        ctx.fillText('t = 1000: 12 indices → 1,488 zero-loss steps', lx, ly);
+        ctx.fillText(fit(ctx, lx - padL - 4, 't = 1000: 12 indices → 1,488 zero-loss steps', 't = 1000: 1,488 zero-loss steps'), lx, ly);
 
-        ctx.font = `400 9.6px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+        ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
         [0, 200, 400, 600, 800, 1000].forEach(t => ctx.fillText(String(t), xOf(t), padT + plotH + 15));
         ctx.font = `600 11.2px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-        ctx.fillText('All 267 Surviving BF16 Timesteps across 125,010 Updates (Shifted Grid Rounds 1,000 → 267)', padL, padT - 10);
+        ctx.fillText(fit(ctx, plotW, 'All 267 Surviving BF16 Timesteps across 125,010 Updates (Shifted Grid Rounds 1,000 → 267)', '267 Surviving BF16 Timesteps, 125,010 Updates', 'Updates per Surviving BF16 Timestep'), padL, padT - 10);
 
         const cur = pts[hoverBf];
         const expected = Math.round(cur[4] * 125.01);
@@ -1155,7 +1231,7 @@
         [0, 0.001, 0.002, 0.003, 0.004].forEach(v => {
           const y = Math.round(yOf(v)) + 0.5;
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-          ctx.font = `400 9.5px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+          ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
           ctx.fillText(v.toFixed(3), padL - 6, y + 3);
         });
 
@@ -1164,8 +1240,6 @@
         ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = C.amber; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(padL, medY); ctx.lineTo(padL + plotW, medY); ctx.stroke();
         ctx.restore();
-        ctx.font = `600 9.6px ${C.mono}`; ctx.fillStyle = C.amber; ctx.textAlign = 'right';
-        ctx.fillText('median |Δ| = 0.000255', padL + plotW, medY - 5);
 
         // Bars + dots for all 289 replayed updates
         rep.forEach(([step, t, l1, l2, isExact], i) => {
@@ -1179,10 +1253,18 @@
           ctx.beginPath(); ctx.arc(x, y, exact ? 4.4 : i === hoverRep ? 4.5 : 2.1, 0, Math.PI * 2); ctx.fill();
         });
 
-        ctx.font = `400 9.6px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
-        [0, 72, 144, 216, 288].forEach(i => ctx.fillText(fmtInt(rep[i][0]), xOf(i), padT + plotH + 15));
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.amber; ctx.textAlign = 'right';
+        ctx.lineWidth = 5; ctx.strokeStyle = C.bg; ctx.lineJoin = 'round';
+        ctx.strokeText('median |Δ| = 0.000255', padL + plotW, padT + 12);
+        ctx.fillText('median |Δ| = 0.000255', padL + plotW, padT + 12);
+
+        ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+        [0, 72, 144, 216, 288].forEach(i => {
+          const lbl = fmtInt(rep[i][0]);
+          ctx.fillText(lbl, Math.min(xOf(i), w - 2 - ctx.measureText(lbl).width / 2), padT + plotH + 15);
+        });
         ctx.font = `600 11.2px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-        ctx.fillText('All 289 Replayed Updates (Steps 59,412 – 59,700): Identical Inputs & LR, Tiny Numeric Drift', padL, padT - 10);
+        ctx.fillText(fit(ctx, plotW, 'All 289 Replayed Updates (Steps 59,412 – 59,700): Identical Inputs & LR, Tiny Numeric Drift', 'All 289 Replayed Updates (Steps 59,412 – 59,700)', 'Loss Drift over 289 Replayed Updates'), padL, padT - 10);
 
         const r0 = rep[hoverRep];
         const diff = Math.abs(r0[3] - r0[2]);
@@ -1208,7 +1290,7 @@
       [0, 1, 2].forEach(v => {
         const y = Math.round(yTop(v)) + 0.5;
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-        ctx.font = `400 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+        ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
         ctx.fillText(v.toFixed(1), padL - 6, y + 3);
       });
       // Epoch vertical dividers
@@ -1237,10 +1319,10 @@
       ctx.strokeStyle = C.blue; ctx.lineWidth = 1.9; ctx.stroke();
 
       // Epoch mean labels
-      ctx.font = `500 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+      ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
       M.epoch.forEach((ep, e) => {
         const cx = xOfStep((e + 0.5) * 25002);
-        ctx.fillText(`E${e + 1}: ${ep.mean_loss.toFixed(3)}`, cx, topY - 7);
+        ctx.fillText(fit(ctx, plotW / 5 - 6, `E${e + 1}: ${ep.mean_loss.toFixed(3)}`, ep.mean_loss.toFixed(3)), cx, topY - 7);
       });
 
       // Bottom panel: 20×125 Timestep Heatmap (row 0 = t 0..50 at bottom, row 19 = t 950..1000 at top)
@@ -1259,13 +1341,13 @@
       }
 
       // Y ticks on heatmap
-      ctx.font = `400 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+      ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
       [0, 200, 400, 600, 800, 1000].forEach(t => {
         const y = botY + (1 - t / 1000) * botH;
         ctx.fillText(String(t), padL - 6, y + 3);
       });
-      ctx.font = `600 10.6px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-      ctx.fillText('Mean weighted loss by step & logged timestep (t = 0 → 1,000)', padL, botY - 8);
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
+      ctx.fillText(fit(ctx, plotW, 'Mean weighted loss by step & logged timestep (t = 0 → 1,000)', 'Mean weighted loss by step & timestep', 'Mean loss by step & timestep'), padL, botY - 8);
 
       // Restart line across both panels
       const rx = xOfStep(M.resume);
@@ -1286,7 +1368,7 @@
       // Right Marginal Profile: mean loss per timestep band
       if (rightProfileW > 0) {
         const px = padL + plotW + 12, pw = rightProfileW - 14;
-        ctx.font = `600 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left';
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left';
         ctx.fillText('Mean by t', px, botY - 8);
         T.t_bands.forEach((tb, k) => {
           const ry = botY + (19 - k) * cellH;
@@ -1298,9 +1380,9 @@
       }
 
       // X axis step labels
-      ctx.font = `400 9.6px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+      ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
       [0, 25000, 50000, 75000, 100000, 125000].forEach(st => {
-        ctx.fillText(st === 0 ? '0' : `${st / 1000}k`, xOfStep(st), botY + botH + 15);
+        ctx.fillText(st === 0 ? '0' : `${st / 1000}k`, Math.min(xOfStep(st), w - 14), botY + botH + 15);
       });
 
       const win = M.windows[hoverWin];
@@ -1312,7 +1394,7 @@
       box._heat = { padL, plotW, topY, topH, botY, botH };
     }
 
-    box.addEventListener('pointermove', ev => {
+    const inspect = ev => {
       const cvs = $('canvas.pl-main-cvs', box);
       if (!cvs) return;
       const r = cvs.getBoundingClientRect();
@@ -1345,7 +1427,9 @@
           draw();
         }
       }
-    });
+    };
+    box.addEventListener('pointermove', inspect);
+    box.addEventListener('pointerdown', inspect);
 
     all('button[data-mode]', ui.actions).forEach(btn => {
       btn.onclick = () => {
@@ -1376,6 +1460,7 @@
     const state = { sceneIdx: 5, step: 12, view: 'side', split: 0.5, playing: false };
     let timer = null;
     const stripCache = new Map();
+    let near = false;
 
     // --- 10A: Denoising Darkroom ---
     const uiT = makeShell(traceFig, [
@@ -1383,9 +1468,9 @@
       ['amber', 'Photo-library LoRA (same seed 20261209)'],
     ], `
       <button type="button" data-v="side" aria-pressed="true">Side-by-Side</button>
-      <button type="button" data-v="wipe" class="accent" aria-pressed="false">Curtain Wipe</button>
-      <button type="button" data-v="diff" class="amber-act" aria-pressed="false">|LoRA − Base| Diff</button>
-      <button type="button" data-play="1" class="teal-act" aria-pressed="false">▶ Play 12 steps</button>
+      <button type="button" data-v="wipe" aria-pressed="false">Curtain Wipe</button>
+      <button type="button" data-v="diff" aria-pressed="false">|LoRA − Base| Diff</button>
+      <button type="button" data-play="1" class="run" aria-pressed="false">▶ Play 12 steps</button>
     `);
 
     uiT.subpills.hidden = false;
@@ -1403,10 +1488,10 @@
     mainRow.className = 'pl-trace-main';
     const paneL = document.createElement('div');
     paneL.className = 'pl-trace-pane';
-    paneL.innerHTML = `<div class="pl-trace-frame"><canvas width="512" height="512"></canvas></div><div class="pl-trace-lbl"><span class="tl-t">Base Ming</span><small class="tl-m"></small></div>`;
+    paneL.innerHTML = `<div class="pl-trace-frame"><canvas width="512" height="512" role="img"></canvas></div><div class="pl-trace-lbl"><span class="tl-t">Base Ming</span><small class="tl-m"></small></div>`;
     const paneR = document.createElement('div');
     paneR.className = 'pl-trace-pane';
-    paneR.innerHTML = `<div class="pl-trace-frame"><canvas width="512" height="512"></canvas></div><div class="pl-trace-lbl"><span class="tl-t">Photo-library LoRA</span><small class="tl-m"></small></div>`;
+    paneR.innerHTML = `<div class="pl-trace-frame"><canvas width="512" height="512" role="img"></canvas></div><div class="pl-trace-lbl"><span class="tl-t">Photo-library LoRA</span><small class="tl-m"></small></div>`;
     mainRow.append(paneL, paneR);
 
     const sigmaRow = document.createElement('div');
@@ -1453,7 +1538,7 @@
         const w = Math.max(300, Math.round(cbox.getBoundingClientRect().width || 760));
         const stacked = w < 620;
         const h = stacked ? 440 : 254;
-        const { ctx } = setupCanvas(cbox, h);
+        const { ctx } = setupCanvas(cbox, h, 'Two line charts. Noise falls from one to zero in twelve unequal steps, with the largest drop, 0.355, at step 11. Median similarity between base and adapted images falls from 0.969 at step 6 to 0.761 at step 12.');
         ctx.clearRect(0, 0, w, h);
 
         const gap = 36;
@@ -1471,7 +1556,7 @@
         [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
           const y = Math.round(y1(v)) + 0.5;
           ctx.beginPath(); ctx.moveTo(p1.x, y); ctx.lineTo(p1.x + p1.w, y); ctx.stroke();
-          ctx.font = `400 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+          ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
           ctx.fillText(v.toFixed(2), p1.x - 5, y + 3);
         });
         // Step jump bars
@@ -1495,11 +1580,13 @@
         ctx.strokeStyle = rgba(C.fg, 0.4); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x1(state.step), p1.y); ctx.lineTo(x1(state.step), p1.y + p1.h); ctx.stroke();
 
-        ctx.font = `600 9.5px ${C.mono}`; ctx.fillStyle = C.amber; ctx.textAlign = 'right';
-        ctx.fillText('Δσ = 0.355', x1(10.5) - 4, y1(0.37));
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.amber; ctx.textAlign = 'right';
+        ctx.lineWidth = 4; ctx.strokeStyle = C.bg; ctx.lineJoin = 'round';
+        ctx.strokeText('Δσ = 0.355', x1(9.4), y1(0.31));
+        ctx.fillText('Δσ = 0.355', x1(9.4), y1(0.31));
         ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
         ctx.fillText('12-step shifted noise schedule σ(k)', p1.x, p1.y - 9);
-        ctx.font = `400 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+        ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
         [0, 2, 4, 6, 8, 10, 12].forEach(k => ctx.fillText(String(k), x1(k), p1.y + p1.h + 14));
 
         // Right: 8 Base-vs-LoRA CLIP cosine trajectories + bold median
@@ -1509,7 +1596,7 @@
         [0.6, 0.7, 0.8, 0.9, 1.0].forEach(v => {
           const y = Math.round(y2(v)) + 0.5;
           ctx.beginPath(); ctx.moveTo(p2.x, y); ctx.lineTo(p2.x + p2.w, y); ctx.stroke();
-          ctx.font = `400 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+          ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
           ctx.fillText(v.toFixed(1), p2.x - 5, y + 3);
         });
         // All 8 scene tracks
@@ -1535,15 +1622,15 @@
         ctx.strokeStyle = C.bg; ctx.lineWidth = 1.6; ctx.stroke();
 
         ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-        ctx.fillText(`Base ↔ LoRA CLIP cosine (active: ${sceneShort[state.sceneIdx]})`, p2.x, p2.y - 9);
-        ctx.font = `400 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+        ctx.fillText(fit(ctx, p2.w, `Base ↔ LoRA CLIP cosine (active: ${sceneShort[state.sceneIdx]})`, `Base ↔ LoRA cosine · ${sceneShort[state.sceneIdx]}`), p2.x, p2.y - 9);
+        ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
         [0, 2, 4, 6, 8, 10, 12].forEach(k => ctx.fillText(String(k), x2(k), p2.y + p2.h + 14));
 
         cbox._panels = { p1, p2 };
         all('button[data-jump]', uiC.actions).forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.jump) === state.step)));
         const delta = state.step > 0 ? (trace.sigma[state.step - 1] - trace.sigma[state.step]).toFixed(3) : '—';
         uiC.out.innerHTML =
-          `<span><strong>Step ${state.step}/12</strong> · σ = <strong>${trace.sigma[state.step].toFixed(3)}</strong> (Δσ = ${delta}) · <strong>${esc(sceneShort[state.sceneIdx])}</strong> cosine = <strong style="color:${FAM_COLORS[state.sceneIdx]}">${curCos.toFixed(3)}</strong></span>` +
+          `<span><strong>Step ${state.step}/12</strong> · σ = <strong>${trace.sigma[state.step].toFixed(3)}</strong> (Δσ = ${delta}) · <strong>${esc(sceneShort[state.sceneIdx])}</strong> cosine = <strong style="color:color-mix(in srgb, ${FAM_COLORS[state.sceneIdx]} 60%, #000)">${curCos.toFixed(3)}</strong></span>` +
           `<span>8-pair median: <span class="red">${trace.median[state.step].toFixed(3)}</span> · Hover or drag chart to scrub darkroom above</span>`;
       };
 
@@ -1596,26 +1683,37 @@
       $('.sb-step', sigmaRow).textContent = `Step ${k}/12`;
       $('.sb-sig', sigmaRow).textContent = `σ = ${trace.sigma[k].toFixed(3)}`;
 
+      const cos = trace.cosine[state.sceneIdx][k];
+      uiT.out.innerHTML =
+        `<span><strong>${esc(atlas.prompts[pIdx].scene)}</strong> · Step <strong>${k}/12</strong> · σ = <strong>${trace.sigma[k].toFixed(3)}</strong> · Base↔LoRA CLIP cosine <strong class="${cos < 0.75 ? 'amber' : 'teal'}">${cos.toFixed(3)}</strong></span>` +
+        `<span>Seed ${trace.seed} · 8-pair median at step ${k}: <strong>${trace.median[k].toFixed(3)}</strong></span>`;
+
       filmBtns.forEach((btn, i) => {
         btn.setAttribute('aria-pressed', String(i === k));
+        if (!near) return;
         const pos = `${(i * 100) / 12}% 0`;
         const tb = $('.fm-b', btn), tl = $('.fm-l', btn);
         tb.style.backgroundImage = `url("${bUrl}")`; tb.style.backgroundPosition = pos;
         tl.style.backgroundImage = `url("${lUrl}")`; tl.style.backgroundPosition = pos;
       });
 
-      const [bImg, lImg] = await ensureStrips(state.sceneIdx);
-      const cvsL = $('canvas', paneL), cvsR = $('canvas', paneR);
-      const ctxL = cvsL.getContext('2d'), ctxR = cvsR.getContext('2d');
-      const frameL = $('.pl-trace-frame', paneL);
-
       mainRow.classList.toggle('single', state.view === 'wipe');
       paneR.hidden = state.view === 'wipe';
-      frameL.classList.toggle('wipe', state.view === 'wipe');
+      $('.pl-trace-frame', paneL).classList.toggle('wipe', state.view === 'wipe');
+
+      if (!near) return;
+      const [bImg, lImg] = await ensureStrips(state.sceneIdx);
+      if (pIdx !== indices[state.sceneIdx] || k !== state.step) return; // a newer call draws instead
+      const scene = atlas.prompts[pIdx].scene;
+      const name = (pane, what) => $('canvas', pane).setAttribute('aria-label', `${what}, ${scene}, step ${k} of 12`);
+      const cvsL = $('canvas', paneL), cvsR = $('canvas', paneR);
+      const ctxL = cvsL.getContext('2d'), ctxR = cvsR.getContext('2d');
 
       if (state.view === 'side') {
         ctxL.drawImage(bImg, k * 256, 0, 256, 256, 0, 0, 512, 512);
         ctxR.drawImage(lImg, k * 256, 0, 256, 256, 0, 0, 512, 512);
+        name(paneL, 'Base Ming');
+        name(paneR, 'Photo-library LoRA');
         $('.tl-t', paneL).textContent = 'Base Ming-Image-0.2';
         $('.tl-m', paneL).textContent = `final CLIP rank #${trace.base_final_ranks[state.sceneIdx]}`;
         $('.tl-t', paneR).textContent = 'Photo-library LoRA';
@@ -1633,6 +1731,7 @@
         ctxL.strokeStyle = '#fff'; ctxL.lineWidth = 2; ctxL.stroke();
         ctxL.fillStyle = '#fff'; ctxL.font = '700 13px Inter, sans-serif'; ctxL.textAlign = 'center'; ctxL.textBaseline = 'middle';
         ctxL.fillText('‹ ›', sx, 256);
+        name(paneL, 'Curtain comparison of base Ming and the photo-library LoRA');
         $('.tl-t', paneL).textContent = 'Base Ming (left)  ↔  Photo-library LoRA (right)';
         $('.tl-m', paneL).textContent = 'drag curtain across image';
       } else {
@@ -1653,22 +1752,20 @@
         }
         off1.getContext('2d').putImageData(out, 0, 0);
         ctxR.drawImage(off1, 0, 0, 512, 512);
+        name(paneL, 'Photo-library LoRA');
+        name(paneR, 'Pixel difference between LoRA and base');
         $('.tl-t', paneL).textContent = 'Photo-library LoRA';
         $('.tl-m', paneL).textContent = `step ${k} decoded`;
         $('.tl-t', paneR).textContent = '|LoRA − Base| Pixel Divergence';
         $('.tl-m', paneR).textContent = 'brighter = larger LoRA rewrite';
       }
-
-      const cos = trace.cosine[state.sceneIdx][k];
-      uiT.out.innerHTML =
-        `<span><strong>${esc(atlas.prompts[pIdx].scene)}</strong> · Step <strong>${k}/12</strong> · σ = <strong>${trace.sigma[k].toFixed(3)}</strong> · Base↔LoRA CLIP cosine <strong class="${cos < 0.75 ? 'amber' : 'teal'}">${cos.toFixed(3)}</strong></span>` +
-        `<span>Seed ${trace.seed} · 8-pair median at step ${k}: <strong>${trace.median[k].toFixed(3)}</strong></span>`;
     }
 
     function syncAll() {
       all('button[data-sc]', uiT.subpills).forEach((b, i) => b.setAttribute('aria-pressed', String(i === state.sceneIdx)));
+      showPressed(uiT.subpills);
       all('button[data-v]', uiT.actions).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.view)));
-      renderDarkroom();
+      renderDarkroom().catch(() => figureFailed(traceFig));
       drawChart();
     }
 
@@ -1679,11 +1776,11 @@
       if (state.view !== 'wipe') return;
       const r = frameL.getBoundingClientRect();
       state.split = clamp((ev.clientX - r.left) / r.width, 0.04, 0.96);
-      renderDarkroom();
+      renderDarkroom().catch(() => figureFailed(traceFig));
     };
     frameL.addEventListener('pointerdown', ev => { if (state.view === 'wipe') { dragWipe = true; frameL.setPointerCapture(ev.pointerId); setWipe(ev); } });
     frameL.addEventListener('pointermove', ev => { if (dragWipe) setWipe(ev); });
-    frameL.addEventListener('pointerup', () => { dragWipe = false; });
+    ['pointerup', 'pointercancel'].forEach(type => frameL.addEventListener(type, () => { dragWipe = false; }));
 
     slider.oninput = () => { stopPlay(); state.step = Number(slider.value); syncAll(); };
     all('button[data-sc]', uiT.subpills).forEach(btn => {
@@ -1710,6 +1807,7 @@
     // Start on red bicycle (step 12) or train
     state.sceneIdx = 5; // Winding train — the star example in the prose!
     syncAll();
+    whenNear(traceFig, () => { near = true; syncAll(); });
 
     return {
       jump: (scIdx, step, view) => {
@@ -1823,7 +1921,7 @@
       <button type="button" data-lay="pca" aria-pressed="false">2D PCA</button>
       <button type="button" data-lay="cube" aria-pressed="false">64×4×8 Cube</button>
       <button type="button" data-lay="shell" aria-pressed="false">Library Shell</button>
-      <button type="button" data-tour="1" class="accent" aria-pressed="false">✦ Fly Tour</button>
+      <button type="button" data-tour="1" class="run" aria-pressed="false">✦ Fly Tour</button>
     `);
 
     ui.subpills.hidden = false;
@@ -1849,14 +1947,24 @@
     glCvs.style.width = '100%'; glCvs.style.height = '100%';
     const ovCvs = document.createElement('canvas');
     ovCvs.className = 'pl-obs-overlay';
+    ovCvs.setAttribute('aria-hidden', 'true');
+    glCvs.setAttribute('role', 'img');
+    const nameLayout = () => glCvs.setAttribute('aria-label', `All 2,048 generated images arranged as ${{
+      galaxy: 'a 3D map of CLIP similarity, where each subject family forms its own cluster',
+      pca: 'a flat map of their first two principal components',
+      cube: 'a cube of subject, camera phrase and seed',
+      shell: 'a shell, with the images closest to my photo library at the center',
+    }[curLayout]}.`);
 
     const hint = document.createElement('div');
     hint.className = 'pl-obs-hint';
-    hint.textContent = 'Drag to orbit · scroll to zoom · click any generated photo for 4 cross-subject 512-d twins';
+    hint.textContent = window.matchMedia('(hover: none)').matches
+      ? 'Drag to turn · pinch to zoom · tap a photo'
+      : 'Drag to orbit · scroll to zoom · click any generated photo for 4 cross-subject 512-d twins';
 
     const hud = document.createElement('div');
     hud.className = 'pl-obs-hud';
-    hud.innerHTML = `<button type="button" data-h="in" title="Zoom in">+</button><button type="button" data-h="out" title="Zoom out">−</button><button type="button" data-h="reset" title="Reset view">↺</button>`;
+    hud.innerHTML = `<button type="button" data-h="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-h="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-h="reset" title="Reset view" aria-label="Reset view">↺</button>`;
 
     const tourBanner = document.createElement('div');
     tourBanner.className = 'pl-tour-banner';
@@ -1872,6 +1980,7 @@
     // State
     let curLayout = 'galaxy';
     let curLens = 'family';
+    nameLayout();
     let morph = 1.0;
     let fromPos = new Float32Array(posGalaxy);
     let toPos = new Float32Array(posGalaxy);
@@ -1886,7 +1995,6 @@
     let selectedIdx = 0;
     let tourIdx = -1;
     let tourTimer = null;
-    let wallImg = null;
     let hasTex = false;
 
     // WebGL2 Setup (graceful fallback to Canvas 2D if unavailable)
@@ -2033,6 +2141,7 @@
     function setLayout(key, customCam) {
       if (!LAYOUTS[key]) return;
       curLayout = key;
+      nameLayout();
       fromPos.set(curPos);
       toPos.set(LAYOUTS[key].arr);
       morph = reducedMotion ? 1.0 : 0.0;
@@ -2238,12 +2347,12 @@
 
       // Subtle axes in 2D PCA mode
       if (curLayout === 'pca') {
-        octx.font = `500 10.5px ${theme(fig).mono}`;
+        octx.font = `500 11px ${theme(fig).mono}`;
         octx.fillStyle = 'rgba(215,226,245,0.55)';
         octx.textAlign = 'right';
         octx.fillText(`PC1 (${(atlas.variance[0] * 100).toFixed(1)}%) →`, w - 16, h / 2 - 8);
         octx.textAlign = 'left';
-        octx.fillText(`PC2 (${(atlas.variance[1] * 100).toFixed(1)}%) ↑`, w / 2 + 8, 52);
+        octx.fillText(`PC2 (${(atlas.variance[1] * 100).toFixed(1)}%) ↑`, w / 2 + 8, 66);
       }
 
       // Subtle glowing family labels in 3D Galaxy & PCA
@@ -2306,8 +2415,7 @@
     }
 
     // Load texture atlas (all-samples.webp) directly into WebGL2 GPU memory
-    loadImage(`${dataPath}/all-samples.webp`).then(img => {
-      wallImg = img;
+    whenNear(fig, () => loadImage(`${dataPath}/all-samples.webp`).then(img => {
       if (gl) {
         tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -2319,7 +2427,7 @@
         hasTex = true;
       }
       frame();
-    }).catch(() => {});
+    }).catch(() => figureFailed(fig)));
 
     // Hit testing in screen space
     function pickNearest(clientX, clientY) {
@@ -2337,14 +2445,26 @@
     }
 
     // Drag orbit + click pick + wheel zoom
-    let drag = false, moved = false, lx = 0, ly = 0;
+    let drag = false, moved = false, lx = 0, ly = 0, pinch = 0;
+    const touches = new Map();
+    const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    const zoomBy = f => { targetDist = clamp(targetDist * f, 1.05, 5.2); };
     wrap.addEventListener('pointerdown', ev => {
       if (ev.target.closest('button, .pl-obs-card')) return;
       stopTour();
-      drag = true; moved = false; lx = ev.clientX; ly = ev.clientY;
       wrap.setPointerCapture(ev.pointerId);
+      touches.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (touches.size === 2) { drag = false; pinch = spread(); return; }
+      drag = true; moved = false; lx = ev.clientX; ly = ev.clientY;
     });
     wrap.addEventListener('pointermove', ev => {
+      if (touches.has(ev.pointerId)) touches.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (touches.size === 2) {
+        const d = spread();
+        if (pinch && d) zoomBy(pinch / d);
+        pinch = d;
+        return;
+      }
       if (drag) {
         const dx = ev.clientX - lx, dy = ev.clientY - ly;
         if (Math.hypot(dx, dy) > 3) moved = true;
@@ -2366,19 +2486,21 @@
         if (hit >= 0) pinSample(hit);
       }
       drag = false;
+      touches.delete(ev.pointerId);
     });
+    wrap.addEventListener('pointercancel', ev => { drag = false; touches.delete(ev.pointerId); });
     wrap.addEventListener('wheel', ev => {
       ev.preventDefault();
       stopTour();
-      targetDist = clamp(targetDist * (1 + Math.sign(ev.deltaY) * 0.11), 1.05, 5.2);
+      zoomBy(1 + Math.sign(ev.deltaY) * 0.11);
     }, { passive: false });
 
     all('button[data-h]', hud).forEach(b => {
       b.onclick = () => {
         stopTour();
         const a = b.dataset.h;
-        if (a === 'in') targetDist = clamp(targetDist * 0.8, 1.05, 5.2);
-        else if (a === 'out') targetDist = clamp(targetDist * 1.25, 1.05, 5.2);
+        if (a === 'in') zoomBy(0.8);
+        else if (a === 'out') zoomBy(1.25);
         else setLayout(curLayout);
       };
     });
@@ -2450,12 +2572,13 @@
       ['red', 'Off-diagonal confusion (click cell to inspect photos)'],
     ], `
       <button type="button" data-v="main" aria-pressed="true">5 Main Factors</button>
-      <button type="button" data-v="full" class="accent" aria-pressed="false">Full 8-Term ANOVA</button>
+      <button type="button" data-v="full" aria-pressed="false">Full 8-Term ANOVA</button>
       <button type="button" data-v="webp" aria-pressed="false">PNG vs WebP Audit</button>
     `);
 
     const box = document.createElement('div');
     box.className = 'pl-canvas-box';
+    const setTile = tileLoader(fig, dataPath);
     const strip = document.createElement('div');
     strip.className = 'pl-strip';
     ui.stage.append(box, strip);
@@ -2483,7 +2606,7 @@
         card.type = 'button';
         card.className = 'pl-mini-card';
         card.innerHTML = `<div class="mc-img"></div><span class="mc-lbl" title="${esc(row.scene)}">${esc(row.scene.replace(/^an?\s+/i, ''))}</span><span class="mc-val bad">→ ${esc(subjects[pt[3]].replace(/^an?\s+/i, '').split(' ').slice(0, 2).join(' '))}</span>`;
-        tileBgStyle($('.mc-img', card), dataPath, idx);
+        setTile($('.mc-img', card), idx);
         card.onclick = () => hub.openSample(idx, { scroll: true });
         g.appendChild(card);
       });
@@ -2493,8 +2616,10 @@
       const C = theme(fig);
       const w = Math.max(300, Math.round(box.getBoundingClientRect().width || 760));
       const stacked = w < 640;
-      const h = stacked ? 560 : 302;
-      const { ctx } = setupCanvas(box, h);
+      const h = stacked ? 578 : 302;
+      const { ctx } = setupCanvas(box, h, 'Confusion matrix of requested and retrieved families, strongest on the diagonal, with its largest error at Transit read as Street, 41 images. ' + (rightView === 'webp'
+        ? 'Beside it, top-1 matches are 1,782 on PNG and 1,768 on WebP.'
+        : 'Beside it, bars split embedding variance: interactions 52.1%, subject 42.0%, seed 3.7% and camera phrase 2.2%.'));
       ctx.clearRect(0, 0, w, h);
 
       const matSize = stacked ? Math.min(256, w - 92) : 230;
@@ -2517,7 +2642,7 @@
           }
           ctx.fillRect(x + 0.6, y + 0.6, cell - 1.2, cell - 1.2);
           if (val > 0) {
-            ctx.font = `${r === c || val >= 10 ? 600 : 400} 9.8px ${C.mono}`;
+            ctx.font = `${r === c || val >= 10 ? 600 : 400} 11px ${C.mono}`;
             ctx.fillStyle = (r === c && val > 210) || (r !== c && val >= 22) ? '#ffffff' : C.fg;
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(String(val), x + cell / 2, y + cell / 2);
@@ -2529,7 +2654,7 @@
       ctx.strokeRect(mx + selC * cell + 0.5, my + selR * cell + 0.5, cell - 1, cell - 1);
 
       // Row & Col labels
-      ctx.font = `500 10px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.font = `500 11px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       fams.forEach((f, r) => ctx.fillText(f, mx - 7, my + (r + 0.5) * cell));
       ctx.textAlign = 'center';
       fams.forEach((f, c) => {
@@ -2543,12 +2668,12 @@
 
       // Right Panel: Variance Decomposition or PNG/WebP Audit
       const rx = stacked ? 16 : mx + matSize + 36;
-      const ry = stacked ? my + matSize + 58 : my;
+      const ry = stacked ? my + matSize + 76 : my;
       const rw = stacked ? w - 32 : w - rx - 16;
 
       if (rightView === 'webp') {
         ctx.font = `600 11.4px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-        ctx.fillText('Lossless PNG vs. Gallery WebP Retrieval Sensitivity', rx, ry - 10);
+        ctx.fillText('Lossless PNG vs. Gallery WebP Retrieval Sensitivity', rx, ry - 10, rw);
         const rows = [
           { lbl: 'Top-1 exact subject (PNG)', v: compression.top1, tot: 2048, col: C.blue },
           { lbl: 'Top-1 exact subject (WebP)', v: 1768, tot: 2048, col: C.teal },
@@ -2558,15 +2683,22 @@
         rows.forEach((item, i) => {
           const y = ry + 14 + i * 44;
           const pct = (100 * item.v / item.tot);
-          ctx.font = `500 10.8px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left';
+          ctx.font = `500 11px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left';
           ctx.fillText(item.lbl, rx, y);
-          ctx.font = `600 10.6px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'right';
+          ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'right';
           ctx.fillText(`${fmtInt(item.v)} (${pct.toFixed(1)}%)`, rx + rw, y);
           ctx.fillStyle = C.subtle; ctx.fillRect(rx, y + 7, rw, 11);
           ctx.fillStyle = item.col; ctx.fillRect(rx, y + 7, (pct / 100) * rw, 11);
         });
-        ctx.font = `500 10.6px ${C.mono}`; ctx.fillStyle = C.amber; ctx.textAlign = 'left';
-        ctx.fillText(`${compression.changed_first_choice} single-image rank-1 flips · median paired cosine ${compression.median_paired_cosine.toFixed(4)}`, rx, ry + 206);
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.amber; ctx.textAlign = 'left';
+        const flips = `${compression.changed_first_choice} single-image rank-1 flips`;
+        const paired = `median paired cosine ${compression.median_paired_cosine.toFixed(4)}`;
+        if (ctx.measureText(`${flips} · ${paired}`).width <= rw) {
+          ctx.fillText(`${flips} · ${paired}`, rx, ry + 206);
+        } else {
+          ctx.fillText(flips, rx, ry + 202);
+          ctx.fillText(paired, rx, ry + 218);
+        }
       } else {
         const vp = atlas.variance_partition; // [between_fam, within_fam, camera, seed, interactions]
         const inter = atlas.interactions;
@@ -2596,14 +2728,14 @@
         bars.forEach(([lbl, pct, col], i) => {
           const y = ry + 10 + i * stepY;
           const bw = ((rw - 56) * pct) / maxP;
-          ctx.font = `500 ${rightView === 'main' ? 11 : 10.2}px ${C.sans}`;
+          ctx.font = `500 11px ${C.sans}`;
           ctx.fillStyle = C.fg2; ctx.textAlign = 'left';
           ctx.fillText(lbl, rx, y + 6);
           ctx.fillStyle = C.subtle;
           ctx.fillRect(rx, y + 11, rw - 48, rightView === 'main' ? 12 : 9);
           ctx.fillStyle = col;
           ctx.fillRect(rx, y + 11, Math.max(3, bw), rightView === 'main' ? 12 : 9);
-          ctx.font = `600 10.4px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
+          ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
           ctx.fillText(`${pct.toFixed(1)}%`, rx + Math.max(3, bw) + 6, y + (rightView === 'main' ? 20 : 18));
         });
       }
@@ -2661,11 +2793,12 @@
     ], `
       <button type="button" data-mode="cdf" aria-pressed="true">Cumulative CDF</button>
       <button type="button" data-mode="pdf" aria-pressed="false">Density Overlap</button>
-      <button type="button" data-mode="fam" class="accent" aria-pressed="false">By 8 Families</button>
+      <button type="button" data-mode="fam" aria-pressed="false">By 8 Families</button>
     `);
 
     const box = document.createElement('div');
     box.className = 'pl-canvas-box';
+    const setTile = tileLoader(fig, dataPath);
     const strip = document.createElement('div');
     strip.className = 'pl-strip';
     ui.stage.append(box, strip);
@@ -2679,7 +2812,7 @@
       strip.innerHTML = `
         <div class="pl-strip-head">
           <span><strong>${stripKind === 'closest' ? 'Top 8 Closest Generated Outputs to Real Archive' : 'Top 8 Most Distant / Novel Generated Outputs'}</strong></span>
-          <span class="pl-actions">
+          <span class="pl-actions pills">
             <button type="button" data-sk="closest" aria-pressed="${stripKind === 'closest'}">Closest (0.916 ↓)</button>
             <button type="button" data-sk="novel" aria-pressed="${stripKind === 'novel'}">Most novel (0.649 ↑)</button>
           </span>
@@ -2696,7 +2829,7 @@
         card.type = 'button';
         card.className = 'pl-mini-card';
         card.innerHTML = `<div class="mc-img"></div><span class="mc-lbl" title="${esc(row.scene)}">${esc(row.scene.replace(/^an?\s+/i, ''))}</span><span class="mc-val ${cos > 0.90 ? 'warn' : ''}">${cos.toFixed(3)} cos</span>`;
-        tileBgStyle($('.mc-img', card), dataPath, idx);
+        setTile($('.mc-img', card), idx);
         card.onclick = () => hub.openSample(idx, { scroll: true });
         g.appendChild(card);
       });
@@ -2714,19 +2847,22 @@
       const C = theme(fig);
       const w = Math.max(300, Math.round(box.getBoundingClientRect().width || 760));
       const h = 278;
-      const { ctx } = setupCanvas(box, h);
+      const { ctx } = setupCanvas(box, h, mode === 'fam'
+        ? 'Box plots of nearest training-photo similarity for eight families. Every family median is below the real-photo median of 0.935.'
+        : 'Two distributions of nearest-photo similarity. Generated images have a median of 0.798 and a maximum of 0.916. Real photos have a median of 0.935.');
       ctx.clearRect(0, 0, w, h);
 
       if (mode === 'fam') {
-        const padL = 82, padR = 24, padT = 24, padB = 34;
+        const narrow = w < 560;
+        const padL = 82, padR = 58, padT = 40, padB = 34;
         const plotW = w - padL - padR, plotH = h - padT - padB;
         const xOf = v => padL + ((clamp(v, 0.62, 0.98) - 0.62) / 0.36) * plotW;
 
         ctx.strokeStyle = C.line; ctx.lineWidth = 1;
-        [0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95].forEach(v => {
+        (narrow ? [0.65, 0.75, 0.85, 0.95] : [0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]).forEach(v => {
           const x = Math.round(xOf(v)) + 0.5;
           ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
-          ctx.font = `400 9.6px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+          ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
           ctx.fillText(v.toFixed(2), x, padT + plotH + 15);
         });
         // Real-to-real median benchmark
@@ -2734,8 +2870,10 @@
         ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = C.amber; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(rx, padT); ctx.lineTo(rx, padT + plotH); ctx.stroke();
         ctx.restore();
-        ctx.font = `600 9.6px ${C.mono}`; ctx.fillStyle = C.amber; ctx.textAlign = 'right';
-        ctx.fillText('Real→Real 0.935', w - padR, padT - 9);
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.amber; ctx.textAlign = narrow ? 'right' : 'center';
+        ctx.fillText('Real→Real 0.935', narrow ? rx + 6 : rx, padT - 7);
+        ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+        ctx.fillText('median', w - 4, padT - 7);
 
         const fams = [...vd.galaxy.family_neighbors].sort((a, b) => b.p50 - a.p50);
         const rowH = plotH / fams.length;
@@ -2758,11 +2896,12 @@
           ctx.beginPath(); ctx.arc(xOf(f.p50), cy, 4, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = C.red;
           ctx.beginPath(); ctx.arc(xOf(f.max), cy, 2.5, 0, Math.PI * 2); ctx.fill();
-          ctx.font = `500 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left';
-          ctx.fillText(f.p50.toFixed(3), xOf(f.max) + 6, cy);
+          ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+          ctx.fillText(f.p50.toFixed(3), w - 4, cy);
         });
         ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-        ctx.fillText('Nearest Training-Photo Cosine by Family (p10–p90, IQR, median, max)', padL, padT - 9);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(fit(ctx, w - 12, 'Nearest Training-Photo Cosine by Family (p10–p90, IQR, median, max)', 'Nearest Training-Photo Cosine by Family'), narrow ? 4 : padL, 13);
         ui.out.innerHTML =
           `<span><strong>Highest family median:</strong> ${esc(fams[0].family)} (<strong>${fams[0].p50.toFixed(3)}</strong>) · <strong>Most novel family:</strong> ${esc(fams[fams.length - 1].family)} (<strong>${fams[fams.length - 1].p50.toFixed(3)}</strong>)</span>` +
           `<span><strong>0</strong> exact pixel matches across all 24,068 distinct training crops</span>`;
@@ -2773,6 +2912,7 @@
       const plotW = w - padL - padR, plotH = h - padT - padB;
       const xOf = v => padL + ((clamp(v, 0.52, 1.0) - 0.52) / 0.48) * plotW;
 
+      let drawMargin = () => {};
       if (mode === 'pdf') {
         const maxY = Math.ceil(Math.max(...NC.real_pdf, ...NC.gen_pdf) / 5) * 5;
         const yOf = v => padT + plotH - (v / maxY) * plotH;
@@ -2781,7 +2921,7 @@
           const val = (maxY * g) / 4;
           const y = Math.round(yOf(val)) + 0.5;
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-          ctx.font = `400 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+          ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
           ctx.fillText(`${val.toFixed(0)}%`, padL - 6, y + 3);
         }
         const drawArea = (vals, col) => {
@@ -2804,7 +2944,7 @@
         [0, 25, 50, 75, 100].forEach(v => {
           const y = Math.round(yOf(v)) + 0.5;
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-          ctx.font = `400 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+          ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
           ctx.fillText(`${v}%`, padL - 6, y + 3);
         });
         // Shaded novelty gap ribbon between the two CDFs
@@ -2827,8 +2967,14 @@
         const gx50 = xOf(0.7976), rx50 = xOf(0.9355), y50 = yOf(50);
         ctx.strokeStyle = C.fg; ctx.lineWidth = 1.3;
         ctx.beginPath(); ctx.moveTo(gx50, y50); ctx.lineTo(rx50, y50); ctx.stroke();
-        ctx.font = `600 9.8px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'center';
-        ctx.fillText('−0.138 median novelty margin', (gx50 + rx50) / 2, y50 - 7);
+        drawMargin = () => {
+          ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'center';
+          const mid = (gx50 + rx50) / 2;
+          const margin = fit(ctx, 2 * (w - 6 - mid), '−0.138 median novelty margin', 'medians −0.138');
+          ctx.lineWidth = 4; ctx.strokeStyle = C.bg; ctx.lineJoin = 'round';
+          ctx.strokeText(margin, mid, y50 - 7);
+          ctx.fillText(margin, mid, y50 - 7);
+        };
       }
 
       // Max generated landmark pin (0.9163) with clean halo
@@ -2836,21 +2982,26 @@
       ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = C.red; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, padT + plotH); ctx.stroke();
       ctx.restore();
-      ctx.font = `600 9.5px ${C.mono}`; ctx.textAlign = 'right';
-      ctx.lineWidth = 3.5; ctx.strokeStyle = C.bg; ctx.lineJoin = 'round';
-      ctx.strokeText('Max gen: 0.916 (#1204)', mx - 6, padT + 22);
-      ctx.fillStyle = C.red;
-      ctx.fillText('Max gen: 0.916 (#1204)', mx - 6, padT + 22);
 
       // Interactive threshold scrubber
       const tx = xOf(thresh);
       ctx.strokeStyle = rgba(C.fg, 0.55); ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(tx, padT); ctx.lineTo(tx, padT + plotH); ctx.stroke();
 
-      ctx.font = `400 9.6px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
-      [0.55, 0.65, 0.75, 0.85, 0.95, 1.0].forEach(v => ctx.fillText(v.toFixed(2), xOf(v), padT + plotH + 15));
+      // Labels go over the vertical lines that cross them
+      drawMargin();
+      ctx.font = `600 11px ${C.mono}`; ctx.textAlign = 'right';
+      ctx.lineWidth = 3.5; ctx.strokeStyle = C.bg; ctx.lineJoin = 'round';
+      ctx.strokeText('Max gen: 0.916 (#1204)', mx - 6, padT + 22);
+      ctx.fillStyle = C.red;
+      ctx.fillText('Max gen: 0.916 (#1204)', mx - 6, padT + 22);
+
+      ctx.font = `400 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center';
+      [0.55, 0.65, 0.75, 0.85, 0.95, ...(w < 560 ? [] : [1.0])].forEach(v => ctx.fillText(v.toFixed(2), xOf(v), padT + plotH + 15));
       ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
-      ctx.fillText(mode === 'cdf' ? 'Cumulative share with nearest training-photo similarity ≤ x (scrub to inspect)' : 'Nearest training-photo cosine density (Generated vs. Real Library)', padL, padT - 9);
+      ctx.fillText(mode === 'cdf'
+        ? fit(ctx, plotW, 'Cumulative share with nearest training-photo similarity ≤ x (scrub to inspect)', 'Share with nearest-photo similarity ≤ x', 'Share at or below similarity x')
+        : fit(ctx, plotW, 'Nearest training-photo cosine density (Generated vs. Real Library)', 'Nearest training-photo cosine density'), padL, padT - 9);
 
       const gShare = interpAt(NC.xs, NC.gen_cdf, thresh);
       const rShare = interpAt(NC.xs, NC.real_cdf, thresh);
@@ -2860,7 +3011,7 @@
       box._cdf = { padL, plotW };
     }
 
-    box.addEventListener('pointermove', ev => {
+    const inspect = ev => {
       if (mode === 'fam' || !box._cdf) return;
       const cvs = $('canvas.pl-main-cvs', box);
       const r = cvs.getBoundingClientRect();
@@ -2869,7 +3020,9 @@
         thresh = clamp(0.52 + ((x - box._cdf.padL) / box._cdf.plotW) * 0.48, 0.52, 1.0);
         draw();
       }
-    });
+    };
+    box.addEventListener('pointermove', inspect);
+    box.addEventListener('pointerdown', inspect);
 
     all('button[data-mode]', ui.actions).forEach(btn => {
       btn.onclick = () => {
@@ -2966,7 +3119,7 @@
 
     // Wire inline story trigger links <a class="act" href="#..." data-do="...">
     const actionsMap = {
-      'hero-floating': () => apis.hero && apis.hero.select(4),
+      'hero-floating': () => apis.hero && apis.hero.select(0),
       'hero-dog': () => apis.hero && apis.hero.select(10),
       'hero-noodles': () => apis.hero && apis.hero.select(11),
       'wall-misses': () => apis.wall && apis.wall.setLens('misses'),
@@ -3011,5 +3164,6 @@
 
   init().catch(err => {
     console.error('Photo-LoRA visualization init error:', err);
+    all('figure.pl:not(.ready)').forEach(figureFailed);
   });
 })();

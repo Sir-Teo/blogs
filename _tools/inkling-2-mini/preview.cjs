@@ -129,7 +129,6 @@ function layoutShell({ title, desc, layout, bodyHtml, styles = [], scripts = [] 
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='3.5' fill='%23282828'/%3E%3Cpath d='M4.2 4.6h7.6v1.45H8.85V12H7.15V6.05H4.2z' fill='%23ffffff'/%3E%3C/svg%3E">
-  <link rel="preload" as="font" type="font/woff2" href="${BASEURL}/assets/fonts/newsreader-latin.woff2" crossorigin>
   <link rel="stylesheet" href="${BASEURL}/assets/css/main.css">
   ${mathHead}
   ${styleTags}

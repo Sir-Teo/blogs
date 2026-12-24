@@ -21,6 +21,11 @@ post = POST.read_text()
 FORBIDDEN = ["@", "cus_", "user-", "ch_3", "in_1", "sub_1"] + private_tokens("openai")
 for token in FORBIDDEN:
     assert token not in raw.lower(), f"Privacy check failed on token: {token}"
+assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", raw), "IPv4 address in the published JSON"
+assert not re.search(r"\b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){3,}", raw.lower()), "IPv6 address in the published JSON"
+# Only the titles drawn in the figures, and no per-charge billing address.
+assert raw.count('"title":') == 11 and "longestTurns" not in d
+assert all(set(c) == {"date", "amount", "paid", "kind"} for c in d["billing"]["charges"])
 
 # 2. Archive totals and milestones.
 t = d["totals"]
@@ -58,6 +63,7 @@ assert d["turns"]["survival"][9]["cumTok"] == 45361
 assert d["turns"]["survival"][0]["survival"] == 0.9999 and d["turns"]["survival"][0]["contRate"] == 0.3977
 assert d["quarters"][1]["aiIsms"] == 18.45 and d["quarters"][14]["aiIsms"] == 1.83
 assert d["quarters"][3]["emDashes"] == 0.09 and d["quarters"][11]["emDashes"] == 5.89
+assert d["quarters"][11]["q"] == "2025-Q4" and d["quarters"][15]["emDashes"] == 2.88
 
 # 3. Monthly series checks.
 months = {m["m"]: m for m in d["months"]}
@@ -73,6 +79,12 @@ assert round(months["2026-11"]["thinkSec"] / 3600, 1) == 18.7
 sprint = [m for m in d["months"] if "2024-10" <= m["m"] <= "2025-03"]
 assert sum(m["convs"] for m in sprint) == 4382
 assert sum(m["prompts"] for m in sprint) == 7170
+
+tokens = {k: m["freshTok"] + m["resentTok"] + m["outTok"] + m["reasTok"] for k, m in months.items()}
+assert max(tokens, key=tokens.get) == "2025-02"
+assert round(tokens["2025-02"] / 1e6, 1) == 7.1 and round(tokens["2026-10"] / 1e6, 1) == 5.6
+assert months["2026-10"]["outTok"] + months["2026-10"]["reasTok"] > tokens["2026-10"] / 2
+assert round(months["2026-10"]["prompts"] / months["2025-02"]["prompts"], 1) == 0.7
 
 # 4. Active days, peak days, and 252-day streak.
 days = d["days"]
@@ -100,6 +112,20 @@ assert sum(clock_all) == 24278
 assert clock_all[15] == 1762 and clock_all[23] == 1943 and clock_all[0] == 1698
 assert sum(clock_all[4:8]) == 367
 
+# Prompt times are published per half hour only (slot * 2 + reasoning flag).
+by_hour = [0] * 24
+for prompts, reasoning, slots in days.values():
+    assert len(slots) == prompts and sum(p % 2 for p in slots) == reasoning
+    assert all(0 <= p < 96 for p in slots), "Prompt times are finer than half an hour"
+    for p in slots:
+        by_hour[p // 4] += 1
+assert by_hour == clock_all
+assert round((sum(clock_all[20:]) + sum(clock_all[:5])) / 24278, 2) == 0.40
+
+duo = json.loads((ROOT / "assets/data/duolingo/overview.json").read_text())["path"]["credits"]
+assert d["clock"]["duolingo"] == [sum(int(s["t"][11:13]) == h for s in duo) for h in range(24)]
+assert len(duo) == 88
+
 turns = d["turns"]
 assert turns["singleTurnConvs"] == 7486 and turns["twoTurnConvs"] == 2482
 assert turns["branchConvs"] == 1641 and turns["branchPoints"] == 2211 and turns["extraBranches"] == 2995
@@ -116,6 +142,7 @@ assert b0["uMsgs"] == 12447 and b0["uWords"] == 84217
 assert b4["uMsgs"] == 1526 and b4["uWords"] == 3205667
 
 cx = d["codex"]
+assert sum(n for m, n in cx["byMonth"].items() if m < "2026") == 70
 assert cx["tasks"] == 82 and cx["turns"] == 151 and cx["files"] == 522 and cx["uniquePaths"] == 130
 
 # 6. Prose action links resolve to real figures.

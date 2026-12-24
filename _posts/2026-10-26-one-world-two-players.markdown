@@ -2,6 +2,7 @@
 layout: post
 title: "One world, two players"
 series: minecraft
+summary: How Minecraft multiplayer keeps two players' worlds in agreement, rebuilt in the browser.
 article_class: post-minecraft post-minecraft-multi
 description: >-
   Trace multiplayer through the Minecraft 26.3 JAR, then build a real browser
@@ -137,6 +138,16 @@ Our server keeps a versioned room record containing blocks and player records. T
 <figcaption>Create a world or enter a room code, then open or copy the invitation. The on-page second demo client leaves when you enter this final scene. Another tab joins as a real player, with its own body and inventory (another device needs a running cave server).</figcaption>
 </figure>
 
-On this page the room lives in your browser: open the invitation in another tab or window and it joins through this one. Another device needs a cave server both can reach (`npm --prefix _tools/minecraft-multiplayer start`, then its LAN or public address under Server connection in step 1), and the invitation then uses that server’s address. Save to keep a version of the room, disconnect, and reconnect in the same tab to resume your player.
+On this page the room lives in your browser: open the invitation in another tab or window and it joins through this one. Save to keep a version of the room, disconnect, and reconnect in the same tab to resume your player.
+
+Another device needs a cave server both can reach. From a clone of this blog, run:
+
+```sh
+bundle exec jekyll build
+npm --prefix _tools/minecraft-multiplayer ci
+npm --prefix _tools/minecraft-multiplayer start -- --host 0.0.0.0
+```
+
+Then open the article from that server, at the computer’s address on your network, such as `http://192.168.1.20:4174/blogs/2026/10/26/one-world-two-players.html`. A page opened there uses that server, and its invitations carry the same address. Server connection in step 1 can’t reach another computer on your network from here, because browsers block `ws://` connections to other machines from an `https://` page. It does accept a public `wss://` address.
 
 Try opening the doorway together. Watch the other player come through, put a torch in the next room, and leave something on the hillside for them to find. The blocks, collision, light, inventory, and saved world now have to agree across a connection. There are two screens, but one world deciding what happened.

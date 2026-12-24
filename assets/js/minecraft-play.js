@@ -38,9 +38,10 @@
   function toolIcon(tool){var bits=tool==='pickaxe'?'<path fill="#9a7745" d="M7 12h3v3H7zm3-3h3v3h-3zm3-3h3v3h-3z"/><path fill="#cbd5d7" d="M7 3h9v3H7zm9 3h3v6h-3zM4 6h3v3H4z"/>':tool==='torch'?'<path fill="#a17b46" d="M10 9h3v10h-3z"/><path fill="#ffb34f" d="M8 3h7v7H8z"/><path fill="#ffe9a1" d="M10 2h3v6h-3z"/>':'<path fill="#c0c3be" d="m4 6 8-4 8 4-8 4z"/><path fill="#7a817e" d="m4 6 8 4v10l-8-4z"/><path fill="#949d97" d="m12 10 8-4v10l-8 4z"/><path stroke="#535e58" fill="none" d="m5 9 4 2v4l3 2m0-7 4 2 4-3M8 4l4 3 4-3m0 8v5"/>';
     return '<svg viewBox="0 0 24 24" aria-hidden="true">'+bits+'</svg>';}
   function changed(){for(var y=1;y<world.h;y++)for(var z=0;z<world.d;z++)for(var x=0;x<world.w;x++)if(world.get(x,y,z)===8&&!Core.solid(world.get(x,y-1,z))){world.set(x,y,z,0);inventory.torch++;}Story.live.changed();document.dispatchEvent(new Event('minecraft:world-changed'));}
+  function resetAuthority(){authority.accepted=0;authority.rejected=0;authority.last='World rules ready.';}
   api.changed=changed;
-  api.generate=function(){world.generate?world.generate():world.reset();if(staged&&root.MinecraftBuild&&root.MinecraftBuild.stage>=6)world.set(5,7,7,8);inventory.cobblestone=32;inventory.torch=8;sessions.forEach(function(s){s.spawn();});changed();};
-  api.clear=function(){if(active)active.deactivate();world.clear();inventory.cobblestone=32;inventory.torch=8;tickCount=0;changed();};
+  api.generate=function(){world.generate?world.generate():world.reset();if(staged&&root.MinecraftBuild&&root.MinecraftBuild.stage>=6)world.set(5,7,7,8);inventory.cobblestone=32;inventory.torch=8;resetAuthority();sessions.forEach(function(s){s.spawn();});changed();};
+  api.clear=function(){if(active)active.deactivate();world.clear();inventory.cobblestone=32;inventory.torch=8;tickCount=0;resetAuthority();changed();};
   api.replace=function(cells,items,poses){if(active)active.deactivate();world.data.set(cells);world.version++;inventory.cobblestone=items.cobblestone;inventory.torch=items.torch;sessions.forEach(function(s){s.spawn();var pose=(poses||[]).find(function(p){return p.id===s.id;});if(pose)s.restorePose(pose);});changed();};
   api.writeCell=function(p,type){if(world.set(p[0],p[1],p[2],type)){changed();return true;}return false;};
   api.inventory=inventory;

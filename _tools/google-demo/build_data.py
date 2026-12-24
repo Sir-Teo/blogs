@@ -682,8 +682,8 @@ def build(src: Path) -> dict:
         survival.append({"k": k, "search": round(s_sr, 4), "feed": round(s_fd, 4), "all": round(s_all, 4)})
 
     target_starts = [
-        ("2026-11-12 23:01", "Midnight cross-topic drift", "NBA → Nathan Fielder → PS6/GTA 6 → The Weeknd"),
-        ("2025-09-08 21:28", "42-video basketball binge", "2 searches · 42 NBA clips in 37m"),
+        ("2026-11-12 23:01", "Midnight cross-topic drift", "Nathan Fielder → NBA → The Weeknd → PS6/GTA 6 → NBA"),
+        ("2025-09-08 21:28", "42-video basketball drift", "2 searches · 42 videos in 37m"),
         ("2026-02-27 14:49", "48 Japanese Shorts in 2 minutes", "mimi kiddy Shorts burst · 2.5s median gap"),
         ("2026-11-13 13:56", "Auditing my own uploads", "30 plays of my own channel in 9m"),
         ("2026-11-09 18:31", "130-minute evening marathon", "The Weeknd → Nathan Fielder → MangoTV"),
@@ -1141,7 +1141,7 @@ def build(src: Path) -> dict:
             "devices": [{"group": k, "n": v} for k, v in dev_buckets.most_common()],
             "horizons": [
                 {"name": "Access Log Activity", "days": 28, "rows": act_total, "span": "Oct 27 – Nov 23, 2026", "note": "0.9% of account age · 94.2% of all Takeout rows"},
-                {"name": "Devices & Login IP Geos", "days": 270, "rows": len(logins), "span": "Feb 27 – Nov 23, 2026", "note": "Rolling 270-day security login table"},
+                {"name": "Devices & Login IP Geos", "days": 270, "rows": len(logins), "span": "Feb 26 – Nov 23, 2026", "note": "Rolling 270-day security login table"},
                 {"name": "YouTube Watch & Search", "days": span_days, "rows": len(watch) + len(search), "span": "Jun 10, 2025 – Nov 23, 2026", "note": "18-month rolling watch and search log"},
                 {"name": "Account Change History", "days": (date(2026, 11, 23) - date(2018, 5, 9)).days, "rows": len(services_events), "span": "May 9, 2018 – Nov 23, 2026", "note": "Full 8.5-year service ledger"},
             ],

@@ -81,6 +81,28 @@
     var m = svg('marker', { id: id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, defs);
     svg('path', { class: cls, d: 'M0,1 L9,5 L0,9 z' }, m);
   }
+  // A chart too wide for its column scrolls sideways inside this.
+  function pan(body, label, gap) {
+    var el = h('div', { class: 'pan', tabindex: 0, role: 'region', 'aria-label': label + ', scrolls sideways' });
+    if (gap) el.style.marginTop = gap;
+    body.appendChild(el);
+    return el;
+  }
+  // Hover previews. A prose link scrolls its figure under a resting pointer,
+  // and the browser reports that as entering whatever lands there, so after a
+  // link nothing previews until the pointer itself moves.
+  var pointer = null, parked = null;
+  document.addEventListener('mousemove', function (e) { pointer = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
+  function resting(e) {
+    if (parked && Math.abs(e.clientX - parked.x) < 2 && Math.abs(e.clientY - parked.y) < 2) return true;
+    parked = null;
+    return false;
+  }
+  function hover(el, fn) {
+    var held = false;
+    el.addEventListener('mouseenter', function (e) { held = resting(e); if (!held) fn(); });
+    el.addEventListener('mousemove', function (e) { if (held && !resting(e)) { held = false; fn(); } });
+  }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   // Runs fn once when el is first half on screen.
   function onView(el, fn, threshold) {
@@ -149,11 +171,14 @@
   // Where one recorded run went in the graph: the steps it took, what each
   // node streamed, which nodes ran without streaming, and where it stopped.
   function trace(r) {
-    var by = {}, total = 0;
+    var by = {}, total = 0, drawn = 0;
     r.events.forEach(function (e) {
       if (e.k === 'error') return;
+      drawn += e.b;
+      // The decision repeats the last turn's text, so it is drawn but not a turn.
+      if (e.k === 'decision') return;
       total += e.b;
-      if (e.k !== 'decision') by[ALIAS[e.a] || e.a] = e;
+      by[ALIAS[e.a] || e.a] = e;
     });
     var analysts = r.analysts.map(function (a) { return ANALYST[a]; }).filter(Boolean);
     var steps = [analysts].concat(AFTER.map(function (n) { return [n]; }));
@@ -185,7 +210,7 @@
         });
       });
     }
-    return { by: by, total: total, steps: steps, last: last, stop: stop, reach: reach, state: state, stepOf: stepOf, hops: hops, error: errors[0] };
+    return { by: by, total: total, drawn: drawn, steps: steps, last: last, stop: stop, reach: reach, state: state, stepOf: stepOf, hops: hops, error: errors[0] };
   }
 
   function firm(fig, data) {
@@ -213,8 +238,7 @@
     ]));
     body.appendChild(top);
 
-    var pane = h('div', { class: 'pan' });
-    body.appendChild(pane);
+    var pane = pan(body, 'The desk’s graph and its recorded runs');
     var el = svg('svg', { class: 'chart firm', viewBox: '0 0 ' + W + ' ' + GH, role: 'img',
       'aria-label': 'TradingAgents ' + graph.version + ': the analysts fan out from the start and meet at the researchers, whose debate loops; the research manager hands to the trader, three risk voices debate, and the portfolio manager decides.' }, pane);
     var defs = svg('defs', {}, el);
@@ -270,14 +294,14 @@
       svg('rect', { x: p.x, y: p.y, width: BW, height: BH, rx: 5 }, clip);
       var sw = svg('rect', { x: p.x, y: p.y, width: 3, height: BH, class: 'sw', 'clip-path': 'url(#firm-clip-' + k + ')' }, g);
       sw.style.fill = 'var(--s-' + (STAGE[name] || 'analyst') + ')';
-      var t = text(g, p.cx + 1, p.y + 14, name, 'nt dim', 'middle');
-      var sub = text(g, p.cx + 1, p.y + 27, '', 'ns', 'middle');
+      var t = text(g, p.cx + 1, p.y + 13, name, 'nt dim', 'middle');
+      var sub = text(g, p.cx + 1, p.y + 25.5, '', 'ns', 'middle');
       // A hairline of the node's bytes against the longest turn on record.
       var track = svg('rect', { class: 'track', x: p.x + 10, y: p.y + BH - 5, width: BW - 20, height: 1.5 }, g);
       var bar = svg('rect', { class: 'bytes', x: p.x + 10, y: p.y + BH - 5, width: 0, height: 1.5 }, g);
       bar.style.fill = 'var(--s-' + (STAGE[name] || 'analyst') + ')';
       nodes[name] = { g: g, box: box, t: t, sub: sub, bar: bar, track: track };
-      g.addEventListener('mouseenter', function () { focusNode(name); });
+      hover(g, function () { focusNode(name); });
       g.addEventListener('mouseleave', function () { focusNode(null); });
     });
 
@@ -295,8 +319,8 @@
     var pulses = svg('g', {}, el);
 
     // ---- the recorded runs, each event a block sized by its bytes
-    var RH = 15, LW = 118, RW = W - LW - 60, maxBytes = 0;
-    runs.forEach(function (r) { maxBytes = Math.max(maxBytes, r.t.total); });
+    var RH = 16, LW = 118, RW = W - LW - 60, maxBytes = 0;
+    runs.forEach(function (r) { maxBytes = Math.max(maxBytes, r.t.drawn); });
     var scale = RW / maxBytes;
     var HEAD = 26, RSH = HEAD + runs.length * RH + 6;
     var rel = svg('svg', { class: 'runs', viewBox: '0 0 ' + W + ' ' + RSH, role: 'img', 'aria-label': 'The ' + runs.length + ' recorded desk runs, each event a block sized by its bytes.' }, pane);
@@ -335,7 +359,7 @@
       });
       var act = r.action ? text(rel, x + 6, y + 11, r.action, 'act', 'start') : null;
       rowEls.push({ row: row, lab: lab, blocks: blocks, act: act });
-      row.addEventListener('mouseenter', function () { if (!state.playing) show(i); });
+      hover(row, function () { if (!state.playing) show(i); });
       row.addEventListener('click', function () { select(i, true); });
     });
     rel.addEventListener('mouseleave', function () { if (!state.playing) show(state.i); });
@@ -387,7 +411,8 @@
       clear(saidText);
       said.style.opacity = junk ? p : 0;
       if (!junk) return;
-      var lines = junk.said.split('\n');
+      // A long line would run off the left edge; break it after its colon.
+      var lines = junk.said.replace(/^(.{12,}?:) (?=.{12})/gm, '$1\n').split('\n');
       lines.forEach(function (ln, i) {
         var ts = svg('tspan', { x: bull.x - 20, dy: i === 0 ? (lines.length === 1 ? '0.35em' : (0.35 - 0.6 * (lines.length - 1)) + 'em') : '1.2em' }, saidText);
         ts.textContent = (i === 0 ? '“' : '') + ln + (i === lines.length - 1 ? '”' : '');
@@ -533,9 +558,7 @@
       ['var(--r-system)', 'system prompt'], ['color-mix(in srgb, var(--fg) 42%, transparent)', 'the 21 core tools'],
       ['var(--accent)', 'the page’s own group'], ['color-mix(in srgb, var(--accent) 38%, transparent)', 'groups the question’s words trip'], ['var(--bad)', 'the ceiling a test pins'],
     ]));
-    var pane = h('div', { class: 'pan' });
-    pane.style.marginTop = '14px';
-    body.appendChild(pane);
+    var pane = pan(body, 'Payload per page', '14px');
     var el = svg('svg', { class: 'chart pay', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Prompt and tool schema characters per page, each routed tool a block, against each page’s pinned ceiling.' }, pane);
     var note = h('p', { class: 'fig-note readout' });
     body.appendChild(note);
@@ -567,7 +590,7 @@
       var val = text(g, 0, y + 16, '', 'n', 'start');
       var room = text(g, 0, y + 16, '', 'room', 'start');
       var row = { y: y, g: g, blocks: blocks, rects: {}, ceil: ceil, val: val, room: room, gap: gapLine, lab: lab, page: page, i: i };
-      hit.addEventListener('mouseenter', function () { describe(row); });
+      hover(hit, function () { describe(row); });
       hit.addEventListener('mouseleave', function () { describe(null); });
       return row;
     });
@@ -596,7 +619,7 @@
           var r = row.rects[it.id];
           if (!r) {
             r = row.rects[it.id] = { el: svg('rect', { y: row.y + 6, height: RH - 12, x: it.x, width: 0 }, row.blocks), x: it.x, w: 0 };
-            r.el.addEventListener('mouseenter', function () { describeTool(row, r); });
+            hover(r.el, function () { describeTool(row, r); });
           }
           r.el.setAttribute('class', cls);
           r.tool = it;
@@ -703,8 +726,7 @@
       ['var(--r-history)', 'the conversation so far'], ['var(--r-context)', 'context, with its clock'],
       ['var(--bg)', 'the newest question', 'hollow'], ['color-mix(in srgb, var(--ok) 30%, transparent)', 'the previous request, unchanged'], ['transparent', 'sent anew', 'redline'],
     ]));
-    var el = svg('svg', { class: 'chart rungs', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Six requests of one conversation: a fixed block of system messages, then the conversation, context and question, with the part identical to the previous request marked, in the order shipped and the order before it.' }, body);
-    el.style.marginTop = '14px';
+    var el = svg('svg', { class: 'chart rungs', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Six requests of one conversation: a fixed block of system messages, then the conversation, context and question, with the part identical to the previous request marked, in the order shipped and the order before it.' }, pan(body, 'Six turns of one conversation', '14px'));
 
     // Axis: the fixed rungs squeezed into one block, then a break, then the
     // part that moves at a readable scale.
@@ -838,9 +860,7 @@
     });
     var gridW = x - GG, gridH = ROWS_N * (CELL + GAP) - GAP;
     var SX = gridW + 44, H = top + gridH + 34;
-    var pane = h('div', { class: 'pan' });
-    pane.style.marginTop = '14px';
-    body.appendChild(pane);
+    var pane = pan(body, 'Tool catalogue', '14px');
     var el = svg('svg', { class: 'chart spec', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'The copilot’s ' + cat.length + ' tools as cells, grouped into core, reading, writing and screen-acting tools, with the ones a turn is handed filled in.' }, pane);
     var defs = svg('defs', {}, el);
     var pat = svg('pattern', { id: 'spec-hatch', width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
@@ -851,7 +871,7 @@
     var cellEls = cells.map(function (c) {
       var r = svg('rect', { class: 'cell', x: c.x, y: c.y, width: CELL, height: CELL, rx: 2.5 }, el);
       r.style.transitionDelay = (c.col * 14) + 'ms';
-      r.addEventListener('mouseenter', function () { describe(c); });
+      hover(r, function () { describe(c); });
       r.addEventListener('mouseleave', function () { describe(null); });
       return r;
     });
@@ -938,10 +958,10 @@
     // The window the zoom opens on, per scenario: where the scenario happens.
     // The outage's is its last hour: three tries a minute apart, the provider
     // back at 23:30, and the next hour's passes running.
-    var FOCUS = { normal: [345, 435], outage: [2805, 2890], restart: [3230, 3640], holiday: [405, 615] };
-    var W = 840, LW = 184, RW = W - LW - 16, RH = 27, top = 22;
+    var FOCUS = { normal: [345, 435], outage: [2815, 2887], restart: [3230, 3640], holiday: [405, 615] };
+    var W = 840, LW = 194, RW = W - LW - 16, RH = 30, top = 22;
     var WEEK_B = top + d.jobs.length * RH;
-    var ZT = WEEK_B + 52, ZRH = 18, ZB = ZT + d.jobs.length * ZRH, H = ZB + 26;
+    var ZT = WEEK_B + 52, ZRH = 22, ZB = ZT + d.jobs.length * ZRH, H = ZB + 26;
     var scale = RW / d.minutes;
 
     var ctl = h('div', { class: 'fig-controls' });
@@ -955,9 +975,7 @@
       ['color-mix(in srgb, var(--fg) 55%, transparent)', 'ran', 'round'], ['var(--bad)', 'failed', 'round'], ['var(--skip)', 'slot spent without running', 'round hollow'],
       ['color-mix(in srgb, var(--bad) 16%, transparent)', 'every pass fails'], ['color-mix(in srgb, var(--fg) 12%, transparent)', 'the box is down'], ['color-mix(in srgb, var(--skip) 24%, transparent)', 'the market is closed'],
     ]));
-    var pane = h('div', { class: 'pan' });
-    pane.style.marginTop = '12px';
-    body.appendChild(pane);
+    var pane = pan(body, 'A week of scheduled jobs', '12px');
     var el = svg('svg', { class: 'chart jobs', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'One week of the ten system jobs, a mark for every pass that ran, failed or was skipped, with a minute-by-minute zoom of one window below.' }, pane);
     var note = h('p', { class: 'fig-note readout' });
     body.appendChild(note);
@@ -980,7 +998,7 @@
       text(el, 4, y + 12, j.title, 'jl', 'start');
       var when = j.cadence === 'daily' ? (j.skip_closed ? 'trading days' : 'daily') + ' at ' + j.hour + ':00' : j.cadence === 'hourly' ? 'hourly' : j.cadence.indexOf('weekly') === 0 ? 'Saturdays at ' + j.hour + ':00' : j.cadence;
       if (j.catchup) when += ', ' + j.catchup + ' h catch-up';
-      text(el, 4, y + 23, when, 'js', 'start');
+      text(el, 4, y + 25, when, 'js', 'start');
       svg('line', { class: 'gl', x1: LW, y1: y + RH - 1, x2: W - 16, y2: y + RH - 1 }, el);
     });
     var marks = svg('g', {}, el);
@@ -992,7 +1010,7 @@
     var zgrid = svg('g', {}, el), zmarks = svg('g', {}, el);
     d.jobs.forEach(function (j, i) {
       var y = ZT + i * ZRH;
-      text(el, 4, y + 12, j.title, 'zl', 'start');
+      text(el, 4, y + 15, j.title, 'zl', 'start');
       svg('line', { class: 'gl', x1: LW, y1: y + ZRH - 0.5, x2: W - 16, y2: y + ZRH - 0.5 }, el);
     });
     var zbands = svg('g', {}, el);
@@ -1026,17 +1044,17 @@
       var slots = {}, r = Math.max(2.2, Math.min(4, zs * 0.42));
       s.events.forEach(function (e) {
         if (e[1] < a || e[1] > b) return;
-        var kind = ['ok', 'fail', 'skip'][e[2]], j = d.jobs[e[0]], y = ZT + e[0] * ZRH + 9, x = zx(e[1]);
+        var kind = ['ok', 'fail', 'skip'][e[2]], j = d.jobs[e[0]], y = ZT + e[0] * ZRH + 14, x = zx(e[1]);
         if (kind === 'fail') {
           // Attempts in one slot, joined, so three-a-minute-apart reads as one try.
           var key = e[0] + ':' + (e[1] - (e[3] - 1));
           if (slots[key] !== undefined) svg('line', { class: 'chain', x1: slots[key], y1: y, x2: x, y2: y }, zmarks);
           slots[key] = x;
-          if (zs >= 7) text(zmarks, x, y - 6, String(e[3]), 'att', 'middle');
+          if (zs >= 8) text(zmarks, x, y - 5, String(e[3]), 'att', 'middle');
         }
         svg('circle', { class: 'm ' + kind, cx: x, cy: y, r: r }, zmarks);
         var hit = svg('circle', { class: 'hit', cx: x, cy: y, r: 7 }, zmarks);
-        hit.addEventListener('mouseenter', function () { say(e, j, kind); });
+        hover(hit, function () { say(e, j, kind); });
       });
     }
     function say(e, j, kind) {
@@ -1065,7 +1083,7 @@
         var m = svg('circle', { class: 'm ' + kind, cx: weekX(e[1]), cy: y + dy, r: r }, marks);
         weekMarks.push({ el: m, t: e[1] });
         var hit = svg('circle', { class: 'hit', cx: weekX(e[1]), cy: y + dy, r: 5 }, marks);
-        hit.addEventListener('mouseenter', function () { say(e, j, kind); });
+        hover(hit, function () { say(e, j, kind); });
       });
       drawZoom();
       clear(note);
@@ -1140,9 +1158,11 @@
   function evals(fig, data) {
     var body = mount(fig);
     var d = data.evals, sm = d.summary, kinds = sm.check_kinds, runs = d.results, skipped = d.skipped;
-    var W = 840, LW = 332, CW = 17, RH = 16, top = 92;
+    // On a phone the names are clipped, so the first checks show beside them.
+    var narrow = window.innerWidth <= 700, LW = narrow ? 284 : 346, W = LW + 494, CW = 17, RH = 16, top = 92;
+    function shortId(id) { return narrow && id.length > 38 ? id.slice(0, 37) + '…' : id; }
     var nx = LW + kinds.length * CW + 12;
-    var COLS = 3, LRH = 14, LROWS = Math.ceil(skipped.length / COLS);
+    var COLS = 3, LRH = 17, LROWS = Math.ceil(skipped.length / COLS);
     var MID, LT, H;
     function size() {
       MID = top + runs.length * RH;
@@ -1161,9 +1181,7 @@
     body.appendChild(legend([
       ['color-mix(in srgb, var(--fg) 72%, transparent)', 'check passed'], ['var(--bad)', 'check failed'], ['var(--line)', 'not checked here'],
     ]));
-    var pane = h('div', { class: 'pan' });
-    pane.style.marginTop = '8px';
-    body.appendChild(pane);
+    var pane = pan(body, 'Scripted scenarios', '8px');
     var el = svg('svg', { class: 'chart evals', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'A matrix of the scripted scenarios against the kinds of check, with calls, rounds and tokens, and the scenarios that need a live model listed below.' }, pane);
     var note = h('p', { class: 'fig-note readout' });
     body.appendChild(note);
@@ -1187,7 +1205,7 @@
     var rows = runs.map(function (r, i) {
       var y = top + i * RH;
       var hit = svg('rect', { class: 'hit', x: 0, y: y, width: W, height: RH }, el);
-      var lab = text(el, 4, y + 11.5, r.id, 'sl', 'start');
+      var lab = text(el, 4, y + 11.5, shortId(r.id), 'sl', 'start');
       var have = {};
       r.checks.forEach(function (c) {
         // `called(get_quote)` is a `called` check; two of a kind pass only together.
@@ -1204,7 +1222,7 @@
       if (r.calls) text(el, nx + 4 + r.calls * 2.8, y + 11.5, String(r.calls), 'num' + (r.calls >= 10 ? ' strong' : ''), 'start');
       text(el, nx + 104, y + 11.5, String(r.rounds), 'num', 'end');
       text(el, W - 4, y + 11.5, fmt(r.tokens), 'num', 'end');
-      hit.addEventListener('mouseenter', function () { show(i); });
+      hover(hit, function () { show(i); });
       hit.addEventListener('click', function () { select(i); });
       return { y: y, hit: hit, lab: lab, cells: cells, r: r };
     });
@@ -1213,7 +1231,7 @@
     // Columns as wide as their longest id, spread across the width.
     var live = skipped.map(function (s, i) {
       var col = Math.floor(i / LROWS), row = i % LROWS;
-      return { s: s, col: col, row: row, t: text(el, 0, LT + row * LRH + 10, s.id, 'sl skip', 'start') };
+      return { s: s, col: col, row: row, t: text(el, 0, LT + row * LRH + 10, shortId(s.id), 'sl skip', 'start') };
     });
     var widths = [];
     live.forEach(function (o) { widths[o.col] = Math.max(widths[o.col] || 0, o.t.getComputedTextLength()); });
@@ -1223,7 +1241,7 @@
     live.forEach(function (o) {
       o.t.setAttribute('x', colX[o.col]);
       var hit = svg('rect', { class: 'hit plain', x: colX[o.col] - 4, y: LT + o.row * LRH, width: widths[o.col] + 8, height: LRH }, el);
-      hit.addEventListener('mouseenter', function () { sayGuard(o.s.id, null, o.s.guards, true); });
+      hover(hit, function () { sayGuard(o.s.id, null, o.s.guards, true); });
     });
     el.addEventListener('mouseleave', function () { show(state.i); });
 
@@ -1361,14 +1379,11 @@
     loadData(figs[0].getAttribute('data-src')).then(function (data) {
       figs.forEach(function (fig) {
         try { builders[fig.id](fig, data); } catch (err) {
-          mount(fig).appendChild(h('p', { class: 'fig-loading', text: 'This figure failed to draw (' + err.message + ').' }));
+          fig.querySelectorAll('.fig-body').forEach(function (n) { n.remove(); });
+          window.figureFailed(fig);
         }
       });
-    }, function (err) {
-      figs.forEach(function (fig) {
-        mount(fig).appendChild(h('p', { class: 'fig-loading', text: 'The figure data did not load (' + err.message + ').' }));
-      });
-    });
+    }, function () { figs.forEach(window.figureFailed); });
   }
 
   document.addEventListener('click', function (e) {
@@ -1377,6 +1392,7 @@
     var fig = document.querySelector(a.getAttribute('href'));
     if (!fig || !fig.fa) return;
     e.preventDefault();
+    parked = pointer;
     fig.fa.set(Object.assign({}, a.dataset));
     var r = fig.getBoundingClientRect();
     if (r.top < 0 || r.bottom > window.innerHeight) {

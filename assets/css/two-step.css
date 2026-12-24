@@ -29,6 +29,7 @@
 .ts-slider { display: grid; grid-template-columns: auto minmax(60px,1fr) 70px; gap: 12px; align-items: center; flex: 1 1 250px; font-size: 13px; color: var(--fg-2); }
 .ts-slider output { text-align: right; font: 12px var(--mono); color: var(--fg); }
 .ts-slider input { width: 100%; }
+#ts-knobs .ts-slider { grid-template-columns: auto minmax(60px,1fr) 84px; }
 .ts-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 16px 0 22px; }
 .ts-stats.two { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .ts-stat { border-left: 1px solid var(--line-2); padding-left: 15px; }
@@ -82,7 +83,6 @@
 .ts-steps button[aria-pressed="true"] { color: var(--ts-blue); border-bottom-color: var(--ts-blue); }
 .ts-inline { font: 14px/1.7 var(--sans); padding: 10px 0 4px; color: var(--fg-2); }
 .ts-inline strong { color: var(--fg); }
-.ts-error { padding: 20px; border: 1px solid var(--line-2); color: var(--fg-2); font-size: 14px; }
 .ts select { background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); padding: 7px 10px; border-radius: 4px; font: 13px var(--sans); }
 .ts-heat-key { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px; color: var(--fg-2); font-size: 11px; margin: 0 0 16px; }
 .ts-heat-key > span { white-space: nowrap; }

@@ -3,9 +3,8 @@ layout: post
 title: "Grading chess moves for humans"
 series: engines
 description: >-
-  How web-chess runs Stockfish 18 across a pool of Web Workers, turns raw
-  centipawn scores into human move grades, and weakens its beginner opponent
-  without letting it randomly hang its queen.
+  How web-chess runs Stockfish 18 in Web Workers, turns centipawn scores into
+  human move grades, and weakens its beginner opponent sensibly.
 image: /assets/social/grading-chess-moves-in-a-browser-tab.png
 date: 2026-10-09 11:00:00 -0400
 excerpt: >-
@@ -32,6 +31,7 @@ Putting a chess engine in a Web Worker is the easy half of a browser chess app. 
 ## Three engines in one tab
 
 <figure class="fig">
+<div class="arch-scroll" tabindex="0" role="region" aria-label="Architecture diagram, scrolls sideways">
 <svg class="arch" viewBox="0 0 680 362" role="img" aria-label="Architecture: on the main thread, the board and panels, play mode and clock, and the review session; in Web Workers, an analysis engine, an opponent engine and a review pool of two to four engines; a service worker beneath everything adds isolation headers and caches the app. Below: reviewing the Opera Game took 16.5 seconds with one engine and 8.2 with four.">
 <defs>
 <marker id="wc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="head-strong" d="M0,1 L9,5 L0,9 z"/></marker>
@@ -75,6 +75,7 @@ Putting a chess engine in a Web Worker is the easy half of a browser chess app. 
 <text class="bl mid" x="24" y="343">four engines</text>
 <text class="bl r in" x="385" y="343">8.2 s</text>
 </svg>
+</div>
 <figcaption>Three kinds of Stockfish, each in its own worker. The review pool exists only while a review runs, and splits the game into one contiguous run of moves per engine.</figcaption>
 </figure>
 
@@ -85,14 +86,16 @@ A full game review gets a temporary pool of two to four engines. Each one takes 
 ## Sized to the device
 
 <figure class="fig" id="wc-device">
-<figcaption>What web-chess sets up on a device like this one, from its own sizing code. Numbered cells are review engines.</figcaption>
+<figcaption>What web-chess sets up on a device like this one, from its own sizing code as of October 2026. Numbered cells are review engines.</figcaption>
 </figure>
 
 How many engines and threads the app starts depends on what the browser reports. <a class="act" href="#wc-device" data-device="phone">A phone</a> gets one small single-threaded engine, a 16 MB hash table, and a single line of analysis, since each extra line costs two to four times the search. <a class="act" href="#wc-device" data-device="desktop">An 18-core desktop</a> gets four review engines with two threads each.
 
 Threads need shared memory, and browsers only allow it on cross-origin isolated pages, which GitHub Pages can't make on its own; the app's service worker adds the headers. <a class="act" href="#wc-device" data-device="pages">Without isolation</a>, every engine drops to one thread, but the review pool still runs at full width, because separate workers never shared memory anyway.
 
-That single-thread fallback was supposed to be rare. For a long time it was the only path anyone got: a missing bootstrap wrapper made the multithreaded build die at startup, and the app fell back without a word. Nothing looked broken. Fixing it took a depth-16 search from 443,000 to 3.5 million nodes a second.
+That single-thread fallback was supposed to be rare. For a long time it was the only path analysis ever got: a missing bootstrap wrapper made the multithreaded build die at startup. Analysis fell back to one thread without a word, while the computer opponent, which had no fallback, never made a move. Fixing it took a depth-16 search from 443,000 to 3.5 million nodes a second.
+
+This post describes web-chess as of October 2026. Since December, each review engine runs one thread with a 16 MB table cleared before every position, so the same engine at the same depth gives the same grades on any device. There is also a Learner level below Beginner.
 
 ## From a score to a verdict
 
@@ -102,9 +105,9 @@ That single-thread fallback was supposed to be rare. For a long time it was the 
 
 Losing a pawn in a level endgame can cost you the game. Losing a pawn when you're already a rook up changes nothing. Centipawns can't tell those apart. Winning chances can.
 
-web-chess converts each evaluation into a winning chance with Lichess's logistic curve, grades every move twice (on centipawns lost and on winning chances lost), and reports the milder verdict. <a class="act" href="#wc-grade" data-before="0" data-after="-300">Three pawns from a level position</a> cuts your chances from 50% to 25%: a Blunder on both ladders. <a class="act" href="#wc-grade" data-before="1000" data-after="700">The same three pawns at +10</a> takes you from 97% to 93% and is graded Good.
+web-chess converts each evaluation into a winning chance with Lichess's logistic curve, grades every move twice (on centipawns lost and on winning chances lost), and reports the milder verdict. <a class="act" href="#wc-grade" data-before="0" data-after="-300">Three pawns from a level position</a> cuts your chances from 50% to 25%: a Blunder on both ladders. <a class="act" href="#wc-grade" data-before="1000" data-after="700">The same three pawns at +10</a> takes you from 98% to 93% and is graded Good.
 
-Even <a class="act" href="#wc-grade" data-game="opera" data-ply="30">walking into mate when already lost</a> (`15…Nxd7` in the Opera Game) comes out Good. Stockfish encodes a forced mate as a 100-pawn score, so on the raw scale this move looks like a 90-pawn catastrophe. That sentinel once pushed the Opera Game's average centipawn loss to 316 in a report that also counted zero mistakes. The winning-chance curve sees what actually happened: a lost position ended one move sooner.
+Even <a class="act" href="#wc-grade" data-game="opera" data-ply="30">walking into mate when already lost</a> (`15…Nxd7` in the Opera Game) comes out Good. Stockfish reports a forced mate as a number of moves, which web-chess stores as a 100-pawn score, so on the raw scale this move looks like a 90-pawn catastrophe. That sentinel once pushed the Opera Game's average centipawn loss to 316 in a report that also counted zero mistakes. The winning-chance curve sees what actually happened: a lost position ended one move sooner.
 
 ## One number for a game
 
@@ -114,7 +117,7 @@ Even <a class="act" href="#wc-grade" data-game="opera" data-ply="30">walking int
 
 Turning forty per-move scores into one accuracy number looks like a job for an average, and for its first seven months web-chess used one. The trouble is that <a class="act" href="#wc-accuracy" data-set="one">one blunder in forty moves</a> barely dents a mean. Thirty-nine solid moves at 95 and one game-losing blunder at 9.5 still average 93, which reads like a near-perfect game.
 
-Following Lichess, web-chess now averages two other summaries. The first weights each move by how volatile the game was around it (the standard deviation of winning chances over a local window), so moves made while the balance is swinging count far more than routine moves in a dead ending. The second is the harmonic mean, which the worst move dominates. Together they pull the one-blunder game from 93 down to 85. Drag the blunder bar back up and the penalty disappears as soon as the mistake stops being fatal.
+Following Lichess, web-chess now averages two other summaries. The first weights each move by how volatile the game was around it (the standard deviation of winning chances over a local window), so moves made while the balance is swinging count far more than routine moves in a dead ending. The second is the harmonic mean, which the worst move dominates. In the one-blunder game, where every move carries the same weight, the harmonic mean alone pulls the score from 93 down to 85. Drag the blunder bar back up, or tap above it, and the penalty disappears as soon as the mistake stops being fatal.
 
 ## Reviewing a game
 
@@ -122,9 +125,9 @@ Following Lichess, web-chess now averages two other summaries. The first weights
 <figcaption>Two games as web-chess reviews them, Stockfish 18 at depth 16. The badge grades the move just played; the green arrow is the engine's choice.</figcaption>
 </figure>
 
-Put the worker pool, the two grading ladders, and the opening book together and you get the review above. The default game was played between two of the app's own levels, Club as White and Intermediate as Black. Black was winning for most of it until White played `19.Nxf6+`. Instead of recapturing, Black stepped away with <a class="act" href="#wc-review" data-game="club" data-move="38">19…Kf8</a>, giving up 8.6 pawns and 66 points of winning chances in one move: the only Blunder in either game.
+Put the worker pool, the two grading ladders, and the opening book together and you get the review above. The default game was played between two of the app's own levels, Club as White and Intermediate as Black. The game was level for ten moves, then swung to Black, who was three and a half pawns up when White played `19.Nxf6+`. Instead of recapturing, Black stepped away with <a class="act" href="#wc-review" data-game="club" data-move="38">19…Kf8</a>, giving up 8.6 pawns and 66 points of winning chances in one move: the only Blunder in either game.
 
-Switch to <a class="act" href="#wc-review" data-game="opera" data-move="20">the Opera Game</a> and Black's worst moves (`6…Nf6` and `10…cxb5`) are only Inaccuracies. After `10…cxb5` the engine already has Black four pawns down, so the famous fireworks that follow cost Black very few winning chances it still had.
+Switch to <a class="act" href="#wc-review" data-game="opera" data-move="20">the Opera Game</a> and Black's worst moves (`6…Nf6` and `10…cxb5`) are only Inaccuracies. After `10…cxb5` the engine already has Black four pawns down, with about a 19% chance of winning. None of its moves in the famous fireworks that follow costs more than about 4 points of that.
 
 Not every speedup on this screen survived measurement. Stepping through a reviewed game redraws its evaluation graph on every key press, and splitting the graph's static half into its own memoized component read 68 ms a press down to 43 ms on one run: a 37% win. Run five times on each build, the version *without* the split had the lower median:
 
@@ -153,15 +156,15 @@ The spread inside one build was larger than the gap between builds, so the 37% w
 ## Playing badly on purpose
 
 <figure class="fig" id="wc-variety" style="--reserve: 420px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>Every legal move in a position, by what it costs (full-strength search), and where each rule's choices land.</figcaption>
+<figcaption>Every legal move in a position, by what it costs, and where each rule's choices land. Costs come from full-strength search, and Stockfish's own strength limit is left out.</figcaption>
 </figure>
 
 Stockfish's built-in `UCI_LimitStrength` only goes down to 1,320 Elo, which still flattens a casual player. To soften the two weakest levels, Beginner and Novice, web-chess originally played a uniformly random legal move 38% and 20% of the time.
 
 No beginner chooses moves by rolling a die over every legal move on the board. <a class="act" href="#wc-variety" data-level="1" data-position="8">After 4…Bxf3</a> in the Opera Game, White has to take back the bishop, and 33 of White's 35 legal moves leave it hanging and lose three pawns or more. Under the old rule, Beginner walked into one of those more than a third of the time.
 
-Now the opponent asks Stockfish for its top four lines and only varies among moves within 1.8 pawns of its first choice (0.9 for Novice). Here that means choosing between the two sensible recaptures, `Qxf3` and `gxf3`. Across all 90 positions in both games, Beginner went from throwing away three or more pawns on one move in six to never doing so.
+Now the opponent asks Stockfish for its top four lines and only varies among moves within 1.8 pawns of its first choice (0.9 for Novice). Here that means choosing between the two sensible recaptures, `Qxf3` and `gxf3`. Across all 90 positions in both games, scored at full strength, the old random rule threw away three or more pawns on one move in six; the new rule adds none of those. (Stockfish's own strength limit can still blunder.)
 
-Every section of this post is the same fix in a different place. Stockfish's raw number is right for Stockfish and wrong for the person reading it, so the app translates: winning chances instead of centipawns, a volatility-weighted accuracy instead of a plain mean, and a weakened opponent that still picks between sensible moves.
+Grading, accuracy, and the weak opponent are the same fix in three places. Stockfish's raw number is right for Stockfish and wrong for the person reading it, so the app translates: winning chances instead of centipawns, a volatility-weighted accuracy instead of a plain mean, and a weakened opponent that still picks between sensible moves.
 
 <p class="credit">Piece artwork: Colin M.L. Burnett's set, as drawn by react-chessboard in the app.</p>

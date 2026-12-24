@@ -10,7 +10,12 @@ import os
 import re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SCRATCH = "/Users/teo/.gemini/antigravity/brain/0acd030e-a233-456c-aa3c-6d0d2f879140/scratch"
+# The three inputs are not checked in. Put them in sources/, or point INKLING_SRC at them:
+#   hf_Inkling-2-Mini_config.json  config.json from huggingface.co/thinkingmachines/Inkling-2-Mini
+#   modeling_inkling2_loop.py      from huggingface/transformers at the commit in transformersUrl below
+#   varloop_all_scores.txt         the benchmark series on the TML-d24-varloop-research model card,
+#                                  one per line in the format parse_varloop_scores() expects
+SOURCES = os.environ.get("INKLING_SRC", os.path.join(ROOT, "_tools", "inkling-2-mini", "sources"))
 OUT_DIR = os.path.join(ROOT, "assets", "data", "inkling-2-mini")
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -206,10 +211,10 @@ def extract_code_snippets(py_path):
 
 
 def main():
-    cfg = json.load(open(os.path.join(SCRATCH, "hf_Inkling-2-Mini_config.json")))
-    varloop = parse_varloop_scores(os.path.join(SCRATCH, "varloop_all_scores.txt"))
+    cfg = json.load(open(os.path.join(SOURCES, "hf_Inkling-2-Mini_config.json")))
+    varloop = parse_varloop_scores(os.path.join(SOURCES, "varloop_all_scores.txt"))
     assert len(varloop) == 53, f"Expected 53 varloop benchmarks, got {len(varloop)}"
-    snippets = extract_code_snippets(os.path.join(SCRATCH, "modeling_inkling2_loop.py"))
+    snippets = extract_code_snippets(os.path.join(SOURCES, "modeling_inkling2_loop.py"))
 
     data = {
         "meta": {
@@ -223,7 +228,7 @@ def main():
                 "official": 41888,
                 "mlx4bit": 13578,
             },
-            "transformersUrl": "https://github.com/huggingface/transformers/blob/main/src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
+            "transformersUrl": "https://github.com/huggingface/transformers/blob/046bdb8cc2cee29d233964bb77fe6fd37cfe4aa3/src/transformers/models/inkling2_loop/modeling_inkling2_loop.py",
         },
         "arch": build_architecture(cfg),
         "varloop": varloop,

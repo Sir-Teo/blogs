@@ -13,12 +13,26 @@ scripted run has to skip, with their reasons.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import warnings
 
 warnings.simplefilter("ignore")
 
 from evals.scenarios import SUITES  # noqa: E402
+
+
+def clip(text: str | None, limit: int) -> str:
+    """At most `limit` characters, ending on a whole sentence or clause."""
+    text = text or ""
+    if len(text) < limit:
+        return text
+    text = text[:limit]
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s|$)", text)]
+    if ends and ends[-1] > 50:
+        return text[:ends[-1]]
+    breaks = [m.start() for m in re.finditer(r"[;:]\s|\s—\s", text)]
+    return text[:breaks[-1]] if breaks and breaks[-1] > 50 else text
 
 
 def main(raw: str, out: str) -> None:
@@ -34,7 +48,7 @@ def main(raw: str, out: str) -> None:
             "ok": bool(r["ok"]),
             "mode": r.get("mode"),
             "prompt": (r.get("prompt") or "")[:140],
-            "guards": (r.get("guards") or "")[:260],
+            "guards": clip(r.get("guards"), 260),
             "checks": checks,
             "tools": r.get("tools") or [],
             "calls": len(r.get("calls") or []),
@@ -44,7 +58,7 @@ def main(raw: str, out: str) -> None:
             "answer_chars": r.get("answer_chars"),
         })
     skipped = [
-        {"id": s.id, "guards": (s.guards or "")[:200]}
+        {"id": s.id, "guards": clip(s.guards, 200)}
         for s in SUITES["core"] if s.id not in ran
     ]
     summary = data["summary"]

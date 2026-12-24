@@ -5,7 +5,7 @@
 .ns {
   --ns-blue: var(--accent);
   --ns-soft: var(--accent-soft);
-  --ns-amber: var(--amber);
+  --ns-amber: #b45309; /* same as the canvas import arcs */
   --ns-amber-soft: var(--amber-soft);
   --ns-good: var(--good);
   --ns-bad: var(--bad);
@@ -63,6 +63,7 @@
   touch-action: none;
   cursor: grab;
 }
+.ns-canvas:focus-visible { outline-offset: -3px; }
 .ns-canvas.dragging { cursor: grabbing !important; }
 .ns-canvas.scroll-safe { touch-action: pan-y; }
 
@@ -100,29 +101,6 @@
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
-
-.ns-back-pill {
-  position: fixed;
-  left: 50%;
-  bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
-  transform: translateX(-50%);
-  z-index: 9980;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 15px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--ns-blue) 45%, var(--line-2));
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
-  color: var(--fg);
-  font: 600 12.5px/1.2 var(--sans);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.ns-back-pill:hover { border-color: var(--ns-blue); color: var(--ns-blue); }
 
 /* Whisper-minimal floating corner overlays */
 .ns-hud-tl {
@@ -275,6 +253,8 @@
   -webkit-backdrop-filter: blur(10px);
 }
 .ns-hud-btns button {
+  min-width: 24px;
+  min-height: 24px;
   padding: 2.5px 6.5px;
   border: 0;
   border-radius: 5px;
@@ -710,6 +690,7 @@
 .ns-foot .ns-ft-meta { display: contents; }
 .ns-foot > span { white-space: nowrap; flex-shrink: 0; }
 .ns-foot .ns-ft-meta > span { white-space: nowrap; flex-shrink: 0; }
+.ns-decl-link a { display: inline-block; padding: 5px 0; }
 .ns-foot span.ns-decl-link {
   flex: 0 1 220px;
   min-width: 0;
@@ -736,6 +717,7 @@
 }
 .ns-foot code { font-size: 0.9em; }
 .ns-code-toggle {
+  min-height: 24px;
   margin-left: auto;
   padding: 2px 9px;
   border: 1px solid var(--line-2);
@@ -751,13 +733,6 @@
   border-color: color-mix(in srgb, var(--ns-blue) 50%, transparent);
   background: var(--ns-soft);
   color: var(--ns-blue);
-}
-
-.ns-error {
-  padding: 14px;
-  border: 1px solid var(--line-2);
-  color: var(--fg-2);
-  font: 13.5px/1.5 var(--sans);
 }
 
 @media (max-width: 960px) {
@@ -1067,6 +1042,6 @@
   .post-content .katex-display { font-size: 0.78em; }
 }
 @media print {
-  .ns-hud-tr, .ns-hud-bot, .ns-mob-zoom, .ns-drawer, .ns-sheet-scrim, .ns-back-pill { display: none; }
+  .ns-hud-tr, .ns-hud-bot, .ns-mob-zoom, .ns-drawer, .ns-sheet-scrim { display: none; }
   .ns-body { break-inside: avoid; }
 }

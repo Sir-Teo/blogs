@@ -16,53 +16,10 @@ try {
 const { chromium } = playwright;
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const ROOT = path.resolve(__dirname, '../..');
+// The built site: run `bundle exec jekyll build` first, or point SITE_DIR at another build.
+const SITE = path.resolve(process.env.SITE_DIR || path.join(ROOT, '_site'));
+const POST = '2026/11/09/reading-my-own-duolingo-export.html';
 const ids = ['duo-run', 'duo-ladder', 'duo-calendar', 'duo-clock', 'duo-receipts', 'duo-courses', 'duo-now'];
-
-function renderPostHtml() {
-  const raw = fs.readFileSync(path.join(ROOT, '_posts/2026-11-09-reading-my-own-duolingo-export.markdown'), 'utf8');
-  const [, fm, bodyRaw] = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  const title = fm.match(/^title:\s*"(.*)"/m)[1];
-  const body = bodyRaw
-    .replace(/\{\{\s*'([^']+)'\s*\|\s*relative_url\s*\}\}/g, '/blogs$1')
-    .split(/\n\n+/)
-    .map(block => {
-      const s = block.trim();
-      if (!s) return '';
-      if (s.startsWith('<figure') || s.startsWith('<details') || s.startsWith('</details')) return s;
-      if (s.startsWith('## ')) return `<h2>${s.slice(3)}</h2>`;
-      return `<p>${s.replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/`([^`]+)`/g, '<code>$1</code>')}</p>`;
-    })
-    .join('\n');
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-  <link rel="preload" as="font" type="font/woff2" href="/blogs/assets/fonts/newsreader-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="/blogs/assets/css/main.css">
-  <link rel="stylesheet" href="/blogs/assets/css/duolingo.css">
-  <script defer src="/blogs/assets/js/site.js"></script>
-  <script defer src="/blogs/assets/js/duolingo.js"></script>
-</head>
-<body>
-  <header class="site-header">
-    <a class="site-name" href="/blogs/">Teo's blog</a>
-  </header>
-  <main id="main">
-    <article class="post">
-      <header class="post-head">
-        <h1>${title}</h1>
-        <p class="meta"><time datetime="2026-11-09">November 9, 2026</time><span>4 min read</span></p>
-      </header>
-      <div class="post-content">
-        ${body}
-      </div>
-    </article>
-  </main>
-</body>
-</html>`;
-}
 
 function renderThumbHtml() {
   const thumbFile = fs.readFileSync(path.join(ROOT, '_includes/post-thumb.html'), 'utf8');
@@ -88,12 +45,7 @@ function serveWorkspace() {
         res.end(renderThumbHtml());
         return;
       }
-      if (clean.endsWith('reading-my-own-duolingo-export.html')) {
-        res.writeHead(200, { 'Content-Type': mime['.html'] });
-        res.end(renderPostHtml());
-        return;
-      }
-      const file = path.join(ROOT, clean);
+      const file = path.join(SITE, clean);
       if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
         res.writeHead(404); res.end('Not found'); return;
       }
@@ -144,9 +96,10 @@ async function checkBounds(page, label) {
 }
 
 (async () => {
+  assert(fs.existsSync(path.join(SITE, POST)), `No built post in ${SITE}`);
   const server = await serveWorkspace();
   const port = server.address().port;
-  const url = `http://127.0.0.1:${port}/blogs/2026/11/09/reading-my-own-duolingo-export.html`;
+  const url = `http://127.0.0.1:${port}/blogs/${POST}`;
   const browser = await chromium.launch({
     headless: true,
     ...(fs.existsSync(chrome) ? { executablePath: chrome } : {}),
@@ -161,7 +114,7 @@ async function checkBounds(page, label) {
     await page.waitForSelector('#duo-now.ready');
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator('figure.duo.ready').count(), 7);
-    assert.equal(await page.locator('.duo-error').count(), 0);
+    assert.equal(await page.locator('.figure-failed').count(), 0);
 
     const shotsDir = process.env.SHOTS_DIR;
     if (shotsDir) {
@@ -193,6 +146,27 @@ async function checkBounds(page, label) {
           await checkBounds(page, `${w}-${id}-${choice}`);
         }
       }
+    }
+
+    // Every plotted skill must have been tested, and pointing at each must update the readout.
+    await page.locator('#duo-now [data-choice="skills"]').click();
+    const dots = await page.locator('#duo-now svg circle').evaluateAll(cs => cs.map(c => [+c.getAttribute('cx'), +c.getAttribute('cy')]));
+    assert.equal(dots.length, 68);
+    for (const [x, y] of dots) {
+      await page.locator('#duo-now svg').evaluate((el, [px, py]) => {
+        const r = el.getBoundingClientRect(), v = el.viewBox.baseVal;
+        el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: r.left + px * r.width / v.width, clientY: r.top + py * r.height / v.height }));
+      }, [x, y]);
+      assert(!/NaN|tested 0×/.test(await page.locator('#duo-now .duo-readout').innerText()));
+    }
+
+    // Jumping to a period moves a selection that lies outside it.
+    await page.locator('a.act[data-week="2020-05-01"]').click();
+    await page.locator('a.act[data-range^="2024"]').click();
+    assert.match(await page.locator('#duo-run .duo-readout').innerText(), /Jul 1, 2024/);
+    for (const y of ['2025', '2026']) {
+      await page.locator(`a.act[href="#duo-calendar"][data-year="${y}"]:not([data-day])`).click();
+      assert.match(await page.locator('#duo-calendar .duo-readout').innerText(), new RegExp(y));
     }
 
     // Exercise every inline action link in the prose.

@@ -224,8 +224,9 @@ def build_proof_graph(file_lines: dict[str, int], decls: list[dict]) -> dict:
             "short": "Rank ≥ n^(9/4)",
             "group": "result",
             "part": "Main",
-            "file": "consequences.tex",
-            "lines": file_lines["consequences.tex"],
+            "file": "intro.tex",
+            "proof_file": "consequences.tex",
+            "lines": file_lines["intro.tex"],
             "summary": "At every n ≥ 2: geometric border rank ≥ n^(9/4), asymptotic rank = n^(9/4), circuits need ≥ ⌈n^(9/4)/2⌉ nonlinear gates. Refutes Strassen's 1994 tight-tensor conjecture and Sun's 2^17 bound at n = 256.",
             "math": r"\underline{R}_{\overline F}(T_n)\ge n^{9/4},\quad q \ge \left\lceil\frac{n^{9/4}}{2}\right\rceil",
         },
@@ -235,8 +236,9 @@ def build_proof_graph(file_lines: dict[str, int], decls: list[dict]) -> dict:
             "short": "Rect. & α ∈ [½,⅔]",
             "group": "result",
             "part": "Main",
-            "file": "consequences.tex",
-            "lines": file_lines["consequences.tex"],
+            "file": "intro.tex",
+            "proof_file": "consequences.tex",
+            "lines": file_lines["intro.tex"],
             "summary": "Cyclic symmetrization T_{a,b,c}⊗T_{b,c,a}⊗T_{c,a,b} ≃ T_{abc} forces rank ≥ max{ab, bc, ca, (abc)^(3/4)}, giving 1/2 ≤ α_F ≤ 2/3 in the paper.",
             "math": r"\underline{R}(T_{a,b,c})\ge \max\{ab,bc,ca,(abc)^{3/4}\}",
         },
@@ -247,7 +249,7 @@ def build_proof_graph(file_lines: dict[str, int], decls: list[dict]) -> dict:
             "group": "lean",
             "part": "Lean 4",
             "file": "ExactExponent.lean",
-            "lines": 57,
+            "lines": len((LEAN_DIR / "ExactExponent.lean").read_text(encoding="utf-8").splitlines()),
             "summary": "OAI.LinearAlgebra.SpectralBooks.ExactExponent proves square_exponent = 9/4, tightens dual_exponent to exact α = 1/2, and pins rectangular_exponent for all weights (a, b, c) for division-free formal circuits.",
             "math": r"\omega(F;x,y,z)=x+y+\frac{[\max(0,(x+y)z-xy)]^2}{4xyz}",
             "is_lean": True,
@@ -291,8 +293,9 @@ def build_proof_graph(file_lines: dict[str, int], decls: list[dict]) -> dict:
             "short": "Vol(D_w^⊗t) > w^σ",
             "group": "list",
             "part": "Obstruction",
-            "file": "list.tex",
-            "lines": file_lines["list.tex"],
+            "file": "obstruction.tex",
+            "proof_file": "list.tex",
+            "lines": file_lines["obstruction.tex"],
             "summary": "Every trivalent network testing t ≤ 2^w independent lists of 2^w words of 2w bits needs > t n_w w^σ volume. Two D_w tests check a tagged permutation: no-ports fields force Ω(√w) wire distance via graph entropy; port fields violate the universal signed-counting batch bound.",
             "math": r"\operatorname{vol}_k(D_w^{\otimes t}) > t\,n_w\,w^\sigma\quad (1\le t\le 2^w)",
         },
@@ -302,8 +305,9 @@ def build_proof_graph(file_lines: dict[str, int], decls: list[dict]) -> dict:
             "short": "Shave h^(-γ) per copy",
             "group": "volume",
             "part": "Part IV",
-            "file": "shaving.tex",
-            "lines": file_lines["shaving.tex"],
+            "file": "obstruction.tex",
+            "proof_file": "shaving.tex",
+            "lines": file_lines["obstruction.tex"],
             "summary": "Under ω_k < 9/4, any trivalent network of size m ≤ n^1.05 compresses V^⊗d (d = n^o(1)) to size ≤ d(m h^(-γ) + e h^η), then descends from extension K back to k.",
             "math": r"\operatorname{size}(V^{\otimes d}) \le d\bigl(m h^{-\gamma} + e h^\eta\bigr)",
         },
@@ -445,6 +449,7 @@ def build_proof_graph(file_lines: dict[str, int], decls: list[dict]) -> dict:
         if not n.get("is_lean"):
             assert n["id"] in labels_present, f"Label {n['id']} not found in paper .tex files!"
             if n["id"] in decl_by_id:
+                assert n["file"] == decl_by_id[n["id"]]["file"], f"{n['id']} is stated in {decl_by_id[n['id']]['file']}"
                 n["tex"] = decl_by_id[n["id"]]["tex"]
                 n["line"] = decl_by_id[n["id"]]["line"]
 
@@ -505,7 +510,7 @@ def main() -> None:
         {"year": 2023.4, "date": "2023", "label": "Duan–Wu–Zhou", "authors": "Duan, Wu, Zhou", "omega": 2.371866, "era": "laser", "note": "Asymmetric hashing broke the 2.372 barrier."},
         {"year": 2024.1, "date": "2024", "label": "V. Williams et al.", "authors": "V. Williams, Xu, Xu, Zhou", "omega": 2.371552, "era": "laser", "note": "Improved asymmetric hashing and dual bounds."},
         {"year": 2025.1, "date": "2025", "label": "Alman et al.", "authors": "Alman, Duan, V. Williams, Xu, Xu, Zhou", "omega": 2.371339, "era": "laser", "note": "More asymmetry in the refined laser method."},
-        {"year": 2026.64, "date": "Aug 2026", "label": "AlphaEvolve", "authors": "Dupont et al. (DeepMind + MIT/Harvard)", "omega": 2.371177, "era": "2026", "note": "JAX differentiable level-4 optimization + AlphaEvolve (arXiv:2608.16884)."},
+        {"year": 2026.64, "date": "Aug 2026", "label": "AlphaEvolve", "authors": "Dupont et al. (Google DeepMind, CMU, Columbia, MIT)", "omega": 2.371177, "era": "2026", "note": "JAX differentiable level-4 optimization + AlphaEvolve (arXiv:2608.16884)."},
         {"year": 2026.73, "date": "Sep 24, 2026", "label": "Staggered extraction", "authors": "OpenAI", "omega": 2.371055, "era": "2026", "note": "Final push of the CW laser framework over every field."},
         {"year": 2026.733, "date": "Sep 24, 2026", "label": "Polynomial < 2.258", "authors": "OpenAI", "omega": 2.258000, "era": "2026", "note": "Leaving CW behind: polynomial multiplication degenerations over ℂ."},
         {"year": 2026.753, "date": "Oct 2, 2026", "label": "Upper bound 9/4", "authors": "OpenAI; then Lü & Amanov–van den Berg–Zuiddam", "omega": 2.250000, "era": "2026", "note": "Polynomial profile + interpolation hits ω ≤ 9/4 over ℂ (Oct 2) and every field (Oct 2026)."},

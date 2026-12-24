@@ -2,10 +2,11 @@
 layout: post
 title: "Putting KataGo in a browser tab"
 series: engines
+summary: Running a Go engine in the browser, and checking that the port is right.
+tags: [go, katago, web-katrain, webassembly, webgpu]
 description: >-
-  How web-katrain runs KataGo's neural network and Monte Carlo tree search
-  inside a browser tab, verified against the native C++ engine and explored
-  through interactive figures built from its own code.
+  How web-katrain runs KataGo's neural network and tree search for Go in a
+  browser tab, checked against the native C++ engine, with interactive figures.
 image: /assets/social/putting-katago-in-a-browser-tab.png
 date: 2026-10-09 10:00:00 -0400
 excerpt: >-
@@ -25,11 +26,14 @@ scripts:
 
 Reviewing a game of Go with an engine usually starts with system administration: download KataGo, match an OpenCL or CUDA build to your GPU, then wire a desktop client like KaTrain or Lizzie to a local process. **web-katrain** puts that whole loop (the neural network, the Monte Carlo tree search, and KaTrain-style game review) inside one browser tab, with no server behind it.
 
-Running a network in a tab is the easier half. The bugs to fear in a port like this never crash the page. A transposed input plane or a flipped sign on komi just makes the engine play slightly worse Go, while every number on screen still looks plausible. So most of this post is about how the port stays honest. Every number in the figures comes from the app's engine code, run with the weights it bundles.
+Running a network in a tab is the easier half. The bugs to fear in a port like this never crash the page. A transposed input plane or a flipped sign on komi just makes the engine play slightly worse Go, while every number on screen still looks plausible. So most of this post is about how the port stays honest. Every number in the figures comes from the app's engine code, run with the weights it bundles, except the playouts in Figure 4, which are simulated.
+
+*Update, December 2026: web-katrain now also ships KataGo's own C++ engine compiled to WebAssembly, and new profiles use it by default where the browser allows. This post describes the TensorFlow.js engine, which is still available in Settings.*
 
 ## Main thread and worker
 
 <figure class="fig">
+<div class="arch-scroll" tabindex="0" role="region" aria-label="Architecture diagram, scrolls sideways">
 <svg class="arch" viewBox="0 0 680 296" role="img" aria-label="Architecture: the main thread holds the React components, game store, analysis queue and engine client; a Web Worker holds the message handler, MCTS search, input features and the TensorFlow.js network; the two exchange messages with postMessage.">
 <defs>
 <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="head" d="M0,1 L9,5 L0,9 z"/></marker>
@@ -73,6 +77,7 @@ Running a network in a tab is the easier half. The bugs to fear in a port like t
 <text class="t" x="340" y="266">Browser storage only</text>
 <text class="st" x="340" y="282">localStorage: settings, auto-save · IndexedDB: game library, uploaded models · Cache Storage: offline app</text>
 </svg>
+</div>
 <figcaption>Everything slow lives in the worker. Components only talk to the store, and only the store knows an engine exists.</figcaption>
 </figure>
 
@@ -83,12 +88,12 @@ What keeps that boundary clean is the analysis queue between them. Scrub quickly
 ## Which backend
 
 <figure class="fig" id="wk-env">
-<figcaption>The backend web-katrain would pick in this browser, from the same feature tests the app runs.</figcaption>
+<figcaption>The backend web-katrain's TensorFlow.js engine would pick in this browser, from the same feature tests the app runs.</figcaption>
 </figure>
 
-A browser can't run KataGo's native binary, so web-katrain reads KataGo's raw `.bin` weight files (format versions 8 through 16), rebuilds the residual network from TensorFlow.js operations, and feeds it the same inputs KataGo uses: 22 planes over the board (stones, liberties, ko bans, ladders, the last five moves) plus 19 global values such as komi and the rules.
+A browser can't run KataGo's native binary, so the TensorFlow.js engine reads KataGo's raw `.bin` weight files (format versions 8 through 17), rebuilds the network from TensorFlow.js operations, and feeds it the same inputs KataGo uses: 22 planes over the board (stones, liberties, ko bans, ladders, the last five moves) plus 19 global values such as komi and the rules.
 
-At startup the app probes the browser and takes the fastest path it can: WebGPU, then WebAssembly, then plain JavaScript. Each fallback exists because browsers fail in quiet, specific ways. Multithreaded WebAssembly needs `SharedArrayBuffer`, which browsers only expose when the host sends two cross-origin isolation headers. GitHub Pages can't send them, so WebAssembly runs on one thread there. WebGPU needs no special headers and covers most recent desktops, but its shader warm-up can fail on unusual drivers, and browser storage throws in private windows. Every one of those failures drops to a slower path instead of breaking the app.
+At startup that engine probes the browser and takes the fastest path it can: WebGPU, then WebAssembly, then plain JavaScript. Each fallback exists because browsers fail in quiet, specific ways. Multithreaded WebAssembly needs `SharedArrayBuffer`, which browsers only expose when the host sends two cross-origin isolation headers. GitHub Pages can't send them, so the app's service worker adds them instead: the first visit runs WebAssembly on one thread, and later visits run it threaded. WebGPU needs no special headers and covers most recent desktops, but its shader warm-up can fail on unusual drivers, and browser storage throws in private windows. Every one of those failures drops to a slower path instead of breaking the app.
 
 ## Checking against KataGo
 
@@ -96,16 +101,16 @@ At startup the app probes the browser and takes the fastest path it can: WebGPU,
 <figcaption>KataGo's golden test position (5×5, White to play, komi 7.5), read by the KataGo binary and by web-katrain with the same network. The board opens on the difference between the two.</figcaption>
 </figure>
 
-KataGo ships a golden test: a 5×5 position, together with what the native C++ binary outputs for it using `g170-b6c96`, the compact 3.6 MB network web-katrain also bundles. Push that position through web-katrain's parser, feature encoder, TensorFlow.js graph, and post-processing, and the reading comes out almost identical. <a class="act" href="#wk-golden" data-layer="ownership" data-source="gap">Only four ownership values</a> differ, each by one thousandth, and <a class="act" href="#wk-golden" data-layer="policy" data-source="gap">the policy priors</a> match to the last printed digit.
+KataGo ships a golden test: a 5×5 position, together with what the native C++ binary outputs for it using `g170-b6c96`, the compact 3.8 MB network web-katrain also bundles. Push that position through web-katrain's parser, feature encoder, TensorFlow.js graph, and post-processing, and the reading comes out almost identical. <a class="act" href="#wk-golden" data-layer="ownership" data-source="gap">Only four ownership values</a> differ, each by one thousandth, and <a class="act" href="#wk-golden" data-layer="policy" data-source="gap">the policy priors</a> match to the last printed digit.
 
-One fixture pins down one board. A second set of tests checks rules that must hold on *any* position. Swapping Black and White while negating komi must produce a bit-identical input. Raising komi must lower Black's lead. And under area scoring, the ownership map summed over the board must agree with the score the value head reports.
+One fixture pins down one board. A second set of tests checks rules that must hold on *any* position. Swapping Black and White while negating komi must produce a bit-identical input. Raising komi must lower Black's lead. And under area scoring, the ownership map summed over the board must agree with the score the value head reports, to within four points.
 
 Even symmetry needed care. KataGo normally evaluates a random rotation or reflection of each position, so that errors deep in the tree don't all lean the same way. At the root, that randomness made the territory overlay flicker by up to a quarter point between runs, so root evaluations now use one fixed orientation.
 
 ## Where the next playout goes
 
 <figure class="fig" id="wk-puct" style="--reserve: 400px" data-src="{{ '/assets/data/web-katrain-demo.json' | relative_url }}">
-<figcaption>KataGo's selection rule on the six candidates after move 20 of the game below, with their real network priors. The blue ticks are the full 200-visit search.</figcaption>
+<figcaption>KataGo's selection rule on the six candidates after move 20 of the game below, with their real network priors. Playouts here are simulated: each returns the move's win rate from the full 200-visit search plus random noise. The blue ticks are that search's real visits.</figcaption>
 </figure>
 
 ```ts
@@ -125,8 +130,8 @@ Around this rule, the port carries over the rest of KataGo's search: first-play 
 <figcaption>A 9×9 game the bundled network played against itself, every position searched at 200 visits. It opens on move 37 with the swing overlay: ownership after the move minus ownership before, for changes of a quarter point or more.</figcaption>
 </figure>
 
-Once every position has been searched, each move is graded by the points of score lead it gave up, using KaTrain's six classes from <span class="swatch" style="--c: rgb(114, 33, 107)"></span>blunder (12 or more points lost) down to <span class="swatch" style="--c: rgb(30, 150, 0)"></span>best (under 0.5). To give the review real mistakes to find, the self-play generator sometimes played a lower-ranked candidate instead of the search's choice. The figure labels those planted slips on the graph.
+Once every position has been searched, each move is graded by the points of score lead it gave up, using KaTrain's six classes from <span class="swatch" style="--c: rgb(114, 33, 107)"></span>blunder (12 or more points lost) down to <span class="swatch" style="--c: rgb(30, 150, 0)"></span>best (under 0.5). To give the review real mistakes to find, the self-play generator sometimes played a lower-ranked candidate instead of the search's choice. The figure marks each planted slip beside the move's grade; the dots on the graph show every move that lost 1.5 points or more.
 
-A candidate table can tell you *that* a move lost fourteen points, but not *where* on the board they went. The swing overlay answers that. The network predicts ownership for every intersection, so subtracting the map before a move from the map after it shows which territory changed hands. On <a class="act" href="#wk-review" data-move="37" data-overlay="swing">move 37</a>, Black's planted slip at J3 costs 14 points: the overlay shows 15 points in the top right passing to White while 12 points on the left firm up for Black.
+A candidate table can tell you *that* a move lost fourteen points, but not *where* on the board they went. The swing overlay answers that. The network predicts ownership for every intersection, so subtracting the map before a move from the map after it shows which territory changed hands. On <a class="act" href="#wk-review" data-move="37" data-overlay="swing">move 37</a>, Black's planted slip at J3 costs 14 points: the overlay shows 15 points in the top right passing to White while 12 points, nine of them on the left, firm up for Black.
 
-Two choices keep the overlay readable. Subtracting two whole-board estimates leaves a faint haze of tiny changes over three-quarters of the board, so only intersections that moved by at least a quarter point are painted. And the overlay prints no point total of its own. Ownership and score come from different heads of the network, and on this small net their changes disagree by 8 to 25 points. The score readout tells you *how much* a move cost; the swing map shows you *where*.
+Two choices keep the overlay readable. Subtracting two whole-board estimates leaves a faint haze of tiny changes over most of the board, so only intersections that moved by at least a quarter point are painted. And the overlay prints no point total of its own. Ownership and score come from different heads of the network and only agree approximately: in this game their changes differ by up to 2.4 points on a single move. The score readout tells you *how much* a move cost; the swing map shows you *where*.

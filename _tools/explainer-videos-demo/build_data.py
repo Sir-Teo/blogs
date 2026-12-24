@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-REPO = Path(os.environ.get("EXPLAINER_VIDEOS", "/Users/teodev/Developer/explainer-videos")).resolve()
+REPO = Path(os.environ.get("EXPLAINER_VIDEOS", Path(__file__).resolve().parents[3] / "explainer-videos")).resolve()
 sys.path.insert(0, str(REPO))
 
 from explainer import lang, style, tts  # noqa: E402
@@ -363,17 +363,20 @@ def build_contraction_score() -> tuple[dict, list[np.ndarray]]:
         t_en += de
         t_zh += dz
 
-    def format_lines(meta: dict) -> list[dict]:
+    zh_table = json.loads((video_dir("analysis4") / "narration_zh.json").read_text())["lines"]
+
+    def format_lines(meta: dict, language: str) -> list[dict]:
         out = []
         for ln in meta["lines"]:
-            raw = ln["raw"]
+            # `raw` is always the English source, so take the Chinese bookmark positions from the translation
+            raw = ln["raw"] if language == "en" else zh_table[lang.key(ln["raw"])][language]
             # Find bookmark word indices
             marks = {}
             pos = 0
             clean_parts = []
             for m in re.finditer(r"<bookmark\s+mark\s*=\s*['\"]([^'\"]+)['\"]\s*/>", raw):
                 clean_parts.append(raw[pos : m.start()])
-                w_idx = len(lang.tokens(lang.clean("".join(clean_parts))))
+                w_idx = len(lang.tokens(lang.clean("".join(clean_parts), language), language))
                 words = ln["words"]
                 t_mark = words[w_idx][1] if w_idx < len(words) else ln["start"] + ln["duration"]
                 marks[m.group(1)] = [w_idx, round(t_mark, 2)]
@@ -392,6 +395,9 @@ def build_contraction_score() -> tuple[dict, list[np.ndarray]]:
     c_mp4 = en_dir / "Contraction.mp4"
     beat_frames = [extract_frame(c_mp4, t, 384, 216) for t in (28.0, 74.0, 106.0, 138.0)]
 
+    def beat(id_: str, title: str, first: int, last: int) -> dict:
+        return {"id": id_, "title": title, "seg_range": [first, last], "en_t": segments[first][0]}
+
     return {
         "scene": "Contraction",
         "file": "videos/analysis/analysis4/s05_contraction.py",
@@ -399,14 +405,14 @@ def build_contraction_score() -> tuple[dict, list[np.ndarray]]:
         "en_duration": round(en_meta["duration"], 2),
         "zh_duration": round(zh_meta["duration"], 2),
         "beats": [
-            {"id": "card", "title": "Chapter card", "seg_range": [0, 2], "en_t": 0.0},
-            {"id": "cobweb", "title": "1 · Cobweb cos x = x", "seg_range": [3, 16], "en_t": 4.02},
-            {"id": "proof", "title": "2 · Banach proof & Cauchy discs", "seg_range": [17, 50], "en_t": 39.42},
-            {"id": "complete", "title": "3 · Why completeness matters (√2 ∉ ℚ)", "seg_range": [51, 64], "en_t": 84.19},
-            {"id": "newton", "title": "4 · Newton's method (×575)", "seg_range": [65, 81], "en_t": 111.34},
+            beat("card", "Chapter card", 0, 2),
+            beat("cobweb", "1 · Cobweb cos x = x", 3, 16),
+            beat("proof", "2 · Banach proof & Cauchy discs", 17, 50),
+            beat("complete", "3 · Why completeness matters (√2 ∉ ℚ)", 51, 64),
+            beat("newton", "4 · Newton's method (×575)", 65, 81),
         ],
-        "en_lines": format_lines(en_meta),
-        "zh_lines": format_lines(zh_meta),
+        "en_lines": format_lines(en_meta, "en"),
+        "zh_lines": format_lines(zh_meta, "zh"),
         "segments": segments,
         "math": {
             "c": round(float(d["c"]), 6),
@@ -502,7 +508,6 @@ def build_palette_and_lexicon(style_info: dict[str, tuple[str, str, str]]) -> tu
     FEATURED_LEX = [
         (r"\bdy\b", "dy", "Notation", '"die"', '"dee-why"', "Without an override, Misaki G2P reads the differential dy as the verb 'die'."),
         (r"\bm a\b", "F = m a", "Notation", '"Emma"', '"em ay"', "Spoken adjacent letters 'm a' coalesce into the name 'Emma' unless separated with IPA."),
-        (r"\bRe\b", "Re", "Notation", '"ree"', '"ar-ee"', "The Reynolds number Re is pronounced as two letters, not the syllable 'ree'."),
         (r"\bli of\b", "li(x)", "Notation", '"lee of"', '"el-eye of"', "The logarithmic integral li(x) in prime counting."),
         (r"\bP/E\b", "P/E", "Markets", '"pee slash ee"', '"pee-ee"', "Valuation multiples read naturally without speaking the slash."),
         (r"\bPoisson\b", "Poisson", "Mathematicians", '"poison"', '"pwah-SOHN"', "English G2P maps Poisson directly to 'poison'."),
@@ -532,13 +537,14 @@ def build_palette_and_lexicon(style_info: dict[str, tuple[str, str, str]]) -> tu
             "example": ex_sent,
         })
 
-    # Keep up to 10 tokens per domain group so every tab is balanced
+    # Keep up to 10 tokens per domain group so every tab is balanced, plus the ones the post names
+    named = {"HOLE", "KEY", "VALUE"}
     by_grp: dict[str, list[dict]] = {}
     for t in tokens_out:
         by_grp.setdefault(t["group"], []).append(t)
     balanced_tokens = []
     for grp_list in by_grp.values():
-        balanced_tokens.extend(grp_list[:10])
+        balanced_tokens.extend(grp_list[:10] + [t for t in grp_list[10:] if t["name"] in named])
     balanced_tokens.sort(key=lambda d: d["count"], reverse=True)
 
     return (
@@ -557,11 +563,16 @@ def build_palette_and_lexicon(style_info: dict[str, tuple[str, str, str]]) -> tu
 
 
 def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
-    """Build real before/after dead_air.py traces from the four visual-pass commits."""
+    """Trace the current renders of four visual-pass commits, and reconstruct what the old code held on screen.
+
+    Only the `after` curves and stills are measured. The scenes were not re-rendered from the parent commits: `hold_sec`
+    comes from the bookmark times, and the "before" picture keeps the parts of the current still that the old code had
+    already drawn (`keep`, in pixels of the 384x216 still), with `before_cov` the coverage of that picture.
+    """
     cases_spec = [
         {
             "id": "balance",
-            "commit": "57f5917",
+            "commit": "d10d605",
             "video": "ai13",
             "scene": "Balance",
             "title": "Part 13 · Router load collapse",
@@ -572,12 +583,12 @@ def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
             "line_idx": 1,
             "mark": "a",
             "window": [0.0, 36.0],
-            "play_dur": 5.5,
-            "summary": "Moved vo.wait_until('a') after the 2,000-step router load replay so the heatmap fills in while the narrator says 'train it', eliminating an 8.6 s sparse stretch.",
+            "keep": [[0, 0, 384, 36]],
+            "summary": "Moved vo.wait_until('a') after the 3,000-step router load replay, so the heatmap fills in while the narrator says 'train it'. The old order held the title alone for {hold} s.",
             "before_code": [
                 ["with self.voiceover(\"Train it ... <mark='a'/>\") as vo:", ""],
                 ["    self.play(FadeIn(head))", ""],
-                ["    vo.wait_until(\"a\")  # held bare title 12.4 s!", "bad"],
+                ["    vo.wait_until(\"a\")  # title alone for {hold} s", "bad"],
                 ["    self.play(FadeIn(t_), Create(frame), FadeIn(expl))", ""],
                 ["    self.play(u.animate.set_value(1.0), run_time=3.5)", ""],
             ],
@@ -591,7 +602,7 @@ def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
         },
         {
             "id": "width",
-            "commit": "fe42ad6",
+            "commit": "df78ba2",
             "video": "ai10",
             "scene": "Width",
             "title": "Part 10 · Maximal update (μP)",
@@ -602,17 +613,17 @@ def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
             "line_idx": 2,
             "mark": "m",
             "window": [64.0, 104.0],
-            "play_dur": 1.0,
-            "summary": "Faded in the μP scaling card on the first word of the paragraph instead of waiting for <bookmark mark='m'/>, removing 14.8 s of bare-header dead air.",
+            "keep": [[0, 0, 384, 36], [0, 195, 384, 21]],
+            "summary": "Faded in the μP scaling card on the first word of the paragraph instead of waiting for <bookmark mark='m'/>, which had held the labels alone for {hold} s.",
             "before_code": [
-                ["with self.voiceover(\"Can a wide ... <mark='m'/>\") as vo:", ""],
+                ["with self.voiceover(\"Greg Yang ... <mark='m'/>\") as vo:", ""],
                 ["    self.play(FadeIn(key), FadeIn(cite_), FadeIn(yn))", ""],
-                ["    vo.wait_until(\"m\")  # 14.5 s of bare axes!", "bad"],
+                ["    vo.wait_until(\"m\")  # labels alone for {hold} s", "bad"],
                 ["    self.play(FadeIn(mupc, shift=UP * 0.2))", ""],
                 ["    vo.wait_until(\"a\")", ""],
             ],
             "after_code": [
-                ["with self.voiceover(\"Can a wide ... <mark='m'/>\") as vo:", ""],
+                ["with self.voiceover(\"Greg Yang ... <mark='m'/>\") as vo:", ""],
                 ["    self.play(FadeIn(key), FadeIn(cite_), FadeIn(yn),", ""],
                 ["              FadeIn(mupc, shift=UP * 0.2))  # word 1", "good"],
                 ["    vo.wait_until(\"a\")", ""],
@@ -620,7 +631,7 @@ def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
         },
         {
             "id": "grok",
-            "commit": "afa2e89",
+            "commit": "619326d",
             "video": "ai10",
             "scene": "Grok",
             "title": "Part 10 · Grokking Fourier modes",
@@ -631,12 +642,12 @@ def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
             "line_idx": 3,
             "mark": "a",
             "window": [54.0, 92.0],
-            "play_dur": 1.5,
-            "summary": "Grew the learned frequency spectrum bars immediately when the narrator asks 'What is the rule it found?', then pulsed the dominant frequencies at <bookmark mark='a'/>.",
+            "keep": [[0, 195, 384, 21]],
+            "summary": "Grew the learned frequency spectrum bars as the narrator asks 'What is the rule it found?', then pulsed the dominant frequencies at <bookmark mark='a'/>. The old order held the citation alone for {hold} s.",
             "before_code": [
                 ["with self.voiceover(\"What is the ... <mark='a'/>\") as vo:", ""],
                 ["    self.play(FadeIn(cite_))", ""],
-                ["    vo.wait_until(\"a\")  # 6.8 s of bare header!", "bad"],
+                ["    vo.wait_until(\"a\")  # citation alone for {hold} s", "bad"],
                 ["    self.play(LaggedStart(*[GrowFromEdge(b, DOWN)]))", ""],
                 ["    vo.wait_until(\"w\")", ""],
             ],
@@ -650,7 +661,7 @@ def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
         },
         {
             "id": "steering",
-            "commit": "13ef1de",
+            "commit": "c8d106a",
             "video": "ai20",
             "scene": "Steering",
             "title": "Part 20 · Chain-of-thought faithfulness",
@@ -661,12 +672,12 @@ def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
             "line_idx": 2,
             "mark": "a",
             "window": [50.0, 88.0],
-            "play_dur": 1.0,
-            "summary": "Replaced a lone title card during the 13.9 s setup of Anthropic's hint test with a three-part schematic (hinted prompt, unfaithful chain of thought, hinted answer).",
+            "keep": [[0, 0, 330, 36], [0, 195, 384, 21]],
+            "summary": "Filled the setup of Anthropic's hint test with a three-part schematic (hinted prompt, unfaithful chain of thought, hinted answer). The old code held the title and citation alone for {hold} s.",
             "before_code": [
                 ["with self.voiceover(\"This matters ... <mark='a'/>\") as vo:", ""],
                 ["    self.play(FadeIn(head), FadeIn(cite_))", ""],
-                ["    vo.wait_until(\"a\")  # 8.0 s of lone title!", "bad"],
+                ["    vo.wait_until(\"a\")  # title alone for {hold} s", "bad"],
                 ["    self.play(FadeIn(setup))", ""],
                 ["    vo.wait_until(\"b\")", ""],
             ],
@@ -710,29 +721,21 @@ def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
                 break
             pos = m.end()
 
-        # Reconstruct the pre-commit curve in the [t_start, t_mark] interval:
-        # Before the commit, the scene held the bare header frame (just after fade-in at t_start + 0.8s)
-        # until t_mark, and only then ran the play() that draws the visual.
         w0, w1 = c["window"]
         i0, i1 = int(w0 * fps), min(n, int(w1 * fps))
         after_slice = [round(float(x), 2) for x in fracs_after[i0:i1]]
-        before_slice = list(after_slice)
-        s_idx = max(0, int((t_start + 1.0 - w0) * fps))
-        m_idx = min(len(before_slice), int((t_mark - w0) * fps))
-        # Bare header coverage is ~0.18% - 0.24% (measured from header-only frame at start of beat)
-        bare_val = round(min(0.22, float(fracs_after[max(0, int((t_start + 0.5) * fps))])), 2)
-        if bare_val > 0.26:
-            bare_val = 0.21
-        for k in range(s_idx, m_idx):
-            before_slice[k] = bare_val
+        # The old code's first play() took 1 s, then it waited for the bookmark
+        hold = f"{t_mark - (t_start + 1.0):.1f}"
 
-        # Extract the active frame at midpoint of [t_start + 2, t_mark] and synthesize the bare-header frame
         t_mid = 0.5 * (t_start + 2.0 + t_mark)
         frame_after = extract_frame(c["mp4"], t_mid, 384, 216)
-        # In a Manim scene, the top header occupies y in [0, 38] px of a 216p frame; the rest was #0E1117 before the commit
         frame_before = np.broadcast_to(np.uint8([0x0E, 0x11, 0x17]), (216, 384, 3)).copy()
-        frame_before[:36, :, :] = frame_after[:36, :, :]
-        case_frames.extend([frame_before, frame_after])
+        for kx, ky, kw, kh in c["keep"]:
+            frame_before[ky : ky + kh, kx : kx + kw] = frame_after[ky : ky + kh, kx : kx + kw]
+        small = np.asarray(Image.fromarray(frame_before).resize((w, h), Image.BOX)).astype(np.int16)
+        before_cov = float((np.abs(small - BG).max(axis=2) > 24).mean() * 100.0)
+        # The page draws the "before" picture from the current still and `keep`, so its atlas cell stays blank
+        case_frames.extend([np.broadcast_to(np.uint8([0x0E, 0x11, 0x17]), (216, 384, 3)), frame_after])
 
         out_cases.append({
             "id": c["id"],
@@ -747,12 +750,14 @@ def build_dead_air_cases() -> tuple[dict, list[np.ndarray]]:
             "line_start": round(t_start, 1),
             "mark_time": round(t_mark, 1),
             "mark": c["mark"],
-            "sparse_gap_sec": round(t_mark - (t_start + 1.0), 1),
+            "hold_sec": float(hold),
+            "still_time": round(t_mid, 1),
+            "keep": c["keep"],
+            "before_cov": round(before_cov, 2),
             "text": ln["text"],
-            "summary": c["summary"],
-            "before_code": c["before_code"],
+            "summary": c["summary"].format(hold=hold),
+            "before_code": [[text.format(hold=hold), kind] for text, kind in c["before_code"]],
             "after_code": c["after_code"],
-            "before": before_slice,
             "after": after_slice,
         })
 

@@ -4,6 +4,8 @@
 // bundled g170 b6c96 network (CPU backend for the golden board, WASM for the
 // searched game; see _tools/web-katrain-demo) and saved to
 // /assets/data/web-katrain-demo.json. Nothing here runs a neural network.
+// The PUCT figure's playouts are simulated: the move's searched win rate plus
+// seeded noise.
 (function () {
   'use strict';
 
@@ -305,7 +307,7 @@
       return h('tr', {}, [h('td', { text: name }), h('td', { class: 'r', text: a }), b === null ? null : h('td', { class: 'r', text: b })]);
     };
     var table = h('table', {}, [
-      h('thead', {}, [h('tr', {}, [h('th', { text: '' }), h('th', { class: 'r', text: 'KataGo' }), h('th', { class: 'r', text: 'web-katrain' })])]),
+      h('thead', {}, [h('tr', {}, [h('td'), h('th', { class: 'r', text: 'KataGo' }), h('th', { class: 'r', text: 'web-katrain' })])]),
       h('tbody', {}, [
         row('White win rate', pct(KATAGO_REF.win, 2), pct(g.ours.win, 2)),
         row('White score lead', KATAGO_REF.lead.toFixed(2), g.ours.lead.toFixed(3)),
@@ -448,7 +450,7 @@
         h('button', { class: 'btn', type: 'button', text: 'Step', onclick: run(1) }),
         h('button', { class: 'btn', type: 'button', text: '+10', onclick: run(10) }),
         h('button', { class: 'btn', type: 'button', text: '+100', onclick: run(100) }),
-        h('button', { class: 'btn', type: 'button', text: 'Reset', onclick: function () { state.total = 0; replay(); } }),
+        h('button', { class: 'btn', type: 'button', text: 'Reset', onclick: function () { stopAnim(); state.total = 0; replay(); } }),
       ]),
       h('span', { class: 'grow' }),
       counter,
@@ -475,8 +477,12 @@
     // The first hundred playouts arrive one by one when the figure scrolls
     // into view, so the search is seen choosing rather than already chosen.
     var anim = null;
-    function animateTo(target) {
+    function stopAnim() {
       if (anim) cancelAnimationFrame(anim);
+      anim = null;
+    }
+    function animateTo(target) {
+      stopAnim();
       if (REDUCE) { state.total = target; replay(); return; }
       var t0 = performance.now(), from = state.total;
       (function tick(now) {
@@ -494,7 +500,7 @@
     fig.wk = {
       set: function (o) {
         seen = true;
-        if (anim) { cancelAnimationFrame(anim); anim = null; }
+        stopAnim();
         if (o.real !== undefined) { realBox.firstChild.checked = o.real === 'true'; state.showReal = realBox.firstChild.checked; }
         state.total = 0;
         setC(o.c !== undefined ? parseFloat(o.c) : state.c);
@@ -731,6 +737,7 @@
     body.setAttribute('tabindex', '0');
     body.setAttribute('aria-label', 'Game review. Use the left and right arrow keys to step through moves.');
     body.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       if (e.target.tagName === 'INPUT' && e.target.type === 'range') return;
       var to = { ArrowLeft: state.k - 1, ArrowRight: state.k + 1, Home: 0, End: last }[e.key];
       if (to === undefined) return;
@@ -773,10 +780,9 @@
     loadData(figs[0].getAttribute('data-src')).then(function (data) {
       var builders = { 'wk-golden': golden, 'wk-puct': puct, 'wk-review': review };
       figs.forEach(function (fig) { builders[fig.id](fig, data); });
-    }, function (err) {
-      figs.forEach(function (fig) {
-        mount(fig).appendChild(h('p', { class: 'fig-loading', text: 'The figure data did not load (' + err.message + ').' }));
-      });
+    }).catch(function (err) {
+      console.error(err);
+      figs.forEach(function (fig) { if (!fig.wk) window.figureFailed(fig); });
     });
   }
 

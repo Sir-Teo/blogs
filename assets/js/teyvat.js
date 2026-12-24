@@ -31,7 +31,11 @@
   }
   Promise.all([load(root.dataset.src),load(root.dataset.quests)]).then(start).catch(error => {
     console.error(error);
-    atlas.innerHTML = '<div class="ty-loading">The map couldn’t load. <button type="button" onclick="location.reload()">Retry</button></div>';
+    for (const fig of [root,document.getElementById('gnoses')]) {
+      if (!fig) continue;
+      fig.firstElementChild.hidden=true;
+      window.figureFailed(fig);
+    }
   });
 
   function start([{stories, paths, people}, quests]) {
@@ -113,7 +117,7 @@
         </div>
         <div class="ty-reader">
           <div class="ty-nav"><span></span><a class="ty-link" aria-label="Link to this story" title="Link to this story">${icon('<path d="M10 14l4-4m-7 0L4 13a5 5 0 007 7l3-3m-4-10l3-3a5 5 0 017 7l-3 3"/>')}</a><button data-action="prev" aria-label="Previous story">←</button><button data-action="next" aria-label="Next story">→</button></div>
-          <div class="ty-page" tabindex="0" aria-label="Story text"></div>
+          <div class="ty-page" tabindex="0" role="region" aria-label="Story text"></div>
         </div>
       </div>`;
     const map = $('.ty-map'), tip = $('.ty-tip'), list = $('.ty-list'), page = $('.ty-page');
@@ -238,7 +242,7 @@
       $('[data-action=clear]').hidden=!person;
       $('.ty-route').textContent=person?person.name:path>=0?paths[path].title:region>=0?regions[region]:query.length?'Search results':kind==='Index'?'Quest index':kind==='All'?`${stories.length} stories  ·  ${paths.length} threads`:kinds[kind];
       $('.ty-count').textContent=results.length.toLocaleString('en-US')+' '+(results.length===1?'entry':'entries')+(person?' · '+person.name:'')+(region>=0?' in '+regions[region]:'');
-      list.innerHTML=results.map((s,i)=>`<button data-open="${s.id}" style="--tone:${colors[s.r]||'#b9c3d4'}">
+      list.innerHTML=results.map((s,i)=>`<button data-open="${s.id}" tabindex="-1" style="--tone:${colors[s.r]||'#b9c3d4'}">
         <span>${String(i+1).padStart(2,'0')}</span><span>${esc(s.title)}<small>${esc(s.body ? regions[s.r]+' · '+kinds[s.kind] : 'Index · '+labels[s.items[0].type])}</small></span></button>`).join('');
       list.scrollLeft=list.scrollTop=0;
       show();
@@ -250,10 +254,16 @@
       if(x<list.scrollLeft || x+row.offsetWidth>list.scrollLeft+list.clientWidth) list.scrollLeft=x;
       if(y<list.scrollTop || y+row.offsetHeight>list.scrollTop+list.clientHeight) list.scrollTop=y-list.clientHeight/3;
     }
+    // One list row is in the tab order at a time. Arrow keys move between rows.
+    function setTabStop(row) {
+      list.querySelector('[tabindex="0"]')?.setAttribute('tabindex','-1');
+      row?.setAttribute('tabindex','0');
+    }
     function show() {
       const i=results.indexOf(current), s=current;
       list.querySelector('[aria-current]')?.removeAttribute('aria-current');
       list.children[i]?.setAttribute('aria-current','true');
+      setTabStop(list.children[i]);
       revealRow();
       $('[data-action=prev]').disabled=i<=0;
       $('[data-action=next]').disabled=i<0||i===results.length-1;
@@ -283,8 +293,8 @@
       const related=paths.map((p,j)=>p.ids.includes(story.id)?`<button data-path="${j}" aria-pressed="${j===path}">${esc(p.title)}</button>`:'').join('');
       const cast=[...new Set(s.items.flatMap(q=>q.cast||[]))].filter(n=>!s.people.some(p=>(' '+p.terms+' ').includes(' '+normalize(n)+' '))).slice(0,8);
       const links=s.era ? `<a href="https://teyvatica.com/lore/${s.id}" target="_blank" rel="noopener">Teyvatica · ${esc(s.id.replaceAll('-',' '))} ↗</a>` : s.items.map((q,j)=>{
-        const url=q.slug?'https://teyvatica.com/dialogue/'+q.slug:'https://genshin.aza.gg/quest/'+s.ids[j]+'?l=en';
-        return `<div><a href="${url}" target="_blank" rel="noopener">${esc(q.title)} ↗</a>
+        const url=q.slug?'https://teyvatica.com/dialogue/'+q.slug:q.aza?'https://genshin.aza.gg/quest/'+s.ids[j]+'?l=en':'';
+        return `<div>${url?`<a href="${url}" target="_blank" rel="noopener">${esc(q.title)} ↗</a>`:`<span>${esc(q.title)}</span>`}
           ${q.parts?.length?'<small>'+q.parts.map(esc).join(' · ')+'</small>':''}</div>`;
       }).join('');
       const track=path<0 ? '' : '<div class="ty-track" role="group" aria-label="Thread progress">'+results.map((item,n)=>
@@ -294,7 +304,7 @@
         ${track}
         <div class="ty-banner" style="--bx:${s.r%2*100}%;--by:${Math.floor(s.r/2)*100/3}%;--tone:${colors[s.r]}">
         <div class="ty-meta">${esc([lead.label, s.body && lead.title!==s.title ? lead.title : '', lead.v?'v'+lead.v:''].filter(Boolean).join(' · '))}</div>
-        <div class="ty-title" role="heading" aria-level="3" aria-live="polite">${esc(s.title)}</div>
+        <div class="ty-title" role="heading" aria-level="2" aria-live="polite">${esc(s.title)}</div>
         </div>
         ${portraits?`<div class="ty-speakers" role="group" aria-label="Follow a character">
           ${portraits}${more>0?`<button data-action="speakers" data-total="${more}" aria-expanded="false">+${more} more</button>`:''}
@@ -419,8 +429,12 @@
         else if(!results.includes(s)){reset();filter(s);}
         else {current=s;show();}
         if(d.star||d.story) focusReader();
-        if(target.closest('.ty-track')) page.focus({preventScroll:true});
+        // A click made with the keyboard has no detail. Go to the story text.
+        if(target.closest('.ty-track') || (e.detail===0 && list.contains(target))) page.focus({preventScroll:true});
       }
+      // Stars cannot take focus and some buttons disappear when used. Without
+      // focus in the atlas, its arrow and Escape keys stop working.
+      if(d.person || d.path || !atlas.contains(document.activeElement)) page.focus({preventScroll:true});
     });
     map.addEventListener('pointermove',e=>{
       const hit=e.target.closest('[data-star]');
@@ -439,25 +453,37 @@
       filter();
     });
     select.addEventListener('change',()=>follow(select.value));
+    list.addEventListener('keydown',e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey) return;
+      const rows=[...list.children], i=rows.indexOf(document.activeElement);
+      const row={ArrowUp:rows[i-1],ArrowDown:rows[i+1],Home:rows[0],End:rows.at(-1)};
+      if(i<0 || !(e.key in row)) return;
+      e.preventDefault();
+      if(!row[e.key]) return;
+      setTabStop(row[e.key]);
+      row[e.key].focus();
+    });
     atlas.addEventListener('keydown',e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey) return;
       if(e.key==='Escape' && view!=='map') { changeView('map'); return; }
       if(e.key==='Escape' && atlas.classList.contains('ty-expanded')) expand();
       if(e.target.matches('select,input') || view!=='map') return;
       if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
         e.preventDefault();
         step(e.key==='ArrowRight'?1:-1);
+        if(list.contains(document.activeElement)) list.querySelector('[aria-current]').focus({preventScroll:true});
       }
     });
     document.querySelectorAll('a.act[href="#teyvat"]').forEach(link=>link.addEventListener('click',e=>{
       e.preventDefault();
       if(view!=='map') changeView('map');
-      root.scrollIntoView({behavior:'instant'});
       if(link.dataset.path) follow(link.dataset.path);
       else {
         reset();
         filter(byId.get(link.dataset.story));
-        focusReader();
       }
+      $('.ty-book').scrollIntoView({behavior:'instant'});
+      page.focus({preventScroll:true});
     }));
     function openLink() {
       const s=byId.get(location.hash.replace(/^#teyvat-/,''));
@@ -509,7 +535,7 @@
                 ${repeat(7,'M0 -45 L16 -14 L0 15 L-16 -14Z')}
                 <path d="M0 -32L19 0L0 32L-19 0Z" fill="#101e38" stroke-width="1.4"/>
               </g><path d="${spark}" fill="currentColor" transform="scale(2.2)"/>
-            </svg>Snezhnaya
+            </svg><span>Snezhnaya</span>
           </div>
           ${pieces.map(([element],i)=>`<button data-gn="${i}" style="--tone:${tone(i)}">
             ${portrait(positions[i])}<span>${element}</span><b></b></button>`).join('')}

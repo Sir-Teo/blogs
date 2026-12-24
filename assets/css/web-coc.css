@@ -73,7 +73,6 @@
 .vil .pt:hover { stroke: var(--fg); stroke-width: 0.16; }
 
 /* --------------------------------------------------------- figure frame */
-.fig-loading { font-size: 14px; color: var(--fg-3); }
 .post-content .fig table { margin: 0; font-size: 14px; }
 .post-content .fig th, .post-content .fig td { padding: 6px 10px 6px 0; }
 .post-content .fig th { font-weight: 400; color: var(--fg-3); font-size: 13px; }
@@ -83,6 +82,7 @@
 .legend i.round { border-radius: 50%; }
 .transport { display: flex; align-items: center; gap: 6px; }
 .transport input { flex: 1; min-width: 40px; margin: 0 4px; }
+.transport .pick-label { font-size: 13px; color: var(--fg-3); white-space: nowrap; }
 .transport .fig-num { min-width: 4.6em; text-align: right; }
 
 .two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -97,7 +97,7 @@
 .score .stars { font-size: 20px; letter-spacing: 2px; }
 .swatch { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 2px; vertical-align: -0.02em; }
 .score .time { font-size: 13px; color: var(--fg-3); }
-.dchart { display: block; width: 100%; height: auto; cursor: ew-resize; touch-action: none; }
+.dchart { display: block; width: 100%; height: auto; cursor: ew-resize; touch-action: pan-y; }
 .dchart .other { fill: none; stroke: var(--fg-3); stroke-width: 1; opacity: 0.28; }
 .dchart .this { fill: none; stroke: var(--accent); stroke-width: 2; }
 .dchart .pre { fill: none; stroke: var(--fg); stroke-width: 1.5; opacity: 0.8; }
@@ -110,6 +110,8 @@
 .sweep { display: block; width: 100%; height: auto; }
 .sweep .gl { stroke: var(--line); }
 .sweep text { fill: var(--fg-3); font: 10.5px var(--sans); }
+/* The chart shrinks to about half size on a phone; the slider below names the axis. */
+@media (max-width: 560px) { .sweep { overflow: visible; } .sweep text { font-size: 18px; } .sweep .axis { display: none; } }
 .sweep .bar { fill: var(--fg); fill-opacity: 0.16; }
 .sweep .bar.on { fill-opacity: 0.32; }
 .sweep .ln { fill: none; stroke-width: 1.8; }

@@ -86,15 +86,14 @@
     return { p, u };
   }
 
-  // The map comes first; the descriptions are a second, larger file that fills in behind it.
+  // The map comes first; the descriptions are a second, larger file, fetched once the reader turns to the map or the list.
   const load = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  const words = load(fig.dataset.text); words.catch(() => {});
-  load(fig.dataset.src).then(D => start(D, words))
-    .catch(e => { const l = fig.querySelector('.mt-loading'); if (l) l.textContent = 'The timeline data did not load. Reload the page to try again.'; console.error(e); });
+  load(fig.dataset.src).then(start)
+    .catch(e => { const l = fig.querySelector('.mt-loading'); if (l) l.remove(); window.figureFailed(fig); console.error(e); });
 
-  function start(D, words) {
+  function start(D) {
     /* ------------------------------------------------------------- model */
-    const S = {}, E = {}, P = D.people, WAIT = 'The description is loading…';
+    const S = {}, E = {}, P = D.people; let WAIT = 'The description is loading…';
     D.events.forEach(e => e.text = WAIT); D.groups.forEach(b => b.rows.forEach(w => w[3] = WAIT));
     D.strands.forEach((s, i) => { S[s.id] = s; s.k = i; s.rgb = rgb(s.c); s.ev = []; s.seen = [0, 0]; s.glow = 0; });
     const relDay = k => D.sources[k][1];
@@ -127,10 +126,11 @@
     S['616'].ev.concat(S.battle.ev).forEach((e, i) => { const sd = i % 2 ? 1 : -1, el = [-.12, .42, .12, .62, -.3, .3][i % 6]; e.f3 = [Math.sin(el) * 1.75, sd * Math.cos(el) * 1.75]; e.f2 = [Math.sin(el) * .5, sd * Math.cos(el) * .5]; });
 
     // Groups of sub-branches: each is a stem off its moment with a numbered disc, which opens into a fan.
-    const B = D.groups, atEvent = {};
-    { const taken = [];
+    let shield = true; try { shield = localStorage.getItem('mt-doomsday') !== '1'; } catch (e) { /* private mode */ }
+    const B = D.groups;
+    const place = () => { const taken = [];
       B.forEach(b => {
-        const e = E[b.at], s = S[e.s], L0 = laneAt(s, e.x); b.e = e; b.rel = srcIdx[b.src]; b.rgb = s.rgb; (atEvent[e.id] = atEvent[e.id] || []).push(b);
+        const e = E[b.at], s = S[e.s], L0 = laneAt(s, e.x); b.e = e; b.rel = srcIdx[b.src]; b.rgb = s.rgb;
         let best = null;
         for (let k = 1; k < 10; k++) for (const sg of [-1, 1]) {
           const L = Math.round(L0) + sg * (k + .5); if (Math.abs(L) > 9.6 || Math.abs(L) < 1.4) continue;
@@ -140,7 +140,9 @@
           if (!best || cost < best.cost) best = { cost, L, x };
         }
         b.L = best.L; b.x = best.x; taken.push(b);
-      }); }
+        if (shield && b.rel <= PRE) b.x = Math.min(b.x, D.wall - 5.5);            // the wall would cover its disc
+      }); };
+    place();
     // Storylines: an ordered walk through moments of many titles.
     const TALES = D.tales, TALE = {}, inTales = {};
     TALES.forEach(q => { TALE[q.id] = q; q.rgb = rgb(q.c); q.at = {}; q.s.forEach((id, i) => { q.at[id] = i; (inTales[id] = inTales[id] || []).push(q); }); q.text = WAIT; q.why = []; });
@@ -162,9 +164,9 @@
         <div class="mt-find"><input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="mt-opts" placeholder="Search characters, titles, moments" aria-label="Search characters, objects, titles, realities and moments" autocomplete="off" spellcheck="false"><ul id="mt-opts" role="listbox" hidden></ul></div>
         <div class="mt-follow" hidden><i></i><b></b><span></span><button type="button" aria-label="Stop following">${svg('x')}</button></div>
         <button type="button" class="mt-b mt-go" data-tale="tour">Start here</button>
-        <button type="button" class="mt-b mt-all mt-tales" data-lib="tales" aria-haspopup="dialog">${svg('tales')}<span>${TALES.length} storylines</span></button>
-        <button type="button" class="mt-b mt-all mt-titles" data-lib="titles" aria-haspopup="dialog">${svg('titles')}<span>All ${SRC.length} titles</span></button>
-        <button type="button" class="mt-b mt-all mt-worlds" data-lib="worlds" aria-haspopup="dialog">${svg('worlds')}<span>All ${WORLDS} realities</span></button>
+        <button type="button" class="mt-b mt-all mt-tales" data-lib="tales" aria-haspopup="dialog" aria-label="${TALES.length} storylines" title="${TALES.length} storylines">${svg('tales')}<span>${TALES.length} storylines</span></button>
+        <button type="button" class="mt-b mt-all mt-titles" data-lib="titles" aria-haspopup="dialog" aria-label="All ${SRC.length} titles" title="All ${SRC.length} titles">${svg('titles')}<span>All ${SRC.length} titles</span></button>
+        <button type="button" class="mt-b mt-all mt-worlds" data-lib="worlds" aria-haspopup="dialog" aria-label="All ${WORLDS} realities" title="All ${WORLDS} realities">${svg('worlds')}<span>All ${WORLDS} realities</span></button>
         <span class="mt-gap"></span>
         <div class="mt-seg" role="group" aria-label="View"><button type="button" data-m="0" aria-pressed="true">Map</button><button type="button" data-m="1" aria-pressed="false">Fly through</button></div>
         <button type="button" class="mt-b mt-play" aria-label="Play the story">${svg('play')}</button>
@@ -178,15 +180,14 @@
         <div class="mt-told"><label><span>As told up to</span><input type="range" min="0" max="${LAST}" step="1" value="${PRE}" aria-label="Show only what had been told by this release"></label><output></output><button type="button" class="mt-replay">Replay by release</button><button type="button" class="mt-web" aria-pressed="false" aria-label="Show how the titles connect" title="Show how the titles connect">${svg('links')}<span>Connections</span></button><div class="mt-zoom"><button type="button" class="mt-b" aria-label="Zoom in">${svg('plus')}</button><button type="button" class="mt-b" aria-label="Zoom out">${svg('minus')}</button></div></div>
         <canvas class="mt-mini" aria-hidden="true"></canvas>
       </div>`;
-    const cap = fig.querySelector('figcaption'), load = fig.querySelector('.mt-loading');
-    if (load) load.remove();
+    const cap = fig.querySelector('figcaption'), wait = fig.querySelector('.mt-loading');
+    if (wait) wait.remove();
     fig.insertBefore(stage, cap);
     const $ = q => stage.querySelector(q);
     const cgl = $('.mt-gl'), c2 = $('.mt-2d'), g = c2.getContext('2d'), mini = $('.mt-mini'), mg = mini.getContext('2d');
     const panel = $('.mt-panel'), input = $('.mt-find input'), opts = $('#mt-opts'), told = $('.mt-told input'), toldOut = $('.mt-told output'), now = $('.mt-now'), wall = $('.mt-wall'), lib = $('.mt-lib'), playB = $('.mt-play');
 
     /* ------------------------------------------------------------- state */
-    let shield = true; try { shield = localStorage.getItem('mt-doomsday') !== '1'; } catch (e) { /* private mode */ }
     const st = { x: D.end / 2, z: 5, tx: D.end / 2, tz: 5, m: 0, tm: 0, told: shield ? PRE : LAST, sel: null, hov: null, fol: null, play: 0, grow: reduce ? 1 : 0, open: null, was: null, oa: 0, hg: null, hw: null, web: 0, wa: 0 };
     B.forEach(b => b.a = 0);
     let W = 1, H = 1, CX = 1, sh = 0, mid0 = 1, midT = 1, sheetY = 300, sheetK = 0, dpr = 1, midY = 1, laneH = 1, small = false, dirty = true, relayout = true, hits = [], bitmaps = new Map(), t0 = performance.now(), T = 0, vis = false;
@@ -347,7 +348,7 @@
       const put = b => { for (let c = Math.floor(b[0] / cell); c <= Math.floor(b[2] / cell); c++) { if (!grid.has(c)) grid.set(c, []); grid.get(c).push(b); } };
       const z = st.tz, rows = st.fol ? 5 : mini ? 2 : 3, band = 15, wallX = shield ? D.wall * z : 1e9;
       if (!mini && !st.fol) for (const s of D.strands) if (s.tg && s.id !== '616') { const X = (s.a + s.split) * z, y = layY(s.lane); put([X, y - 17, X + 80, y]); }   // leave room for names
-      for (const b of B) if (b.rel <= lim() && isTold(b.e)) { const X = b.x * z, y = layY(b.L); put([X - 13, y - 13, X + (mini ? 13 : 20 + b.label.length * 5.6), y + 13]); }
+      for (const b of B) if (b.rel <= lim() && isTold(b.e)) { const X = b.x * z, y = layY(b.L), w = mini ? 13 : 20 + b.label.length * 5.6, lf = X + w > wallX; put([X - (lf ? w : 13), y - 13, X + (lf ? 13 : w), y + 13]); }
       const maxI = st.fol ? 3 : z < 11 ? 1 : z < 26 ? 2 : 3;
       const list = EV.filter(isTold).sort((a, b) => (b.id === st.sel) - (a.id === st.sel) || (st.fol ? inFol(b) - inFol(a) : 0) || a.i - b.i || (a.o || 99) - (b.o || 99) || a.hue - b.hue);
       for (const e of EV) e.card = false; const used = {}; if (st.open || (st.web && !st.fol && !st.sel && st.tm < .5)) return;
@@ -446,7 +447,7 @@
         const hv = st.hg === b.id; g.fillStyle = `rgba(${on || hv ? '243,239,230' : '32,36,46'},${a})`; g.strokeStyle = css(b.rgb, a); g.lineWidth = 1.5; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); g.stroke();
         g.font = `700 ${(far2 ? 9.5 : 11) * Math.min(k, 1.6)}px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = `rgba(${on || hv ? '15,17,21' : '243,239,230'},${a})`; g.fillText(b.rows.length, q[0], q[1] + .5);
         const box = [q[0] - R - 3, q[1] - R - 3, q[0] + R + 3, q[1] + R + 3]; placed.push(box); if (a > .3) hits.push({ b: box, g: b });
-        if (m < .5 && !on && a > .3 && (!far2 || hv)) { g.font = `600 11px ${SANS}`; const w = g.measureText(b.label).width, l = [q[0] + R + 7, q[1] - 8, q[0] + R + 7 + w, q[1] + 8]; if (hv || clear(l)) { placed.push(l); label(b.label, l[0], q[1], [.86, .83, .77], a, 11); hits.push({ b: [l[0] - 4, l[1] - 4, l[2] + 4, l[3] + 4], g: b }); } }
+        if (m < .5 && !on && a > .3 && (!far2 || hv)) { g.font = `600 11px ${SANS}`; const w = g.measureText(b.label).width, lx = shield && q[0] + R + 11 + w > mapX(D.wall) ? q[0] - R - 7 - w : q[0] + R + 7, l = [lx, q[1] - 8, lx + w, q[1] + 8]; if (hv || clear(l)) { placed.push(l); label(b.label, l[0], q[1], [.86, .83, .77], a, 11); hits.push({ b: [l[0] - 4, l[1] - 4, l[2] + 4, l[3] + 4], g: b }); } }
       }
       // Names of the realities.
       for (const s of D.strands) {
@@ -587,10 +588,10 @@
     // An open group: its worlds fan out from the disc, named, with the way each one ends.
     function fan(oa) {
       const b = D.groups.find(b => b.id === (st.open || st.was)); if (!b || oa < .01) return;
-      const P = at(b.x, b.L), n = b.rows.length, top = small ? 108 : 74, bot = (sheetK > .5 ? sheetY : H - footH() - 44) - 12, tip = [];
-      if (small) { const R = Math.min((bot - 60) / 2, W / 2) - 22, cy = (60 + bot) / 2; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i / n * TAU, q = i % 2 && n > 14 ? .72 : 1; tip.push([P[0] + Math.cos(a) * R * q, cy + Math.sin(a) * R * q, 0]); } P[1] = cy; }
+      const P = at(b.x, b.L), edge = Math.min(W - side() - 16, shield ? (W - side()) / 2 + (D.wall - st.tx) * st.tz - 8 : 1e9), n = b.rows.length, top = small ? 108 : 74, bot = (sheetK > .5 ? sheetY : H - footH() - 44) - 12, tip = [];
+      if (small) { const R = Math.min((bot - 60) / 2, W / 2) - 22, cy = (60 + bot) / 2; if (shield) P[0] = Math.min(P[0], mapX(D.wall) - W / 2); for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i / n * TAU, q = i % 2 && n > 14 ? .72 : 1; tip.push([P[0] + Math.cos(a) * R * q, cy + Math.sin(a) * R * q, 0]); } P[1] = cy; }
       else {
-        const CWD = 232, px = (W - side()) / 2 + (b.x - st.tx) * st.tz, right = Math.floor((W - side() - 16 - px - 80) / CWD), left = Math.floor((px - 16 - 80) / CWD), order = []; for (let i = 0; i < 4; i++) { if (i < right) order.push(i + 1); if (i < left) order.push(-i - 1); } if (!order.length) order.push(1);
+        const CWD = 232, px = (W - side()) / 2 + (b.x - st.tx) * st.tz, right = Math.floor((edge - px - 80) / CWD), left = Math.floor((px - 16 - 80) / CWD), order = []; for (let i = 0; i < 4; i++) { if (i < right) order.push(i + 1); if (i < left) order.push(-i - 1); } if (!order.length) order.push(px + 80 + CWD > edge && px > (W - side()) / 2 ? -1 : 1);
         const cols = Math.min(Math.max(1, Math.ceil(n / Math.floor((bot - top) / 25))), order.length), per = Math.ceil(n / cols), gap = Math.min(32, (bot - top) / per);
         for (let i = 0; i < n; i++) { const c = order[i / per | 0], k = Math.min(per, n - (i / per | 0) * per); tip.push([P[0] + Math.sign(c) * (86 + (Math.abs(c) - 1) * CWD), (top + bot) / 2 + (i % per - (k - 1) / 2) * gap, Math.sign(c)]); }
       }
@@ -705,8 +706,8 @@
     const credit = p => { if (!p) return ''; const v = p.split('/')[0]; return `<p class="mt-cr">Picture: <a href="https://www.youtube.com/watch?v=${v}" rel="noopener" target="_blank">${esc(D.videos[v][0])}</a>, ${esc(D.videos[v][1])}</p>`; };
     const row = (o, src) => `<li><button type="button" data-e="${o.id}"${o.pic ? '' : ' class="np"'}>${o.pic ? `<span class="mt-th">${pic(o.pic, 0, 1)}</span>` : ''}<span><b>${esc(o.title)}</b><em>${src ? esc(name(o)) + ', ' : ''}${esc(o.d)}</em></span></button></li>`;
     const bar = (t, nav) => `<div class="mt-bar">${nav ? `<button type="button" class="mt-b" data-step="-1" aria-label="Previous moment">${svg('l')}</button><button type="button" class="mt-b" data-step="1" aria-label="Next moment">${svg('r')}</button>` : ''}<span>${t}</span><button type="button" class="mt-b" data-close aria-label="Close">${svg('x')}</button></div>`;
-    let again = null, texts = 0;                                                  // what the open panel shows, and whether the texts are in
-    const show = html => {
+    let again = null, texts = 0, asked = 0;                                       // what the open panel shows, and whether the texts are in or on their way
+    const show = html => { fetchWords();
       const f = document.activeElement, had = panel.contains(f) && (f.classList.contains('mt-next') ? '.mt-next' : f.dataset.step ? `[data-step="${f.dataset.step}"]` : 'stage'); panel.innerHTML = html;       // keep the keyboard where it was
       if (had) ((had !== 'stage' && panel.querySelector(had)) || stage).focus({ preventScroll: true });
       panel.hidden = false; panel.querySelector('.mt-scroll').scrollTop = 0; };
@@ -779,7 +780,9 @@
         show(bar('Branches') + `<div class="mt-scroll"><h3>${esc(b.label)}</h3><p class="mt-from"><button type="button" data-src="${b.src}">${esc(D.sources[b.src][0])}</button><span>${D.sources[b.src][1].slice(0, 4)}</span></p><p>${esc(b.text || WAIT)}</p>
           <h4>${b.rows.length === 1 ? 'The world' : `All ${b.rows.length} worlds`}</h4><ul class="mt-ws">${b.rows.map((w, n) => `<li data-w="${n}"><b>${esc(w[0])}</b><em>${[w[1] && w[1] !== w[0] && !w[0].includes(w[1]) ? w[1] : '', RKIND[w[2]]].filter(Boolean).map(esc).join(', ')}</em><p>${esc(w[3])}</p></li>`).join('')}</ul>
           <h4>The moment they appear</h4><ul>${row(b.e, 1)}</ul></div>`);
-        st.tz = clamp(st.tz, small ? 12 : 16, 40); const free = W - side(); st.tx = b.x + (!small && free < 800 ? (free / 2 - 60) / st.tz : 0);
+        st.tz = clamp(st.tz, small ? 12 : 16, 40); const free = W - side(), room = shield ? (D.wall - b.x) * st.tz : 1e9;
+        // Close to the wall there is no space on the right, so the disc moves over there and its worlds open to the left.
+        st.tx = small ? (shield ? Math.min(b.x, D.wall - W / 2 / st.tz) : b.x) : room < 330 ? b.x - (free / 2 - 60) / st.tz : b.x + (free < 800 ? (free / 2 - 60) / st.tz : 0);
       }
       panel.querySelectorAll('[data-w]').forEach(l => l.classList.toggle('on', +l.dataset.w === st.hw));
       if (st.hw != null) { const l = panel.querySelector(`[data-w="${st.hw}"]`); if (l) { const q = panel.querySelector('.mt-scroll'), a = l.getBoundingClientRect(), o = q.getBoundingClientRect(); q.scrollTo({ top: q.scrollTop + a.top - o.top - Math.max(12, (o.height - a.height) / 2), behavior: reduce || !same ? 'auto' : 'smooth' }); } }
@@ -792,7 +795,7 @@
     let shelf = '', tab = 'titles', libWas = null;
     function library(on, which) {
       if (which) { tab = which; shelf = ''; }
-      lib.hidden = !on; stage.classList.toggle('lib', on); if (!on) { if (libWas) libWas.focus({ preventScroll: true }); return; }
+      if (on) fetchWords(); lib.hidden = !on; stage.classList.toggle('lib', on); if (!on) { if (libWas) libWas.focus({ preventScroll: true }); return; }
       libWas = document.activeElement; play(false); if (rp) replay(); drawLib(); lib.querySelector('.mt-b').focus({ preventScroll: true });
     }
     const ends = f => f === 'merged' ? 'gone' : GONE[f] ? 'gone' : f === 'void' ? 'void' : f === 'once' || f === 'unseen' || f === 'tva' ? 'once' : f === 'collapse' ? (shield ? 'once' : 'gone') : 'open';
@@ -851,7 +854,7 @@
       i = +i; st.told = i; told.value = i; const s = D.sources[SRC[i]]; toldOut.innerHTML = `<i>${esc(s[0])}</i> <span>${new Date(s[1] + 'T12:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>`;
       if (st.sel && !isTold(E[st.sel])) select(null); seenTargets(); relayout = true; if (!quiet) kick();
     }
-    function reveal() { shield = false; try { localStorage.setItem('mt-doomsday', '1'); } catch (e) { /* private mode */ } setTold(LAST); const u = taleOf(); if (st.fol) follow(null); select(null); if (u) { follow('tale', u.id); listBuilt = false; buildList(); return; } goto(E.xwar.x + 3, st.tm > .5 ? 0 : Math.max(st.tz, small ? 20 : 34)); listBuilt = false; buildList(); }
+    function reveal() { shield = false; place(); try { localStorage.setItem('mt-doomsday', '1'); } catch (e) { /* private mode */ } setTold(LAST); const u = taleOf(); if (st.fol) follow(null); select(null); if (u) { follow('tale', u.id); listBuilt = false; buildList(); return; } goto(E.xwar.x + 3, st.tm > .5 ? 0 : Math.max(st.tz, small ? 20 : 34)); listBuilt = false; buildList(); }
     let rp = 0;
     function replay() {
       clearInterval(rp); rp = 0; const b = $('.mt-replay'); if (b.dataset.on) { delete b.dataset.on; b.textContent = 'Replay by release'; return; }
@@ -920,6 +923,7 @@
     mini.addEventListener('pointerdown', e => { mini.setPointerCapture(e.pointerId); miniGo(e); }); mini.addEventListener('pointermove', e => { if (e.buttons) miniGo(e); });
 
     stage.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (!lib.hidden) { if (e.key === 'Escape') { e.preventDefault(); library(false); } return; }
       if (e.target !== stage && (e.target.matches('input') ? e.key !== 'Escape' : !/^(Escape|ArrowLeft|ArrowRight)$/.test(e.key))) return; const k = e.key; let ok = true;
       if (k === 'ArrowRight') { play(false); step(1); } else if (k === 'ArrowLeft') { play(false); step(-1); } else if (k === '+' || k === '=') zoom(1.5); else if (k === '-') zoom(1 / 1.5); else if (k === ' ') play(!st.play); else if (k === 'f' || k === 'F') view(st.tm ? 0 : 1); else if (k === 'Home') { st.tx = 0; kick(); } else if (k === 'End') { st.tx = maxX(); kick(); } else if (k === 'Escape') { if (!panel.hidden) select(null); else if (st.fol) follow(null); else if (stage.classList.contains('max')) full(); } else ok = false;
@@ -953,7 +957,7 @@
     /* --------------------------------------------------------- text version */
     const listEl = document.querySelector('.mt-list'); let listBuilt = false;
     function buildList() {
-      if (!listEl || listBuilt || !listEl.open || !texts) return; listBuilt = true;
+      if (!listEl || listBuilt || !listEl.open) return; fetchWords(); if (!texts) { listEl.querySelector('div').textContent = 'Loading the text…'; return; } listBuilt = true;
       let out = TALES.map(q => `<h4>Storyline: ${esc(q.n)}</h4><p>${esc(q.text)}</p><ol>${q.s.map((i, n) => [E[i], q.why[n]]).filter(([e]) => !shield || e.rel < srcIdx.dd).map(([e, w]) => `<li><b>${esc(e.title)}</b> <span><i>${esc(name(e))}</i>. ${esc(e.d)}.</span> ${esc(w)}</li>`).join('')}</ol>`).join(''), era = -1; const bound = ERAS.map(e => e[1]);
       for (const e of EV) { if (shield && e.rel >= srcIdx.dd) continue; const i = bound.filter(b => b <= e.x + .001).length - 1; if (i !== era) { out += `${era >= 0 ? '</ol>' : ''}<h4>${ERAS[i][0]}</h4><ol>`; era = i; } out += `<li><b>${esc(e.title)}</b> <span><i>${esc(name(e))}</i>. ${esc(e.d)}. ${esc(S[e.s].short)}.</span> ${esc(e.text)}</li>`; }
       out += '</ol>' + B.filter(b => !shield || b.rel < srcIdx.dd).map(b => `<h4>Branches: ${esc(b.label)}, <i>${esc(D.sources[b.src][0])}</i></h4><p>${esc(b.text)}</p><ol>${b.rows.map(w => `<li><b>${esc(w[0])}</b> <span>${w[1] && !w[0].includes(w[1]) ? esc(w[1]) + '. ' : ''}${RKIND[w[2]]}.</span> ${esc(w[3])}</li>`).join('')}</ol>`).join('');
@@ -966,12 +970,13 @@
       credEl.innerHTML = '<ul>' + SRC.filter(k => by[k]).map(k => `<li><b>${esc(D.sources[k][0])}</b>. ${by[k].map(([v, o]) => `<a href="https://www.youtube.com/watch?v=${v}" rel="noopener">${esc(o[0])}</a> (${esc(o[1])})`).join('; ')}.</li>`).join('') + '</ul>';
     }
 
-    words.then(T => {
-      texts = 1; EV.forEach(e => { e.text = T.e[e.id]; e.dc = null; }); D.strands.forEach(s => { [s.text, s.why, s.how] = T.s[s.id]; });
+    function fetchWords() { if (asked) return; asked = 1; load(fig.dataset.text).then(T => {
+      texts = 1; bitmaps.clear(); EV.forEach(e => { e.text = T.e[e.id]; e.dc = null; }); D.strands.forEach(s => { [s.text, s.why, s.how] = T.s[s.id]; });
       B.forEach(b => { b.text = T.g[b.id][0]; b.rows.forEach((w, i) => w[3] = T.g[b.id][i + 1]); }); for (const k in T.p) P[k][4] = T.p[k]; for (const k in T.f) D.facts[k][2] = T.f[k];
       TALES.forEach(q => { [q.text, ...q.why] = T.t[q.id]; });
       if (!panel.hidden && again) { const y = panel.querySelector('.mt-scroll').scrollTop; again(); panel.querySelector('.mt-scroll').scrollTop = y; } if (!lib.hidden) drawLib(); buildList(); relayout = true; kick();
-    }).catch(e => { console.error(e); EV.forEach(q => q.text = 'The description did not load. Reload the page to try again.'); if (!panel.hidden && again) again(); });
+    }).catch(e => { console.error(e); WAIT = 'The description did not load. Reload the page to try again.'; EV.concat(B, TALES).forEach(q => q.text = WAIT); B.forEach(b => b.rows.forEach(w => w[3] = WAIT)); if (!lib.hidden) drawLib(); if (!panel.hidden && again) again(); if (listEl && listEl.open) listEl.querySelector('div').textContent = 'The descriptions did not load. Reload the page to try again.'; }); }
+    for (const t of ['pointerover', 'pointerdown', 'focusin']) stage.addEventListener(t, fetchWords, { once: true, passive: true });
 
     /* -------------------------------------------------------------- start */
     setTold(st.told, true); D.strands.forEach(s => { s.seen = s.tx.slice(); s.glow = s.tg; });

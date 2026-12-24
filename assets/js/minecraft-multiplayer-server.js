@@ -171,7 +171,7 @@
   const relays=new Map(),routes=new Map(),finding=new Map();
   let channel=null,timers=null,watchdog=null,stopped=false;
   const hub=createHub({maxRooms:64,save:persist,load:restore,
-   missingRoom:code=>code?'Room '+code+' is not open in this browser. In-page rooms stay in the browser that created them: open the invite in another tab there, or run the cave server (npm --prefix _tools/minecraft-multiplayer start) to play across devices.':'Room not found. Check the invite code.',
+   missingRoom:code=>code?'Room '+code+' is not open in this browser. In-page rooms stay in the browser that created them: open the invite in another tab there, or run the cave server to play across devices. The commands are at the end of step 7.':'Room not found. Check the invite code.',
    transport:{open:peer=>peer.link.open(),deliver:(peer,text)=>peer.link.deliver(text),congested:()=>false,close:(peer,code,reason)=>peer.link.close(code,reason)}});
   try{if(Channel){channel=new Channel(options.channel||'minecraft-multiplayer');channel.onmessage=event=>heard(event.data);if(channel.unref)channel.unref();}}catch{channel=null;}
   function post(m){if(channel)try{channel.postMessage(m);}catch{}}

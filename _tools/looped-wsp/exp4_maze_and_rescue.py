@@ -6,7 +6,8 @@
   4B. Per-loop BFS wavefront + traceback trace of maze_core_19k on official 30x30 (including
       exact distance field & fixed-point stability up to R=900 = 4x).
   4C. Two-trap float32 autopsy (loops 1054..1065) + 20-maze verification of maze_904_fp32 (spec)
-      and maze_891_fp32 (compact) in BOTH native NumPy float32 AND PyTorch float32!
+      and maze_891_fp32 (compact) in PyTorch float32, with a NumPy float32 cross-check of
+      maze_891_fp32 on the first five mazes.
 """
 import json
 import math

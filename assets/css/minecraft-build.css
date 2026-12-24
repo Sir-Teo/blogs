@@ -8,7 +8,7 @@
 .post-minecraft .mb-action { flex: none; min-height: 38px; padding: 7px 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0; color: var(--fg-2); background: none; font: 13px/1.5 var(--sans); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 5px; cursor: pointer; }
 .post-minecraft .mb-action:hover { color: var(--fg); text-decoration-color: var(--fg-3); }
 .post-minecraft .mb-action.mb-primary { color: var(--accent); font-weight: 550; }
-.post-minecraft .mb-action:disabled { color: var(--fg-3); border-color: transparent; text-decoration: none; cursor: default; font-weight: 400; }
+.post-minecraft .mb-action[aria-disabled="true"] { color: var(--fg-3); border-color: transparent; text-decoration: none; cursor: default; font-weight: 400; }
 .post-minecraft .mb-status { flex: 1 1 220px; order: 1; color: var(--fg-2); font: 12px/1.6 var(--sans); }
 .post-minecraft .mb-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 16px 3px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .post-minecraft .mb-metrics > div { display: grid; align-content: start; gap: 5px; min-width: 0; padding-right: 16px; }

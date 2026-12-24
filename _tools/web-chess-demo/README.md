@@ -27,6 +27,11 @@ web-chess's own source, so the numbers are what the app computes.
 Run `./run.sh` (see its header). Jekyll does not publish folders starting with
 `_`, so none of this ships with the site.
 
+The post describes web-chess as of October 2026. Commit 012d2b4 (2026-12-11)
+changed how reviews are sized (one thread, a 16 MB table cleared before every
+position), so check out an earlier commit to reproduce the shipped files. A
+newer one changes the device figure and possibly the grades.
+
 ## Prose tied to the shipped data
 
 - Grading: 15…Nxd7 (walking into mate, already lost) is graded Good.
@@ -34,7 +39,9 @@ Run `./run.sh` (see its header). Jekyll does not publish folders starting with
   (66 points of winning chances); the Opera Game's worst moves are
   Inaccuracies.
 - Weak levels: after 4…Bxf3, 33 of 35 moves lose 3+ pawns; over 90 positions
-  the old Beginner lost 3+ pawns on 17.5% of moves, the current one never.
+  the old random rule lost 3+ pawns on 17.5% of moves and the current rule adds
+  none. These are full-strength scores: Stockfish's own strength limit, which
+  can still blunder, is not modelled.
 - The accuracy figure's 85 vs 93 only changes if web-chess's formulas do.
 
 Numbers quoted from web-chess's own docs rather than measured here: the

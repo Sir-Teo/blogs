@@ -10,7 +10,7 @@
       "official": 41888,
       "mlx4bit": 13578
     },
-    "transformersUrl": "https://github.com/huggingface/transformers/blob/main/src/transformers/models/inkling2_loop/modeling_inkling2_loop.py"
+    "transformersUrl": "https://github.com/huggingface/transformers/blob/046bdb8cc2cee29d233964bb77fe6fd37cfe4aa3/src/transformers/models/inkling2_loop/modeling_inkling2_loop.py"
   },
   "arch": {
     "hiddenSize": 2304,

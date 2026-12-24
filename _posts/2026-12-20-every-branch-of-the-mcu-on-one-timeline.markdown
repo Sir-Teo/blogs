@@ -63,9 +63,9 @@ Start with <a class="act" href="#mcu-timeline" data-mt="follow:space">the Tesser
 
 ## Causes that come second
 
-There are 4,846 links between moments, and 349 of them cross from one reality to another. Open any card and its causes and effects are listed under it. 1,139 of the links run from one title to another, and <a class="act" href="#mcu-timeline" data-mt="web">you can see them all at once</a>.
+There are 4,844 links between moments, and 347 of them cross from one reality to another. Open any card and its causes and effects are listed under it. 1,137 of the links run from one title to another, and <a class="act" href="#mcu-timeline" data-mt="web">you can see them all at once</a>.
 
-In 43 links the effect comes before its cause. Most are the Avengers' trips for the Stones. One pair goes in a full circle: <a class="act" href="#mcu-timeline" data-mt="go:kamala1">Kamala Khan puts on a bangle</a> in 2025, it sends her to 1947, and what she does there is the reason her family still has a bangle to give her.
+In 42 links the effect comes before its cause. The Avengers' trips for the Stones make up 12 of them, and the time travel in *Agents of S.H.I.E.L.D.* another 12. One pair goes in a full circle: <a class="act" href="#mcu-timeline" data-mt="go:kamala1">Kamala Khan puts on a bangle</a> in 2025, it sends her to 1947, and what she does there is the reason her family still has a bangle to give her.
 
 ## Dates nobody agrees on
 
@@ -75,16 +75,16 @@ Marvel's dates also disagree with each other. *Homecoming* opens with a card tha
 
 The TVA is the worst case, because it sits outside time and any position for it is wrong. I start its line in 2023, where its story begins to affect everyone else's.
 
-What stayed with me after drawing it was how much gets left behind. Of the 52 realities with their own line, 26 were visited and haven't been seen again, some of them after a single half-hour episode. *Avengers: Secret Wars* is due on December 17, 2027, and I've left some room on the right.
+What stayed with me after drawing it was how much gets left behind. Of the 52 realities with their own line, 26 haven't been picked up again so far. A few, like the Spider-Verse and *Your Friendly Neighborhood Spider-Man*, have more on the way, but most were visited once and left, some of them after a single half-hour episode. *Avengers: Secret Wars* is due on December 17, 2027, and I've left some room on the right.
 
 <details class="methods">
   <summary>How it was made</summary>
   <p><strong>Scope.</strong> Marvel Studios films, Disney+ series, specials and shorts; Marvel Television, including the Netflix, Hulu and Freeform series; web shorts and the 2024 headset story; and the Fox, Sony and older Marvel worlds that later crossed over. A few Marvel screen stories never crossed over and are left out, among them the 2003 <em>Hulk</em>, <em>Ghost Rider</em>, the older <em>Punisher</em> films, the 2015 <em>Fantastic Four</em>, <em>Legion</em> and <em>The Gifted</em>. So are comics, games and theme parks. The data stops on December 19, 2026, so the second season of <em>Your Friendly Neighborhood Spider-Man</em>, due in January, isn't here.</p>
   <p><strong>Sources.</strong> Wikipedia's plot summaries and the MCU wiki for what happens, and the wiki's year pages for when. I then checked every title against those pages a second time and added what was missing. The descriptions are newly written summaries, about 365,000 words in all. Small scene details that neither source covers were filled in from memory and not checked against the films, so some of those will be wrong.</p>
-  <p><strong>Branches.</strong> The list starts from the MCU wiki's list of alternate universes and adds the animated and older worlds the wiki doesn't cover. If a world is on screen for a second, the entry says what can be seen and nothing more. I count a person from another universe as evidence of that universe, so the 24 Deadpools in the Corps are 24 worlds.</p>
+  <p><strong>Branches.</strong> The list starts from the MCU wiki's list of alternate universes and adds the animated and older worlds the wiki doesn't cover. If a world is on screen for a second, the entry says what can be seen and nothing more. I count a person from another universe as evidence of that universe, so the 23 Deadpools in the Corps who can be told apart are 23 worlds. Crowds and wreckage that can't be told apart share one entry, so 350 is a minimum.</p>
   <p><strong>Names.</strong> Realities use the number said on screen where there is one, such as Earth-616, 828 or 838. Most of the rest have plain names I made up, because numbers for them come from handbooks or fans. <em>Agents of S.H.I.E.L.D.</em> and its neighbours have a line of their own beside Earth-616, since the films have never settled whether they count.</p>
   <p><strong>Pictures.</strong> Every picture is a still that YouTube publishes for a trailer or clip, loaded from YouTube when you open the page. Nothing is copied here. Press Watch to play the video it comes from. Moments with no fitting still have none.</p>
-  <p>Download the data: <a href="{{ '/assets/data/mcu-timeline.json' | relative_url }}">moments and realities</a>, <a href="{{ '/assets/data/mcu-timeline-text.json' | relative_url }}">descriptions</a> (JSON)</p>
+  <p>Download the data: <a href="{{ '/assets/data/mcu-timeline.json' | relative_url }}">moments and realities</a>, <a href="{{ '/assets/data/mcu-timeline-text.json' | relative_url }}">descriptions</a> (JSON). Both files include what happens in <em>Avengers: Doomsday</em>.</p>
 </details>
 
 <details class="methods mt-credits">

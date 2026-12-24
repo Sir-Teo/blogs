@@ -31,6 +31,7 @@
 }
 
 .lt-fig * { box-sizing: border-box; }
+.lt-fig:not(.ready) { min-height: var(--reserve, 0); }
 .lt-fig [hidden] { display: none !important; }
 
 /* ----------------------------------------------------------- figure shell */
@@ -99,6 +100,7 @@
   background: transparent;
   color: var(--fg3);
   font: 500 11.5px/1.25 var(--font-sans);
+  min-height: 24px;
   padding: 4.5px 11px;
   cursor: pointer;
   white-space: nowrap;
@@ -120,6 +122,7 @@
   background: var(--bg);
   color: var(--fg2);
   font: 500 11.5px/1.25 var(--font-sans);
+  min-height: 24px;
   padding: 4.5px 11px;
   cursor: pointer;
   white-space: nowrap;
@@ -199,13 +202,14 @@
 .lt-legend .azure i  { background: var(--lt-azure); }
 .lt-legend .good i   { background: var(--lt-good); }
 .lt-legend .amber i  { background: var(--lt-amber); }
+.lt-legend .gold i   { background: var(--brand-amber); }
 .lt-legend .bad i    { background: var(--lt-bad); }
 .lt-legend .purple i { background: var(--lt-purple); }
 .lt-legend .dash i {
   width: 12px;
   height: 0;
   border-radius: 0;
-  border-top: 2px dashed var(--lt-amber);
+  border-top: 2px dashed var(--fg4);
   background: none;
 }
 
@@ -223,9 +227,10 @@
   height: 100%;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
 }
 .lt-canvas.clickable { cursor: pointer; }
-.lt-canvas.orbitable { cursor: grab; touch-action: none; }
+.lt-canvas.orbitable { cursor: grab; }
 .lt-canvas.orbitable:active { cursor: grabbing; }
 
 /* Floating crisp tooltip inside stage */
@@ -376,21 +381,16 @@
   white-space: nowrap;
 }
 .lt-fig input[type="range"].lt-range {
-  -webkit-appearance: none;
-  appearance: none;
   flex: 1 1 auto;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--line);
-  outline: none;
+  min-width: 0;
   cursor: pointer;
 }
+.lt-fig input[type="range"].lt-range::-webkit-slider-runnable-track { height: 5px; border-radius: 999px; background: var(--line); }
+.lt-fig input[type="range"].lt-range::-moz-range-track { height: 5px; border-radius: 999px; background: var(--line); }
 .lt-fig input[type="range"].lt-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
   width: 15px;
   height: 15px;
-  border-radius: 50%;
+  margin-top: -5px;
   background: var(--lt-blue);
   border: 2.5px solid var(--bg);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
@@ -399,7 +399,6 @@
 .lt-fig input[type="range"].lt-range::-moz-range-thumb {
   width: 15px;
   height: 15px;
-  border-radius: 50%;
   background: var(--lt-blue);
   border: 2.5px solid var(--bg);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
@@ -474,9 +473,27 @@
   .lt-pills { border-radius: 12px; }
   .lt-pills button { padding: 4px 8.5px; font-size: 11px; }
   .lt-btn, .lt-select { font-size: 11px; padding: 4px 9px; }
+  .lt-select { padding-right: 25px; }
   .lt-status { margin-left: 0; width: 100%; justify-content: flex-start; font-size: 10.8px; }
   .lt-foot { padding: 9px 11px 11px; }
   .lt-voice { font-size: 12px; }
   .lt-bits-hint { display: none; }
   .lt-bit { width: 11px; height: 16px; font-size: 8.5px; }
+}
+
+/* Heights with the canvas panels stacked, to hold the page still while the data loads. */
+@media (max-width: 599px) {
+  #lt-how { --reserve: 1410px !important; }
+  #lt-audit { --reserve: 970px !important; }
+  #lt-zeros { --reserve: 1225px !important; }
+  #lt-train { --reserve: 1245px !important; }
+  #lt-maze { --reserve: 1320px !important; }
+  #lt-gol { --reserve: 1155px !important; }
+}
+
+@media (pointer: coarse) {
+  .lt-pills button, .lt-btn, .lt-select, .lt-bit-chip { min-height: 36px; }
+  .lt-bit-chip { min-width: 36px; }
+  .lt-fig input[type="range"].lt-range::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9.5px; }
+  .lt-fig input[type="range"].lt-range::-moz-range-thumb { width: 24px; height: 24px; }
 }

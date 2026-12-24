@@ -2,10 +2,11 @@
 layout: post
 title: "Replaying a village raid"
 series: games
+summary: "How a Clash of Clans-style browser game replays a raid from a log of your taps."
 description: >-
-  How Crown & Clan keeps its TypeScript battle simulation decoupled from Phaser,
-  deterministic across browsers, and replayable from a 10 KB log of taps and
-  step sizes.
+  How Crown & Clan keeps its TypeScript battle simulation separate from Phaser,
+  deterministic, and replayable from a small log of taps and step sizes.
+tags: [game-development, simulation, determinism, pathfinding]
 image: /assets/social/replaying-a-village-raid.png
 date: 2026-10-09 13:00:00 -0400
 excerpt: >-
@@ -23,13 +24,14 @@ scripts:
   - /assets/js/web-coc.js
 ---
 
-A replay of a raid in **Crown & Clan** is under 10 KB. It isn't a video, and it isn't a list of where every unit stood. It's the village, your taps, and the length of every simulation step, and the game plays the whole battle again from scratch. That only works if the simulation comes out identical every time, in every browser, down to the last bit of every number.
+A replay of a 16-second raid in **Crown & Clan** is under 10 KB, and even a two-minute one is about 23 KB. It isn't a video, and it isn't a list of where every unit stood. It's the village, your taps, and the length of every simulation step, and the game plays the whole battle again from scratch. That only works if the simulation comes out identical every time, in every browser, down to the last bit of every number.
 
 Crown & Clan is a village-building and raiding game in the mould of Clash of Clans, written in TypeScript and Phaser with no server behind it. Every battle in the figures below was simulated by the game's own engine in Node, on the twelve campaign villages the project designed. The figures draw plain shapes instead of game art.
 
 ## A simulation with no screen
 
 <figure class="fig">
+<div class="arch-scroll" tabindex="0" role="region" aria-label="Architecture diagram, scrolls sideways">
 <svg class="arch" viewBox="0 0 680 262" role="img" aria-label="Taps and recorded actions go into GameModel, a pure TypeScript simulation stepped at 20 Hz; a Phaser scene and a DOM HUD read it; saves and recordings go to the browser's storage.">
 <defs>
 <marker id="coc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="head-strong" d="M0,1 L9,5 L0,9 z"/></marker>
@@ -59,10 +61,11 @@ Crown & Clan is a village-building and raiding game in the mould of Clash of Cla
 <text class="st" x="340" y="225">IndexedDB with a localStorage backup · each raid kept as its setup, every step size and every action</text>
 <path class="edge" d="M340 134 V188" marker-end="url(#coc-arrow)"/>
 </svg>
+</div>
 <figcaption>The simulation never imports Phaser, so the same code runs a battle on screen, in a replay, in a test or in Node.</figcaption>
 </figure>
 
-One rule governs the whole 66,000-line codebase: `GameModel` may never import Phaser, a scene class, or any rendering data. Fifty-three files in the repository touch Phaser, and none of them can be reached from the simulation.
+One rule governs the game's roughly 70,000 lines of TypeScript: `GameModel` may never import Phaser, a scene class, or any rendering data. More than fifty source files import Phaser, and none of them can be reached from the simulation.
 
 During a battle, the Phaser scene steps `GameModel` forward in short time steps, normally 0.05 seconds (twenty a second), and draws units part-way between two steps so movement looks smooth at any refresh rate. The model never knows frames exist. Because it's plain TypeScript, the same class runs live raids in the browser, checks replays in CI, and produced every figure on this page from a Node script.
 
@@ -90,12 +93,12 @@ b.stars = Number(b.destruction >= 50)
 
 Ground units find their way across the 48×48 tile grid with A* search, moving in four directions. Buildings are solid. Walls are passable at a price: a step onto grass costs 1, and a step through a wall tile costs 7. So a troop will walk up to six extra tiles around a wall before deciding to stop and batter through it, and it plans again whenever a building or wall segment falls.
 
-<a class="act" href="#coc-paths" data-troop="giant">Giants</a> only target defenses, and Ember Keep's defenses sit inside stone compartments, so 20 of the 64 starting points send Giants straight through a wall. <a class="act" href="#coc-paths" data-troop="barbarian">Barbarians</a> settle for the closest building of any kind, which from the edge of the map is always an outside building, so their first routes never break a wall at all.
+<a class="act" href="#coc-paths" data-troop="giant">Giants</a> only target defenses, and Ember Keep's defenses sit inside stone compartments, so 20 of the 64 starting points send Giants straight through a wall. <a class="act" href="#coc-paths" data-troop="barbarian">Barbarians</a> settle for the closest building of any kind, which from just outside the village is nearly always one they can reach without crossing the wall line. Twice it's an Air Sweeper behind a gap in the wall. Either way, their first routes never break a wall.
 
 ## One army, twelve villages
 
-<figure class="fig" id="coc-sweep" style="--reserve: 420px" data-src="{{ '/assets/data/web-coc-demo.json' | relative_url }}">
-<figcaption>Destruction on each of the campaign's twelve villages, for three armies deployed from the west.</figcaption>
+<figure class="fig" id="coc-sweep" style="--reserve: 460px" data-src="{{ '/assets/data/web-coc-demo.json' | relative_url }}">
+<figcaption>Destruction on each of the campaign's twelve villages, for three armies deployed from the west. Times marked * are stalled raids, ended by hand after 20 s without damage to a building.</figcaption>
 </figure>
 
 Because `GameModel` runs without a screen, balancing the twelve-stage campaign is a loop in Node: send test armies at every village and read the scores. Deployed from the west, the small starter army fades after the fourth village, while the medium ground force holds three stars through village eight. <a class="act" href="#coc-sweep" data-village="8">The air army</a> of Balloons and Dragons flies over every wall and clears the first eight villages as easily as the ground army does, then falls off sharply on the Expert stages, as soon as villages gain a second Air Defense.
@@ -108,13 +111,13 @@ Because `GameModel` runs without a screen, balancing the twelve-stage campaign i
 
 Back to the replay. It saves the starting setup, your timestamped taps, and the size of every simulation step: 45 actions and 317 steps for the 16-second raid above, under 10 KB in all.
 
-Why record step sizes, if the scene normally steps 0.05 seconds? Because they aren't always the same (a practice tutorial, for one, slows a battle down by shrinking them), and a different step size gives a different battle. The two boards above run the same taps at 0.05 s and 0.1 s steps. <a class="act" href="#coc-det" data-time="8">Halfway through the raid</a>, the two battles have already gone different ways.
+Why record step sizes, if the scene normally steps 0.05 seconds? Because they aren't always the same (a practice tutorial, for one, slows a battle down by shrinking them), and a different step size gives a different battle. The two boards above run the same taps at 0.05 s and 0.1 s steps. <a class="act" href="#coc-det" data-time="10.4">Two thirds of the way through the raid</a>, one battle is at 40% destruction and the other at 50%.
 
 Steps are the easy part. The harder part is making each step produce the same numbers on every machine:
 
 - **No ambient randomness.** Combat never calls `Math.random`. When a rule needs chance, it hashes a fixed battle seed with a counter, so the "random" result is the same on every replay.
-- **No browser-dependent math.** Distances are computed with explicit arithmetic instead of `Math.hypot`, which browsers are allowed to round differently in the last few bits. That's enough for a projectile in Safari to land one tick later than in Chrome, and from there the whole raid forks.
+- **No browser-dependent distances.** Distances are computed with explicit arithmetic instead of `Math.hypot`, which browsers are allowed to round differently in the last few bits. That's enough for a projectile in Safari to land one tick later than in Chrome, and from there the whole raid forks. A few cases still carry that risk: two units standing on the same spot, for one, are pushed apart using `Math.sin` and `Math.cos`.
 
-Get those right and a 10 KB log is a complete battle. It's also why everything else on this page was cheap to make: the landing points, the 64 routes, and the campaign sweep are all the same simulation, run in a loop with no screen.
+Get those right and a log of 10 to 25 KB is a complete battle. It's also why everything else on this page was cheap to make: the landing points, the 64 routes, and the campaign sweep are all the same simulation, run in a loop with no screen.
 
 <p class="credit">Crown & Clan is an independent fan project. As its README notes, "Clash of Clans assets and trademarks belong to Supercell," so the figures here use plain shapes instead of game art.</p>

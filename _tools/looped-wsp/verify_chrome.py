@@ -33,12 +33,7 @@ BASE = "/blogs"
 SLUG = "programming-in-weight-space"
 POST_FILE = ROOT / "_posts" / f"2026-11-26-{SLUG}.markdown"
 SOCIAL_OUT = ROOT / "assets" / "social" / f"{SLUG}.png"
-SHOT_DIR = Path(
-    os.environ.get(
-        "SHOT_DIR",
-        "/Users/teo/.gemini/antigravity/brain/1d3bf211-1a39-4e28-8289-bf84fd133c13/scratch/after",
-    )
-)
+SHOT_DIR = Path(os.environ.get("SHOT_DIR") or Path(tempfile.gettempdir()) / "looped-wsp-shots")
 
 MIME = {
     ".html": "text/html; charset=utf-8",

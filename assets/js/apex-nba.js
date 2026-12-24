@@ -23,6 +23,32 @@
   };
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+  const POINT = touch ? 'tap' : 'hover';
+
+  async function loadJSON(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${res.status} for ${url}`);
+    return res.json();
+  }
+
+  // Hover with a mouse; tap or drag sideways with a finger, where the last
+  // reading stays up after the finger lifts.
+  function onInspect(canvas, inspect, clear) {
+    canvas.addEventListener('pointermove', inspect);
+    canvas.addEventListener('pointerdown', inspect);
+    canvas.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') clear(); });
+  }
+
+  // Read the new readout aloud after a button, link or canvas press, but not
+  // while the pointer is only moving.
+  function announce(fig) {
+    const status = $('.ax-status', fig), readout = $('.ax-readout', fig);
+    if (!status || !readout) return;
+    clearTimeout(status.timer);
+    status.timer = setTimeout(() => { status.textContent = readout.textContent.replace(/\s+/g, ' ').trim(); }, 400);
+  }
+
   function theme(fig) {
     const cs = getComputedStyle(fig);
     const get = (k, fb) => cs.getPropertyValue(k).trim() || fb;
@@ -35,9 +61,9 @@
       line: get('--line', '#e6e5e3'),
       line2: get('--line-2', '#cfcecb'),
       blue: get('--a-blue', '#0155bf'),
-      teal: get('--a-teal', '#0e9972'),
-      amber: get('--a-amber', '#b57614'),
-      gold: get('--a-gold', '#c6840b'),
+      teal: get('--a-teal', '#087353'),
+      amber: get('--a-amber', '#8a5700'),
+      gold: get('--a-gold', '#8a5700'),
       red: get('--a-red', '#ad2111'),
       slate: get('--a-slate', '#647080'),
       purple: get('--a-purple', '#6d52b3'),
@@ -286,6 +312,8 @@
     return { off, def, net: off + def, top5, star1, spacing: wSp / 240, epm_net: epmNet, allocMap };
   }
 
+  const isListedOut = raw => raw === 'Out' || raw === 'Doubtful';
+
   // Exact single-game + full 2^q binary scenario branches (returns ALL branches for the live scenario rug!)
   function scoreMatchup(engine, awayAb, homeAb, awaySt, homeSt, opts = {}) {
     const at = engine.teams[awayAb], ht = engine.teams[homeAb];
@@ -297,7 +325,11 @@
     const totAdj = opts.totAdj || 0;
     const sigmaBase = opts.sigmaBase || (isPO ? 11.45 : 11.95);
 
-    const stProb = (st) => (st === 'OUT' ? (isPO ? 0.002 : 0.005) : (st === 'GTD' ? (isPO ? 0.469 : 0.450) : 1.0));
+    // A player the injury report lists out keeps the trained 0.5% chance of
+    // playing; one the reader rules out is certain, like an OUT scenario branch.
+    const stProb = (st, p) => (st === 'OUT'
+      ? (isListedOut(p[opts.injField || 'i3']) ? (isPO ? 0.002 : 0.005) : 0)
+      : (st === 'GTD' ? (isPO ? 0.469 : 0.450) : 1.0));
     const hHlth = solve240Minutes(ht.roster, ht.roster.map(() => 1.0), isPO);
     const aHlth = solve240Minutes(at.roster, at.roster.map(() => 1.0), isPO);
 
@@ -357,8 +389,8 @@
     unc.sort((a, b) => b.p.bm - a.p.bm);
     const topUnc = unc.slice(0, 4);
 
-    const baseHProbs = homeSt.map(stProb);
-    const baseAProbs = awaySt.map(stProb);
+    const baseHProbs = homeSt.map((st, i) => stProb(st, ht.roster[i]));
+    const baseAProbs = awaySt.map((st, i) => stProb(st, at.roster[i]));
     const expRes = evalBranch(baseHProbs, baseAProbs);
 
     let mu = expRes.mu, pWin = expRes.pWin, tot = expRes.tot, sigma = expRes.sigma;
@@ -489,6 +521,7 @@
       e.preventDefault();
       actions[id](a.dataset.do || '');
       const el = document.getElementById(id);
+      announce(el);
       if (el) el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
     }
   });
@@ -497,24 +530,26 @@
   // FIGURE 1: Quant Edge Surface (Profit Wave + CLV Tape + Embedded Reliability & Matrix)
   // =========================================================================
   async function initBacktest(fig) {
-    const data = await fetch(fig.dataset.src).then(r => r.json());
+    const data = await loadJSON(fig.dataset.src);
     const body = $('.ax-body', fig);
     body.innerHTML = `
       <div class="ax-head">
         <div class="ax-legend">
-          <span class="blue"><i></i>APEX T−15m</span>
-          <span class="teal"><i></i>Pre-Tip T−6h</span>
-          <span class="amber"><i></i>Mkt-Anchored</span>
-          <span class="dash"><i></i>vs. Close</span>
+          <span class="teal"><i></i>T−6h</span>
+          <span class="blue"><i></i>T−15m (knows who played)</span>
+          <span class="amber"><i></i>Market-anchored</span>
+          <span class="dash"><i></i>T−15m vs. close</span>
         </div>
-        <div class="ax-actions">
+        <div class="ax-actions pills">
           <button type="button" data-reg="reg26" aria-pressed="true">2025–26 Reg</button>
           <button type="button" data-reg="po26" aria-pressed="false">2025–26 Playoffs</button>
           <button type="button" data-reg="live27" aria-pressed="false">2026–27 Live</button>
+          <button type="button" data-cal aria-pressed="false" hidden>Calibration</button>
         </div>
       </div>
-      <div class="ax-stage"><canvas></canvas></div>
+      <div class="ax-stage"><canvas role="img"></canvas></div>
       <p class="ax-readout"></p>
+      <p class="ax-status visually-hidden" role="status"></p>
     `;
 
     const canvas = $('canvas', fig);
@@ -522,8 +557,14 @@
     let regime = 'reg26';
     let hoverIdx = -1;
     let calHighlight = false;
+    let plot = { l: 42, r: 112, bot: 0 };
+    const stage = $('.ax-stage', fig), calBtn = $('[data-cal]', fig);
 
     function draw() {
+      const narrow = stage.clientWidth < 560;
+      stage.classList.toggle('cal', narrow && calHighlight);
+      calBtn.hidden = !narrow;
+      calBtn.setAttribute('aria-pressed', String(calHighlight));
       const { ctx, w, h } = setupCanvas(canvas);
       const C = theme(fig);
       ctx.clearRect(0, 0, w, h);
@@ -532,14 +573,24 @@
       const pts = R.curve;
       const n = pts.length;
       const isDesk = w >= 560;
+      canvas.setAttribute('aria-label', `${R.title}: cumulative flat-stake profit of three models over ${R.n.toLocaleString()} games, ending at ${sgn(pts[n - 1].up, 1)} units for T−6h and ${sgn(pts[n - 1].uc, 1)} for T−15m, with calibration and a scorecard against Vegas.`);
+
+      if (!isDesk && calHighlight) {
+        const size = Math.min(210, w - 100);
+        drawCalibration(ctx, C, 40, 24, size);
+        drawScorecard(ctx, C, R, 0, size + 50, w, h - size - 54, true);
+        showDefault(R);
+        return;
+      }
 
       // Layout: Top Profit Wave + Middle CLV Order-Flow Tape + Bottom Calibration & Matrix (desktop)
-      const pad = { l: 42, r: isDesk ? 112 : 84, t: 18 };
+      const pad = { l: 42, r: isDesk ? 112 : 92, t: 20 };
       const pw = w - pad.l - pad.r;
       const waveTop = pad.t;
       const waveBot = isDesk ? Math.round(h * 0.49) : Math.round(h * 0.68);
-      const tapeTop = waveBot + 10;
+      const tapeTop = waveBot + (isDesk ? 14 : 10);
       const tapeBot = isDesk ? Math.round(h * 0.60) : Math.round(h * 0.88);
+      plot = { l: pad.l, r: pad.r, bot: tapeBot };
 
       let yMin = -4, yMax = 10;
       for (const p of pts) {
@@ -554,12 +605,12 @@
       const yOf = v => waveTop + ((yMax - v) / (yMax - yMin)) * (waveBot - waveTop);
 
       // Title
-      ctx.font = `600 10.5px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText(`${R.title} (${R.n.toLocaleString()} OOS) · Cumulative −110 Profit (≥2pt vs Open) & CLV Order-Flow Tape`, pad.l, 1);
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(isDesk ? `${R.title} (${R.n.toLocaleString()} games) · units won at −110 on edges of 2+ points vs. the open` : 'Units won at −110, edges of 2+ points', isDesk ? pad.l : 0, 1);
 
       // Profit Grid
       const step = span > 45 ? 20 : span > 20 ? 10 : span > 10 ? 5 : 2;
-      ctx.font = `9.5px ${C.mono}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.font = `11px ${C.mono}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       for (let yv = Math.ceil(yMin / step) * step; yv <= yMax; yv += step) {
         const y = yOf(yv);
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y);
@@ -568,22 +619,22 @@
         ctx.fillText(`${yv > 0 ? '+' : yv < 0 ? '−' : ''}${Math.abs(yv)}u`, pad.l - 6, y);
       }
 
-      // Luminous area under APEX Confirmed
+      // Area under T−6h, the model that could have placed these bets
       ctx.beginPath();
       ctx.moveTo(xOf(0), yOf(0));
-      for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(pts[i].uc));
+      for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(pts[i].up));
       ctx.lineTo(xOf(n - 1), yOf(0));
       ctx.closePath();
       const grad = ctx.createLinearGradient(0, waveTop, 0, waveBot);
-      grad.addColorStop(0, rgba(C.blue, 0.19));
-      grad.addColorStop(1, rgba(C.blue, 0.01));
+      grad.addColorStop(0, rgba(C.teal, 0.19));
+      grad.addColorStop(1, rgba(C.teal, 0.01));
       ctx.fillStyle = grad; ctx.fill();
 
       const series = [
-        { k: 'ux', lbl: isDesk ? 'vs Close' : 'Close', col: C.red, dash: [3.5, 2.5], lw: 1.35 },
-        { k: 'um', lbl: 'Mkt-Anc', col: C.amber, dash: null, lw: 1.75 },
-        { k: 'up', lbl: 'Pre-Tip', col: C.teal, dash: null, lw: 1.8 },
-        { k: 'uc', lbl: isDesk ? 'Confirmed' : 'Conf', col: C.blue, dash: null, lw: 2.3 },
+        { k: 'ux', lbl: isDesk ? 'vs. close' : 'close', col: C.red, dash: [3.5, 2.5], lw: 1.35 },
+        { k: 'um', lbl: isDesk ? 'market' : 'mkt', col: C.amber, dash: null, lw: 1.75 },
+        { k: 'uc', lbl: 'T−15m', col: C.blue, dash: null, lw: 1.5 },
+        { k: 'up', lbl: 'T−6h', col: C.teal, dash: null, lw: 2.3 },
       ];
       series.forEach(s => {
         ctx.beginPath();
@@ -602,41 +653,39 @@
       ends.forEach(e => {
         ctx.beginPath(); ctx.arc(xOf(n - 1), yOf(e.val), 3, 0, Math.PI * 2);
         ctx.fillStyle = e.col; ctx.fill();
-        ctx.font = `600 9.6px ${C.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = `600 11px ${C.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillStyle = e.col;
         ctx.fillText(`${sgn(e.val, 1)}u ${e.lbl}`, pad.l + pw + 7, clamp(e.y, waveTop + 4, waveBot - 3));
       });
 
       // Middle CLV Order-Flow Impulse Tape (Vegas Open -> Close move in APEX direction!)
       const tapeMid = (tapeTop + tapeBot) * 0.5;
-      const tapeH = (tapeBot - tapeTop) * 0.48;
+      const tapeH = (tapeBot - tapeTop) * 0.46;
       ctx.beginPath(); ctx.moveTo(pad.l, tapeMid); ctx.lineTo(pad.l + pw, tapeMid);
       ctx.strokeStyle = C.line2; ctx.lineWidth = 0.9; ctx.stroke();
-      ctx.font = `600 8.6px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillText('CLV', pad.l - 6, tapeMid);
 
       const barW = Math.max(1.2, (pw / n) * 0.68);
-      let clvPos = 0, clvNonZero = 0;
       for (let i = 0; i < n; i++) {
         const p = pts[i];
         const edgeSign = (-p.pm) - (-p.os) >= 0 ? 1 : -1;
         const move = ((-p.cs) - (-p.os)) * edgeSign; // positive = Vegas moved toward APEX!
-        if (Math.abs(move) >= 0.25) { clvNonZero++; if (move > 0) clvPos++; }
         const mag = clamp(move / 3.0, -1, 1) * tapeH;
         if (Math.abs(mag) < 0.8) continue;
         ctx.fillStyle = move >= 0 ? rgba(C.teal, 0.76) : rgba(C.red, 0.60);
         ctx.fillRect(xOf(i) - barW * 0.5, move >= 0 ? tapeMid - mag : tapeMid, barW, Math.abs(mag));
       }
-      const clvHitPct = clvNonZero ? Math.round((clvPos / clvNonZero) * 100) : 50;
-      ctx.font = `600 9.2px ${C.mono}`; ctx.fillStyle = C.teal; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(`${sgn(last.cc, 2)} pt (${clvHitPct}%↑)`, pad.l + pw + 7, tapeMid);
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.teal; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(`${sgn(last.cc, 2)} pt avg`, pad.l + pw + 7, tapeMid);
 
       // Subtle month timeline ticks directly under the profit zero-axis / tape (desktop & mobile)
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      ctx.font = `8.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       const tickIdxs = isDesk ? [0, Math.floor(n * 0.33), Math.floor(n * 0.67), n - 1] : [0, Math.floor(n * 0.5), n - 1];
       tickIdxs.forEach(ti => {
         const d = pts[ti].d.split('-');
+        ctx.textAlign = ti === n - 1 ? 'right' : ti === 0 ? 'left' : 'center';
         ctx.fillText(`${months[+d[1] - 1]} ${+d[2]}`, xOf(ti), isDesk ? waveBot + 1 : tapeBot + 5);
       });
 
@@ -650,156 +699,160 @@
           ctx.beginPath(); ctx.arc(hx, yOf(p[s.k]), 3.8, 0, Math.PI * 2);
           ctx.fillStyle = s.col; ctx.fill(); ctx.strokeStyle = C.bg; ctx.lineWidth = 1.3; ctx.stroke();
         });
-        const pctC = p.nc ? ((p.wc / p.nc) * 100).toFixed(1) : '—';
+        const pct = (won, bets) => (bets ? ` (${((won / bets) * 100).toFixed(1)}%)` : '');
         readout.innerHTML = `
-          <span><strong>${esc(p.d)}</strong> · ${esc(p.m)} (margin <span class="mono">${sgn(p.y, 0)}</span>, Open <span class="mono">${sgn(p.os, 1)}</span> → Close <span class="mono">${sgn(p.cs, 1)}</span>, APEX <span class="mono">${sgn(p.pm, 1)}</span>)</span>
-          <span class="mono"><span class="blue">Conf ${sgn(p.uc, 1)}u (${pctC}%)</span> · <span class="teal">CLV ${sgn(p.cc, 2)}</span> · <span class="amber">Mkt ${sgn(p.um, 1)}u</span></span>
+          <span><strong>${esc(p.d)}</strong> · ${esc(p.m)} (margin <span class="mono">${sgn(p.y, 0)}</span>, open <span class="mono">${sgn(p.os, 1)}</span> → close <span class="mono">${sgn(p.cs, 1)}</span>, T−15m <span class="mono">${sgn(p.pm, 1)}</span>)</span>
+          <span class="mono"><span class="teal">T−6h ${sgn(p.up, 1)}u${pct(p.wp, p.np)}</span> · <span class="blue">T−15m ${sgn(p.uc, 1)}u${pct(p.wc, p.nc)}</span> · <span class="amber">market ${sgn(p.um, 1)}u</span></span>
         `;
-      } else {
-        const sum = R.summary;
-        const mkt = sum.find(x => x.label.includes('Market-Anchored')) || sum[sum.length - 1];
-        const conf = sum.find(x => x.label.includes('EPM (T-15m')) || sum.find(x => x.label.includes('T-15m Confirmed'));
-        const close = sum.find(x => x.label.includes('Closing'));
-        readout.innerHTML = `
-          <span><strong>${esc(R.title)}</strong> · Vegas Close MAE <span class="mono">${close.mae}</span> vs Mkt-Anchored <strong class="blue">${mkt.mae}</strong> · 2025–26 Reg ECE <strong class="teal">0.0168</strong></span>
-          <span class="mono">Conf ≥2pt: <span class="blue">${conf.ats_open_hi2 || conf.ats_open_all}% Open (${sgn(conf.roi_open_hi2_pct, 1)}% ROI)</span> · CLV <span class="teal">${sgn(conf.clv_hi2 || conf.clv_all, 2)}</span></span>
-        `;
-      }
+      } else showDefault(R);
 
-      // Desktop Lower Band: Embedded Reliability Curve (Left) + Color-Coded Benchmark Matrix (Right)
       if (isDesk) {
-        const lowTop = tapeBot + 16;
+        const lowTop = tapeBot + 18;
         const lowH = h - lowTop - 6;
-        ctx.beginPath(); ctx.moveTo(0, lowTop - 7); ctx.lineTo(w, lowTop - 7);
+        ctx.beginPath(); ctx.moveTo(0, lowTop - 8); ctx.lineTo(w, lowTop - 8);
         ctx.strokeStyle = C.line; ctx.lineWidth = 0.8; ctx.stroke();
-
-        // Bottom-Left: Compact 10-bin Reliability Diagram
-        const cx0 = pad.l, cy0 = lowTop + 14;
-        const cSize = Math.min(lowH - 22, 118);
-        const cxOf = p => cx0 + p * cSize;
-        const cyOf = p => cy0 + (1 - p) * cSize;
-
-        ctx.font = `600 9.4px ${C.sans}`; ctx.fillStyle = calHighlight ? C.blue : C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-        ctx.fillText('Calibration (ECE .0168)', cx0, lowTop - 1);
-
-        // Soft 45° diagonal corridor
-        ctx.beginPath();
-        ctx.moveTo(cxOf(0), cyOf(0.05)); ctx.lineTo(cxOf(0.95), cyOf(1));
-        ctx.lineTo(cxOf(1), cyOf(0.95)); ctx.lineTo(cxOf(0.05), cyOf(0));
-        ctx.closePath(); ctx.fillStyle = rgba(C.teal, 0.08); ctx.fill();
-
-        for (const t of [0, 0.5, 1]) {
-          ctx.beginPath(); ctx.moveTo(cxOf(t), cy0); ctx.lineTo(cxOf(t), cy0 + cSize);
-          ctx.strokeStyle = C.line; ctx.lineWidth = 0.6; ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(cx0, cyOf(t)); ctx.lineTo(cx0 + cSize, cyOf(t)); ctx.stroke();
-        }
-        ctx.beginPath(); ctx.moveTo(cxOf(0), cyOf(0)); ctx.lineTo(cxOf(1), cyOf(1));
-        ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = C.fg3; ctx.lineWidth = 0.9; ctx.stroke(); ctx.restore();
-
-        const cal = data.calibration.reg26;
-        const drawCal = (bins, col, lw, dash = null) => {
-          ctx.beginPath();
-          bins.forEach((b, i) => { const x = cxOf(b[0]), y = cyOf(b[1]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-          ctx.save(); if (dash) ctx.setLineDash(dash);
-          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); ctx.restore();
-          bins.forEach(b => {
-            ctx.beginPath(); ctx.arc(cxOf(b[0]), cyOf(b[1]), 2.4, 0, Math.PI * 2);
-            ctx.fillStyle = col; ctx.fill();
-          });
-        };
-        drawCal(cal.vegas_close, C.slate, 1.2, [2.5, 2]);
-        drawCal(cal.apex_mkt, C.blue, 2.0);
-        ctx.font = `8.2px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        ctx.fillText('100%', cx0 - 4, cy0); ctx.fillText('50%', cx0 - 4, cy0 + cSize * 0.5); ctx.fillText('0%', cx0 - 4, cy0 + cSize);
-        // Micro-legend inside lower-right corner of calibration box
-        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-        ctx.fillStyle = C.blue; ctx.fillText('— Mkt-Anc', cx0 + cSize - 2, cy0 + cSize - 11);
-        ctx.fillStyle = C.slate; ctx.fillText('-- Close', cx0 + cSize - 2, cy0 + cSize - 2);
-
-        // Bottom-Right: Color-Coded Active Regime Scorecard Heatmap
-        const mx0 = cx0 + cSize + 40;
-        const mw = w - mx0 - 4;
-        const sumRows = R.summary.filter(r => !r.label.includes('EPM (T-6h'));
-        const bestMae = Math.min(...sumRows.map(r => r.mae));
-        const bestBrier = Math.min(...sumRows.map(r => r.brier));
-        const bestAcc = Math.max(...sumRows.map(r => r.acc));
-
-        const colX = [0, mw * 0.44, mw * 0.56, mw * 0.68, mw * 0.83, mw];
-        const hdrs = [`${R.title} Scorecard`, 'MAE', 'Brier', 'Win%', 'ATS Open', 'ATS Close'];
-        ctx.font = `600 9px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textBaseline = 'top';
-        hdrs.forEach((hd, ci) => { ctx.textAlign = ci === 0 ? 'left' : 'right'; ctx.fillText(hd, mx0 + colX[ci], lowTop - 1); });
-        ctx.beginPath(); ctx.moveTo(mx0, lowTop + 11); ctx.lineTo(mx0 + mw, lowTop + 11);
-        ctx.strokeStyle = C.line2; ctx.lineWidth = 0.8; ctx.stroke();
-
-        const rStep = Math.min(20.5, (lowH - 14) / sumRows.length);
-        sumRows.forEach((r, ri) => {
-          const ry = lowTop + 14 + ri * rStep;
-          const cyR = ry + rStep * 0.48;
-          const isApex = r.label.startsWith('APEX');
-          const shortLbl = r.label
-            .replace('APEX Fundamental (T-6h Pre-Tip)', 'APEX Pre-Tip (T−6h)')
-            .replace('APEX Fundamental (T-15m Confirmed)', 'APEX Confirmed (T−15m)')
-            .replace('APEX + T-1d EPM (T-15m Confirmed)', 'APEX + T−1d EPM')
-            .replace('APEX Market-Anchored (vs Open)', 'APEX Market-Anchored');
-          if (r.label.includes('Market-Anchored')) {
-            ctx.fillStyle = rgba(C.blue, 0.055);
-            roundRect(ctx, mx0 - 4, ry, mw + 8, rStep - 1, 3); ctx.fill();
-          }
-          if (ri > 0) {
-            ctx.beginPath(); ctx.moveTo(mx0, ry); ctx.lineTo(mx0 + mw, ry);
-            ctx.strokeStyle = rgba(C.line, 0.6); ctx.lineWidth = 0.5; ctx.stroke();
-          }
-          ctx.font = `${isApex ? '600' : '400'} 9.6px ${C.sans}`;
-          ctx.fillStyle = isApex ? C.fg : C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-          ctx.fillText(shortLbl, mx0, cyR);
-
-          const atsO = r.ats_open_hi2 != null ? `${r.ats_open_hi2.toFixed(1)}%` : (r.ats_open_all != null ? `${r.ats_open_all.toFixed(1)}%` : '—');
-          const atsC = r.ats_close_hi2 != null ? `${r.ats_close_hi2.toFixed(1)}%` : (r.ats_close_all != null ? `${r.ats_close_all.toFixed(1)}%` : '—');
-          const vals = [
-            { t: r.mae.toFixed(2), win: r.mae <= bestMae + 0.001 },
-            { t: r.brier.toFixed(4).slice(1), win: r.brier <= bestBrier + 0.0001 },
-            { t: `${r.acc.toFixed(1)}%`, win: r.acc >= bestAcc - 0.05 },
-            { t: atsO, win: (r.ats_open_hi2 || 0) >= 55 },
-            { t: atsC, win: (r.ats_close_hi2 || 0) >= 54 },
-          ];
-          ctx.font = `600 9.4px ${C.mono}`;
-          vals.forEach((v, ci) => {
-            const vx = mx0 + colX[ci + 1];
-            if (v.win) {
-              const wCol = ci >= 3 ? C.teal : C.blue;
-              const tw = ctx.measureText(v.t).width + 7;
-              roundRect(ctx, vx - tw + 3.5, cyR - 6.5, tw, 13, 3);
-              ctx.fillStyle = rgba(wCol, 0.11); ctx.fill();
-            }
-            ctx.textAlign = 'right';
-            ctx.fillStyle = v.win ? (ci >= 3 ? C.teal : C.blue) : (isApex ? C.fg2 : C.fg3);
-            ctx.fillText(v.t, vx, cyR);
-          });
-        });
+        const size = Math.min(lowH - 22, 124);
+        drawCalibration(ctx, C, pad.l, lowTop + 16, size);
+        const mx = pad.l + size + 40;
+        drawScorecard(ctx, C, R, mx, lowTop, w - mx - 4, lowH, false);
       }
     }
 
+    function showDefault(R) {
+      const of = lbl => R.summary.find(x => x.label.includes(lbl));
+      const close = of('Closing'), pre = of('Fundamental (T-6h'), conf = of('Fundamental (T-15m');
+      readout.innerHTML = `
+        <span><strong>${esc(R.title)}</strong> · T−6h, edges of 2+ points: <span class="teal">${pre.ats_open_hi2.toFixed(1)}% vs. open</span> (${sgn(pre.roi_open_hi2_pct, 1)}% ROI, CLV ${sgn(pre.clv_hi2, 2)}) · hindsight T−15m: <span class="blue">${conf.ats_open_hi2.toFixed(1)}%</span></span>
+        <span>MAE: close <span class="mono">${close.mae.toFixed(2)}</span>, T−6h <span class="mono">${pre.mae.toFixed(2)}</span></span>
+      `;
+    }
+
+    function drawCalibration(ctx, C, cx0, cy0, cSize) {
+      const cxOf = p => cx0 + p * cSize;
+      const cyOf = p => cy0 + (1 - p) * cSize;
+
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = calHighlight ? C.blue : C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('Calibration, 2025–26', cx0, cy0 - 17);
+
+      // Soft 45° diagonal corridor
+      ctx.beginPath();
+      ctx.moveTo(cxOf(0), cyOf(0.05)); ctx.lineTo(cxOf(0.95), cyOf(1));
+      ctx.lineTo(cxOf(1), cyOf(0.95)); ctx.lineTo(cxOf(0.05), cyOf(0));
+      ctx.closePath(); ctx.fillStyle = rgba(C.teal, 0.08); ctx.fill();
+
+      for (const t of [0, 0.5, 1]) {
+        ctx.beginPath(); ctx.moveTo(cxOf(t), cy0); ctx.lineTo(cxOf(t), cy0 + cSize);
+        ctx.strokeStyle = C.line; ctx.lineWidth = 0.6; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx0, cyOf(t)); ctx.lineTo(cx0 + cSize, cyOf(t)); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(cxOf(0), cyOf(0)); ctx.lineTo(cxOf(1), cyOf(1));
+      ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = C.fg3; ctx.lineWidth = 0.9; ctx.stroke(); ctx.restore();
+
+      const cal = data.calibration.reg26;
+      const drawCal = (bins, col, lw, dash = null) => {
+        ctx.beginPath();
+        bins.forEach((b, i) => { const x = cxOf(b[0]), y = cyOf(b[1]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.save(); if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); ctx.restore();
+        bins.forEach(b => {
+          ctx.beginPath(); ctx.arc(cxOf(b[0]), cyOf(b[1]), 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = col; ctx.fill();
+        });
+      };
+      drawCal(cal.vegas_close, C.slate, 1.2, [2.5, 2]);
+      drawCal(cal.apex_mkt, C.blue, 2.0);
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText('100%', cx0 - 4, cy0); ctx.fillText('50%', cx0 - 4, cy0 + cSize * 0.5); ctx.fillText('0%', cx0 - 4, cy0 + cSize);
+      // Micro-legend inside lower-right corner of calibration box
+      ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = C.blue; ctx.fillText('market', cx0 + cSize - 2, cy0 + cSize - 15);
+      ctx.fillStyle = C.slate; ctx.fillText('close', cx0 + cSize - 2, cy0 + cSize - 2);
+    }
+
+    function drawScorecard(ctx, C, R, mx0, lowTop, mw, lowH, narrow) {
+      const sumRows = R.summary.filter(r => !r.label.includes('EPM (T-6h'));
+      const bestMae = Math.min(...sumRows.map(r => r.mae));
+      const bestBrier = Math.min(...sumRows.map(r => r.brier));
+      const bestAcc = Math.max(...sumRows.map(r => r.acc));
+
+      const colX = narrow ? [0, mw - 176, mw - 134, mw - 88, mw - 44, mw] : [0, mw * 0.44, mw * 0.56, mw * 0.68, mw * 0.83, mw];
+      const hdrs = narrow ? ['ATS on 2+ pt edges', 'MAE', 'Brier', 'Win', 'Open', 'Close'] : ['ATS on edges of 2+ points', 'MAE', 'Brier', 'Win', 'ATS open', 'ATS close'];
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textBaseline = 'top';
+      hdrs.forEach((hd, ci) => { ctx.textAlign = ci === 0 ? 'left' : 'right'; ctx.fillText(hd, mx0 + colX[ci], lowTop - 1); });
+      ctx.beginPath(); ctx.moveTo(mx0, lowTop + 11); ctx.lineTo(mx0 + mw, lowTop + 11);
+      ctx.strokeStyle = C.line2; ctx.lineWidth = 0.8; ctx.stroke();
+
+      const rStep = Math.min(narrow ? 26 : 21, (lowH - 14) / sumRows.length);
+      sumRows.forEach((r, ri) => {
+        const ry = lowTop + 14 + ri * rStep;
+        const cyR = ry + rStep * 0.48;
+        const isApex = r.label.startsWith('APEX');
+        const shortLbl = r.label
+          .replace('Vegas Opening Line', 'Vegas open')
+          .replace('Vegas Closing Line', 'Vegas close')
+          .replace('APEX Fundamental (T-6h Pre-Tip)', 'APEX T−6h')
+          .replace('APEX Fundamental (T-15m Confirmed)', 'APEX T−15m')
+          .replace('APEX + T-1d EPM (T-15m Confirmed)', 'T−15m + EPM')
+          .replace('APEX Market-Anchored (vs Open)', 'Market-anchored');
+        if (r.label.includes('Market-Anchored')) {
+          ctx.fillStyle = rgba(C.blue, 0.055);
+          roundRect(ctx, mx0 - 4, ry, mw + 8, rStep - 1, 3); ctx.fill();
+        }
+        if (ri > 0) {
+          ctx.beginPath(); ctx.moveTo(mx0, ry); ctx.lineTo(mx0 + mw, ry);
+          ctx.strokeStyle = rgba(C.line, 0.6); ctx.lineWidth = 0.5; ctx.stroke();
+        }
+        ctx.font = `${isApex ? '600' : '400'} 11px ${C.sans}`;
+        ctx.fillStyle = isApex ? C.fg : C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(shortLbl, mx0, cyR);
+
+        const atsO = r.ats_open_hi2 != null ? `${r.ats_open_hi2.toFixed(1)}%` : '—';
+        const atsC = r.ats_close_hi2 != null ? `${r.ats_close_hi2.toFixed(1)}%` : '—';
+        const vals = [
+          { t: r.mae.toFixed(2), win: r.mae <= bestMae + 0.001 },
+          { t: r.brier.toFixed(4).slice(1), win: r.brier <= bestBrier + 0.0001 },
+          { t: `${r.acc.toFixed(1)}%`, win: r.acc >= bestAcc - 0.05 },
+          { t: atsO, win: (r.ats_open_hi2 || 0) >= 55 },
+          { t: atsC, win: (r.ats_close_hi2 || 0) >= 54 },
+        ];
+        ctx.font = `600 11px ${C.mono}`;
+        vals.forEach((v, ci) => {
+          const vx = mx0 + colX[ci + 1];
+          if (v.win) {
+            const wCol = ci >= 3 ? C.teal : C.blue;
+            const tw = ctx.measureText(v.t).width + 7;
+            roundRect(ctx, vx - tw + 3.5, cyR - 6.5, tw, 13, 3);
+            ctx.fillStyle = rgba(wCol, 0.11); ctx.fill();
+          }
+          ctx.textAlign = 'right';
+          ctx.fillStyle = v.win ? (ci >= 3 ? C.teal : C.blue) : (isApex ? C.fg2 : C.fg3);
+          ctx.fillText(v.t, vx, cyR);
+        });
+      });
+    }
+
     all('[data-reg]', fig).forEach(b => b.addEventListener('click', () => {
-      regime = b.dataset.reg; calHighlight = false; hoverIdx = -1;
+      regime = b.dataset.reg; hoverIdx = -1;
       all('[data-reg]', fig).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.reg === regime)));
       draw();
     }));
 
-    canvas.addEventListener('pointermove', (e) => {
+    calBtn.addEventListener('click', () => { calHighlight = !calHighlight; hoverIdx = -1; draw(); });
+
+    onInspect(canvas, (e) => {
+      if (stage.classList.contains('cal')) return;
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left, py = e.clientY - rect.top;
-      const isDesk = rect.width >= 560;
-      const padL = 42, padR = isDesk ? 112 : 84;
-      const tapeBot = isDesk ? rect.height * 0.61 : rect.height * 0.89;
-      if (py <= tapeBot && px >= padL && px <= rect.width - padR) {
+      const padL = plot.l, padR = plot.r;
+      if (py <= plot.bot && px >= padL && px <= rect.width - padR) {
         const n = data.regimes[regime].curve.length;
         const idx = clamp(Math.round(((px - padL) / (rect.width - padL - padR)) * (n - 1)), 0, n - 1);
         if (idx !== hoverIdx) { hoverIdx = idx; draw(); }
       } else if (hoverIdx !== -1) { hoverIdx = -1; draw(); }
-    });
-    canvas.addEventListener('pointerleave', () => { if (hoverIdx !== -1) { hoverIdx = -1; draw(); } });
+    }, () => { if (hoverIdx !== -1) { hoverIdx = -1; draw(); } });
 
     actions['apex-backtest'] = (act) => {
+      calHighlight = false;
       if (act === 'playoffs') regime = 'po26';
       else if (act === 'live27') regime = 'live27';
       else if (act === 'reg26') regime = 'reg26';
@@ -818,29 +871,31 @@
   // FIGURE 2: Draggable 3D Kalman State-Space Cube + Physical Weights & Time Ribbons
   // =========================================================================
   async function initKalman(fig) {
-    const data = await fetch(fig.dataset.src).then(r => r.json());
+    const data = await loadJSON(fig.dataset.src);
     const body = $('.ax-body', fig);
     body.innerHTML = `
       <div class="ax-head">
         <div class="ax-legend">
           <span class="red"><i></i>Wembanyama (#1 +10.0)</span>
-          <span class="gold"><i></i>LeBron ★ (Age 42)</span>
-          <span class="blue"><i></i>r = 0.807 Spine</span>
+          <span class="gold"><i></i>LeBron ★ (41)</span>
+          <span class="blue"><i></i>r = 0.807 spine</span>
         </div>
-        <div class="ax-actions">
-          <button type="button" class="accent" data-mode="cube" aria-pressed="true">3D State-Space</button>
+        <div class="ax-actions tabs">
+          <button type="button" data-mode="cube" aria-pressed="true">3D State-Space</button>
           <button type="button" data-mode="ribbons" aria-pressed="false">2018–26 Ribbons</button>
+          <button type="button" data-mode="weights" aria-pressed="false" hidden>Weights</button>
         </div>
       </div>
-      <div class="ax-stage orbit"><canvas></canvas></div>
+      <div class="ax-stage orbit"><canvas role="img"></canvas></div>
       <p class="ax-readout"></p>
+      <p class="ax-status visually-hidden" role="status"></p>
     `;
 
     const stage = $('.ax-stage', fig);
     const canvas = $('canvas', fig);
     const readout = $('.ax-readout', fig);
 
-    let mode = 'cube'; // 'cube' | 'ribbons'
+    let mode = 'cube'; // 'cube' | 'ribbons' | 'weights' (its own view only when narrow)
     let yaw = -0.58, pitch = 0.27, velY = 0;
     let dragging = false, lastX = 0, lastY = 0;
     let hover3D = null, hoverW = -1, hoverRibbon = null, hoverDateX = null;
@@ -848,9 +903,9 @@
     let rafId = null;
 
     const palette = {
-      Wembanyama: '#ad2111', LeBron: '#c6840b', Luka: '#0155bf', Curry: '#0e9972',
-      Giannis: '#6d52b3', 'Jokić': '#2f6f95', SGA: '#b57614', KAT: '#2e8b57',
-      Embiid: '#7b4f8c', 'J. Brown': '#546b82', Edwards: '#c25128', 'C. Flagg': '#3b8299',
+      Wembanyama: '#ad2111', LeBron: '#8a5700', Luka: '#0155bf', Curry: '#087353',
+      Giannis: '#6d52b3', 'Jokić': '#2f6f95', SGA: '#547500', KAT: '#1f7a48',
+      Embiid: '#7b4f8c', 'J. Brown': '#546b82', Edwards: '#c25128', 'C. Flagg': '#2f7186',
     };
     const coreStars = new Set(['Wembanyama', 'LeBron', 'Luka', 'Curry', 'Giannis']);
     const labelStars = new Set(['Luka', 'Curry', 'SGA', 'Giannis', 'Jokić', 'KAT']);
@@ -870,6 +925,8 @@
       return { sx: cx + rx * scale * persp, sy: cy - rz * scale * persp, depth, persp };
     }
 
+    const ribbonPadR = w => (w < 560 ? 98 : 122);
+
     function drawCube() {
       const { ctx, w, h } = setupCanvas(canvas);
       const C = theme(fig);
@@ -880,8 +937,9 @@
       const cx = leftW * 0.48, cy = h * 0.58;
       const scale = Math.min(leftW * 0.252, h * 0.27);
 
-      ctx.font = `600 10.5px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText(`Drag 3D · 303 Players (O-Kalman × D-Kalman × Dec 3 xEPM · r = ${data.corr_r.toFixed(3)})`, 6, 2);
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(hasSide ? `Drag to turn · 303 players, Kalman rating vs. Dec 3 xEPM · r = ${data.corr_r.toFixed(3)}` : `Kalman vs. Dec 3 xEPM · r = ${data.corr_r.toFixed(3)}`, 0, 2);
+      canvas.setAttribute('aria-label', '3D scatter of 303 players: the Kalman rating tracks Dunks & Threes xEPM at r = 0.807, with Wembanyama furthest out and LeBron James near the upper middle.');
 
       // Floor grid at xEPM = -4.5
       const zFloor = -4.5;
@@ -907,7 +965,7 @@
       [[o0, ox, 'O-Kalman →', 0, 10], [ox, oy, 'D-Kalman ↗', 22, 2], [o0, oz, '↑ Dec 3 xEPM', 0, -9]].forEach(([a, b, lbl, dx, dy]) => {
         ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy);
         ctx.strokeStyle = C.fg3; ctx.lineWidth = 0.85; ctx.stroke();
-        haloText(ctx, lbl, clamp(b.sx + dx, 36, leftW - 36), clamp(b.sy + dy, 20, h - 8), C.fg3, C.bg, 'center', 'middle', `600 8.5px ${C.mono}`);
+        haloText(ctx, lbl, clamp(b.sx + dx, 44, leftW - 44), clamp(b.sy + dy, 20, h - 8), C.fg3, C.bg, 'center', 'middle', `600 11px ${C.mono}`);
       });
 
       // Glowing 3D r = 0.807 regression spine piercing the player galaxy
@@ -962,7 +1020,7 @@
       labelQueue.sort((a, b) => b.pri - a.pri);
       const placed = [];
       labelQueue.forEach(lb => {
-        const font = `${lb.bold ? '700' : '600'} ${lb.pri >= 100 ? 10 : 9.2}px ${C.sans}`;
+        const font = `${lb.bold ? '700' : '600'} 11px ${C.sans}`;
         ctx.font = font;
         const tw = ctx.measureText(lb.txt).width + 4;
         const th = 12.5;
@@ -987,74 +1045,83 @@
         haloText(ctx, lb.txt, lb.sx + dx, lb.sy + dy, lb.col, C.bg, align, 'middle', font);
       });
 
-      // Integrated Right-Edge Physical Ridge Weights Panel (desktop)
       if (hasSide) {
-        const rx = leftW + 14;
-        const rw = w - rx - 6;
         ctx.beginPath(); ctx.moveTo(leftW + 2, 16); ctx.lineTo(leftW + 2, h - 10);
         ctx.strokeStyle = C.line; ctx.lineWidth = 0.85; ctx.stroke();
+        drawWeights(ctx, C, leftW + 14, w - leftW - 20, h);
+      }
+      showCubeReadout();
+    }
 
-        ctx.font = `600 10px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-        ctx.fillText('Learned Physical Weights (pts/1σ)', rx, 2);
+    // The weights are stored to three places, so nudge halves the right way.
+    const weight = it => sgn(it.w + Math.sign(it.w) * 1e-6, 2);
 
-        const ws = data.weights.slice(0, 10);
-        const topY = 30, botY = h - 18;
-        const rowH = (botY - topY) / ws.length;
-        const lblRight = rx + rw * 0.35;
-        const zeroX = rx + rw * 0.57;
-        const maxW = 1.85;
-        const xW = v => zeroX + (v / maxW) * (rw * 0.34);
+    function drawWeights(ctx, C, rx, rw, h) {
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('Learned weights (points per 1σ)', rx, 2);
 
-        // Subtle vertical reference ticks
-        ctx.font = `8px ${C.mono}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        for (const tv of [-0.5, 0, 1.0, 1.5]) {
-          const tx = xW(tv);
-          ctx.beginPath(); ctx.moveTo(tx, topY - 2); ctx.lineTo(tx, botY);
-          ctx.strokeStyle = tv === 0 ? C.line2 : rgba(C.line, 0.75); ctx.lineWidth = tv === 0 ? 1.1 : 0.6; ctx.stroke();
-          ctx.fillStyle = C.fg3; ctx.fillText(tv === 0 ? '0' : sgn(tv, 1), tx, topY - 4);
-        }
+      const ws = data.weights.slice(0, 10);
+      const topY = 30, botY = h - 18;
+      const rowH = (botY - topY) / ws.length;
+      const lblRight = rx + rw * 0.33;
+      const zeroX = rx + rw * 0.57;
+      const maxW = 2.1;
+      const xW = v => zeroX + (v / maxW) * (rw * 0.34);
 
-        const grpCol = { talent: C.blue, fatigue: C.teal, luck: C.red, context: C.slate };
-        ws.forEach((it, i) => {
-          const cyW = topY + (i + 0.5) * rowH;
-          const isH = hoverW === i;
-          if (isH) { ctx.fillStyle = rgba(C.fg, 0.05); ctx.fillRect(rx - 4, topY + i * rowH, rw + 8, rowH); }
-          const x1 = xW(it.w);
-          const col = grpCol[it.grp] || C.blue;
-          ctx.fillStyle = isH ? col : rgba(col, 0.84);
-          roundRect(ctx, Math.min(zeroX, x1), cyW - 4.2, Math.max(2, Math.abs(x1 - zeroX)), 8.4, 2); ctx.fill();
-
-          const shortL = it.lbl
-            .replace('Confirmed Offense Talent', 'Off Talent')
-            .replace('Confirmed Net Talent', 'Net Talent')
-            .replace('Shot-Quality Process (xNet)', 'Shot xNet')
-            .replace('Confirmed Defense Talent', 'Def Talent')
-            .replace('Opponent Back-to-Back', 'Opp B2B')
-            .replace('Non-Garbage Net Rating', 'NG Net')
-            .replace('Opp Cold 3PT Mirage Fade', 'Opp 3P Luck')
-            .replace('Active Injury Shock (Δ)', 'Injury Δ')
-            .replace('Own Hot 3PT Streak Fade', 'Own 3P Luck')
-            .replace('Eastward Timezone Jet Lag', 'East TZ')
-            .replace('Coaching System Residual', 'Coach Res')
-            .replace('Dynamic Venue Home Court', 'Venue HCA');
-          ctx.font = `${isH ? '700' : '500'} 9.2px ${C.sans}`; ctx.fillStyle = isH ? C.fg : C.fg2;
-          ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-          ctx.fillText(shortL, lblRight, cyW);
-
-          ctx.font = `600 8.6px ${C.mono}`; ctx.fillStyle = col;
-          ctx.textAlign = it.w >= 0 ? 'left' : 'right';
-          ctx.fillText(sgn(it.w, 2), it.w >= 0 ? x1 + 4 : x1 - 4, cyW);
-        });
-
-        // Whisper-quiet group key along bottom-right
-        ctx.font = `500 8.2px ${C.mono}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-        ctx.fillStyle = C.fg3;
-        ctx.fillText('● Talent  ● Fatigue  ● Luck Fade', rx + rw, h - 2);
+      // Subtle vertical reference ticks
+      ctx.font = `11px ${C.mono}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      for (const tv of [-0.5, 0, 1]) {
+        const tx = xW(tv);
+        ctx.beginPath(); ctx.moveTo(tx, topY - 2); ctx.lineTo(tx, botY);
+        ctx.strokeStyle = tv === 0 ? C.line2 : rgba(C.line, 0.75); ctx.lineWidth = tv === 0 ? 1.1 : 0.6; ctx.stroke();
+        ctx.fillStyle = C.fg3; ctx.fillText(tv === 0 ? '0' : sgn(tv, 1), tx, topY - 3);
       }
 
+      const grpCol = { talent: C.blue, fatigue: C.teal, luck: C.red, context: C.slate };
+      ws.forEach((it, i) => {
+        const cyW = topY + (i + 0.5) * rowH;
+        const isH = hoverW === i;
+        if (isH) { ctx.fillStyle = rgba(C.fg, 0.05); ctx.fillRect(rx - 4, topY + i * rowH, rw + 8, rowH); }
+        const x1 = xW(it.w);
+        const col = grpCol[it.grp] || C.blue;
+        ctx.fillStyle = isH ? col : rgba(col, 0.84);
+        roundRect(ctx, Math.min(zeroX, x1), cyW - 4.2, Math.max(2, Math.abs(x1 - zeroX)), 8.4, 2); ctx.fill();
+
+        const shortL = it.lbl
+          .replace('Confirmed Offense Talent', 'Off Talent')
+          .replace('Confirmed Net Talent', 'Net Talent')
+          .replace('Shot-Quality Process (xNet)', 'Shot xNet')
+          .replace('Confirmed Defense Talent', 'Def Talent')
+          .replace('Opponent Back-to-Back', 'Opp B2B')
+          .replace('Non-Garbage Net Rating', 'NG Net')
+          .replace('Opp Cold 3PT Mirage Fade', 'Opp 3P Luck')
+          .replace('Active Injury Shock (Δ)', 'Injury Δ')
+          .replace('Own Hot 3PT Streak Fade', 'Own 3P Luck')
+          .replace('Eastward Timezone Jet Lag', 'East TZ')
+          .replace('Coaching System Residual', 'Coach Res')
+          .replace('Dynamic Venue Home Court', 'Venue HCA');
+        ctx.font = `${isH ? '700' : '500'} 11px ${C.sans}`; ctx.fillStyle = isH ? C.fg : C.fg2;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(shortL, lblRight, cyW);
+
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = col;
+        ctx.textAlign = it.w >= 0 ? 'left' : 'right';
+        ctx.fillText(weight(it), it.w >= 0 ? x1 + 4 : x1 - 4, cyW);
+      });
+
+      // Whisper-quiet group key along bottom-right
+      ctx.font = `500 11px ${C.mono}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      let kx = rx + rw;
+      [['luck', grpCol.luck], ['schedule', grpCol.fatigue], ['talent', grpCol.talent]].forEach(([lbl, col]) => {
+        ctx.fillStyle = col; ctx.fillText(lbl, kx, h - 1);
+        kx -= ctx.measureText(lbl).width + 12;
+      });
+    }
+
+    function showCubeReadout() {
       if (hoverW >= 0 && data.weights[hoverW]) {
         const it = data.weights[hoverW];
-        readout.innerHTML = `<span><strong>${esc(it.lbl)}</strong> (${sgn(it.w, 2)} pts/1σ) — ${esc(it.desc)}</span><span class="mono">${esc(it.grp)}</span>`;
+        readout.innerHTML = `<span><strong>${esc(it.lbl)}</strong> (${weight(it)} pts/1σ) — ${esc(it.desc)}</span><span class="mono">${esc(it.grp)}</span>`;
       } else if (hover3D) {
         const p = hover3D;
         readout.innerHTML = `
@@ -1064,9 +1131,16 @@
       } else {
         readout.innerHTML = `
           <span><strong>Zero-EPM State-Space:</strong> Pure daily Kalman hits <strong class="blue">r = ${data.corr_r.toFixed(3)}</strong> vs Dec 3 xEPM (<span class="red">Wemby +10.0</span> · <span class="gold">LeBron ★ +1.4</span>)</span>
-          <span class="mono">drag to orbit 3D · hover weights</span>
+          <span class="mono">${stage.clientWidth >= 600 ? 'drag to turn · hover weights' : `drag sideways to turn · ${POINT} a dot`}</span>
         `;
       }
+    }
+
+    function drawWeightsOnly() {
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+      drawWeights(ctx, theme(fig), 2, w - 4, h);
+      showCubeReadout();
     }
 
     function drawRibbons() {
@@ -1074,17 +1148,19 @@
       const C = theme(fig);
       ctx.clearRect(0, 0, w, h);
 
-      const pad = { l: 36, r: 108, t: 20, b: 26 };
+      const narrow = w < 560;
+      const pad = { l: 36, r: ribbonPadR(w), t: 20, b: 26 };
+      canvas.setAttribute('aria-label', 'Kalman ratings of 12 stars from 2018 to December 3, 2026: Wembanyama climbs to +10.0 and LeBron James ends at +1.4.');
       const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
       const toY = iso => { const [y, m, d] = iso.split('-').map(Number); return y + (m - 1) / 12 + (d - 1) / 365.25; };
       const T0 = 2018.75, T1 = 2026.95, yMin = -2.2, yMax = 11.2;
       const xOf = yf => pad.l + ((yf - T0) / (T1 - T0)) * pw;
       const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
 
-      ctx.font = `600 10.5px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText('Eight-Season Kinetic Kalman Ribbons (2018 → Dec 3, 2026 · hover any ribbon or date)', pad.l, 1);
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(narrow ? 'Nine-Season Kinetic Kalman Ribbons' : `Nine-Season Kinetic Kalman Ribbons (2018 → Dec 3, 2026 · ${POINT} any ribbon or date)`, narrow ? 0 : pad.l, 1);
 
-      ctx.font = `9.5px ${C.mono}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.font = `11px ${C.mono}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       for (const yv of [-2, 0, 2, 4, 6, 8, 10]) {
         const y = yOf(yv);
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y);
@@ -1096,7 +1172,7 @@
         const x = xOf(yr);
         ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph);
         ctx.strokeStyle = rgba(C.line, 0.5); ctx.lineWidth = 0.6; ctx.stroke();
-        ctx.fillText(String(yr), x, pad.t + ph + 7);
+        ctx.fillText(narrow ? `’${yr - 2000}` : String(yr), x, pad.t + ph + 7);
       }
 
       // Background silver filaments first, then featured/hovered ribbons on top
@@ -1137,9 +1213,9 @@
       ends.sort((a, b) => a.y - b.y);
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
       ends.forEach(e => {
-        ctx.font = `${e.isH || e.t.flag ? '700' : '600'} 9.8px ${C.mono}`;
+        ctx.font = `${e.isH || e.t.flag ? '700' : '600'} 11px ${C.mono}`;
         ctx.fillStyle = e.col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText(`${e.t.sn}${e.t.flag === 2 ? ' ★' : ''} ${sgn(e.t.k, 1)}`, pad.l + pw + 7, clamp(e.y, pad.t + 6, pad.t + ph - 5));
+        ctx.fillText(`${narrow && e.t.flag === 1 ? 'Wemby' : e.t.sn}${e.t.flag === 2 && !narrow ? ' ★' : ''} ${sgn(e.t.k, 1)}`, pad.l + pw + 7, clamp(e.y, pad.t + 6, pad.t + ph - 5));
       });
 
       if (hoverDateX != null && hoverDateX >= pad.l && hoverDateX <= pad.l + pw) {
@@ -1156,20 +1232,33 @@
             <span class="mono">Dec 3 xEPM ${sgn(hoverRibbon.e, 2)}</span>
           `;
         } else {
-          readout.innerHTML = `<span><strong>${mos[mo - 1]} ${yr}</strong> · Hover directly over any colored or silver filament to isolate a star</span><span class="mono">12 stars · zero EPM inputs</span>`;
+          readout.innerHTML = `<span><strong>${mos[mo - 1]} ${yr}</strong> · ${touch ? 'Tap' : 'Hover over'} any line to isolate a star</span><span class="mono">12 stars · zero EPM inputs</span>`;
         }
+      } else if (hoverRibbon) {
+        const [, k, off, def] = hoverRibbon.pts[hoverRibbon.pts.length - 1];
+        readout.innerHTML = `
+          <span><strong>${esc(hoverRibbon.nm)}</strong> (${esc(hoverRibbon.tm)}) · Dec 3: <strong class="blue">${sgn(k, 2)}</strong> (${sgn(off, 1)} O / ${sgn(def, 1)} D)</span>
+          <span class="mono">Dec 3 xEPM ${sgn(hoverRibbon.e, 2)}</span>
+        `;
       } else {
         readout.innerHTML = `
           <span><strong>Dec 3 Pure Kalman:</strong> <span class="red">Wembanyama +10.03</span> · <span class="blue">Luka +5.43</span> · <span class="teal">Curry +4.41</span> · Giannis +4.34 · <span class="gold">LeBron ★ +1.41</span></span>
-          <span class="mono">hover any filament</span>
+          <span class="mono">${POINT} any line</span>
         `;
       }
     }
 
     function render() {
+      const wide = stage.clientWidth >= 600;
+      $('[data-mode="weights"]', fig).hidden = wide;
+      if (wide && mode === 'weights') mode = 'cube';
       all('[data-mode]', fig).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
       stage.classList.toggle('orbit', mode === 'cube');
-      if (mode === 'cube') drawCube(); else drawRibbons();
+      if (mode === 'cube') drawCube();
+      else if (mode === 'weights') {
+        canvas.setAttribute('aria-label', 'Bar chart of the ten largest learned weights: offensive talent +1.70, net talent +1.61, opponent cold three-point luck −0.56, own hot three-point streaks −0.45.');
+        drawWeightsOnly();
+      } else drawRibbons();
     }
 
     function spinTick() {
@@ -1190,13 +1279,17 @@
       const rect = canvas.getBoundingClientRect();
       if (rect.width >= 600 && (e.clientX - rect.left) > rect.width * 0.66) return;
       dragging = true; lastX = e.clientX; lastY = e.clientY; velY = 0;
-      canvas.setPointerCapture(e.pointerId);
+      if (e.pointerType !== 'touch') canvas.setPointerCapture(e.pointerId);
     });
-    canvas.addEventListener('pointermove', (e) => {
+    onInspect(canvas, (e) => {
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left, py = e.clientY - rect.top;
-      if (mode === 'cube') {
-        if (dragging) {
+      if (mode === 'weights') {
+        const idx = Math.floor(((py - 26) / (rect.height - 36)) * 10);
+        const nw = (idx >= 0 && idx < 10) ? idx : -1;
+        if (nw !== hoverW) { hoverW = nw; render(); }
+      } else if (mode === 'cube') {
+        if (dragging && e.type === 'pointermove') {
           const dx = e.clientX - lastX, dy = e.clientY - lastY;
           yaw += dx * 0.009;
           pitch = clamp(pitch + dy * 0.008, -0.55, 1.15);
@@ -1221,7 +1314,7 @@
         }
       } else {
         hoverDateX = px;
-        const padL = 36, padR = 108, padT = 20, padB = 26;
+        const padL = 36, padR = ribbonPadR(rect.width), padT = 20, padB = 26;
         const pw = rect.width - padL - padR, ph = rect.height - padT - padB;
         const toY = iso => { const [y, m, d] = iso.split('-').map(Number); return y + (m - 1) / 12 + (d - 1) / 365.25; };
         let best = null, bd = 14;
@@ -1236,16 +1329,18 @@
         hoverRibbon = best;
         drawRibbons();
       }
+    }, () => {
+      dragging = false; hover3D = null; hoverW = -1; hoverRibbon = null; hoverDateX = null; render();
     });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
     canvas.addEventListener('pointerup', () => {
       if (dragging) { dragging = false; if (!reducedMotion && !rafId) rafId = requestAnimationFrame(spinTick); }
     });
-    canvas.addEventListener('pointerleave', () => {
-      dragging = false; hover3D = null; hoverW = -1; hoverRibbon = null; hoverDateX = null; render();
-    });
 
     actions['apex-kalman'] = (act) => {
-      if (act === 'scatter' || act === 'weights') { mode = 'cube'; if (act === 'weights') hoverW = 0; }
+      hover3D = null; hoverW = -1; hoverRibbon = null; hoverDateX = null;
+      if (act === 'scatter') mode = 'cube';
+      else if (act === 'weights') { mode = stage.clientWidth < 600 ? 'weights' : 'cube'; hoverW = 0; }
       else {
         mode = 'ribbons';
         if (act === 'lebron') hoverRibbon = data.trajectories.find(t => t.sn === 'LeBron') || null;
@@ -1265,7 +1360,7 @@
   // FIGURE 3: Direct-on-Canvas Tactical Matchup Instrument (Student-t + 2^q Rug + 240m Simplex Bars)
   // =========================================================================
   async function initMatchupLab(fig) {
-    const engine = await fetch(fig.dataset.src).then(r => r.json());
+    const engine = await loadJSON(fig.dataset.src);
     const body = $('.ax-body', fig);
     const abbrs = Object.keys(engine.teams).sort();
     const slateOrder = ['PHI@ATL', 'SAS@DAL', 'WAS@MIA', 'CLE@CHI', 'UTA@POR'];
@@ -1280,22 +1375,25 @@
           <span class="dash"><i></i>Vegas Live</span>
           <span class="gold"><i></i>LeBron ★</span>
         </div>
-        <div class="ax-actions">
-          ${orderedSlate.map((s, i) => `<button type="button" class="${s.away === 'PHI' ? 'gold-btn' : ''}" data-slate="${s.away}@${s.home}" aria-pressed="${i === 0}">${s.away} @ ${s.home}</button>`).join('')}
-          <button type="button" class="accent" data-custom="1" aria-pressed="false">30×30</button>
+        <div class="ax-actions pills">
+          ${orderedSlate.map((s, i) => `<button type="button" data-slate="${s.away}@${s.home}" aria-pressed="${i === 0}">${s.away} @ ${s.home}</button>`).join('')}
+          <button type="button" data-custom="1" aria-pressed="false">30×30</button>
         </div>
       </div>
-      <div class="ax-micro" data-bar="custom" hidden>
+      <div class="ax-micro pills" data-bar="preset"></div>
+      <div class="ax-micro pills" data-bar="custom" hidden>
         <span>Away</span>
-        <select data-sel="away">${abbrs.map(a => `<option value="${a}" ${a === 'SAS' ? 'selected' : ''}>${a} (${engine.teams[a].rec})</option>`).join('')}</select>
+        <select aria-label="Away team" data-sel="away">${abbrs.map(a => `<option value="${a}" ${a === 'SAS' ? 'selected' : ''}>${a} (${engine.teams[a].rec})</option>`).join('')}</select>
         <span>@ Home</span>
-        <select data-sel="home">${abbrs.map(a => `<option value="${a}" ${a === 'BOS' ? 'selected' : ''}>${a} (${engine.teams[a].rec})</option>`).join('')}</select>
+        <select aria-label="Home team" data-sel="home">${abbrs.map(a => `<option value="${a}" ${a === 'BOS' ? 'selected' : ''}>${a} (${engine.teams[a].rec})</option>`).join('')}</select>
         <button type="button" data-tog="po" aria-pressed="false">Playoff 8-Man</button>
         <button type="button" data-tog="ab2b" aria-pressed="false">Away B2B</button>
         <button type="button" data-tog="hb2b" aria-pressed="false">Home B2B</button>
       </div>
-      <div class="ax-stage lab"><canvas></canvas></div>
+      <div class="ax-stage lab"><canvas role="img"></canvas></div>
+      <div class="ax-keys pills" role="group" aria-label="Player status, press to change"></div>
       <p class="ax-readout"></p>
+      <p class="ax-status visually-hidden" role="status"></p>
     `;
 
     const canvas = $('canvas', fig);
@@ -1309,9 +1407,9 @@
     let curResult = null;
     let animMu = null, animSig = null, animA = {}, animH = {}, rafId = null;
     let hoverMargin = null, hoverBranch = null, hoverZone = null;
-    let hitRects = []; // clickable canvas regions (player bars, preset chips, branch ticks!)
+    let hitRects = []; // clickable canvas regions (player rows, branch ticks)
 
-    const mapInj = (raw) => (raw === 'Out' || raw === 'Doubtful') ? 'OUT' : (raw === 'Questionable' ? 'GTD' : 'IN');
+    const mapInj = (raw) => isListedOut(raw) ? 'OUT' : (raw === 'Questionable' ? 'GTD' : 'IN');
 
     function loadSlate(key) {
       isCustom = false; curSlateKey = key;
@@ -1335,7 +1433,42 @@
       recompute(true);
     }
 
+    const PRESETS = {
+      'PHI@ATL': [['phi-in', 'All 4 Sixers in'], ['live', 'Injury report'], ['phi-out', 'All 4 out']],
+      'CLE@CHI': [['harden-in', 'Harden in'], ['live', 'Injury report'], ['harden-out', 'Harden out']],
+    };
+    const presetBar = $('[data-bar="preset"]', fig);
+    const keys = $('.ax-keys', fig);
+
+    function cycle(side, idx) {
+      const arr = side === 'A' ? awaySt : homeSt;
+      arr[idx] = arr[idx] === 'IN' ? 'OUT' : (arr[idx] === 'OUT' ? 'GTD' : 'IN');
+      recompute(true);
+    }
+
+    // The keyboard route to the player rows, which are drawn on the canvas.
+    function syncKeys() {
+      const rows = [['A', awayAb, awaySt], ['H', homeAb, homeSt]].flatMap(([side, ab, st]) =>
+        engine.teams[ab].roster.slice(0, 7).map((p, idx) => ({ side, idx, text: `${p.nm}, ${ab}: ${st[idx]}` })));
+      while (keys.children.length < rows.length) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.addEventListener('click', () => cycle(b.dataset.side, +b.dataset.idx));
+        keys.appendChild(b);
+      }
+      rows.forEach((row, i) => {
+        const b = keys.children[i];
+        b.dataset.side = row.side; b.dataset.idx = row.idx; b.textContent = row.text;
+      });
+    }
+
     function syncHeader() {
+      presetBar.hidden = isCustom;
+      if (!isCustom) presetBar.innerHTML = (PRESETS[curSlateKey] || [['live', 'Injury report'], ['healthy', 'Everyone healthy']])
+        .map(([k, lbl]) => `<button type="button" data-pre="${k}">${lbl}</button>`).join('');
+      $('[data-tog="po"]', fig).setAttribute('aria-pressed', String(isPlayoff));
+      $('[data-tog="ab2b"]', fig).setAttribute('aria-pressed', String(aB2B));
+      $('[data-tog="hb2b"]', fig).setAttribute('aria-pressed', String(hB2B));
       all('[data-slate]', fig).forEach(b => b.setAttribute('aria-pressed', String(!isCustom && b.dataset.slate === curSlateKey)));
       $('[data-custom]', fig).setAttribute('aria-pressed', String(isCustom));
       customBar.hidden = !isCustom;
@@ -1350,7 +1483,7 @@
       } else if (pre === 'phi-in' || pre === 'phi-out') {
         const tgt = pre === 'phi-in' ? 'IN' : 'OUT';
         const names = new Set(['LeBron', 'Embiid', 'J. Brown', 'Wade']);
-        awaySt = engine.teams.PHI.roster.map(p => (names.has(p.sn) || mapInj(p.i4) === 'GTD') ? tgt : mapInj(p.i4));
+        awaySt = engine.teams.PHI.roster.map(p => names.has(p.sn) ? tgt : mapInj(p.i4));
         homeSt = engine.teams.ATL.roster.map(p => mapInj(p.i4) === 'GTD' ? 'IN' : mapInj(p.i4));
       } else if (pre === 'harden-in' || pre === 'harden-out') {
         const tgt = pre === 'harden-in' ? 'IN' : 'OUT';
@@ -1367,10 +1500,14 @@
       const g = !isCustom ? slateByKey[curSlateKey] : null;
       curResult = scoreMatchup(engine, awayAb, homeAb, awaySt, homeSt, {
         isPlayoff, aB2B, hB2B,
+        injField: g && g.date === '2026-12-04' ? 'i4' : 'i3',
         muAdj: g ? g.mu_adj : 0,
         totAdj: g ? g.tot_adj : 0,
         sigmaBase: g ? g.sigma : (isPlayoff ? 11.45 : 11.95),
       });
+
+      syncKeys();
+      canvas.setAttribute('aria-label', `${awayAb} at ${homeAb}: APEX fair line ${fmtSpread(curResult.mu, homeAb, awayAb)}, ${homeAb} to win ${(curResult.pWin * 100).toFixed(0)}%${g && g.mkt_det ? `, market ${g.mkt_det}` : ''}. Player buttons follow the chart.`);
 
       if (!animate || reducedMotion || animMu == null) {
         animMu = curResult.mu; animSig = curResult.sigma;
@@ -1427,9 +1564,9 @@
       if (isMob) {
         ctx.font = `700 12px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         ctx.fillText(`APEX: ${spreadTxt}`, padL, 1);
-        ctx.font = `600 10px ${C.mono}`; ctx.fillStyle = C.blue; ctx.textAlign = 'right';
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.blue; ctx.textAlign = 'right';
         ctx.fillText(winTxt, w - padR, 2);
-        ctx.font = `500 9.6px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left';
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left';
         ctx.fillText(scoreTxt, padL, 18);
       } else {
         ctx.font = `700 13.5px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
@@ -1437,7 +1574,7 @@
         const w1 = ctx.measureText(`APEX: ${spreadTxt}   `).width;
         ctx.font = `600 11.2px ${C.mono}`; ctx.fillStyle = C.blue;
         ctx.fillText(winTxt, padL + w1, 3.5);
-        ctx.font = `500 10.6px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'right';
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'right';
         ctx.fillText(scoreTxt, w - padR, 3.5);
       }
 
@@ -1490,7 +1627,7 @@
           hitRects.push({ type: 'branch', br, x: bx - 5, y: cBot - bh - 6, w: 10, h: bh + 8 });
         });
         if (!isMob) {
-          haloText(ctx, `${curResult.branches.length} GTD worlds`, maxBx + 6, cBot - 14, C.amber, C.bg, 'left', 'middle', `600 8.4px ${C.mono}`);
+          haloText(ctx, `${curResult.branches.length} GTD worlds`, maxBx + 6, cBot - 14, C.amber, C.bg, 'left', 'middle', `600 11px ${C.mono}`);
         }
       }
 
@@ -1501,7 +1638,7 @@
         ctx.beginPath(); ctx.moveTo(mx, cTop + 4); ctx.lineTo(mx, cBot);
         ctx.strokeStyle = C.red; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
         const alignM = mx > xOf(mu) ? 'left' : 'right';
-        haloText(ctx, `Mkt ${g.mkt_det}`, mx + (alignM === 'left' ? 5 : -5), cTop + 12, C.red, C.bg, alignM, 'middle', `600 9.4px ${C.mono}`);
+        haloText(ctx, `Mkt ${g.mkt_det}`, mx + (alignM === 'left' ? 5 : -5), cTop + 12, C.red, C.bg, alignM, 'middle', `600 11px ${C.mono}`);
       }
 
       // APEX bold vertical needle
@@ -1514,12 +1651,12 @@
       if (mktM != null && Math.abs(mu - mktM) >= 0.8) {
         const edge = mu - mktM;
         const side = edge >= 0 ? homeAb : awayAb;
-        haloText(ctx, `${sgn(Math.abs(edge), 1)} pt ${side}`, (ax + xOf(mktM)) * 0.5, cTop + cH * 0.44, C.amber, C.bg, 'center', 'middle', `700 9.8px ${C.mono}`);
+        haloText(ctx, `${sgn(Math.abs(edge), 1)} pt ${side}`, (ax + xOf(mktM)) * 0.5, cTop + cH * 0.44, C.amber, C.bg, 'center', 'middle', `700 11px ${C.mono}`);
       }
 
       // X ticks
-      ctx.font = `9px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      for (const m of [-30, -20, -10, 0, 10, 20, 30]) {
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (const m of isMob ? [-28, -14, 0, 14, 28] : [-30, -20, -10, 0, 10, 20, 30]) {
         const lbl = m === 0 ? '0' : (m > 0 ? `${homeAb}+${m}` : `${awayAb}+${-m}`);
         ctx.fillText(lbl, xOf(m), cBot + 3);
       }
@@ -1530,12 +1667,12 @@
         const pCov = 1 - studentTCDF((hoverMargin - mu) / sig, df);
         ctx.beginPath(); ctx.moveTo(hx, cTop); ctx.lineTo(hx, cBot);
         ctx.strokeStyle = C.fg; ctx.lineWidth = 0.9; ctx.stroke();
-        haloText(ctx, `P(${homeAb} > ${sgn(hoverMargin, 1)}) = ${(pCov * 100).toFixed(1)}%`, clamp(hx, padL + 74, w - padR - 74), cTop + 26, C.fg, C.bg, 'center', 'middle', `600 9.6px ${C.mono}`);
+        haloText(ctx, `P(${homeAb} > ${sgn(hoverMargin, 1)}) = ${(pCov * 100).toFixed(1)}%`, clamp(hx, padL + 74, w - padR - 74), cTop + 26, C.fg, C.bg, 'center', 'middle', `600 11px ${C.mono}`);
       }
 
       // ---- ZONE 2: Proportional 5-Driver Diverging Waterfall Bars
       const dTop = cBot + 19;
-      const dBot = dTop + (isMob ? 34 : 28);
+      const dBot = dTop + (isMob ? 40 : 30);
       ctx.beginPath(); ctx.moveTo(padL, dTop); ctx.lineTo(padL + pw, dTop);
       ctx.strokeStyle = C.line; ctx.lineWidth = 0.75; ctx.stroke();
 
@@ -1552,17 +1689,17 @@
         const sw = segW - (isMob ? 6 : 12);
         const cx = x0 + sw * 0.5;
         if (isMob) {
-          ctx.font = `500 8.4px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.font = `500 11px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
           ctx.fillText(lbl, cx, dTop + 3);
-          ctx.font = `700 8.8px ${C.mono}`; ctx.fillStyle = col;
-          ctx.fillText(sgn(val, 1), cx, dTop + 14);
+          ctx.font = `700 11px ${C.mono}`; ctx.fillStyle = col;
+          ctx.fillText(sgn(val, 1), cx, dTop + 17);
         } else {
-          ctx.font = `500 9.4px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          ctx.font = `500 11px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
           ctx.fillText(lbl, x0, dTop + 4);
-          ctx.font = `700 9.6px ${C.mono}`; ctx.fillStyle = col; ctx.textAlign = 'right';
+          ctx.font = `700 11px ${C.mono}`; ctx.fillStyle = col; ctx.textAlign = 'right';
           ctx.fillText(sgn(val, 1), x0 + sw, dTop + 4);
         }
-        const by = dTop + (isMob ? 26 : 19);
+        const by = dTop + (isMob ? 32 : 21);
         ctx.fillStyle = rgba(C.line2, 0.55); ctx.fillRect(x0, by, sw, 4);
         const bw = clamp(val / maxAbs, -1, 1) * (sw * 0.48);
         ctx.fillStyle = col;
@@ -1583,38 +1720,18 @@
 
       const drawTeamSimplex = (ab, stArr, animAlloc, xStart, isAway) => {
         const tm = engine.teams[ab];
-        ctx.font = `700 ${isMob ? 9.4 : 10.4}px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = `700 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(isMob ? `${ab} (${tm.rec})` : `${isAway ? 'AWAY' : 'HOME'} · ${ab} (${tm.rec}) · 240m`, xStart, hdrY);
 
-        // Quick inline canvas scenario shortcuts on Away header (zero HTML bloat!)
-        if (isAway && !isCustom) {
-          const chips = curSlateKey === 'PHI@ATL'
-            ? [[isMob ? 'IN' : 'All IN', 'phi-in', C.gold], ['Live', 'live', C.fg2], [isMob ? 'OUT' : 'All OUT', 'phi-out', C.red]]
-            : (curSlateKey === 'CLE@CHI' ? [['Harden IN', 'harden-in', C.teal], ['OUT', 'harden-out', C.red]] : [['Reset', 'live', C.fg3]]);
-          let rx = xStart + colW;
-          for (let ci = chips.length - 1; ci >= 0; ci--) {
-            const [clbl, ckey, ccol] = chips[ci];
-            ctx.font = `600 ${isMob ? 8.0 : 9.0}px ${C.mono}`;
-            const tw = ctx.measureText(clbl).width + (isMob ? 6 : 8);
-            rx -= tw;
-            const isH = hoverZone && hoverZone.type === 'preset' && hoverZone.key === ckey;
-            roundRect(ctx, rx, hdrY - 7, tw, 14, 7);
-            ctx.fillStyle = isH ? rgba(ccol, 0.16) : rgba(ccol, 0.07); ctx.fill();
-            ctx.strokeStyle = rgba(ccol, isH ? 0.8 : 0.35); ctx.lineWidth = 0.8; ctx.stroke();
-            ctx.fillStyle = ccol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(clbl, rx + tw * 0.5, hdrY + 0.5);
-            hitRects.push({ type: 'preset', key: ckey, x: rx, y: hdrY - 8, w: tw, h: 16 });
-            rx -= (isMob ? 3 : 4);
-          }
-        } else if (!isAway) {
-          ctx.font = `500 ${isMob ? 8.0 : 8.8}px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-          ctx.fillText(isMob ? 'tap bar' : 'xEPM · min · click bar', xStart + colW, hdrY);
+        if (!isAway) {
+          ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+          ctx.fillText(isMob ? 'tap a row' : `xEPM · min · ${touch ? 'tap' : 'click'} a row`, xStart + colW, hdrY);
         }
 
-        const nmW = isMob ? 56 : 80;
-        const stW = isMob ? 26 : 33;
-        const minW = isMob ? 22 : 28;
-        const epmW = isMob ? 0 : 32;
+        const nmW = isMob ? 63 : 82;
+        const stW = isMob ? 27 : 33;
+        const minW = isMob ? 17 : 28;
+        const epmW = isMob ? 0 : 34;
         const barX = xStart + nmW + 4;
         const barMaxW = Math.max(24, colW - nmW - stW - minW - epmW - (isMob ? 12 : 18));
 
@@ -1636,10 +1753,11 @@
           }
 
           // Name (clean mobile shortening for long hyphenated surnames)
-          ctx.font = `${p.lbj || p.wem || isH ? '700' : '500'} ${isMob ? 9.1 : 10.2}px ${C.sans}`;
+          ctx.font = `${p.lbj || p.wem || isH ? '700' : '500'} 11px ${C.sans}`;
           ctx.fillStyle = st === 'OUT' ? C.fg3 : (p.lbj ? C.gold : (p.wem ? C.red : C.fg));
           ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-          const dispNm = p.lbj ? 'LeBron ★' : (isMob && p.sn.length > 9 ? (p.sn === 'Caldwell-Pope' ? 'KCP' : p.sn.slice(0, 8) + '…') : p.sn);
+          let dispNm = p.lbj ? 'LeBron ★' : (isMob && p.sn === 'Caldwell-Pope' ? 'KCP' : p.sn);
+          while (dispNm.length > 3 && ctx.measureText(dispNm).width > nmW) dispNm = dispNm.replace(/…$/, '').slice(0, -1) + '…';
           ctx.fillText(dispNm, xStart, cy);
 
           // Animated 240-min Simplex Bar Track
@@ -1656,17 +1774,17 @@
 
           // Desktop live xEPM column (compact, high info density!)
           if (!isMob) {
-            ctx.font = `600 9.1px ${C.mono}`;
+            ctx.font = `600 11px ${C.mono}`;
             ctx.fillStyle = st === 'OUT' ? C.fg3 : (eNet >= 1.5 ? C.teal : (eNet <= -1.0 ? C.red : C.fg3));
             ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
             ctx.fillText(sgn(eNet, 1), xStart + colW - stW - minW - 6, cy);
           }
 
           // Minutes
-          ctx.font = `600 ${isMob ? 8.8 : 9.4}px ${C.mono}`;
+          ctx.font = `600 11px ${C.mono}`;
           ctx.fillStyle = st === 'OUT' ? C.fg3 : C.fg2;
           ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-          ctx.fillText(`${Math.round(m)}m`, xStart + colW - stW - 4, cy);
+          ctx.fillText(isMob ? `${Math.round(m)}` : `${Math.round(m)}m`, xStart + colW - stW - 4, cy);
 
           // Compact Status Badge (IN / GTD / OUT)
           const stCol = st === 'IN' ? C.teal : (st === 'GTD' ? C.amber : C.red);
@@ -1674,7 +1792,7 @@
           roundRect(ctx, bx, cy - 6.2, stW, 12.4, 6.2);
           ctx.fillStyle = st === 'IN' ? 'transparent' : rgba(stCol, 0.13); ctx.fill();
           ctx.strokeStyle = rgba(stCol, isH ? 0.9 : 0.48); ctx.lineWidth = 0.85; ctx.stroke();
-          ctx.font = `700 ${isMob ? 7.8 : 8.4}px ${C.mono}`;
+          ctx.font = `700 11px ${C.mono}`;
           ctx.fillStyle = stCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(st, bx + stW * 0.5, cy + 0.4);
 
@@ -1689,7 +1807,7 @@
       if (hoverBranch) {
         readout.innerHTML = `
           <span><strong>Scenario (${(hoverBranch.w * 100).toFixed(1)}% prob):</strong> ${esc(hoverBranch.desc)} → <strong class="blue">${fmtSpread(hoverBranch.mu, homeAb, awayAb)}</strong> (${(hoverBranch.pWin * 100).toFixed(0)}%)</span>
-          <span class="mono">click tick to lock branch</span>
+          <span class="mono">click the tick to lock it in</span>
         `;
       } else if (curResult.nGtd > 0 && curResult.allIn && curResult.allOut) {
         readout.innerHTML = `
@@ -1697,7 +1815,7 @@
           <span class="mono">σ = ${curResult.sigma.toFixed(1)} · t(ν=${Number(df).toFixed(1)})</span>
         `;
       } else {
-        const edgeTxt = mktM != null ? `Edge <strong class="amber">${sgn(curResult.mu - mktM, 1)} pt ${homeAb}</strong>` : (isPlayoff ? 'Playoff 8-Man Compression' : '240m Simplex Live');
+        const edgeTxt = mktM != null ? `Edge <strong class="amber">${sgn(curResult.mu - mktM, 1)} pt ${homeAb}</strong>` : (isPlayoff ? 'Playoff 8-Man Compression' : '240-minute rotation');
         readout.innerHTML = `
           <span><strong>${awayAb} @ ${homeAb}</strong> · ${curResult.awayPts.toFixed(0)}–${curResult.homePts.toFixed(0)} · 90% CI <span class="mono">[${sgn(curResult.mu - 1.74 * curResult.sigma, 0)}, ${sgn(curResult.mu + 1.74 * curResult.sigma, 0)}]</span></span>
           <span class="mono">${edgeTxt}</span>
@@ -1707,6 +1825,7 @@
 
     // Bind controls & direct-on-canvas pointer hits
     all('[data-slate]', fig).forEach(b => b.addEventListener('click', () => loadSlate(b.dataset.slate)));
+    presetBar.addEventListener('click', (e) => { const b = e.target.closest('[data-pre]'); if (b) applyPreset(b.dataset.pre); });
     $('[data-custom]', fig).addEventListener('click', () => loadCustom($('[data-sel="away"]', fig).value, $('[data-sel="home"]', fig).value));
     $('[data-sel="away"]', fig).addEventListener('change', (e) => {
       const a = e.target.value, h = $('[data-sel="home"]', fig).value;
@@ -1741,7 +1860,7 @@
         hoverBranch = hit.br; hoverMargin = null; hoverZone = hit; draw(); return;
       }
       hoverBranch = null;
-      if (hit && (hit.type === 'player' || hit.type === 'preset')) {
+      if (hit && hit.type === 'player') {
         hoverZone = hit; hoverMargin = null; draw(); return;
       }
       hoverZone = null;
@@ -1758,11 +1877,7 @@
       const hit = findHit(e.clientX - rect.left, e.clientY - rect.top);
       if (!hit) return;
       if (hit.type === 'player') {
-        const arr = hit.side === 'A' ? awaySt : homeSt;
-        arr[hit.idx] = arr[hit.idx] === 'IN' ? 'OUT' : (arr[hit.idx] === 'OUT' ? 'GTD' : 'IN');
-        recompute(true);
-      } else if (hit.type === 'preset') {
-        applyPreset(hit.key);
+        cycle(hit.side, hit.idx);
       } else if (hit.type === 'branch') {
         hit.br.overrides.forEach(o => { (o.side === 'H' ? homeSt : awaySt)[o.idx] = o.st; });
         hoverBranch = null;
@@ -1779,8 +1894,6 @@
       else if (act === 'cle-chi') loadSlate('CLE@CHI');
       else if (act === 'custom-sas-bos') {
         isPlayoff = true; loadCustom('SAS', 'BOS');
-        $('[data-tog="po"]', fig).setAttribute('aria-pressed', 'true');
-        recompute(true);
       }
     };
 
@@ -1794,7 +1907,7 @@
   // FIGURE 4: Playoff Compression Vector Field & Correlated 7-Game Duel
   // =========================================================================
   async function initPlayoffs(fig) {
-    const data = await fetch(fig.dataset.src).then(r => r.json());
+    const data = await loadJSON(fig.dataset.src);
     const body = $('.ax-body', fig);
     const byAb = {};
     data.teams.forEach(t => { byAb[t.abbr] = t; });
@@ -1807,24 +1920,25 @@
           <span class="slate"><i></i>Bench Drop</span>
           <span class="gold"><i></i>PHI ★ (LeBron)</span>
         </div>
-        <div class="ax-actions">
+        <div class="ax-actions tabs">
           <button type="button" data-mode="field" aria-pressed="true">Compression Field</button>
-          <button type="button" class="accent" data-mode="series" aria-pressed="false">7-Game Duel</button>
+          <button type="button" data-mode="series" aria-pressed="false">7-Game Duel</button>
           <button type="button" data-mode="bt" aria-pressed="false">2025–26 Bracket</button>
         </div>
       </div>
-      <div class="ax-micro" data-bar="series" hidden>
-        <span>HCA</span>
-        <select data-s="hi">${abbrs.map(a => `<option value="${a}" ${a === 'SAS' ? 'selected' : ''}>${a}</option>`).join('')}</select>
+      <div class="ax-micro pills" data-bar="series" hidden>
+        <span>Home court</span>
+        <select aria-label="Team with home court" data-s="hi">${abbrs.map(a => `<option value="${a}" ${a === 'SAS' ? 'selected' : ''}>${a}</option>`).join('')}</select>
         <span>vs</span>
-        <select data-s="lo">${abbrs.map(a => `<option value="${a}" ${a === 'BOS' ? 'selected' : ''}>${a}</option>`).join('')}</select>
+        <select aria-label="Opponent" data-s="lo">${abbrs.map(a => `<option value="${a}" ${a === 'BOS' ? 'selected' : ''}>${a}</option>`).join('')}</select>
         <button type="button" data-preset="SAS,BOS">SAS–BOS</button>
         <button type="button" data-preset="SAS,HOU">SAS–HOU</button>
-        <button type="button" class="gold" data-preset="BOS,PHI">BOS–PHI ★</button>
-        <button type="button" class="gold" data-preset="NYK,PHI">NYK–PHI ★</button>
+        <button type="button" data-preset="BOS,PHI">BOS–PHI ★</button>
+        <button type="button" data-preset="NYK,PHI">NYK–PHI ★</button>
       </div>
-      <div class="ax-stage"><canvas></canvas></div>
+      <div class="ax-stage"><canvas role="img"></canvas></div>
       <p class="ax-readout"></p>
+      <p class="ax-status visually-hidden" role="status"></p>
     `;
 
     const canvas = $('canvas', fig);
@@ -1854,6 +1968,7 @@
 
     function drawField() {
       const { ctx, w, h } = setupCanvas(canvas);
+      canvas.setAttribute('aria-label', 'All 30 teams, regular-season rating against eight-man playoff rating. San Antonio gains most, from +9.85 to +12.33; Oklahoma City gains 2.20; deep teams such as Houston and Detroit slip.');
       const C = theme(fig);
       ctx.clearRect(0, 0, w, h);
       hitNodes = [];
@@ -1866,8 +1981,8 @@
       const xOf = v => pad.l + ((v - vMin) / (vMax - vMin)) * pw;
       const yOf = v => pad.t + ((vMax - v) / (vMax - vMin)) * ph;
 
-      ctx.font = `600 10.5px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText('Compression Vector Plane · Reg Rating (x) → 8-Man Playoff Rating (y) · Click any club to duel', pad.l, 1);
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(hasSide ? 'Regular-season rating (x) → 8-man playoff rating (y) · click a club to duel' : 'Regular season (x) → 8-man playoff rating (y)', hasSide ? pad.l : 0, 1);
 
       // Shaded upper-left "Playoff Riser" triangle above y = x
       ctx.beginPath();
@@ -1876,7 +1991,7 @@
       ctx.fillStyle = rgba(C.teal, 0.045); ctx.fill();
 
       // Grid & y = x mirror diagonal
-      ctx.font = `9.2px ${C.mono}`;
+      ctx.font = `11px ${C.mono}`;
       for (const v of [-10, -5, 0, 5, 10]) {
         const x = xOf(v), y = yOf(v);
         ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph);
@@ -1889,10 +2004,10 @@
       ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = C.fg3; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
 
       // Whisper-quiet quadrant annotations
-      ctx.font = `600 8.5px ${C.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillStyle = rgba(C.teal, 0.72); ctx.fillText('↑ 8-MAN PLAYOFF RISERS', pad.l + 8, pad.t + 6);
+      ctx.font = `600 11px ${C.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = C.teal; ctx.fillText('↑ 8-man risers', pad.l + 8, pad.t + 6);
       ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = rgba(C.slate, 0.72); ctx.fillText('↓ BENCH-HEAVY DROPS', pad.l + pw - 6, pad.t + ph - 6);
+      ctx.fillStyle = C.slate; ctx.fillText('↓ bench-heavy drops', pad.l + pw - 6, pad.t + ph - 6);
 
       const keyLabels = new Set(['SAS', 'HOU', 'BOS', 'LAL', 'POR', 'OKC', 'TOR', 'DEN', 'NYK', 'PHI', 'SAC']);
       data.teams.forEach(t => {
@@ -1919,7 +2034,7 @@
           const leftSide = (t.abbr === 'SAS' || t.abbr === 'HOU' || t.abbr === 'OKC');
           const dx = leftSide ? -8 : 7;
           const dy = t.abbr === 'OKC' ? -2 : (t.abbr === 'TOR' ? -8 : (t.abbr === 'DEN' ? 8 : (t.abbr === 'POR' ? 8 : (t.abbr === 'NYK' ? 6 : (t.abbr === 'PHI' ? 1 : -2)))));
-          haloText(ctx, isPhi ? 'PHI ★' : t.abbr, x + dx, y1 + dy, isPhi ? C.gold : (isSas ? C.red : C.fg), C.bg, leftSide ? 'right' : 'left', 'middle', `${isPhi || isSas || isH ? '700' : '600'} 9.4px ${C.mono}`);
+          haloText(ctx, isPhi ? 'PHI ★' : t.abbr, x + dx, y1 + dy, isPhi ? C.gold : (isSas ? C.red : C.fg), C.bg, leftSide ? 'right' : 'left', 'middle', `${isPhi || isSas || isH ? '700' : '600'} 11px ${C.mono}`);
         }
       });
 
@@ -1929,9 +2044,9 @@
         ctx.beginPath(); ctx.moveTo(plotW + 2, 16); ctx.lineTo(plotW + 2, h - 10);
         ctx.strokeStyle = C.line; ctx.lineWidth = 0.85; ctx.stroke();
 
-        ctx.font = `600 10px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         ctx.fillText('Top 8-Man Playoff Gainers', rx, 2);
-        ctx.font = `500 8.5px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
         ctx.fillText('lift · PO rtg', rx + rw, 3);
 
         const gainers = data.teams.slice().sort((a, b) => b.po_lift - a.po_lift).slice(0, 8);
@@ -1941,13 +2056,13 @@
           const isH = hoverTm === t;
           const col = t.abbr === 'PHI' ? C.gold : (t.abbr === 'SAS' ? C.red : C.teal);
           if (isH) { ctx.fillStyle = rgba(C.fg, 0.05); ctx.fillRect(rx - 3, topY + i * rowH, rw + 6, rowH); }
-          ctx.font = `700 9.6px ${C.mono}`; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.font = `700 11px ${C.mono}`; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
           ctx.fillText(t.abbr === 'PHI' ? 'PHI ★' : t.abbr, rx, cy);
           const bx = rx + 39, bMax = rw - 118;
           const bw = clamp(t.po_lift / 2.6, 0, 1) * bMax;
           ctx.fillStyle = rgba(col, 0.16); roundRect(ctx, bx, cy - 4, bMax, 8, 2); ctx.fill();
           ctx.fillStyle = col; roundRect(ctx, bx, cy - 4, bw, 8, 2); ctx.fill();
-          ctx.font = `600 9.2px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'right';
+          ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'right';
           ctx.fillText(`${sgn(t.po_lift, 2)}`, rx + rw - 42, cy);
           ctx.fillStyle = C.fg3; ctx.fillText(`${sgn(t.po_rtg, 1)}`, rx + rw, cy);
           hitNodes.push({ type: 'team', t, rect: { x: rx - 3, y: topY + i * rowH, w: rw + 6, h: rowH } });
@@ -1957,7 +2072,7 @@
         const qY = topY + 8 * rowH + 12;
         ctx.beginPath(); ctx.moveTo(rx, qY - 5); ctx.lineTo(rx + rw, qY - 5);
         ctx.strokeStyle = C.line; ctx.lineWidth = 0.7; ctx.stroke();
-        ctx.font = `600 9px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         ctx.fillText('Instant 7-Game Series:', rx, qY);
         const duels = [['SAS', 'BOS'], ['SAS', 'HOU'], ['BOS', 'PHI'], ['NYK', 'PHI']];
         duels.forEach(([hA, lA], di) => {
@@ -1968,7 +2083,7 @@
           roundRect(ctx, cx, cy, cw, 19, 4);
           ctx.fillStyle = rgba(isPhiD ? C.gold : C.blue, 0.06); ctx.fill();
           ctx.strokeStyle = rgba(isPhiD ? C.gold : C.blue, 0.30); ctx.lineWidth = 0.8; ctx.stroke();
-          ctx.font = `600 9px ${C.mono}`; ctx.fillStyle = isPhiD ? C.gold : C.blue; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = isPhiD ? C.gold : C.blue; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(`${hA} vs ${lA}${isPhiD ? ' ★' : ''}`, cx + cw * 0.5, cy + 9.8);
           hitNodes.push({ type: 'duel', hi: hA, lo: lA, rect: { x: cx, y: cy, w: cw, h: 19 } });
         });
@@ -1979,24 +2094,26 @@
         const stars = t.top3.map(s => `${s.sn}${s.lbj ? ' ★' : ''} (${sgn(s.e, 1)})`).join(' · ');
         readout.innerHTML = `
           <span><strong>${t.abbr}</strong> (${t.rec}) · Reg <span class="mono">${sgn(t.reg_rtg, 2)}</span> → 8-Man Playoff <strong class="teal">${sgn(t.po_rtg, 2)}</strong> (<span class="mono">${sgn(t.po_lift, 2)}</span> lift) · ${stars}</span>
-          <span class="mono">click to launch 7-game duel</span>
+          <span class="mono">${touch ? 'tap' : 'click'} to launch 7-game duel</span>
         `;
       } else {
         readout.innerHTML = `
           <span><strong>8-Man Playoff Lift:</strong> <span class="red">SAS +2.48</span> (+9.85 → +12.33) · <span class="teal">OKC +2.20</span> · TOR +1.42 · DEN +1.35 · <span class="gold">PHI ★ +0.65</span></span>
-          <span class="mono">click any club to simulate</span>
+          <span class="mono">${touch ? 'tap' : 'click'} any club to simulate</span>
         `;
       }
     }
 
     function drawSeries() {
       const { ctx, w, h } = setupCanvas(canvas);
+      const narrow = w < 540;
       const C = theme(fig);
       ctx.clearRect(0, 0, w, h);
       if (!serCache) computeSeries();
       const S = serCache;
+      canvas.setAttribute('aria-label', `${S.hiAb} against ${S.loAb} over seven games: ${S.hiAb} wins ${S.hiPct.toFixed(1)}% and ${S.loAb} ${S.loPct.toFixed(1)}%, with the chance of each series length.`);
 
-      const pad = { l: 26, r: 26 };
+      const pad = narrow ? { l: 4, r: 4 } : { l: 26, r: 26 };
       const pw = w - pad.l - pad.r;
       const hiCol = S.hiAb === 'SAS' ? C.red : (S.hiAb === 'PHI' ? C.gold : C.blue);
       const loCol = S.loAb === 'PHI' ? C.gold : (S.loAb === 'SAS' ? C.red : C.teal);
@@ -2016,7 +2133,7 @@
 
       // 7-Game Visual 2-2-1-1-1 Court Sequence Strip!
       const seqY = barY + barH + 14;
-      const seqH = 34;
+      const seqH = narrow ? 52 : 40;
       const gW = pw / 7;
       const homeSeq = [true, true, false, false, true, false, true];
       homeSeq.forEach((isHi, gi) => {
@@ -2029,13 +2146,16 @@
         roundRect(ctx, gx, seqY, gw, seqH, 4); ctx.fill();
         ctx.strokeStyle = rgba(isHi ? hiCol : loCol, 0.28); ctx.lineWidth = 0.8; ctx.stroke();
 
-        ctx.font = `700 8.5px ${C.mono}`; ctx.fillStyle = isHi ? hiCol : loCol; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(`G${gi + 1} @${host}`, gx + gw * 0.5, seqY + 3.5);
-        const bx = gx + 5, bw = gw - 10, by = seqY + 17;
+        ctx.font = `700 11px ${C.mono}`; ctx.fillStyle = isHi ? hiCol : loCol; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        if (narrow) {
+          ctx.fillText(`G${gi + 1}`, gx + gw * 0.5, seqY + 3);
+          ctx.fillText(`@${host}`, gx + gw * 0.5, seqY + 16);
+        } else ctx.fillText(`G${gi + 1} @${host}`, gx + gw * 0.5, seqY + 4);
+        const bx = gx + 5, bw = gw - 10, by = seqY + (narrow ? 31 : 19);
         ctx.fillStyle = rgba(loCol, 0.35); ctx.fillRect(bx, by, bw, 3.8);
         ctx.fillStyle = hiCol; ctx.fillRect(bx, by, bw * (pHWin / 100), 3.8);
-        ctx.font = `500 7.8px ${C.mono}`; ctx.fillStyle = C.fg3;
-        ctx.fillText(w >= 540 ? `${Math.round(pHWin)}% · ${sgn(gSp, 1)}` : `${Math.round(pHWin)}%`, gx + gw * 0.5, seqY + 23);
+        ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3;
+        ctx.fillText(w >= 540 ? `${Math.round(pHWin)}% · ${sgn(gSp, 1)}` : `${Math.round(pHWin)}%`, gx + gw * 0.5, by + 7);
       });
 
       // 8-Outcome Probability Skyline + Naive Independent (tau=0) Dashed Contour!
@@ -2049,7 +2169,7 @@
         { k: 'L5', lbl: `${S.loAb} 4–1`, v: S.dist.L5, ind: S.ind.L5, col: loCol },
         { k: 'L4', lbl: `${S.loAb} 4–0`, v: S.dist.L4, ind: S.ind.L4, col: loCol },
       ];
-      const topY = seqY + seqH + 22, botY = h - 28;
+      const topY = seqY + seqH + (narrow ? 40 : 24), botY = h - (narrow ? 40 : 28);
       const chartH = botY - topY;
       const maxV = Math.max(26, ...bars.map(b => Math.max(b.v, b.ind))) * 1.18;
       const bw = pw / bars.length;
@@ -2074,14 +2194,22 @@
         ctx.strokeRect(bx + 1, botY - ih, barW - 2, ih);
         ctx.restore();
 
-        ctx.font = `600 9.6px ${C.mono}`; ctx.fillStyle = b.col; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = b.col; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
         ctx.fillText(`${b.v.toFixed(1)}%`, bx + barW * 0.5, botY - Math.max(bh, ih) - 3);
-        ctx.font = `500 9.2px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textBaseline = 'top';
-        ctx.fillText(b.lbl, bx + barW * 0.5, botY + 6);
+        ctx.font = `500 11px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textBaseline = 'top';
+        ctx.fillText(narrow ? b.lbl.slice(b.lbl.indexOf(' ') + 1) : b.lbl, bx + barW * 0.5, botY + 6);
       });
+      if (narrow) {
+        ctx.font = `600 11px ${C.sans}`;
+        ctx.fillStyle = hiCol; ctx.fillText(`${S.hiAb} wins`, pad.l + pw * 0.25, botY + 22);
+        ctx.fillStyle = loCol; ctx.fillText(`${S.loAb} wins`, pad.l + pw * 0.75, botY + 22);
+      }
 
-      ctx.font = `500 9.2px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-      ctx.fillText('dashed = naive independent (τ=0) · solid = correlated (τ=4.2)', pad.l + pw, topY - 12);
+      ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      if (narrow) {
+        ctx.fillText('solid: games correlated (τ = 4.2)', pad.l + pw, topY - 32);
+        ctx.fillText('dashed: independent (τ = 0)', pad.l + pw, topY - 18);
+      } else ctx.fillText('dashed: independent games (τ = 0) · solid: correlated (τ = 4.2)', pad.l + pw, topY - 14);
 
       readout.innerHTML = `
         <span><strong>${S.hiAb} vs. ${S.loAb}</strong> · G1 ${fmtSpread(S.g1Margin, S.hiAb, S.loAb)} · G3 ${fmtSpread(S.g3Margin, S.loAb, S.hiAb)} · Playoff O/U <span class="mono">${S.poTot.toFixed(1)}</span> (Pace ${S.poPace.toFixed(1)})</span>
@@ -2094,24 +2222,26 @@
       const C = theme(fig);
       ctx.clearRect(0, 0, w, h);
 
-      ctx.font = `600 10.5px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText('2025–26 Playoffs Strictly Out-of-Sample · All 15 Series (APEX Pre-Series Win% vs Vegas)', 8, 1);
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      canvas.setAttribute('aria-label', 'All 15 series of the 2025–26 playoffs. APEX and Vegas each picked the winner in 9.');
+      if (w < 540) { drawBracketList(ctx, C, w, h); showBracketReadout(); return; }
+      ctx.fillText('2025–26 playoffs, all 15 series · thick bar: APEX win % before the series · thin bar: Vegas', 8, 1);
 
       const rounds = [1, 2, 3, 4];
       const rNames = ['Round 1 (8)', 'Conf Semis (4)', 'Conf Finals (2)', 'NBA Finals (1)'];
       const colW = (w - 16) / 4;
-      const topY = 24;
+      const topY = 26;
       const centers = [[], [], [], []];
 
       rounds.forEach((rn, ci) => {
         const list = data.backtest_series.filter(s => s.round === rn);
         const x0 = 8 + ci * colW;
         const cw = colW - 14;
-        ctx.font = `600 9.2px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         ctx.fillText(rNames[ci], x0, topY);
 
         const availH = h - topY - 22;
-        const cardH = Math.min(52, (availH - (list.length - 1) * 4) / list.length);
+        const cardH = Math.min(56, (availH - (list.length - 1) * 4) / list.length);
         const yStep = availH / list.length;
 
         list.forEach((s, si) => {
@@ -2125,17 +2255,17 @@
           roundRect(ctx, x0, cy, cw, cardH, 4); ctx.fill();
           ctx.strokeStyle = rgba(isPhi ? C.gold : col, 0.35); ctx.lineWidth = 0.85; ctx.stroke();
 
-          ctx.font = `700 9.4px ${C.mono}`; ctx.fillStyle = isPhi ? C.gold : C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+          ctx.font = `700 11px ${C.mono}`; ctx.fillStyle = isPhi ? C.gold : C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
           ctx.fillText(s.matchup, x0 + 6, cy + 4);
           ctx.fillStyle = col; ctx.textAlign = 'right';
           ctx.fillText(ok ? '✓' : '✗', x0 + cw - 5, cy + 4);
 
-          const bx = x0 + 6, bw = cw - 12, by = cy + Math.min(19, cardH * 0.44);
+          const bx = x0 + 6, bw = cw - 12, by = cy + Math.min(21, cardH * 0.44);
           ctx.fillStyle = rgba(C.line2, 0.6); ctx.fillRect(bx, by, bw, 3.8);
           ctx.fillStyle = col; ctx.fillRect(bx, by, bw * (s.apex_ser_p / 100), 3.8);
           ctx.fillStyle = C.slate; ctx.fillRect(bx, by + 4.8, bw * (s.vegas_ser_p / 100), 2.2);
 
-          ctx.font = `500 8.4px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+          ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
           ctx.fillText(`${s.actual}`, x0 + 6, cy + cardH - 3);
           ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
           ctx.fillText(`${s.apex_ser_p.toFixed(0)}%`, x0 + cw - 5, cy + cardH - 3);
@@ -2156,6 +2286,40 @@
         }
       }
 
+      showBracketReadout();
+    }
+
+    function drawBracketList(ctx, C, w, h) {
+      ctx.fillText('Win % before the series', 0, 1);
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+      ctx.fillText('thick: APEX · thin: Vegas', w, 1);
+      const names = ['Round 1', 'Conference semifinals', 'Conference finals', 'NBA Finals'];
+      const top = 20, rowH = (h - top) / (data.backtest_series.length + names.length);
+      const barX = 150, barW = w - barX - 50;
+      let y = top;
+      names.forEach((name, ri) => {
+        ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(name, 0, y + rowH * 0.6);
+        y += rowH;
+        data.backtest_series.filter(s => s.round === ri + 1).forEach(s => {
+          const cy = y + rowH * 0.5, ok = s.apex_correct === 1, col = ok ? C.teal : C.red;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.strokeStyle = C.line; ctx.lineWidth = 0.6; ctx.stroke();
+          ctx.font = `600 11px ${C.mono}`; ctx.textAlign = 'left';
+          ctx.fillStyle = s.matchup.includes('PHI') ? C.gold : C.fg;
+          ctx.fillText(s.matchup, 0, cy);
+          ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg2;
+          ctx.fillText(s.actual.replace(/[()]/g, ''), 76, cy);
+          ctx.fillStyle = rgba(C.line2, 0.6); ctx.fillRect(barX, cy - 4, barW, 4);
+          ctx.fillStyle = col; ctx.fillRect(barX, cy - 4, barW * (s.apex_ser_p / 100), 4);
+          ctx.fillStyle = C.slate; ctx.fillRect(barX, cy + 2, barW * (s.vegas_ser_p / 100), 2);
+          ctx.textAlign = 'right'; ctx.fillStyle = col;
+          ctx.fillText(`${s.apex_ser_p.toFixed(0)}% ${ok ? '✓' : '✗'}`, w, cy);
+          y += rowH;
+        });
+      });
+    }
+
+    function showBracketReadout() {
       readout.innerHTML = `
         <span><strong>2025–26 Pre-Series Audit:</strong> Matched Vegas <strong class="teal">9/15 (60.0%)</strong> strictly out-of-sample (NYK over SAS 4–1, SAS over OKC 4–3, PHI over BOS 4–3)</span>
         <span class="mono">APEX Brier 0.271 · Vegas 0.244</span>
@@ -2165,6 +2329,7 @@
     function render() {
       all('[data-mode]', fig).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
       serBar.hidden = mode !== 'series';
+      canvas.parentNode.classList.toggle('bracket', mode === 'bt');
       if (mode === 'field') drawField();
       else if (mode === 'series') drawSeries();
       else drawBracket();
@@ -2246,22 +2411,24 @@
   // FIGURE 5: 10,000-Sim Bézier Survival Streams + Title Ring & Elastic Mirage Field
   // =========================================================================
   async function initTitle(fig) {
-    const data = await fetch(fig.dataset.src).then(r => r.json());
+    const data = await loadJSON(fig.dataset.src);
     const body = $('.ax-body', fig);
     body.innerHTML = `
       <div class="ax-head">
         <div class="ax-legend">
-          <span class="red"><i></i>SAS / West</span>
+          <span class="red"><i></i>SAS</span>
+          <span class="purple"><i></i>West</span>
           <span class="blue"><i></i>East</span>
           <span class="gold"><i></i>PHI ★ (LeBron)</span>
         </div>
-        <div class="ax-actions">
+        <div class="ax-actions tabs">
           <button type="button" data-mode="streams" aria-pressed="true">10K Survival Streams</button>
-          <button type="button" class="accent" data-mode="mirage" aria-pressed="false">Luck Mirage Field</button>
+          <button type="button" data-mode="mirage" aria-pressed="false">Luck Mirage Field</button>
         </div>
       </div>
-      <div class="ax-stage"><canvas></canvas></div>
+      <div class="ax-stage"><canvas role="img"></canvas></div>
       <p class="ax-readout"></p>
+      <p class="ax-status visually-hidden" role="status"></p>
     `;
 
     const canvas = $('canvas', fig);
@@ -2269,10 +2436,11 @@
     let mode = 'streams', confFilter = 'All';
     let hoverTm = null, ringSlices = [];
 
-    const teamCol = (t, C) => (t.abbr === 'PHI' ? C.gold : (t.abbr === 'SAS' ? C.red : (t.conf === 'West' ? C.amber : C.blue)));
+    const teamCol = (t, C) => (t.abbr === 'PHI' ? C.gold : (t.abbr === 'SAS' ? C.red : (t.conf === 'West' ? C.purple : C.blue)));
 
     function drawStreams() {
       const { ctx, w, h } = setupCanvas(canvas);
+      canvas.setAttribute('aria-label', 'Chance of reaching each playoff round in 10,000 simulations. San Antonio wins the title in 49.7%, Houston 11.7%, Boston 8.8% and Philadelphia 1.0%.');
       const C = theme(fig);
       ctx.clearRect(0, 0, w, h);
       ringSlices = [];
@@ -2282,20 +2450,20 @@
       const list = (confFilter === 'All' ? data.teams : data.teams.filter(t => t.conf === confFilter))
         .slice().sort((a, b) => b.title_pct - a.title_pct || b.fin_pct - a.fin_pct).slice(0, 11);
 
-      const pad = { l: 72, r: 44, t: 28, b: 14 };
+      const pad = { l: 78, r: 44, t: 32, b: 14 };
       const pw = leftW - pad.l - pad.r, ph = h - pad.t - pad.b;
       const stages = ['Playoffs', 'Conf Fin', 'Finals', 'Title'];
       const sx = stages.map((_, i) => pad.l + (i / (stages.length - 1)) * pw);
       const rowH = ph / list.length;
 
-      ctx.font = `600 10px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText('10,000-Trial Survival Streams (Playoffs → Title%)', 4, 1);
 
       // Vertical stage rails
       stages.forEach((st, i) => {
         ctx.beginPath(); ctx.moveTo(sx[i], pad.t); ctx.lineTo(sx[i], pad.t + ph);
         ctx.strokeStyle = i === 3 ? C.line2 : C.line; ctx.lineWidth = i === 3 ? 1.2 : 0.75; ctx.stroke();
-        ctx.font = `600 8.8px ${C.mono}`; ctx.fillStyle = i === 3 ? C.fg : C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = i === 3 ? C.fg : C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
         ctx.fillText(st, sx[i], pad.t - 4);
       });
 
@@ -2331,7 +2499,7 @@
 
         // Subtle etched survival percentages directly along top-3 or hovered stream!
         if (isH || i <= 2) {
-          ctx.font = `600 8.2px ${C.mono}`;
+          ctx.font = `600 11px ${C.mono}`;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           const lblCol = (i === 0 || isH) ? '#ffffff' : C.fg2;
           [[sx[1], `${Math.round(t.cf_pct)}%`], [sx[2], `${Math.round(t.fin_pct)}%`]].forEach(([gx, txt]) => {
@@ -2339,23 +2507,23 @@
               ctx.fillStyle = rgba(lblCol, 0.92);
               ctx.fillText(txt, gx, cy);
             } else {
-              haloText(ctx, txt, gx, cy, col, C.bg, 'center', 'middle', `600 8.2px ${C.mono}`);
+              haloText(ctx, txt, gx, cy, col, C.bg, 'center', 'middle', `600 11px ${C.mono}`);
             }
           });
         }
         if (i === 2) {
-          ctx.beginPath(); ctx.moveTo(sx[0] - 64, pad.t + 3 * rowH); ctx.lineTo(sx[3] + 34, pad.t + 3 * rowH);
+          ctx.beginPath(); ctx.moveTo(sx[0] - 70, pad.t + 3 * rowH); ctx.lineTo(sx[3] + 34, pad.t + 3 * rowH);
           ctx.strokeStyle = rgba(C.line2, 0.65); ctx.lineWidth = 0.65; ctx.stroke();
         }
 
         // Left team + record
-        ctx.font = `${t.abbr === 'PHI' || t.abbr === 'SAS' || isH ? '700' : '600'} 9.8px ${C.mono}`;
+        ctx.font = `${t.abbr === 'PHI' || t.abbr === 'SAS' || isH ? '700' : '600'} 11px ${C.mono}`;
         ctx.fillStyle = dim ? C.fg3 : (t.abbr === 'PHI' ? C.gold : (t.abbr === 'SAS' ? C.red : C.fg));
         ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
         ctx.fillText(`${t.abbr === 'PHI' ? '★ ' : ''}${t.abbr} ${t.rec}`, sx[0] - 8, cy);
 
         // Right title %
-        ctx.font = `700 9.8px ${C.mono}`; ctx.fillStyle = dim ? C.fg3 : col; ctx.textAlign = 'left';
+        ctx.font = `700 11px ${C.mono}`; ctx.fillStyle = dim ? C.fg3 : col; ctx.textAlign = 'left';
         ctx.fillText(`${t.title_pct.toFixed(1)}%`, sx[3] + 6, cy);
       });
 
@@ -2373,12 +2541,12 @@
 
         ctx.beginPath(); ctx.moveTo(leftW + 2, 16); ctx.lineTo(leftW + 2, h - 10);
         ctx.strokeStyle = C.line; ctx.lineWidth = 0.85; ctx.stroke();
-        ctx.font = `600 10px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText('Championship Share (West vs East)', cx, 1);
 
         // Inner Ring: West vs East Total Title Share
         let ang = -Math.PI * 0.5;
-        [[westTot, C.amber], [eastTot, C.blue]].forEach(([val, col]) => {
+        [[westTot, C.purple], [eastTot, C.blue]].forEach(([val, col]) => {
           const da = (val / 100) * Math.PI * 2;
           ctx.beginPath(); ctx.arc(cx, cy, (rMid + rIn) * 0.5, ang, ang + da - 0.02);
           ctx.strokeStyle = rgba(col, 0.36); ctx.lineWidth = rMid - rIn - 3; ctx.stroke();
@@ -2405,7 +2573,7 @@
             const lx = cx + Math.cos(ma) * (rOut + 12), ly = cy + Math.sin(ma) * (rOut + 12);
             ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(lx - (Math.cos(ma) >= 0 ? 2 : -2), ly);
             ctx.strokeStyle = rgba(col, 0.55); ctx.lineWidth = 0.85; ctx.stroke();
-            ctx.font = `700 8.8px ${C.mono}`; ctx.fillStyle = col;
+            ctx.font = `700 11px ${C.mono}`; ctx.fillStyle = col;
             ctx.textAlign = Math.cos(ma) >= 0 ? 'left' : 'right'; ctx.textBaseline = 'middle';
             ctx.fillText(`${t.abbr} ${t.title_pct.toFixed(0)}%`, lx, ly);
           }
@@ -2420,15 +2588,15 @@
           ctx.fillText(hoverTm.abbr, cx, cy - 10);
           ctx.font = `700 16px ${C.mono}`; ctx.fillStyle = C.fg;
           ctx.fillText(`${hoverTm.title_pct.toFixed(1)}%`, cx, cy + 7);
-          ctx.font = `500 8.8px ${C.mono}`; ctx.fillStyle = C.fg3;
+          ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3;
           ctx.fillText(`Finals ${hoverTm.fin_pct}%`, cx, cy + 22);
         } else {
-          ctx.font = `700 11.5px ${C.mono}`; ctx.fillStyle = C.amber;
+          ctx.font = `700 11.5px ${C.mono}`; ctx.fillStyle = C.purple;
           ctx.fillText(`WEST ${westTot.toFixed(1)}%`, cx, cy - 8);
           ctx.font = `700 11px ${C.mono}`; ctx.fillStyle = C.blue;
           ctx.fillText(`EAST ${eastTot.toFixed(1)}%`, cx, cy + 8);
-          ctx.font = `500 8.2px ${C.mono}`; ctx.fillStyle = C.fg3;
-          ctx.fillText('10,000 SIMS', cx, cy + 22);
+          ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3;
+          ctx.fillText('10,000 sims', cx, cy + 25);
         }
       }
 
@@ -2441,27 +2609,34 @@
       } else {
         readout.innerHTML = `
           <span><strong>2026–27 Bracket:</strong> <span class="red">SAS 49.7%</span> leads West (${westTot.toFixed(1)}% share) · <span class="blue">BOS 8.8%</span> leads East (28.5% Finals) · <span class="gold">PHI ★ 1.0%</span></span>
-          <span class="mono">hover any stream or ring slice</span>
+          <span class="mono">${POINT} any stream${touch ? '' : ' or ring slice'}</span>
         `;
       }
     }
+
+    // The curve, the expected wins and the hover test all use the regular-season
+    // rating, so every dotted connector ends on the dashed curve.
+    const M = { l: 42, r: 24, t: 22, b: 46, x0: -11.5, x1: 11.5, y0: 0.08, y1: 0.85 };
+    const mirageX = (v, w) => M.l + ((v - M.x0) / (M.x1 - M.x0)) * (w - M.l - M.r);
+    const mirageY = (v, h) => M.t + ((M.y1 - v) / (M.y1 - M.y0)) * (h - M.t - M.b);
 
     function drawMirage() {
       const { ctx, w, h } = setupCanvas(canvas);
       const C = theme(fig);
       ctx.clearRect(0, 0, w, h);
 
-      const pad = { l: 42, r: 24, t: 22, b: 30 };
-      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const xMin = -12, xMax = 13.5, yMin = 0.08, yMax = 0.85;
-      const xOf = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
-      const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+      canvas.setAttribute('aria-label', 'Win percentage against APEX regular-season rating. Philadelphia sits 6.0 wins above its expected record and Minnesota 2.7 above; Toronto sits 3.7 below.');
+      const pad = M, pw = w - M.l - M.r, ph = h - M.t - M.b;
+      const xMin = M.x0, xMax = M.x1, yMin = M.y0, yMax = M.y1;
+      const xOf = v => mirageX(v, w), yOf = v => mirageY(v, h);
 
-      ctx.font = `600 10px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText(w < 540 ? 'Luck Mirage · Win% vs. Playoff Rating (±1σ Band)' : 'Luck Mirage Field · Actual Win% (y) vs. APEX Playoff Rating (x) · Shaded = ±1σ Reality Band', pad.l, 1);
+      ctx.font = `600 11px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(w < 540 ? 'Win % vs. rating, with a ±1σ band' : 'Win % (y) vs. APEX regular-season rating (x) · dashed: expected · shaded: ±1σ', w < 540 ? 0 : pad.l, 1);
+      ctx.font = `11px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('APEX regular-season rating', pad.l + pw / 2, h - 2);
 
       // Grid
-      ctx.font = `9.4px ${C.mono}`;
+      ctx.font = `11px ${C.mono}`;
       for (const xv of [-10, -5, 0, 5, 10]) {
         const x = xOf(xv);
         ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph);
@@ -2501,14 +2676,14 @@
       }
       ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = C.fg3; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
 
-      ctx.font = `600 8.4px ${C.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillStyle = rgba(C.red, 0.68); ctx.fillText('↑ MIRAGE ZONE (RECORD > TALENT)', pad.l + 8, pad.t + 6);
+      ctx.font = `600 11px ${C.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = C.red; ctx.fillText('↑ record > talent', pad.l + 8, pad.t + 6);
       ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = rgba(C.teal, 0.72); ctx.fillText('↓ SLEEPERS (TALENT > RECORD)', pad.l + pw - 6, pad.t + ph - 6);
+      ctx.fillStyle = C.teal; ctx.fillText('↓ talent > record', pad.l + pw - 6, pad.t + ph - 6);
 
       const labelSet = new Set(['SAS', 'HOU', 'BOS', 'PHI', 'MIN', 'LAL', 'OKC', 'TOR', 'NYK', 'MEM', 'SAC']);
       data.teams.forEach(t => {
-        const x = xOf(t.po_rtg), y = yOf(t.wp);
+        const x = xOf(t.reg_rtg), y = yOf(t.wp);
         const expY = yOf(studentTCDF(t.reg_rtg / 13.2, 17.9));
         const isPhi = t.abbr === 'PHI', isSas = t.abbr === 'SAS', isH = hoverTm === t;
 
@@ -2527,9 +2702,10 @@
         else drawSphere3D(ctx, x, y, isH ? r + 1.5 : r, col, C.bg, isH ? 1 : 0.85, true);
 
         if ((w < 540 ? (new Set(['SAS', 'HOU', 'BOS', 'PHI', 'MIN', 'OKC', 'TOR', 'NYK', 'SAC'])).has(t.abbr) : labelSet.has(t.abbr)) || isH) {
-          const dx = (t.abbr === 'SAS' || t.abbr === 'MIN') ? -r - 5 : r + 5;
-          const dy = t.abbr === 'LAL' ? -7 : (t.abbr === 'HOU' && w < 540 ? 9 : (t.abbr === 'MEM' ? 7 : 0));
-          haloText(ctx, isPhi ? 'PHI ★' : t.abbr, x + dx, y + dy, isPhi ? C.gold : (isSas ? C.red : C.fg), C.bg, dx < 0 ? 'right' : 'left', 'middle', `${isPhi || isSas || isH ? '700' : '600'} 9.8px ${C.mono}`);
+          const above = t.abbr === 'SAS' && w < 540;
+          const dx = above ? r : (t.abbr === 'SAS' || t.abbr === 'MIN' || t.abbr === 'OKC') ? -r - 5 : r + 5;
+          const dy = above ? -r - 7 : t.abbr === 'LAL' ? -7 : (t.abbr === 'HOU' && w < 540 ? 9 : (t.abbr === 'MEM' ? 7 : 0));
+          haloText(ctx, isPhi ? 'PHI ★' : t.abbr, x + dx, y + dy, isPhi ? C.gold : (isSas ? C.red : C.fg), C.bg, dx < 0 || above ? 'right' : 'left', 'middle', `${isPhi || isSas || isH ? '700' : '600'} 11px ${C.mono}`);
         }
       });
 
@@ -2541,8 +2717,8 @@
         `;
       } else {
         readout.innerHTML = `
-          <span><strong>Above Band (Mirages):</strong> <span class="gold">PHI ★ 18–5</span> (+6.0W luck) &amp; <span class="red">MIN 17–6</span> (+5.7% opp 3P luck) · <strong>Under Band:</strong> <span class="teal">BOS, TOR, OKC</span></span>
-          <span class="mono">hover any sphere</span>
+          <span><strong>Above the band:</strong> <span class="gold">PHI ★ 18–5</span> (+6.0W luck) &amp; <span class="red">MIN 17–6</span> (+2.7W luck) · <strong>Below curve:</strong> <span class="teal">TOR (−3.7W), BOS (−1.0W)</span></span>
+          <span class="mono">${POINT} any team</span>
         `;
       }
     }
@@ -2554,7 +2730,7 @@
 
     all('[data-mode]', fig).forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; confFilter = 'All'; hoverTm = null; render(); }));
 
-    canvas.addEventListener('pointermove', (e) => {
+    onInspect(canvas, (e) => {
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left, py = e.clientY - rect.top;
       if (mode === 'streams') {
@@ -2564,7 +2740,7 @@
         if (px <= leftW) {
           const list = (confFilter === 'All' ? data.teams : data.teams.filter(t => t.conf === confFilter))
             .slice().sort((a, b) => b.title_pct - a.title_pct || b.fin_pct - a.fin_pct).slice(0, 11);
-          const idx = Math.floor(((py - 28) / (rect.height - 42)) * list.length);
+          const idx = Math.floor(((py - 32) / (rect.height - 46)) * list.length);
           if (idx >= 0 && idx < list.length) hit = list[idx];
         } else {
           for (const sl of ringSlices) {
@@ -2579,19 +2755,15 @@
         }
         if (hit !== hoverTm) { hoverTm = hit; drawStreams(); }
       } else {
-        const padL = 42, padR = 24, padT = 22, padB = 30;
-        const pw = rect.width - padL - padR, ph = rect.height - padT - padB;
         let best = null, bd = 20;
         for (const t of data.teams) {
-          const x = padL + ((t.po_rtg + 12) / 25.5) * pw;
-          const y = padT + ((0.85 - t.wp) / 0.77) * ph;
+          const x = mirageX(t.reg_rtg, rect.width), y = mirageY(t.wp, rect.height);
           const d = Math.hypot(x - px, y - py);
           if (d < bd) { bd = d; best = t; }
         }
         if (best !== hoverTm) { hoverTm = best; drawMirage(); }
       }
-    });
-    canvas.addEventListener('pointerleave', () => { if (hoverTm) { hoverTm = null; render(); } });
+    }, () => { if (hoverTm) { hoverTm = null; render(); } });
 
     actions['apex-title'] = (act) => {
       if (act === 'mirage') { mode = 'mirage'; confFilter = 'All'; }
@@ -2618,10 +2790,14 @@
   ROOT_IDS.forEach(id => {
     const el = document.getElementById(id);
     if (el && INITS[id]) {
+      const press = e => { if (e.target.closest('button, select, canvas')) announce(el); };
+      el.addEventListener('click', press);
+      el.addEventListener('change', press);
       INITS[id](el).catch(err => {
         console.error(`APEX figure ${id} error:`, err);
         const b = $('.ax-body', el);
-        if (b) b.innerHTML = `<div class="ax-error">Could not load data for ${esc(id)}.</div>`;
+        if (b) b.textContent = '';
+        window.figureFailed(el);
       });
     }
   });

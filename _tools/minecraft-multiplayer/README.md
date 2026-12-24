@@ -79,9 +79,12 @@ in use ("In-page server (this tab)" or "Cave server at …").
   throttle timers in background tabs, so the holding tab drives its clock from a
   small worker.
 - Another device cannot reach an in-page room. Opening such an invite elsewhere
-  says so and points here; the earlier figures start a new world instead. To play
-  across devices, run the server as above and enter its address under **Server
-  connection** (or open the article with `?server=ws://HOST:4174/ws`).
+  says so and points to the commands at the end of step 7; the earlier figures
+  start a new world instead. To play across devices, run the server as above
+  and open the article at its
+  `http://HOST:4174/blogs/…` address. **Server connection** and `?server=` cannot
+  do this from the published site: browsers block `ws://` to another machine from
+  an `https://` page. There they take a `wss://` address or a localhost one.
 
 ## Public hosting
 

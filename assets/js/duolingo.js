@@ -55,13 +55,25 @@
     const s = $('svg', view), r = s.getBoundingClientRect(), vb = s.viewBox.baseVal;
     return [(ev.clientX - r.left) * vb.width / r.width, (ev.clientY - r.top) * vb.height / r.height];
   }
+  // When the page scrolls under a resting mouse, browsers send pointer events at the
+  // same spot. Ignoring them keeps the selection a prose link has just made.
+  let lastX = null, lastY = null;
+  const resting = ev => ev.clientX === lastX && ev.clientY === lastY;
+  for (const type of ['pointermove', 'pointerdown']) {
+    document.addEventListener(type, ev => { lastX = ev.clientX; lastY = ev.clientY; });
+  }
   function hover(view, pick) {
-    view.addEventListener('pointermove', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
+    view.addEventListener('pointermove', ev => {
+      if (!resting(ev) && $('svg', view)) pick(...local(view, ev), ev);
+    });
     view.addEventListener('click', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
   }
-  function keys(view, step) {
+  function keys(view, name, step) {
     view.tabIndex = 0;
+    view.setAttribute('role', 'group');
+    view.setAttribute('aria-label', `${name}. Use left and right arrow keys to step through the data.`);
     view.addEventListener('keydown', ev => {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
       const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[ev.key];
       if (d) { ev.preventDefault(); step(d); }
     });
@@ -95,11 +107,9 @@
         s += line(x0, yy(v), x0 + pw, yy(v), v === 0 ? 'axis' : 'grid');
         s += text(x0 - 8, yy(v) + 4, v ? (v / 1000) + 'k' : '0', '', 'end');
       }
-      s += text(x0, by - 7, 'Weekly XP', 'ink');
-
       if (mode === 'calendar') {
         const a = x0 + (ms('2020-06-20') - t0) / (t1 - t0) * pw, b = x0 + (ms('2024-01-02') - t0) / (t1 - t0) * pw;
-        s += rect(a, top, b - a, by + bh - top, 'gap-band');
+        s += rect(a, top, b - a, by + bh - top, 'gap-band') + text(x0, by - 7, 'Weekly XP', 'ink');
         s += text((a + b) / 2, by + bh * 0.44, '3½ years without a lesson', 'ink', 'middle');
         s += text((a + b) / 2, by + bh * 0.44 + 15, 'Jun 2020 – Jan 2024', '', 'middle');
         for (let y = 2021; y <= 2026; y++) {
@@ -107,6 +117,7 @@
           s += line(xx, by + bh, xx, by + bh + 5, 'axis') + text(xx, by + bh + 18, y, '', 'middle');
         }
       } else {
+        s += text(x0, by - 7, 'Weekly XP', 'ink');
         // Mark the 2020 -> 2024 break after week index 1
         const gx = (X(1) + X(2)) / 2;
         s += line(gx, top, gx, by + bh, 'bench');
@@ -234,8 +245,8 @@
         draw();
       }
     });
-    window.addEventListener('pointerup', () => { dragStart = null; });
-    keys(ui.view, d => { sel = clamp(sel + d, 0, weeks.length - 1); draw(); });
+    for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { dragStart = null; });
+    keys(ui.view, 'Weekly XP and league tier', d => { sel = clamp(sel + d, 0, weeks.length - 1); draw(); });
 
     fig.duoAction = a => {
       if (a.view) { mode = a.view; press(ui.el, mode); }
@@ -243,6 +254,9 @@
       if (a.week) {
         const i = weeks.findIndex(w => w.week >= a.week);
         if (i >= 0) sel = i;
+      } else if (range && (weeks[sel].week < range[0] || weeks[sel].week > range[1])) {
+        sel = weeks.reduce((best, w, i) =>
+          w.week >= range[0] && w.week <= range[1] && (best < 0 || w.xp > weeks[best].xp) ? i : best, -1);
       }
       draw();
     };
@@ -268,8 +282,8 @@
 
     const ui = shell(fig, tabs('Climb window', [
       ['all', 'All 149 weeks'],
-      ['first', 'Climb 1 · Jan–Mar 2024'],
-      ['second', 'Climb 2 · Aug–Nov 2026'],
+      ['first', '2024 climb'],
+      ['second', '2026 climb'],
     ], preset));
     let geo = null;
 
@@ -318,7 +332,7 @@
       weeks.forEach((wk, i) => { d += (i ? 'L' : 'M') + f(X(i)) + ',' + f(Y(rowOf(wk))); });
       s += `<path d="${d}" class="step"/>`;
 
-      // Week dots (radius encodes sqrt of XP so 5k XP weeks visibly dwarf 200 XP weeks)
+      // Week dots (a minimum radius keeps low-XP weeks visible, so area is not proportional)
       weeks.forEach((wk, i) => {
         const r = rowOf(wk), rad = i === sel ? 5.2 : 1.9 + Math.sqrt(wk.xp / 5833) * 3.1;
         const dim = focusTier !== null && focusTier !== r ? ' style="opacity:0.22"' : '';
@@ -358,12 +372,12 @@
       ui.view.innerHTML = legend([
         ['blue round', 'Promoted ↑'],
         ['amber round', 'Demoted ↓'],
-        ['hollow', 'Stayed · dot area ∝ weekly XP'],
+        ['hollow', 'Stayed · bigger dots mean more weekly XP'],
       ]) + svg(w, top + ph + 24, 'Weekly league path from Bronze to Diamond Tournament alongside weeks spent in each tier.', s);
 
       all('[data-tier]', ui.view).forEach(g => {
         const t = +g.dataset.tier;
-        g.addEventListener('pointerenter', () => { focusTier = t; draw(); });
+        g.addEventListener('pointerenter', ev => { if (!resting(ev)) { focusTier = t; draw(); } });
         g.addEventListener('click', () => { focusTier = focusTier === t ? null : t; draw(); });
       });
       say();
@@ -400,7 +414,7 @@
       }
       if (b !== sel) { sel = b; draw(); }
     });
-    keys(ui.view, d => { focusTier = null; sel = clamp(sel + d, 0, weeks.length - 1); draw(); });
+    keys(ui.view, 'Weekly league path', d => { focusTier = null; sel = clamp(sel + d, 0, weeks.length - 1); draw(); });
 
     fig.duoAction = a => {
       focusTier = a.view === 'time' ? 6 : null;
@@ -427,11 +441,11 @@
     const kinds = {};
     D.events.forEach(e => {
       if (e.kind === 'subscription') return;
-      const k = e.t.slice(0, 10);
-      (kinds[k] = kinds[k] || []).push(e);
+      (kinds[e.t] = kinds[e.t] || []).push(e);
     });
 
-    let focus = 'all', sel = '2024-03-20';
+    const busiest = y => keysAll.filter(k => k.startsWith(y)).reduce((a, k) => days[k] > days[a] ? k : a);
+    let focus = 'all', sel = busiest('');
     const ui = shell(fig, tabs('Year filter', [
       ['all', `All (${keysAll.length}d)`],
       ['2024', `2024 (${byYear('2024')}d)`],
@@ -467,35 +481,10 @@
         s += '</g>';
       });
 
-      // Bottom interactive 24-hour zoom strip for the selected day
-      const stripTop = 16 + 3 * (yh + gapY) - gapY + 18, stripH = 18, sx0 = x0, spw = w - sx0 - 8;
-      const list = kinds[sel] || [];
-      const dObj = new Date(ms(sel));
-      const stripTitle = w < 480
-        ? `${fmt(sel)} · ${list.length} item${list.length === 1 ? '' : 's'} (24h ET)`
-        : `${WD[(dObj.getUTCDay() + 6) % 7]}, ${fmt(sel)} — ${list.length ? list.length + ' item' + (list.length > 1 ? 's' : '') + ' across the 24-hour clock' : 'no items recorded'}`;
-      s += text(sx0, stripTop - 5, stripTitle, 'ink');
-      // Base 24h track + shaded 8 pm - 5 am night regions (00:00-05:00 and 20:00-24:00)
-      s += rect(sx0, stripTop, spw, stripH, 'gap-band', 'rx="3"');
-      s += rect(sx0, stripTop, spw * (5 / 24), stripH, 'brush-band', 'rx="2"');
-      s += rect(sx0 + spw * (20 / 24), stripTop, spw * (4 / 24), stripH, 'brush-band', 'rx="2"');
-      [[0, '12 am'], [6, '6 am'], [12, 'noon'], [18, '6 pm'], [24, '12 am']].forEach(([hr, lbl]) => {
-        const xx = sx0 + (hr / 24) * spw;
-        s += line(xx, stripTop + stripH, xx, stripTop + stripH + 4, 'axis');
-        s += text(xx, stripTop + stripH + 15, lbl, '', hr === 0 ? 'start' : hr === 24 ? 'end' : 'middle');
-      });
-      list.forEach(e => {
-        const mins = (+e.t.slice(11, 13)) * 60 + (+e.t.slice(14, 16));
-        const xx = sx0 + (mins / 1440) * spw;
-        const cls = e.kind === 'streak' || e.kind === 'wager' ? 'dot amber' : 'dot blue';
-        s += line(xx, stripTop + 2, xx, stripTop + stripH - 2, 'step blue');
-        s += circle(xx, stripTop + stripH / 2, 3.2, cls);
-      });
-
-      ui.summary.innerHTML = `Longest streak: <span class="blue">36 days</span> (Jan 31 – Mar 7, 2024) · busiest: <b>15 items</b>`;
-      ui.view.innerHTML = `<div class="duo-legend"><span>Fewer</span><span class="ramp"><i aria-hidden="true"></i>More items</span><span class="soft"><i aria-hidden="true"></i>8 pm–5 am window on day strip</span></div>` +
-        svg(w, stripTop + stripH + 22, `Calendar heat map of ${keysAll.length} active days and 24-hour timestamp strip for ${sel}.`, s);
-      say(list);
+      ui.summary.innerHTML = `Longest run: <span class="blue">33 days</span> (Feb 10 – Mar 13, 2024) · busiest: <b>18 items</b>`;
+      ui.view.innerHTML = `<div class="duo-legend"><span>Fewer</span><span class="ramp"><i aria-hidden="true"></i>More items</span></div>` +
+        svg(w, 16 + 3 * (yh + gapY) - gapY + 4, `Calendar heat map of ${keysAll.length} active days.`, s);
+      say(kinds[sel] || []);
     }
 
     const KIND = { boost: 'XP boost', day: 'day item', pass: 'week pass', gems: 'gem item', streak: 'streak item', wager: 'gem wager', other: 'other item' };
@@ -506,23 +495,27 @@
       const d = new Date(ms(sel));
       ui.out.innerHTML = `<span><strong>${WD[(d.getUTCDay() + 6) % 7]}, ${fmt(sel)}</strong></span>` +
         (list.length
-          ? `<span class="ink">${parts.join(' · ')}</span><span>first at <strong>${list[0].t.slice(11)}</strong>, last at <strong>${list[list.length - 1].t.slice(11)}</strong> ET</span>`
+          ? `<span class="ink">${parts.join(' · ')}</span>`
           : '<span>No store items activated on this date</span>');
     }
 
-    bindTabs(ui.el, v => { focus = v; press(ui.el, v); draw(); });
+    function setYear(y) {
+      focus = y;
+      press(ui.el, y);
+      if (y !== 'all' && !sel.startsWith(y)) sel = busiest(y);
+    }
+    bindTabs(ui.el, v => { setYear(v); draw(); });
     hover(ui.view, (x, y) => {
       const c = cells.find(([cx, cy, cs]) => x >= cx && x < cx + cs && y >= cy && y < cy + cs);
       if (c && c[3] !== sel) { sel = c[3]; draw(); }
     });
-    keys(ui.view, d => {
+    keys(ui.view, 'Calendar of active days', d => {
       const t = ms(sel) + d * DAY;
       if (iso(t) >= '2024-01-01' && iso(t) <= last) { sel = iso(t); draw(); }
     });
     fig.duoAction = a => {
-      focus = a.year || 'all';
-      press(ui.el, focus);
       if (a.day) sel = a.day;
+      setYear(a.year || 'all');
       draw();
     };
     observe(ui.view, draw);
@@ -531,31 +524,25 @@
 
   // --------------------------------------------------- Figure 4: the clock
   function clock(fig, D) {
-    const ev = D.events.filter(e => e.kind !== 'subscription');
-    let year = 'all', selHour = 23, selWd = null;
-    const ui = shell(fig, tabs('Year', [
-      ['all', `All (${num(ev.length)})`],
-      ['2024', '2024 (763)'],
-      ['2025', '2025 (228)'],
-      ['2026', '2026 (272)'],
-    ], year));
+    const list = D.path.credits;
+    let mode = 'steps', selHour = 23, selWd = null, logHour = 3;
+    const ui = shell(fig, tabs('Source', [
+      ['steps', `Path steps (${list.length})`],
+      ['log', `Shop log (${num(D.events.length)})`],
+    ], mode));
     let geo = null;
 
-    function aggregate() {
-      const list = year === 'all' ? ev : ev.filter(e => e.t.startsWith(year));
-      const h = Array(24).fill(0), wd = Array(7).fill(0);
-      const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
-      list.forEach(e => {
-        const hr = +e.t.slice(11, 13), d = (new Date(ms(e.t)).getUTCDay() + 6) % 7;
-        h[hr]++;
-        wd[d]++;
-        grid[d][hr]++;
-      });
-      return { list, h, wd, grid };
-    }
+    const h = Array(24).fill(0), wd = Array(7).fill(0);
+    const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
+    list.forEach(c => {
+      const hr = +c.t.slice(11, 13), d = (new Date(ms(c.t)).getUTCDay() + 6) % 7;
+      h[hr]++;
+      wd[d]++;
+      grid[d][hr]++;
+    });
 
     function draw() {
-      const { list, h, wd, grid } = aggregate();
+      if (mode === 'log') { drawLog(); return; }
       const w = width(ui.view), side = w >= 600;
       const R = side ? Math.min(136, Math.round(w * 0.25)) : Math.min(132, w / 2 - 42);
       const cx = R + 36, cy = R + 26, r0 = R * 0.36, maxH = Math.max(1, ...h);
@@ -571,7 +558,7 @@
 
       for (let i = 0; i < 24; i++) {
         const a0 = (i / 24) * 2 * Math.PI - Math.PI / 2 + 0.014, a1 = ((i + 1) / 24) * 2 * Math.PI - Math.PI / 2 - 0.014;
-        const rr = r0 + (R - r0) * Math.sqrt(h[i] / maxH);
+        const rr = Math.sqrt(r0 * r0 + (R * R - r0 * r0) * h[i] / maxH);
         const p = (a, r) => f(cx + r * Math.cos(a)) + ',' + f(cy + r * Math.sin(a));
         const lit = i >= 20 || i < 5;
         const active = i === selHour ? 'style="stroke:var(--fg);stroke-width:1.6"' : '';
@@ -585,7 +572,7 @@
       s += text(cx, cy - 2, pct(nightShare), 'strong big', 'middle') + text(cx, cy + 12, '8 pm–5 am', '', 'middle');
 
       // Right-hand (or stacked) 7 × 24 Hour × Weekday matrix + weekday marginal totals
-      const gx = side ? cx + R + 74 : 38, gy = side ? 28 : cy + R + 42;
+      const gx = side ? cx + R + 74 : 38, gy = side ? 28 : cy + R + 54;
       const availW = w - gx - 38, cw = availW / 24, rh = side ? 28 : 22;
       const maxCell = Math.max(1, ...grid.flat());
 
@@ -618,8 +605,8 @@
       ui.view.innerHTML = legend([
         ['blue', 'Night window (8 pm – 5 am)'],
         ['', 'Daytime (5 am – 8 pm)'],
-        ['ramp', 'Items per (weekday × hour)'],
-      ]) + svg(w, H, `24-hour radial study clock and weekday-by-hour activity matrix; ${pct(nightShare)} of activity falls between 8 pm and 5 am.`, s);
+        ['ramp', 'Steps per (weekday × hour)'],
+      ]) + svg(w, H, `24-hour radial clock and weekday-by-hour matrix of ${list.length} Spanish path steps; ${pct(nightShare)} fall between 8 pm and 5 am.`, s);
       say(h, grid, list.length);
     }
 
@@ -627,15 +614,42 @@
       const span = `${hourLabel(selHour)} – ${hourLabel((selHour + 1) % 24)}`;
       if (selWd !== null) {
         const cellV = grid[selWd][selHour];
-        ui.out.innerHTML = `<span><strong>${WD[selWd]} · ${span}</strong></span><span class="ink"><strong>${cellV}</strong> item${cellV === 1 ? '' : 's'} in this slot</span><span>Hour total across all weekdays: <strong>${num(h[selHour])}</strong> (${pct(h[selHour] / Math.max(1, n), 1)})</span>`;
+        ui.out.innerHTML = `<span><strong>${WD[selWd]} · ${span}</strong></span><span class="ink"><strong>${cellV}</strong> step${cellV === 1 ? '' : 's'} in this slot</span><span>Hour total across all weekdays: <strong>${num(h[selHour])}</strong> (${pct(h[selHour] / Math.max(1, n), 1)})</span>`;
       } else {
-        ui.out.innerHTML = `<span><strong>${span}</strong></span><span class="ink"><strong>${num(h[selHour])}</strong> items (${pct(h[selHour] / Math.max(1, n), 1)} of ${year === 'all' ? 'all years' : year})</span><span>Peak weekday at this hour: <strong>${WD[grid.reduce((best, r, d) => r[selHour] > grid[best][selHour] ? d : best, 0)]}</strong></span>`;
+        ui.out.innerHTML = `<span><strong>${span}</strong></span><span class="ink"><strong>${num(h[selHour])}</strong> steps (${pct(h[selHour] / Math.max(1, n), 1)})</span>`;
       }
     }
 
-    bindTabs(ui.el, v => { year = v; press(ui.el, v); draw(); });
+    // The shop log as its file wrote it, in UTC: hours 1 to 12 only.
+    function drawLog() {
+      const w = width(ui.view), H = 236, top = 30, base = H - 36, x0 = 34, cw = (w - x0 - 4) / 24;
+      const total = D.clockHours.reduce((a, v) => a + v, 0), Y = v => base - v / 250 * (base - top);
+      const at = hr => D.clockHours[hr - 1] || 0;
+      let s = text(x0, 12, 'Items by the hour written in the file', 'ink');
+      for (const v of [0, 100, 200]) s += line(x0, Y(v), w - 4, Y(v), v ? 'grid' : 'axis') + text(x0 - 7, Y(v) + 4, v, '', 'end');
+      s += rect(x0 + 13 * cw, top, 11 * cw, base - top, 'gap-band');
+      s += text(x0 + 18.5 * cw, (top + base) / 2, w < 480 ? 'No 13 to 23' : 'Nothing stamped 13 to 23', 'ink', 'middle');
+      for (let hr = 0; hr < 24; hr++) {
+        const v = at(hr);
+        s += rect(x0 + hr * cw + 1, Y(v), cw - 2, base - Y(v), hr === logHour ? 'bar amber' : 'bar on');
+        if (hr % (w < 480 ? 3 : 1) === 0) s += text(x0 + (hr + 0.5) * cw, base + 16, hr, hr === logHour ? 'strong' : '', 'middle');
+      }
+      s += text(x0 + 12 * cw, base + 32, 'Hour of the timestamp (UTC)', '', 'middle');
+      geo = { log: true, x0, cw };
+      ui.summary.innerHTML = `<b>${num(total)}</b> items · <span class="amber">no AM or PM</span>`;
+      ui.view.innerHTML = svg(w, H, `Shop items by the hour in their timestamp. All ${num(total)} fall in hours 1 to 12.`, s);
+      ui.out.innerHTML = `<span><strong>Hour ${logHour}</strong></span><span class="ink"><strong>${at(logHour)}</strong> items</span>` +
+        (at(logHour) ? `<span>could mean ${logHour === 12 ? '0:00 or 12:00' : `${logHour}:00 or ${logHour + 12}:00`} UTC</span>` : '');
+    }
+
+    bindTabs(ui.el, v => { mode = v; press(ui.el, v); draw(); });
     hover(ui.view, (x, y) => {
       if (!geo) return;
+      if (geo.log) {
+        const hr = clamp(Math.floor((x - geo.x0) / geo.cw), 0, 23);
+        if (hr !== logHour) { logHour = hr; draw(); }
+        return;
+      }
       const dx = x - geo.cx, dy = y - geo.cy, r = Math.hypot(dx, dy);
       if (r >= geo.r0 * 0.5 && r <= geo.R + 10) {
         const i = Math.floor(((Math.atan2(dy, dx) + Math.PI / 2 + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI) * 24);
@@ -648,10 +662,14 @@
         if (hr !== selHour || wd !== selWd) { selHour = hr; selWd = wd; draw(); }
       }
     });
-    keys(ui.view, d => { selWd = null; selHour = (selHour + d + 24) % 24; draw(); });
+    keys(ui.view, 'Activity by hour', d => {
+      if (mode === 'log') logHour = (logHour + d + 24) % 24;
+      else { selWd = null; selHour = (selHour + d + 24) % 24; }
+      draw();
+    });
 
     fig.duoAction = a => {
-      if (a.year) { year = a.year; press(ui.el, year); }
+      if (a.view) { mode = a.view; press(ui.el, mode); }
       if (a.hour !== undefined) { selHour = +a.hour; selWd = null; }
       draw();
     };
@@ -670,13 +688,13 @@
     const boosts = months.map(mo => count('boost', mo));
     const dayItems = months.map(mo => count('day', mo));
     const passes = months.map(mo => count('pass', mo));
-    const nb = ev.filter(e => e.kind === 'boost').length;
+    const nb = ev.filter(e => e.kind === 'boost').length, nd = ev.filter(e => e.kind === 'day').length, np = ev.filter(e => e.kind === 'pass').length;
 
     let filter = 'all', sel = months.indexOf('2024-02');
     const ui = shell(fig, tabs('Item type', [
-      ['all', 'All items (1,266)'],
+      ['all', `All items (${num(ev.length)})`],
       ['boost', `XP boosts (${num(nb)})`],
-      ['day', 'Day & week passes (113)'],
+      ['day', `Day & week passes (${nd + np})`],
       ['special', 'Streak & wagers (3)'],
     ], filter));
     let geo = null;
@@ -706,21 +724,21 @@
       y += 34;
 
       // Lane 2: XP boosts per month
-      const bh = w < 480 ? 86 : 104, max = Math.max(...boosts);
+      const bh = w < 480 ? 86 : 104, max = 172;
       const dimBoost = filter !== 'all' && filter !== 'boost' ? ' style="opacity:0.22"' : '';
       s += `<g${dimBoost}>`;
-      s += text(x0 - 8, y + 12, 'XP boosts', 'ink', 'end') + text(x0 - 8, y + 25, '10–30 min', '', 'end');
+      s += text(x0 - 8, y + 12, 'XP boosts', 'ink', 'end') + text(x0 - 8, y + 25, 'up to 60 min', '', 'end');
       for (const v of [0, 75, 150]) {
-        const yy = y + bh - (v / 150) * bh;
+        const yy = y + bh - (v / max) * bh;
         s += line(x0, yy, x0 + pw, yy, v === 0 ? 'axis' : 'grid');
       }
       boosts.forEach((v, i) => {
-        const h = (v / 150) * bh;
+        const h = (v / max) * bh;
         s += rect(X(i) + cw * 0.14, y + bh - h, cw * 0.72, h, i === sel ? 'bar amber' : 'bar on', 'rx="1"');
       });
       if (w >= 480) {
-        [[1, '147'], [2, '122'], [33, '52']].forEach(([idx, lbl]) => {
-          const h = (boosts[idx] / 150) * bh;
+        [1, 2, 33].forEach(idx => {
+          const lbl = boosts[idx], h = (lbl / max) * bh;
           s += text(X(idx) + cw / 2, y + bh - h - 4, lbl, idx === sel ? 'amber halo' : 'ink halo', 'middle');
         });
       }
@@ -746,21 +764,21 @@
       s += `<g${dimSpec}>`;
       s += text(x0 - 8, y + 14, 'One-offs', 'ink', 'end');
       s += line(x0, y + 10, x0 + pw, y + 10, 'grid');
-      const xWager = T('2024-12-22'), xStreak = T('2026-11-08');
+      const xWager = T('2024-12-22'), xStreak = T('2026-11-09');
       s += circle(xWager, y + 10, 4.2, 'dot amber');
       s += text(xWager, y + 25, w < 520 ? '7-day wager' : '7-day gem wager (Dec ’24)', 'amber halo', 'middle');
       s += circle(xStreak, y + 10, 4.2, 'dot amber');
-      s += text(xStreak - 8, y + 14, w < 520 ? 'Streak repair + freeze' : 'Streak repair + freeze (Nov 8–9, ’26)', 'amber halo', 'end');
+      s += text(xStreak - 8, y + 14, w < 520 ? 'Streak repair + freeze' : 'Streak repair + freeze (Nov 9, ’26)', 'amber halo', 'end');
       s += '</g>';
 
       s += line(X(sel) + cw / 2, 4, X(sel) + cw / 2, totalH, 'cursor');
       s += rect(x0, 0, pw, totalH, 'hit');
       geo = { X, cw, x0, pw };
 
-      ui.summary.innerHTML = `<b>4</b> Super plans · <span class="blue">${num(nb)}</span> XP boosts · <b>99</b> day items · <span class="amber">1</span> streak repair`;
+      ui.summary.innerHTML = `<b>4</b> Super plans · <span class="blue">${num(nb)}</span> XP boosts · <b>${nd}</b> day items · <span class="amber">1</span> streak repair`;
       ui.view.innerHTML = legend([
         ['soft', 'Super plan'],
-        ['blue', 'XP boosts (10–30 min)'],
+        ['blue', 'XP boosts (up to 60 min)'],
         ['mid', 'Day-long items'],
         ['amber round', 'Wager & streak repair'],
       ]) + svg(w, totalH + 22, 'Timeline of Super subscriptions, monthly XP boost counts, day-long items, and one-off streak events.', s);
@@ -786,8 +804,10 @@
       const i = clamp(Math.floor((x - geo.X(0)) / geo.cw), 0, months.length - 1);
       if (i !== sel) { sel = i; draw(); }
     });
-    keys(ui.view, d => { sel = clamp(sel + d, 0, months.length - 1); draw(); });
+    keys(ui.view, 'Shop items by month', d => { sel = clamp(sel + d, 0, months.length - 1); draw(); });
     fig.duoAction = a => {
+      filter = 'all';
+      press(ui.el, filter);
       if (a.month) sel = Math.max(0, months.indexOf(a.month));
       draw();
     };
@@ -855,15 +875,15 @@
       ui.view.innerHTML = svg(w, 16 + H + (scale === 'log' || showDate ? 22 : 6), `XP across 8 opened courses on a ${scale} scale, plus last-opened date.`, s);
       all('[data-i]', ui.view).forEach(g => {
         const pick = () => { if (+g.dataset.i !== sel) { sel = +g.dataset.i; draw(); } };
-        g.addEventListener('pointerenter', pick);
+        g.addEventListener('pointerenter', ev => { if (!resting(ev)) pick(); });
         g.addEventListener('click', pick);
       });
       const c = list[sel];
-      ui.out.innerHTML = `<span><strong>${c.name}</strong> (${PAIR[c.id]})</span><span class="ink">${c.xp ? `<strong>${num(c.xp)} XP</strong> · ${pct(c.xp / tot, c.xp / tot < 0.01 ? 2 : 1)} of course XP` : 'Opened out of curiosity · 0 XP recorded'}</span><span>last touched <strong>${fmt(c.last)}</strong></span>`;
+      ui.out.innerHTML = `<span><strong>${c.name}</strong> (${PAIR[c.id]})</span><span class="ink">${c.xp ? `<strong>${num(c.xp)} XP</strong> · ${pct(c.xp / tot, c.xp / tot < 0.01 ? 2 : 1)} of course XP` : `Opened out of curiosity · ${c.xp === 0 ? '0 XP recorded' : 'no XP kept'}`}</span><span>last touched <strong>${fmt(c.last)}</strong></span>`;
     }
 
     bindTabs(ui.el, v => { scale = v; press(ui.el, v); draw(); });
-    keys(ui.view, d => { sel = clamp(sel - d, 0, list.length - 1); draw(); });
+    keys(ui.view, 'Courses by XP', d => { sel = clamp(sel - d, 0, list.length - 1); draw(); });
     fig.duoAction = a => {
       if (a.scale) { scale = a.scale; press(ui.el, scale); }
       if (a.course) sel = Math.max(0, list.findIndex(c => c.name === a.course || c.id === a.course));
@@ -886,6 +906,11 @@
       ['UNIT_REVIEW', 'Unit review'],
     ];
     const rowIdx = Object.fromEntries(TYPES.map(([k], i) => [k, i]));
+    const tested = K.filter(k => k.seen), untested = K.length - tested.length;
+    const accuracy = kind => {
+      const ks = tested.filter(k => k.kind === kind);
+      return pct(ks.reduce((a, k) => a + k.right, 0) / ks.reduce((a, k) => a + k.seen, 0), 1);
+    };
     const seen = K.reduce((a, k) => a + k.seen, 0), right = K.reduce((a, k) => a + k.right, 0);
 
     const ui = shell(fig,
@@ -947,7 +972,7 @@
         ui.view.innerHTML = legend([
           ['blue round', 'Story, DuoRadio & Lily video call'],
           ['mid round', 'Chest, practice & unit review'],
-          ['line', 'Same-session step chain'],
+          ['line', 'Consecutive steps within 36 hours'],
         ]) + svg(w, H + 24, 'Connected dot timeline of 88 Spanish path activities across the six recurring lesson steps.', s);
         ui.out.innerHTML = `<span><strong>${TYPES[rowIdx[cur.kind]][1]}</strong></span><span class="ink">${fmt(cur.t)} at <strong>${cur.t.slice(11)} ET</strong></span><span>Each unit cycles through all 6 steps (~15 completed of each)</span>`;
       } else {
@@ -959,7 +984,7 @@
         // Overall 87% accuracy benchmark line (375 / 432 tests)
         const avgAcc = right / seen;
         s += line(x0, Y(avgAcc), x0 + pw, Y(avgAcc), 'bench');
-        s += text(x0 + pw - 4, Y(avgAcc) - 5, `Overall average · ${pct(avgAcc, 0)} (${right}/${seen} tests)`, 'ink halo', 'end');
+        s += text(x0 + pw - 4, Y(avgAcc) - 5, w < 480 ? `Average · ${pct(avgAcc, 0)}` : `Overall average · ${pct(avgAcc, 0)} (${right}/${seen} tests)`, 'ink halo', 'end');
 
         for (const v of [0, 5, 10, 15, 20]) {
           s += line(X(v), top + ph, X(v), top + ph + 4, 'axis') + text(X(v), top + ph + 17, v, '', 'middle');
@@ -967,13 +992,13 @@
         s += text(x0 + pw / 2, top + ph + 34, 'Times tested →', '', 'middle');
 
         const totals = {}, used = {};
-        K.forEach(k => {
-          const acc = k.seen ? k.right / k.seen : 1, key = k.seen + ':' + acc.toFixed(3);
+        tested.forEach(k => {
+          const acc = k.right / k.seen, key = k.seen + ':' + acc.toFixed(3);
           totals[key] = (totals[key] || 0) + 1;
         });
         const cur = sel && sel.seen !== undefined ? sel : K[0];
-        K.forEach(k => {
-          const acc = k.seen ? k.right / k.seen : 1, key = k.seen + ':' + acc.toFixed(3);
+        tested.forEach(k => {
+          const acc = k.right / k.seen, key = k.seen + ':' + acc.toFixed(3);
           const j = (used[key] = (used[key] || 0) + 1) - 1, cnt = totals[key];
           const dx = (j - (cnt - 1) / 2) * 2.2;
           const x = Math.max(x0 + 10, X(k.seen) + dx), y = Y(Math.max(0.4, acc));
@@ -985,10 +1010,10 @@
 
         ui.summary.innerHTML = `<b>73</b> tracked skills · <b>${num(seen)}</b> tests · <span class="blue">${pct(avgAcc, 0)}</span> correct`;
         ui.view.innerHTML = legend([
-          ['mid round', 'Sentence pattern (53 · 87.3%)'],
-          ['blue round', 'Vocabulary word (15 · 85.4%)'],
-          ['amber round', 'Grammar rule (5 · 87.5%)'],
-        ]) + svg(w, top + ph + 40, 'Scatter plot of 73 tracked Spanish knowledge components by times tested and accuracy.', s);
+          ['mid round', `Sentence pattern (${accuracy('pattern')})`],
+          ['blue round', `Vocabulary word (${accuracy('word')})`],
+          ['amber hollow', `Grammar rule (${accuracy('grammar')})`],
+        ]) + `<p class="duo-note">${untested} sentence patterns have no tests yet and are not plotted.</p>` + svg(w, top + ph + 40, `Scatter plot of ${tested.length} tested Spanish skills by times tested and accuracy.`, s);
 
         const label = { word: 'Vocabulary word', pattern: 'Sentence pattern', grammar: 'Grammar rule' }[cur.kind];
         ui.out.innerHTML = `<span><strong>${label}</strong> (hashed ID)</span><span class="ink">tested <strong>${cur.seen}×</strong></span><span><strong>${cur.right}</strong> right · <span class="${cur.wrong ? 'amber' : ''}">${cur.wrong} wrong</span> (${pct(cur.right / cur.seen, 0)})</span><span>last tested <strong>${fmt(cur.last)}</strong></span>`;
@@ -1022,13 +1047,6 @@
     'duo-courses': courses,
     'duo-now': now,
   };
-  function failure(fig) {
-    const p = document.createElement('p');
-    p.className = 'duo-error';
-    p.innerHTML = `This figure could not load. <a href="${first.dataset.src}">Open the data</a> or reload the page.`;
-    fig.insertBefore(p, $('figcaption', fig));
-    fig.classList.add('ready');
-  }
   fetch(first.dataset.src).then(r => {
     if (!r.ok) throw Error('data unavailable');
     return r.json();
@@ -1036,13 +1054,13 @@
     for (const [id, mount] of Object.entries(figures)) {
       const fig = document.getElementById(id);
       if (!fig) continue;
-      try { mount(fig, D); } catch (e) { console.error(id, e); failure(fig); }
+      try { mount(fig, D); } catch (e) { console.error(id, e); window.figureFailed(fig); }
     }
   }).catch(e => {
     console.error(e);
     Object.keys(figures).forEach(id => {
       const fig = document.getElementById(id);
-      if (fig) failure(fig);
+      if (fig) window.figureFailed(fig);
     });
   });
 

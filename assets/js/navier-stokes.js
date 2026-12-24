@@ -236,7 +236,7 @@
     const leanCache = new Map();
 
     function parseLeanSource(text) {
-      const lines = text.replace(/\r\n/g, '\n').split('\n');
+      const lines = text.replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
       const imports = [], extImports = [], decls = [];
       for (let i = 0; i < lines.length; i++) {
         const ln = lines[i];
@@ -400,7 +400,7 @@
       ['sol-piece-weak', 'Prop B.1 mult.'],
       ['mod-cell-calc', 'Prop B.4 cells'],
       ['mod-spectral', 'RealDichotomy'],
-      ['mod-cutoff', 'Cutoff curl(ηA)'],
+      ['mod-cutoff', 'CutoffBounds'],
       ['mod-torus-red', 'Galilean T³'],
       ['mod-cert-torus-main', 'Weak → smooth'],
       ['mod-freqtr', 'FreqTr (59↑)'],
@@ -434,7 +434,7 @@
       selThm: defaultThm,
       selDir: -1,            // cluster index
       selFile: -1,           // file index in files[]
-      selLine: 0,
+      selLine: thms[defaultThm].ln || 0,
       history: [],
       hovType: null,         // 'thm' | 'dir' | 'file' | null
       hovIdx: -1,
@@ -578,7 +578,7 @@
     el.className = 'ns-body';
     el.innerHTML =
       `<div class="ns-stage">` +
-        `<canvas class="ns-canvas scroll-safe"></canvas>` +
+        `<canvas class="ns-canvas scroll-safe" tabindex="0" role="img" aria-label="Map of ${num(A.meta.files)} Lean modules in ${terrs.length} libraries, linked by their imports and converging on Solution.lean. The selected item is described below the map. Keys: slash to search, Space for the cascade, plus and minus to zoom, 0 to reset, I for the proof, F for fullscreen."></canvas>` +
         `<div class="ns-hud-tl"><b>${num(A.meta.repoFiles)}</b><span class="ns-meta-long"> files · <b>${Math.round(A.meta.lines / 1000)}k</b> lines · <b>${num(A.meta.importEdges)}</b> imports</span> → <span class="blue">Solution.lean</span></div>` +
         `<div class="ns-hud-tr">` +
           `<div class="ns-search-wrap">` +
@@ -603,7 +603,7 @@
           `<button type="button" data-hud="zout" aria-label="Zoom out">−</button>` +
           `<button type="button" data-hud="full" hidden aria-label="Reset view">↺</button>` +
         `</div>` +
-        `<div class="ns-gesture-toast" aria-hidden="true">Pinch to zoom · tap ⤢ for fullscreen</div>` +
+        `<div class="ns-gesture-toast" aria-hidden="true">Two fingers to pan and zoom · ⤢ for fullscreen</div>` +
         `<div class="ns-sheet-scrim" hidden></div>` +
         `<aside class="ns-drawer" hidden aria-label="Lean 4 proof inspector"></aside>` +
         `<div class="ns-hud-bot">` +
@@ -612,8 +612,7 @@
           ).join('') +
         `</div>` +
       `</div>` +
-      `<p class="ns-foot" aria-live="polite"></p>` +
-      `<button type="button" class="ns-back-pill" hidden>↩ Back to article</button>`;
+      `<p class="ns-foot" aria-live="polite"></p>`;
     fig.insertBefore(el, $('figcaption', fig));
     fig.classList.add('ready');
 
@@ -637,17 +636,14 @@
     const scrimEl = $('.ns-sheet-scrim', el);
     const drawerEl = $('.ns-drawer', el);
     const hudBot = $('.ns-hud-bot', el);
-    const backPill = $('.ns-back-pill', el);
 
     const isMobileSheet = () => window.innerWidth <= 720;
-    const isCoarsePtr = () => matchMedia('(pointer: coarse)').matches;
-    let touchUnlocked = false, toastTimer = 0;
+    let toastTimer = 0;
 
     function syncTouchAction() {
       const relZ = S.cam.k / Math.max(0.01, S.baseK);
       const offCenter = Math.hypot(S.cam.x, S.cam.y) > 28;
-      const freePan = S.fullscreen || touchUnlocked || relZ > 1.12 || !isCoarsePtr();
-      canvas.classList.toggle('scroll-safe', !freePan);
+      canvas.classList.toggle('scroll-safe', !S.fullscreen);
       if (mobResetBtn) mobResetBtn.hidden = !(relZ > 1.12 || offCenter);
     }
 
@@ -708,7 +704,6 @@
     function fitFullNow(animate = false) {
       const tgt = fitFullTarget(stageW, stageH);
       S.baseK = tgt.k; S.vel.x = 0; S.vel.y = 0;
-      touchUnlocked = false;
       if (!animate || reducedMotion()) { S.cam = { ...tgt }; S.camTarget = null; }
       else S.camTarget = tgt;
       S.camInited = true;
@@ -1941,8 +1936,6 @@
     canvas.addEventListener('touchstart', ev => {
       if (ev.touches.length >= 2) {
         ev.preventDefault();
-        touchUnlocked = true;
-        syncTouchAction();
       }
     }, { passive: false });
     canvas.addEventListener('touchmove', ev => {
@@ -1959,8 +1952,6 @@
         pinchDist = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
         pinchMid = [(p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5];
         panMoved = true;
-        touchUnlocked = true;
-        syncTouchAction();
       } else {
         if (!isTouch || !canvas.classList.contains('scroll-safe')) {
           canvas.setPointerCapture?.(ev.pointerId);
@@ -1992,7 +1983,7 @@
             const tdx = pt[0] - downPt[0], tdy = pt[1] - downPt[1];
             if (Math.hypot(tdx, tdy) > 10) panMoved = true;
             if (Math.abs(tdx) > Math.abs(tdy) * 1.4 && Math.abs(tdx) > 26) {
-              flashGestureToast('Pinch to zoom · tap ⤢ for fullscreen');
+              flashGestureToast('Two fingers to pan and zoom · ⤢ for fullscreen');
             }
             return;
           }
@@ -2041,11 +2032,11 @@
         if (isDblTap) {
           if (pk && pk.type === 'thm') { S.drawerOpen = true; selectTheorem(pk.idx, { fit: true }); }
           else if (pk && pk.type === 'dir' && pk.idx >= 0) { S.drawerOpen = true; selectCluster(pk.idx, { fit: true }); }
-          else { touchUnlocked = true; smoothZoomBy(2.1, pt[0], pt[1], false); syncTouchAction(); }
+          else { smoothZoomBy(2.1, pt[0], pt[1], false); syncTouchAction(); }
         } else if (pk) {
           if (pk.type === 'thm') selectTheorem(pk.idx, { fit: false });
           else if (pk.type === 'file') selectFile(pk.idx, { openDrawer: true, fit: false });
-          else if (pk.type === 'terr' && pk.idx >= 0) { touchUnlocked = true; selectCluster(pk.idx, { fit: true }); }
+          else if (pk.type === 'terr' && pk.idx >= 0) selectCluster(pk.idx, { fit: true });
           else if (pk.idx >= 0) selectCluster(pk.idx, { fit: false });
         }
       }
@@ -2080,8 +2071,7 @@
     function triggerCascade() {
       S.cascadeFreeze = false; S.vel.x = 0; S.vel.y = 0;
       if (S.cascade >= 0) { S.cascade = -1; S.dirtyDom = true; requestDraw(); return; }
-      S.selType = 'thm'; S.selThm = defaultThm; S.selDir = -1; S.selFile = -1;
-      rebuildMask();
+      selectTheorem(defaultThm, { fit: false, record: false });
       fitFullNow(true);
       S.cascade = 0.001;
       S.dirtyDom = true;
@@ -2108,9 +2098,9 @@
     cascadeBtn.addEventListener('click', triggerCascade);
 
     function handleHudAction(a) {
-      if (a === 'zin') { touchUnlocked = true; smoothZoomBy(1.55); syncTouchAction(); }
+      if (a === 'zin') { smoothZoomBy(1.55); syncTouchAction(); }
       else if (a === 'zout') { smoothZoomBy(1 / 1.55); syncTouchAction(); }
-      else if (a === 'fit') { touchUnlocked = true; fitSelection(true); syncTouchAction(); requestDraw(); }
+      else if (a === 'fit') { fitSelection(true); syncTouchAction(); requestDraw(); }
       else if (a === 'full') { S.cascade = -1; S.cascadeFreeze = false; fitFullNow(true); S.dirtyDom = true; requestDraw(); }
       else if (a === 'code') toggleDrawer();
       else if (a === 'fs') setFullscreen(!S.fullscreen);
@@ -2344,8 +2334,24 @@
       }
     });
 
-    // Keyboard shortcuts (/, Space, I, W, F, R/0, +/-, [, Esc)
+    // Keyboard shortcuts (/, Space, I, W, F, R/0, +/-, [, Esc). All but / and Esc need
+    // focus in the figure, so Space still scrolls the page.
     let isVisible = true;
+    const isField = t => /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
+    // Redrawing the drawer or footer drops focus to the body; remember it was in here.
+    let inFigure = false;
+    for (const type of ['pointerdown', 'focusin']) {
+      document.addEventListener(type, ev => { inFigure = el.contains(ev.target); }, true);
+    }
+
+    // Capture phase, to run before the site-wide / shortcut that opens the home page search.
+    document.addEventListener('keydown', ev => {
+      if (ev.key !== '/' || !isVisible || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || isField(ev.target)) return;
+      ev.preventDefault();
+      if (searchOpenBtn.offsetParent) searchOpenBtn.click();
+      else { searchEl.focus(); searchEl.select(); }
+    }, true);
+
     document.addEventListener('keydown', ev => {
       if (ev.key === 'Escape') {
         if (!searchPop.hidden) { searchPop.hidden = true; searchEl.blur(); return; }
@@ -2353,9 +2359,12 @@
         if (S.fullscreen) { setFullscreen(false); return; }
       }
       if (!isVisible || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-      if (ev.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) || ev.target.isContentEditable)) return;
-      if (ev.key === '/') { ev.preventDefault(); searchEl.focus(); searchEl.select(); }
-      else if (ev.key === ' ') { ev.preventDefault(); triggerCascade(); }
+      if (isField(ev.target)) return;
+      if (!el.contains(ev.target) && !(ev.target === document.body && (inFigure || S.fullscreen))) return;
+      if (ev.key === ' ') {
+        if (ev.target.closest('button,a,summary,[role="button"]')) return;
+        ev.preventDefault(); triggerCascade();
+      }
       else if (ev.key === 'f' || ev.key === 'F') { ev.preventDefault(); setFullscreen(!S.fullscreen); }
       else if (ev.key === 'r' || ev.key === 'R' || ev.key === '0') { ev.preventDefault(); S.cascade = -1; S.cascadeFreeze = false; fitFullNow(true); S.dirtyDom = true; requestDraw(); }
       else if (ev.key === 'i' || ev.key === 'I') { ev.preventDefault(); toggleDrawer(); }
@@ -2411,31 +2420,6 @@
       window.visualViewport.addEventListener('resize', () => {
         if (S.fullscreen && syncStageSize()) requestDraw();
       });
-    }
-
-    let returnScrollY = null, returnArmed = false;
-    fig.showReturnPill = prevY => {
-      returnScrollY = prevY;
-      returnArmed = false;
-      if (backPill) backPill.hidden = false;
-    };
-    if (backPill) {
-      backPill.addEventListener('click', () => {
-        const y = returnScrollY;
-        returnScrollY = null;
-        returnArmed = false;
-        backPill.hidden = true;
-        if (y !== null) window.scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' });
-      });
-      window.addEventListener('scroll', () => {
-        if (returnScrollY === null) return;
-        if (window.scrollY < returnScrollY - 220) returnArmed = true;
-        if (returnArmed && window.scrollY >= returnScrollY - 120) {
-          returnScrollY = null;
-          returnArmed = false;
-          backPill.hidden = true;
-        }
-      }, { passive: true });
     }
 
     document.addEventListener('themechange', () => {
@@ -2539,33 +2523,22 @@
   }
 
   // ------------------------------------------------------------------- boot
-  function failure(fig) {
-    const p = document.createElement('p');
-    p.className = 'ns-error';
-    p.innerHTML = `This figure could not load. <a href="${rootFig.dataset.atlas || rootFig.dataset.src}">Open the data</a> or reload the page.`;
-    fig.insertBefore(p, $('figcaption', fig));
-    fig.classList.add('ready');
-  }
-
   const atlasUrl = rootFig.dataset.atlas || rootFig.dataset.src;
   fetch(atlasUrl).then(r => {
     if (!r.ok) throw Error('atlas unavailable');
     return r.json();
   }).then(A => {
-    try { mountCosmos(rootFig, A); } catch (e) { console.error('ns-mega', e); failure(rootFig); }
+    try { mountCosmos(rootFig, A); } catch (e) { console.error('ns-mega', e); window.figureFailed(rootFig); }
   }).catch(e => {
     console.error(e);
-    failure(rootFig);
+    window.figureFailed(rootFig);
   });
 
   document.addEventListener('click', ev => {
     const a = ev.target.closest('a.act[href="#ns-mega"]');
     if (!a) return;
     ev.preventDefault();
-    const prevY = window.scrollY;
-    const figTop = rootFig.getBoundingClientRect().top + prevY;
-    if (rootFig && rootFig.nsAction) rootFig.nsAction(a.dataset);
+    if (rootFig.nsAction) rootFig.nsAction(a.dataset);
     rootFig.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    if (prevY > figTop + 260 && rootFig.showReturnPill) rootFig.showReturnPill(prevY);
   });
 })();

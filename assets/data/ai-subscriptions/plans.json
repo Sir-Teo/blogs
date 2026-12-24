@@ -33,7 +33,7 @@
       "id": "openai",
       "name": "OpenAI",
       "family": "ChatGPT",
-      "color": "#0e9972",
+      "color": "#087353",
       "colorDark": "#3ed3a3",
       "short": "OpenAI"
     }
@@ -200,7 +200,7 @@
         "storage": 24.99,
         "storageTB": 5.0,
         "storageLegacy": 24.99,
-        "youtube": 7.99,
+        "youtube": 8.99,
         "youtubeLabel": "YouTube Premium Lite",
         "health": 9.99,
         "home": 10.00,
@@ -227,9 +227,9 @@
         "altMax": 173.00
       },
       "totals": {
-        "hard": 82.95,
-        "real": 307.95,
-        "max": 756.95
+        "hard": 83.95,
+        "real": 308.95,
+        "max": 757.95
       },
       "perks": [
         "$10/mo Gemini API credits (valid 12 months; $5 prepay setup)",
@@ -239,7 +239,7 @@
         "Gemini 4 Neon (1M context), Workspace AI (Gmail/Docs/Sheets/Slides/Drive), Antigravity & NotebookLM Pro"
       ],
       "caveats": [
-        "Hard retail floor ($82.95) assumes you value the bundled Google services",
+        "Hard retail floor ($83.95) assumes you value the bundled Google services",
         "Carbon-heavy routing draws a stricter quota weight (~$40/wk vs ~$121/wk on Neon/Hydrogen)"
       ]
     },
@@ -616,7 +616,7 @@
       ],
       "caveats": [
         "Direct API credit grant ($100) is half of Claude Ultra and ChatGPT Pro 200 ($200), though it rolls over 12 months",
-        "Peak 61.2× headline assumes heavy utilization of Flow video, 30 TB storage, Colab GPUs, and Antigravity"
+        "Peak 61.2× max cap assumes heavy utilization of Flow video, 30 TB storage, Colab GPUs, and Antigravity"
       ]
     },
     {

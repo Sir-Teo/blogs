@@ -42,9 +42,6 @@ HOME_CITIES = {"Manhattan, NY", "Jersey City, NJ", "Hoboken, NJ", "Philadelphia,
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = ROOT / "assets" / "data" / "mcdonalds" / "overview.json"
-DEFAULT_SCRATCH = Path(
-    "/Users/teo/.gemini/antigravity/brain/8eff5b0e-76e6-4c05-b1c6-c45cace043a2/scratch"
-)
 
 # Public regional coordinates for the 36 stores (Greater Boston suburbs folded into metro center)
 STORE_META: dict[str, tuple[str, str, float, float, str]] = {
@@ -60,14 +57,8 @@ STORE_META: dict[str, tuple[str, str, float, float, str]] = {
     "3835":  ("Manhattan, NY", "NY", 40.7460, -73.9911, "franchise"),
     "5518":  ("Newburgh, NY", "NY", 41.5193, -74.0706, "franchise"),
     "996":   ("Utica, NY", "NY", 43.1125, -75.2216, "franchise"),
-    # Greater Boston privacy firewall: fold all 7 Boston/inner-ring stores into metro center
-    "31643": ("Greater Boston, MA", "MA", 42.3601, -71.0589, "franchise"),
-    "11729": ("Greater Boston, MA", "MA", 42.3601, -71.0589, "franchise"),
-    "1720":  ("Greater Boston, MA", "MA", 42.3601, -71.0589, "franchise"),
-    "26788": ("Greater Boston, MA", "MA", 42.3601, -71.0589, "franchise"),
-    "2912":  ("Greater Boston, MA", "MA", 42.3601, -71.0589, "franchise"),
-    "7059":  ("Greater Boston, MA", "MA", 42.3601, -71.0589, "franchise"),
-    "20986": ("Greater Boston, MA", "MA", 42.3601, -71.0589, "franchise"),
+    # The 7 Greater Boston store numbers are left out on purpose: a store number leads to a
+    # street address. Unlisted stores fold into the metro center, and the build checks there are 7.
     "373":   ("Worcester, MA", "MA", 42.2495, -71.8195, "franchise"),
     "18799": ("Manchester, CT", "CT", 41.8058, -72.5504, "franchise"),
     "4523":  ("Concord, NH", "NH", 43.1945, -71.5318, "franchise"),
@@ -105,7 +96,8 @@ IP_COORDS: dict[tuple[str, str], tuple[str, float, float]] = {
     ("Littleton", "New Hampshire"): ("Littleton, NH", 44.3062, -71.7701),
     ("Minneapolis", "Minnesota"): ("Minneapolis, MN", 44.9778, -93.2650),
     ("Los Angeles", "California"): ("Los Angeles, CA", 34.0522, -118.2437),
-    ("Santa Ana", "California"): ("Southern California, CA", 33.7455, -117.8677),
+    # Unlisted cities fall back to their state entry, so no private city name is needed here
+    ("", "California"): ("Southern California, CA", 33.7455, -117.8677),
     ("", "Massachusetts"): ("Massachusetts (state IP)", 42.3601, -71.0589),
 }
 
@@ -279,6 +271,7 @@ def build_overview(scratch_dir: Path) -> dict:
     assert len(pos_rows) == 70, f"Expected 70 POS headers, got {len(pos_rows)}"
     assert len(loy_tx) == 70, f"Expected 70 Loyalty summary tx, got {len(loy_tx)}"
     assert len(stores_raw) == 36, f"Expected 36 stores, got {len(stores_raw)}"
+    assert len(STORE_META) == 29, "36 stores minus the 7 folded into Greater Boston"
 
     # Build lookup maps
     loc_to_sn: dict[str, str] = {}
@@ -380,12 +373,15 @@ def build_overview(scratch_dir: Path) -> dict:
         if sn in STORE_META:
             city, state, lat, lon, owner = STORE_META[sn]
         else:
-            # Nov 22, 2026 order not yet synced to Restaurant location characteristics (Boston Mixpanel IP)
+            # A folded Greater Boston store, or the Nov 22, 2026 order that has no store yet
             city, state, lat, lon, owner = ("Greater Boston, MA", "MA", 42.3601, -71.0589, "franchise")
             sn = sn or "unsynced"
 
         tz = ZoneInfo(STATE_TZ.get(state, "America/New_York"))
         dt_loc = datetime.strptime(ts, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).astimezone(tz)
+        # Points sometimes post days after the meal. The posting time then says nothing about
+        # when I ate, so the hour stays unknown and the weekday comes from the business date.
+        hour_known = dt_loc.strftime("%Y-%m-%d") == bdate
         era = "nyc" if bdate < "2025-01-15" else ("philly" if bdate < "2026-01-01" else "boston")
         is_home = city in HOME_CITIES
         hop_mi = round(haversine_miles(prev_lat, prev_lon, lat, lon)) if prev_lat is not None else 0
@@ -421,11 +417,11 @@ def build_overview(scratch_dir: Path) -> dict:
             "date": bdate,
             "month": bdate[:7],
             "ts": ts,
-            "local_date": dt_loc.strftime("%Y-%m-%d"),
-            "local_hour": dt_loc.hour,
-            "local_min": dt_loc.minute,
-            "local_wd": dt_loc.weekday(),
-            "local_hhmm": dt_loc.strftime("%H:%M"),
+            "local_date": bdate,
+            "local_hour": dt_loc.hour if hour_known else None,
+            "local_min": dt_loc.minute if hour_known else None,
+            "local_wd": datetime.strptime(bdate, "%Y-%m-%d").weekday(),
+            "local_hhmm": dt_loc.strftime("%H:%M") if hour_known else None,
             "era": era,
             "is_home": is_home,
             "gap_days": gap_days,
@@ -486,7 +482,7 @@ def build_overview(scratch_dir: Path) -> dict:
         if ip_reg == "Massachusetts" and ip_city:
             ip_label, ip_lat, ip_lon = "Greater Boston, MA", 42.3601, -71.0589
         else:
-            ip_label, ip_lat, ip_lon = IP_COORDS.get((ip_city, ip_reg), (f"{ip_reg} (IP)", 39.8, -98.5))
+            ip_label, ip_lat, ip_lon = IP_COORDS.get((ip_city, ip_reg)) or IP_COORDS.get(("", ip_reg), (f"{ip_reg} (IP)", 39.8, -98.5))
         if best:
             used_orders.add(best["idx"])
             best["tax"] = tax
@@ -772,13 +768,15 @@ def build_overview(scratch_dir: Path) -> dict:
     for o in orders:
         h = o["local_hour"]
         w = o["local_wd"]
+        by_weekday[w]["total"] += 1
+        by_weekday[w]["home" if o["is_home"] else "road"] += 1
+        by_weekday[w]["orders"].append(o["idx"])
+        if h is None:
+            continue
         by_hour[h]["total"] += 1
         by_hour[h]["home" if o["is_home"] else "road"] += 1
         by_hour[h]["deals"] += int(o["has_deal"])
         by_hour[h]["orders"].append(o["idx"])
-        by_weekday[w]["total"] += 1
-        by_weekday[w]["home" if o["is_home"] else "road"] += 1
-        by_weekday[w]["orders"].append(o["idx"])
         k = (w, h)
         if k not in wh_cells:
             wh_cells[k] = {"wd": w, "h": h, "total": 0, "home": 0, "road": 0, "orders": []}
@@ -825,10 +823,10 @@ def build_overview(scratch_dir: Path) -> dict:
             "story": "15 visits (including 4 in 7 days in June 2025, three at exactly $11.78). Every single order reveals Philadelphia's 1.5¢/oz soda tax inside loyalty points.",
         },
         {
-            "key": "maine", "title": "Maine Border & New England", "dates": "Mar 2025–Aug 2026",
+            "key": "maine", "title": "Maine Border & New England", "dates": "Mar 2025–Nov 2026",
             "yaw": -0.36, "pitch": 0.82, "dist": 1.38, "cx": 0.98, "cz": -0.36,
             "cities": ["Calais, ME", "Bangor, ME", "Gorham, NH", "North Conway, NH", "Littleton, NH", "Concord, NH", "Worcester, MA", "Manchester, CT"],
-            "story": "From the Canadian border in Calais, ME to a July 12 White Mountains double-header (Gorham 8:59 am breakfast + North Conway 3:15 pm) and a $18.79 stop in CT.",
+            "story": "From the Canadian border in Calais, ME to a July 12 White Mountains double-header (Gorham 8:59 am breakfast + North Conway 3:15 pm) and an $18.79 stop in CT.",
         },
         {
             "key": "chicago", "title": "Chicago Global HQ", "dates": "Feb 15–16, 2026",
@@ -986,12 +984,12 @@ def build_overview(scratch_dir: Path) -> dict:
     # 7b. MENU DNA (All 18 Level-3 categories + RFM Top 15 + Monopoly prizes + Price points)
     TRAY_META = {
         "Carbonated Soft Drinks": ("drink", "Core quartet · paired with nearly every meal"),
-        "McDonalds French Fries": ("fries", "Core quartet · #1 redeemed reward (7× free fries)"),
+        "McDonalds French Fries": ("fries", "Core quartet · #1 redeemed reward (9× free fries)"),
         "Chicken McNuggets": ("nuggets", "Core quartet · locked 1:1 with 27 Dips / Sauces"),
         "Dips / Sauces": ("dip", "Exact 27-for-27 pairing with Chicken McNuggets"),
         "McDoubles": ("burger", "Value backbone · exact 16-for-16 match with $5 Meal Deals"),
         "Cross Menu Product Bundles": ("bundle", "Exact 16-for-16 match with McDoubles ($5 Meal Deals)"),
-        "Restaurant Operations": ("ops", "Hidden fee category · Philly drink tax + LA/Boston bag fees"),
+        "Restaurant Operations": ("ops", "Catch-all category · 7 of the 17 match a bag fee or drink tax in my points"),
         "McFlurries": ("mcflurry", "Mini Oreo & Mini Derpy McFlurry (#1 RFM rank)"),
         "McChickens": ("burger", "Appears in $5 McChicken Meal Deals"),
         "Big Macs": ("burger", "Occasional classic splurge (4× in 365d)"),
@@ -1263,7 +1261,7 @@ def build_overview(scratch_dir: Path) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scratch", type=Path, default=DEFAULT_SCRATCH)
+    ap.add_argument("--scratch", type=Path, required=True, help="folder with the parsed private export")
     ap.add_argument("--out", type=Path, default=OUT_PATH)
     args = ap.parse_args()
 

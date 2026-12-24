@@ -10,6 +10,10 @@
 
   var NS = 'http://www.w3.org/2000/svg';
   var ATLAS_BASE = 'https://sir-teo.github.io/theorems-visualizations/';
+  // The atlas commit the published data was checked against.
+  var SOURCE_BASE = 'https://github.com/Sir-Teo/theorems-visualizations/blob/d9ed644293dadd74415dbcba58a447769f01da55/';
+
+  var SCROLL = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
   function svg(tag, attrs, parent) {
     var n = document.createElementNS(NS, tag);
@@ -66,6 +70,73 @@
     return { el: wrap, set: select };
   }
 
+  // One hidden status line per figure, written only when a choice is committed.
+  function announcer(body) {
+    var el = h('span', { class: 'visually-hidden', role: 'status' });
+    body.appendChild(el);
+    return function (text) { el.textContent = text; };
+  }
+
+  // Wide charts scroll sideways on phones. Panes are rebuilt on every choice,
+  // so carry the scroll position over and keep the selected mark in view.
+  // Lane names (.tv-lanes) stay pinned to the left edge.
+  function scrollBox(chart, label, left, focusX) {
+    var lanes = chart.querySelector('.tv-lanes');
+    if (lanes) chart.appendChild(lanes);
+    var box = h('div', { class: 'tv-scroll', tabindex: '0', role: 'region', 'aria-label': label + ', scrolls sideways' }, [chart]);
+    if (lanes) {
+      box.addEventListener('scroll', function () {
+        if (!chart.clientWidth) return; // a late event after the pane was rebuilt
+        lanes.setAttribute('transform', 'translate(' + box.scrollLeft * 760 / chart.clientWidth + ' 0)');
+      }, { passive: true });
+    }
+    return {
+      el: box,
+      settle: function () {
+        if (box.scrollWidth <= box.clientWidth) return;
+        var x = focusX * box.scrollWidth;
+        var pad = 48, inset = lanes ? 84 : 0;
+        if (x < left + inset + pad || x > left + box.clientWidth - pad) left = x - (box.clientWidth + inset) / 2;
+        box.scrollLeft = left;
+      },
+    };
+  }
+
+  function scrollLeftOf(pane, selector) {
+    var box = pane.querySelector(selector);
+    return box ? box.scrollLeft : 0;
+  }
+
+  // On touch screens button rows scroll sideways; show the pressed button.
+  function revealPressed(row) {
+    var b = row.querySelector('[aria-pressed="true"]');
+    if (!b || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft = b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2;
+  }
+
+  // Mount one of the atlas's own simulations, name its canvases for screen
+  // readers, and let a finger scroll the page unless it lands on a handle.
+  function mountSim(host, item) {
+    var destroy = window.TheoremsVizCore.mount(host, window.TheoremsVizCore.VIZ[item.id]);
+    host.querySelectorAll('canvas').forEach(function (cv) {
+      var stage = cv.closest('.stage');
+      var title = stage && stage.querySelector('.stage-title');
+      cv.setAttribute('role', 'img');
+      cv.setAttribute('aria-label', item.name + (title ? ', ' + title.textContent.trim() : ', simulation') +
+        '. The text around it describes what is drawn.');
+    });
+    return destroy;
+  }
+  function letPageScroll(host) {
+    // The runtime sets the canvas cursor to "grabbing" when a press hits a handle.
+    host.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' && e.target.tagName === 'CANVAS') e.target.style.cursor = '';
+    }, true);
+    host.addEventListener('touchstart', function (e) {
+      if (e.target.tagName === 'CANVAS' && e.target.style.cursor === 'grabbing') e.preventDefault();
+    }, { passive: false });
+  }
+
   function isDark() {
     return document.documentElement.dataset.theme === 'dark';
   }
@@ -89,7 +160,6 @@
     };
     document.head.appendChild(s);
   }
-  ensureKatex();
 
   function rich(str) {
     if (window.TheoremsVizCore && window.TheoremsVizCore.richHTML) {
@@ -107,12 +177,6 @@
     window.dispatchEvent(new Event('themechange'));
     themeListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
   });
-
-  // Shared cross-figure hooks (so Figure 2 can send an item to Figure 3)
-  var workbenchApi = null;
-  var mapApi = null;
-  var bridgesApi = null;
-  var auditApi = null;
 
   // =========================================================================
   // Figure 2: 6,684-Idea Dependency Atlas (#tv-map)
@@ -195,7 +259,7 @@
 
     var modeTabs = tabs('Graph view', [
       ['atlas', 'Dependency atlas (6,684)'],
-      ['flows', 'Cross-field flows (1,989)'],
+      ['flows', 'Cross-field links (804)'],
       ['chain', '77-step depth skyline'],
     ], viewMode, function (v) {
       viewMode = v;
@@ -213,6 +277,7 @@
       summaryEl,
     ]));
 
+    var announce = announcer(body);
     var atlasPane = h('div');
     var flowsPane = h('div', { style: 'display:none' });
     var chainPane = h('div', { style: 'display:none' });
@@ -265,21 +330,25 @@
         }
       }
     });
-    presetsRow.appendChild(h('span', { style: 'flex:1' }));
+    presetsRow.appendChild(h('span', { class: 'tv-spacer' }));
     presetsRow.appendChild(searchInput);
     atlasPane.appendChild(presetsRow);
 
-    var mapCanvas = h('canvas', { class: 'tv-map-canvas' });
+    var mapCanvas = h('canvas', { class: 'tv-map-canvas', role: 'img' });
     var hudBadge = h('div', { class: 'tv-map-badge' });
-    var zoomInBtn = h('button', { type: 'button', class: 'btn', text: '+', title: 'Zoom in', onclick: function () { zoomBy(1.35); } });
-    var zoomOutBtn = h('button', { type: 'button', class: 'btn', text: '−', title: 'Zoom out', onclick: function () { zoomBy(1 / 1.35); } });
+    var zoomInBtn = h('button', { type: 'button', class: 'btn', text: '+', title: 'Zoom in', 'aria-label': 'Zoom in', onclick: function () { zoomBy(1.35); } });
+    var zoomOutBtn = h('button', { type: 'button', class: 'btn', text: '−', title: 'Zoom out', 'aria-label': 'Zoom out', onclick: function () { zoomBy(1 / 1.35); } });
     var fitConeBtn = h('button', { type: 'button', class: 'btn', text: 'Fit cone', onclick: function () { fitToCone(); } });
     var resetBtn = h('button', { type: 'button', class: 'btn', text: 'Full atlas', onclick: function () { fitFullAtlas(); } });
 
     var legendEl = h('div', { class: 'tv-map-legend' }, [
       h('span', {}, [h('span', { class: 'tv-dot', style: '--c:#d97706' }), 'Prerequisites (ancestors)']),
       h('span', {}, [h('span', { class: 'tv-dot', style: '--c:#2563eb' }), 'Downstream reach (descendants)']),
-      h('span', { style: 'color:var(--fg-3)' }, ['Drag to pan · scroll to zoom · click any node']),
+      h('span', { style: 'color:var(--fg-3)' }, [
+        window.matchMedia('(hover: none)').matches
+          ? 'Two fingers move and zoom · tap a node'
+          : 'Drag to pan · scroll to zoom · click any node',
+      ]),
     ]);
 
     var canvasWrap = h('div', { class: 'tv-canvas-wrap' }, [
@@ -563,7 +632,7 @@
       var colMeta = cols[nd[1]];
       hudBadge.innerHTML =
         '<b>' + idOf[focusIdx] + '</b> · depth <b>' + nd[4] +
-        '</b> · <span style="color:' + (dark ? '#fbbf24' : '#b45309') + '"><b>' + nd[5] +
+        '</b> · <span style="color:' + (dark ? '#fbbf24' : '#8a5700') + '"><b>' + nd[5] +
         '</b> ancestors</span> · <span style="color:' + fColors[colMeta.fieldIdx] + '"><b>' +
         nd[6].toLocaleString() + '</b> descendants</span>';
     }
@@ -623,10 +692,10 @@
           type: 'button',
           class: 'btn',
           onclick: function () {
-            if (workbenchApi) {
-              workbenchApi.loadItem(idStr);
-              document.getElementById('tv-workbench').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            ensureFigure('tv-workbench').then(function (api) {
+              api.loadItem(idStr);
+              api.fig.scrollIntoView({ behavior: SCROLL, block: 'start' });
+            }).catch(function () {});
           },
           text: 'Run live simulation ↓',
         }), actions.firstChild);
@@ -659,9 +728,22 @@
       ]));
     }
 
+    function describeSelection() {
+      var nd = nodes[selectedIdx];
+      return idOf[selectedIdx] + ', ' + nd[8] + ': ' + nd[5].toLocaleString() + ' prerequisites and ' +
+        nd[6].toLocaleString() + ' descendants';
+    }
+
+    function labelMap() {
+      mapCanvas.setAttribute('aria-label', 'Map of 6,684 ideas in 13 field boxes. Selected: ' + describeSelection() + '.');
+    }
+
     function selectNode(idx, fit) {
       selectedIdx = idx;
+      hoveredIdx = -1;
       cone = traceCone(idx);
+      labelMap();
+      announce('Selected ' + describeSelection() + '.');
       presetButtons.forEach(function (b) {
         b.el.setAttribute('aria-pressed', String(b.idx === idx));
       });
@@ -670,8 +752,20 @@
       else drawAtlas();
     }
 
-    // Pointer interaction on mapCanvas
+    // One finger scrolls the page or pans the map sideways; two pan and pinch.
+    var pointers = new Map();
     var dragging = false, dragStartX = 0, dragStartY = 0, camStartX = 0, camStartY = 0, moved = false;
+    var pinch = null;
+
+    function pinchState() {
+      var p = Array.from(pointers.values());
+      var rect = mapCanvas.getBoundingClientRect();
+      return {
+        d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]),
+        x: (p[0][0] + p[1][0]) / 2 - rect.left,
+        y: (p[0][1] + p[1][1]) / 2 - rect.top,
+      };
+    }
 
     function hitNode(clientX, clientY) {
       var rect = mapCanvas.getBoundingClientRect();
@@ -692,23 +786,43 @@
       return best;
     }
 
+    ['touchstart', 'touchmove'].forEach(function (type) {
+      mapCanvas.addEventListener(type, function (e) {
+        if (e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+    });
     mapCanvas.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return;
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      mapCanvas.setPointerCapture(e.pointerId);
+      if (pointers.size === 2) {
+        pinch = pinchState();
+        moved = true;
+        return;
+      }
       dragging = true;
       moved = false;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
       camStartX = cam.x;
       camStartY = cam.y;
-      mapCanvas.setPointerCapture(e.pointerId);
     });
     mapCanvas.addEventListener('pointermove', function (e) {
-      if (dragging) {
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pointers.size === 2) {
+        var now = pinchState();
+        cam.x -= (now.x - pinch.x) / cam.k;
+        cam.y -= (now.y - pinch.y) / cam.k;
+        zoomBy(pinch.d > 4 && now.d > 4 ? now.d / pinch.d : 1, now.x, now.y);
+        pinch = now;
+      } else if (dragging) {
         var dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
-        if (Math.hypot(dx, dy) > 4) moved = true;
+        if (!moved && Math.hypot(dx, dy) <= (e.pointerType === 'touch' ? 10 : 4)) return;
+        moved = true;
         cam.x = camStartX - dx / cam.k;
         cam.y = camStartY - dy / cam.k;
         drawAtlas();
-      } else {
+      } else if (e.pointerType !== 'touch') {
         var hit = hitNode(e.clientX, e.clientY);
         if (hit !== hoveredIdx) {
           hoveredIdx = hit;
@@ -717,14 +831,22 @@
         }
       }
     });
-    mapCanvas.addEventListener('pointerup', function (e) {
-      if (!dragging) return;
-      dragging = false;
-      if (!moved) {
+    function endPointer(e) {
+      if (!pointers.delete(e.pointerId)) return;
+      pinch = null;
+      if (e.type === 'pointercancel' && dragging && pointers.size === 0) {
+        // The browser took the gesture for a page scroll, so undo the nudge.
+        cam.x = camStartX;
+        cam.y = camStartY;
+        drawAtlas();
+      } else if (!moved && dragging) {
         var hit = hitNode(e.clientX, e.clientY);
         if (hit >= 0) selectNode(hit, false);
       }
-    });
+      dragging = false;
+    }
+    mapCanvas.addEventListener('pointerup', endPointer);
+    mapCanvas.addEventListener('pointercancel', endPointer);
     mapCanvas.addEventListener('pointerleave', function () {
       if (hoveredIdx !== -1) {
         hoveredIdx = -1;
@@ -738,14 +860,14 @@
       zoomBy(factor, e.clientX - rect.left, e.clientY - rect.top);
     }, { passive: false });
 
-    // ---- Pane 2: Cross-Field Flows (1,989 links) ----
+    // ---- Pane 2: Cross-Field Flows (804 links between written ideas) ----
     var activeFlowField = 'math';
     var activeFlowIdx = 0;
 
     function renderFlowsPane() {
       clear(flowsPane);
       var dark = isDark();
-      var flows = data.crossFieldFlows;
+      var flows = data.crossFieldFlows.filter(function (fl) { return fl.written > 0; });
 
       var fFilterRow = h('div', { class: 'tv-field-bar' }, [
         h('button', {
@@ -768,6 +890,7 @@
         ]));
       });
       flowsPane.appendChild(fFilterRow);
+      revealPressed(fFilterRow);
 
       // Chord SVG on the left
       var chordSvg = svg('svg', {
@@ -782,9 +905,9 @@
       var weights = fields.map(function (f) {
         var w = 0;
         flows.forEach(function (fl) {
-          if (fl.from === f.id || fl.to === f.id) w += fl.total;
+          if (fl.from === f.id || fl.to === f.id) w += fl.written;
         });
-        return Math.max(40, w);
+        return Math.max(16, w);
       });
       var totalW = weights.reduce(function (a, b) { return a + b; }, 0);
       var gapRad = 0.032;
@@ -832,30 +955,28 @@
       });
 
       // Chords between fields
-      var activeLinkSum = 0;
       flows.forEach(function (fl) {
         var A = fieldArcs[fl.from], B = fieldArcs[fl.to];
         if (!A || !B) return;
         var match = activeFlowField === 'all' || fl.from === activeFlowField || fl.to === activeFlowField;
-        if (match) activeLinkSum += fl.total;
         var x1 = cx + rInner * Math.cos(A.am), y1 = cy + rInner * Math.sin(A.am);
         var x2 = cx + rInner * Math.cos(B.am), y2 = cy + rInner * Math.sin(B.am);
         svg('path', {
           d: 'M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q ' + cx + ' ' + cy + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1),
           fill: 'none',
           stroke: A.color,
-          'stroke-width': Math.max(1, Math.min(9, fl.total / 26)),
+          'stroke-width': Math.max(1, Math.min(9, fl.written / 15)),
           opacity: match ? 0.58 : 0.06,
           'stroke-linecap': 'round',
         }, chordSvg);
       });
 
-      //Filtered flow bars on the right
+      // Filtered flow bars on the right
       var matchingFlows = flows.filter(function (fl) {
         return activeFlowField === 'all' || fl.from === activeFlowField || fl.to === activeFlowField;
       }).slice(0, 10);
 
-      var maxTotal = Math.max.apply(null, matchingFlows.map(function (f) { return f.total; }).concat([1]));
+      var maxTotal = Math.max.apply(null, matchingFlows.map(function (f) { return f.written; }).concat([1]));
       var barsCol = h('div', { class: 'tv-flow-bars' });
 
       matchingFlows.forEach(function (fl, idx) {
@@ -873,12 +994,12 @@
           h('div', { class: 'tv-flow-track' }, [
             h('div', {
               class: 'tv-flow-fill',
-              style: 'width:' + ((fl.total / maxTotal) * 100).toFixed(1) + '%;background:' + cFrom,
+              style: 'width:' + ((fl.written / maxTotal) * 100).toFixed(1) + '%;background:' + cFrom,
             }),
           ]),
           h('span', {
             style: 'text-align:right;font-variant-numeric:tabular-nums;color:var(--fg-2)',
-            text: String(fl.total),
+            text: String(fl.written),
           }),
         ]);
         barsCol.appendChild(row);
@@ -889,7 +1010,7 @@
         var exBox = h('div', { class: 'tv-flow-ex' }, [
           h('div', {
             style: 'font-weight:600;color:var(--fg);margin-bottom:6px',
-            text: 'Sample cross-field dependencies (' + selFlow.written + ' written / ' + selFlow.total + ' syllabus links):',
+            text: 'Sample cross-field dependencies (' + selFlow.written + ' links, ' + selFlow.total + ' counting planned ideas):',
           }),
         ]);
         selFlow.examples.forEach(function (ex) {
@@ -919,8 +1040,10 @@
     // ---- Pane 3: 77-Step Depth Skyline & Longest Chain ----
     var activeChainPos = 76; // Default to Grover's algorithm at depth 76
 
+    // The slider outlives redraws, or dragging it would stop after one step.
+    var chainPanel = null, chainSlider = null, chainDepthEl = null;
+
     function renderChainPane() {
-      clear(chainPane);
       var dark = isDark();
       var chain = data.longestChain; // 77 node indices
       var maxD = data.totals.maxDepth; // 76
@@ -1013,18 +1136,6 @@
       var curCol = cols[curNode[1]];
       var curField = fields[curCol.fieldIdx];
 
-      var scrubSlider = h('input', {
-        type: 'range',
-        min: 0,
-        max: chain.length - 1,
-        value: activeChainPos,
-        'aria-label': 'Dependency chain step',
-        oninput: function (e) {
-          activeChainPos = +e.target.value;
-          renderChainPane();
-        },
-      });
-
       var stepCard = h('div', { class: 'tv-step-bar' }, [
         h('div', { class: 'tv-step-note' }, [
           h('div', { style: 'display:flex;align-items:center;gap:8px;margin-bottom:3px' }, [
@@ -1061,24 +1172,72 @@
         ribbon.appendChild(pill);
       });
 
+      // Runs of the chain by field, e.g. Math (45: pma → rca → fa)
+      var runs = [];
+      chain.forEach(function (nIdx) {
+        var fIdx = fieldIdxOfNode[nIdx], colId = cols[nodes[nIdx][1]].id;
+        var run = runs[runs.length - 1];
+        if (!run || run.field !== fIdx) runs.push(run = { field: fIdx, n: 0, cols: [] });
+        run.n++;
+        if (run.cols.indexOf(colId) < 0) run.cols.push(colId);
+      });
+      var runsHtml = runs.map(function (run) {
+        return '<b style="color:' + fields[run.field].color[dark ? 1 : 0] + '">' + fields[run.field].short +
+          '</b> (' + run.n + ': ' + run.cols.join(' → ') + ')';
+      }).join(' → ');
+
       var chainBox = h('div', { class: 'tv-chain-box' }, [
         h('div', { class: 'tv-chain-box-hdr' }, [
-          h('span', { text: 'Longest dependency chain (77 ideas · click any step):' }),
-          h('span', { html: '<b style="color:' + fields[0].color[dark ? 1 : 0] + '">Math</b> (39: pma → rca → fa) → <b style="color:' + fields[3].color[dark ? 1 : 0] + '">Physics</b> (25: mech → waves → qm) → <b style="color:' + fields[1].color[dark ? 1 : 0] + '">CS</b> (13: qinfo → cplx)' }),
+          h('span', { text: 'Longest dependency chain (77 ideas):' }),
+          h('span', { html: runsHtml }),
         ]),
         ribbon,
       ]);
 
-      chainPane.appendChild(h('div', { class: 'tv-chain-panel' }, [
-        skySvg,
-        h('div', { class: 'tv-slider-row' }, [
-          h('span', { style: 'font-size:12.5px;color:var(--fg-2);white-space:nowrap', text: 'Scrub 77-step chain:' }),
-          scrubSlider,
-          h('span', { style: 'font-family:var(--mono);font-size:11.5px;color:var(--fg-2);white-space:nowrap', text: 'd = ' + activeChainPos + ' / ' + maxD }),
-        ]),
-        stepCard,
-        chainBox,
-      ]));
+      var skyBox = scrollBox(skySvg, 'Ideas by depth', chainPanel ? scrollLeftOf(chainPanel, '.tv-scroll') : 0, cx / 760);
+
+      if (!chainPanel) {
+        chainSlider = h('input', {
+          type: 'range',
+          min: 0,
+          max: chain.length - 1,
+          value: activeChainPos,
+          'aria-label': 'Dependency chain step',
+          oninput: function (e) {
+            activeChainPos = +e.target.value;
+            renderChainPane();
+          },
+        });
+        chainDepthEl = h('span', { style: 'font-family:var(--mono);font-size:11.5px;color:var(--fg-2);white-space:nowrap' });
+        chainPanel = h('div', { class: 'tv-chain-panel' }, [
+          skyBox.el,
+          h('div', { class: 'tv-slider-row' }, [
+            h('span', { style: 'font-size:12.5px;color:var(--fg-2);white-space:nowrap', text: 'Scrub 77-step chain:' }),
+            chainSlider,
+            chainDepthEl,
+          ]),
+          stepCard,
+          chainBox,
+        ]);
+        chainPane.appendChild(chainPanel);
+      } else {
+        var ribbonLeft = scrollLeftOf(chainPanel, '.tv-chain-ribbon');
+        chainPanel.children[0].replaceWith(skyBox.el);
+        chainPanel.children[2].replaceWith(stepCard);
+        chainPanel.children[3].replaceWith(chainBox);
+        ribbon.scrollLeft = ribbonLeft;
+      }
+      skyBox.settle();
+      chainSlider.value = activeChainPos;
+      chainSlider.setAttribute('aria-valuetext', 'Step ' + (activeChainPos + 1) + ', ' + idOf[curNodeIdx] + ', ' + curNode[8]);
+      chainDepthEl.textContent = 'd = ' + activeChainPos + ' / ' + maxD;
+
+      // Below the wrapping width the ribbon is one scrolling row.
+      var pill = ribbon.children[activeChainPos];
+      var offset = pill.offsetLeft - ribbon.offsetLeft;
+      if (offset < ribbon.scrollLeft || offset + pill.offsetWidth > ribbon.scrollLeft + ribbon.clientWidth) {
+        ribbon.scrollLeft = offset - (ribbon.clientWidth - pill.offsetWidth) / 2;
+      }
     }
 
     function renderViewMode() {
@@ -1090,15 +1249,22 @@
       else if (viewMode === 'chain') renderChainPane();
     }
 
+    labelMap();
     renderLineage();
     requestAnimationFrame(function () { fitFullAtlas(); });
-    window.addEventListener('resize', function () { if (viewMode === 'atlas') fitFullAtlas(); });
+    var lastWidth = window.innerWidth;
+    window.addEventListener('resize', function () {
+      // A phone's address bar also fires this while the page scrolls.
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      if (viewMode === 'atlas') fitFullAtlas();
+    });
     themeListeners.push(function () {
       renderLineage();
       renderViewMode();
     });
 
-    mapApi = {
+    return {
       act: function (el) {
         var v = el.dataset.view || 'atlas';
         modeTabs.set(v);
@@ -1130,6 +1296,8 @@
     var activeId = flagships[0].id; // pma-4.19
     var showCode = false;
     var destroyCurrentViz = null;
+    var preset = null;
+    var announce = announcer(body);
 
     var fieldBar = h('div', { class: 'tv-field-bar', role: 'group', 'aria-label': 'Select field simulation' });
     var fieldButtons = [];
@@ -1166,7 +1334,11 @@
     cardEl.appendChild(codeEl);
     body.appendChild(cardEl);
 
-    function mountActiveViz(presetOpts) {
+    function codeLabel(it) {
+      return (showCode ? 'Hide' : 'Show') + ' viz(v) source (' + (it.lines > 26 ? 'first 26 of ' : '') + it.lines + ' lines)';
+    }
+
+    function mountActiveViz() {
       if (destroyCurrentViz) {
         try { destroyCurrentViz(); } catch (e) {}
         destroyCurrentViz = null;
@@ -1181,6 +1353,7 @@
       fieldButtons.forEach(function (b) {
         b.el.setAttribute('aria-pressed', String(b.id === activeId));
       });
+      revealPressed(fieldBar);
 
       clear(headEl);
       headEl.appendChild(h('div', { class: 'tv-wb-eyebrow' }, [
@@ -1199,11 +1372,13 @@
       capEl.innerHTML = rich(it.caption);
 
       if (window.TheoremsVizCore && window.TheoremsVizCore.VIZ[activeId]) {
-        destroyCurrentViz = window.TheoremsVizCore.mount(vizHost, window.TheoremsVizCore.VIZ[activeId]);
+        destroyCurrentViz = mountSim(vizHost, it);
       }
 
-      if (presetOpts) {
+      if (preset) {
+        var presetOpts = preset, presetId = activeId;
         setTimeout(function () {
+          if (presetId !== activeId) return;
           if (presetOpts.seg !== undefined) {
             var segBtns = vizHost.querySelectorAll('.seg button');
             if (segBtns[presetOpts.seg]) segBtns[presetOpts.seg].click();
@@ -1211,6 +1386,14 @@
           if (presetOpts.toggle !== undefined) {
             var togLabels = vizHost.querySelectorAll('.ctl-toggle label');
             if (togLabels[presetOpts.toggle]) togLabels[presetOpts.toggle].click();
+          }
+          if (presetOpts.slider) {
+            var ranges = vizHost.querySelectorAll('.ctl-slider input[type="range"]');
+            var pair = presetOpts.slider.split(':');
+            if (ranges[pair[0]]) {
+              ranges[pair[0]].value = pair[1];
+              ranges[pair[0]].dispatchEvent(new Event('input', { bubbles: true }));
+            }
           }
         }, 60);
       }
@@ -1229,22 +1412,29 @@
         onclick: function () {
           showCode = !showCode;
           codeEl.style.display = showCode ? '' : 'none';
-          codeBtn.textContent = (showCode ? 'Hide' : 'Show') + ' viz(v) source (' + it.lines + ' lines)';
+          codeBtn.setAttribute('aria-expanded', String(showCode));
+          codeBtn.textContent = codeLabel(it);
         },
-        text: (showCode ? 'Hide' : 'Show') + ' viz(v) source (' + it.lines + ' lines)',
+        'aria-expanded': String(showCode),
+        text: codeLabel(it),
       });
 
       footEl.appendChild(apiTags);
       footEl.appendChild(codeBtn);
-      codeEl.textContent = '// ' + it.file + ' (' + it.id + ')\n' + it.code;
+      clear(codeEl);
+      codeEl.appendChild(h('a', { href: SOURCE_BASE + it.file, target: '_blank', rel: 'noopener', text: 'Full file on GitHub ↗' }));
+      codeEl.appendChild(document.createTextNode('\n// ' + it.file + ' (' + it.id + ')\n' + it.code));
     }
 
     function loadItem(id, presetOpts) {
       if (!details[id]) return;
       activeId = id;
-      mountActiveViz(presetOpts);
+      preset = presetOpts || null;
+      mountActiveViz();
+      announce('Loaded ' + details[id].id + ', ' + details[id].name + '.');
     }
 
+    letPageScroll(vizHost);
     var hadKatex = Boolean(window.katex);
     mountActiveViz();
     ensureKatex(function () {
@@ -1260,13 +1450,14 @@
       if (fMeta) cardEl.style.setProperty('--fc', fMeta.color[isDark() ? 1 : 0]);
     });
 
-    workbenchApi = {
+    return {
       loadItem: loadItem,
       act: function (el) {
         var id = el.dataset.item || 'pma-4.19';
         var opts = {};
         if (el.dataset.seg !== undefined) opts.seg = +el.dataset.seg;
         if (el.dataset.toggle !== undefined) opts.toggle = +el.dataset.toggle;
+        if (el.dataset.slider !== undefined) opts.slider = el.dataset.slider;
         loadItem(id, opts);
       },
     };
@@ -1312,19 +1503,35 @@
     body.appendChild(h('div', { class: 'fig-controls' }, [
       topTabs.el,
       h('span', { class: 'grow' }),
-      h('span', { class: 'fig-num', text: '13 field lanes · 350 BCE – 2020' }),
+      h('span', { class: 'fig-num', text: '13 field lanes · 350 BCE – 2023' }),
     ]));
 
+    var announce = announcer(body);
     var bridgesPane = h('div');
     var papersPane = h('div', { style: 'display:none' });
     body.appendChild(bridgesPane);
     body.appendChild(papersPane);
+
+    // stepBtn: which step button (0 previous, 1 next) to focus after the rebuild.
+    function goToStep(idx, stepBtn) {
+      activeStepIdx = idx;
+      renderBridgesPane();
+      if (stepBtn !== undefined) bridgesPane.querySelectorAll('.tv-step-bar button')[stepBtn].focus({ preventScroll: true });
+      var steps = (bridges.find(function (b) { return b.slug === activeBridgeSlug; }) || bridges[0]).steps;
+      announce('Step ' + (activeStepIdx + 1) + ' of ' + steps.length + ', ' + stepName(steps[activeStepIdx]) + '.');
+    }
+
+    // Steps with no written item carry only their id.
+    function stepName(st) {
+      return st.name === st.id ? st.id + ' (planned)' : st.id + ' — ' + st.name;
+    }
 
     function renderBridgesPane() {
       if (destroyBridgeViz) {
         try { destroyBridgeViz(); } catch (e) {}
         destroyBridgeViz = null;
       }
+      var swimLeft = scrollLeftOf(bridgesPane, '.tv-scroll');
       clear(bridgesPane);
       var dark = isDark();
       var bridge = bridges.find(function (b) { return b.slug === activeBridgeSlug; }) || bridges[0];
@@ -1348,9 +1555,10 @@
         }));
       });
       bridgesPane.appendChild(pillsRow);
+      revealPressed(pillsRow);
 
       // 13-lane cross-field swimlane SVG (padR = 44 so rightmost step ID never clips)
-      var laneH = 21, padL = 88, padR = 44, padT = 18, padB = 24;
+      var laneH = 21, padL = 88, padR = 44, padT = 18, padB = 36;
       var W = 760, H = padT + fields.length * laneH + padB;
       var swimSvg = svg('svg', {
         class: 'tv-swimlane-svg',
@@ -1360,6 +1568,8 @@
       });
 
       var fieldIndexMap = {};
+      var laneNames = svg('g', { class: 'tv-lanes' }, swimSvg);
+      svg('rect', { x: 0, y: 0, width: 84, height: padT + fields.length * laneH, fill: dark ? '#171614' : '#ffffff' }, laneNames);
       fields.forEach(function (f, idx) {
         fieldIndexMap[f.id] = idx;
         var y = padT + (idx + 0.5) * laneH;
@@ -1379,7 +1589,7 @@
           'font-weight': '600',
           'text-anchor': 'end',
           'dominant-baseline': 'central',
-        }, swimSvg).textContent = f.short;
+        }, laneNames).textContent = f.short;
       });
 
       // Faint background paths for the other 7 bridges
@@ -1435,19 +1645,20 @@
         }, g);
         svg('text', {
           x: pt.x.toFixed(1),
-          y: H - 7,
-          fill: isSel ? (dark ? '#ffffff' : '#111111') : (dark ? '#71717a' : '#8a8a8a'),
+          y: H - (pt.si % 2 ? 7 : 20),
+          fill: isSel ? (dark ? '#ffffff' : '#111111') : (dark ? '#a1a1aa' : '#5f5f5f'),
           'font-size': isSel ? '10' : '9',
           'font-weight': isSel ? '700' : '500',
           'text-anchor': 'middle',
         }, g).textContent = pt.st.id;
         g.addEventListener('click', function () {
-          activeStepIdx = pt.si;
-          renderBridgesPane();
+          goToStep(pt.si);
         });
       });
 
-      bridgesPane.appendChild(swimSvg);
+      var swimBox = scrollBox(swimSvg, 'Steps of the bridge by field', swimLeft, stepCoords[activeStepIdx].x / W);
+      bridgesPane.appendChild(swimBox.el);
+      swimBox.settle();
 
       var curStep = bridge.steps[activeStepIdx];
       var curF = fields[fieldIndexMap[curStep.field] || 0];
@@ -1455,7 +1666,7 @@
         h('div', { class: 'tv-step-note' }, [
           h('div', { style: 'display:flex;align-items:center;gap:7px;margin-bottom:3px' }, [
             h('span', { class: 'tv-dot', style: '--c:' + curF.color[dark ? 1 : 0] }),
-            h('b', { text: 'Step ' + (activeStepIdx + 1) + ' / ' + bridge.steps.length + ' · ' + curStep.id + ' — ' + curStep.name + ' (' + curF.title + ')' }),
+            h('b', { text: 'Step ' + (activeStepIdx + 1) + ' / ' + bridge.steps.length + ' · ' + stepName(curStep) + ' · ' + curF.title }),
           ]),
           h('div', { html: rich(curStep.note) }),
         ]),
@@ -1464,8 +1675,7 @@
             type: 'button',
             class: 'btn',
             onclick: function () {
-              activeStepIdx = (activeStepIdx - 1 + bridge.steps.length) % bridge.steps.length;
-              renderBridgesPane();
+              goToStep((activeStepIdx - 1 + bridge.steps.length) % bridge.steps.length, 0);
             },
             text: '← Prev',
           }),
@@ -1473,8 +1683,7 @@
             type: 'button',
             class: 'btn',
             onclick: function () {
-              activeStepIdx = (activeStepIdx + 1) % bridge.steps.length;
-              renderBridgesPane();
+              goToStep((activeStepIdx + 1) % bridge.steps.length, 1);
             },
             text: 'Next →',
           }),
@@ -1493,19 +1702,25 @@
         }
         vizCard.appendChild(vizMount);
         bridgesPane.appendChild(vizCard);
-        destroyBridgeViz = window.TheoremsVizCore.mount(vizMount, window.TheoremsVizCore.VIZ[curStep.id]);
+        letPageScroll(vizMount);
+        destroyBridgeViz = mountSim(vizMount, det);
       } else {
         // Find nearest bundled step on this bridge so reader can jump with 1 click
         var nearestIdx = bridge.steps.findIndex(function (s) { return s.bundled; });
         vizCard.appendChild(h('div', {
-          style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--fg-2)',
+          style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--fg-2)',
         }, [
-          h('span', { text: curStep.id + ' (' + curStep.name + ') is a syllabus bridge node or external collection shard.' }),
+          curStep.written
+            ? h('span', {}, [
+              'This step’s simulation is not bundled here. ',
+              h('a', { href: ATLAS_BASE + '#/t/' + curStep.id, target: '_blank', rel: 'noopener', text: 'Open it in the atlas ↗' }),
+            ])
+            : h('span', { text: 'This step is planned but not written yet, so it has no simulation.' }),
           nearestIdx >= 0 ? h('button', {
             type: 'button',
             class: 'btn',
-            onclick: function () { activeStepIdx = nearestIdx; renderBridgesPane(); },
-            text: 'Jump to live simulation on this bridge (' + bridge.steps[nearestIdx].id + ')',
+            onclick: function () { goToStep(nearestIdx); },
+            text: 'Jump to a live step (' + bridge.steps[nearestIdx].id + ')',
           }) : null,
         ]));
         bridgesPane.appendChild(vizCard);
@@ -1537,13 +1752,14 @@
     ];
 
     function renderPapersPane() {
+      var timeLeft = scrollLeftOf(papersPane, '.tv-scroll');
       clear(papersPane);
       var dark = isDark();
 
       // Quick-select landmark paper pills
       var paperPills = h('div', { class: 'tv-bridge-pills' });
       FAMOUS_PAPERS.forEach(function (fp) {
-        var pIdx = papers.findIndex(function (p) { return p[2] === fp[0]; });
+        var pIdx = papers.findIndex(function (p) { return p[2] === fp[0] && p[4] === fp[1].split(' · ')[1]; });
         if (pIdx < 0) return;
         var colObj = data.collections[papers[pIdx][1]];
         var fCol = fields[colObj ? colObj.fieldIdx : 0].color[dark ? 1 : 0];
@@ -1561,6 +1777,7 @@
         ]));
       });
       papersPane.appendChild(paperPills);
+      revealPressed(paperPills);
 
       var laneH = 21, padL = 88, padR = 26, padT = 18, padB = 26;
       var W = 760, H = padT + fields.length * laneH + padB;
@@ -1568,10 +1785,13 @@
         class: 'tv-swimlane-svg',
         viewBox: '0 0 ' + W + ' ' + H,
         role: 'img',
-        'aria-label': '450 landmark papers from 350 BCE to 2020 across 13 fields',
+        'aria-label': '450 landmark papers from 350 BCE to 2023 across 13 fields',
       });
 
-      // Non-colliding piecewise ticks across 350 BCE – 2020
+      var laneNames = svg('g', { class: 'tv-lanes' }, timeSvg);
+      svg('rect', { x: 0, y: 0, width: 80, height: padT + fields.length * laneH, fill: dark ? '#171614' : '#ffffff' }, laneNames);
+
+      // Non-colliding piecewise ticks across 350 BCE – 2023
       var ticks = [-300, 1600, 1700, 1800, 1850, 1900, 1950, 2000];
       ticks.forEach(function (yr) {
         var tx = yearToX(yr, padL, W - padR);
@@ -1596,7 +1816,7 @@
           'font-weight': '600',
           'text-anchor': 'end',
           'dominant-baseline': 'central',
-        }, timeSvg).textContent = f.short;
+        }, laneNames).textContent = f.short;
       });
 
       var selX = 0, selY = 0, selColStr = '#2563eb';
@@ -1625,6 +1845,7 @@
         c.addEventListener('click', function () {
           selectedPaperIdx = pi;
           renderPapersPane();
+          announce('Selected ' + p[3] + ', ' + (p[2] < 0 ? -p[2] + ' BCE' : p[2]) + '.');
         });
       });
 
@@ -1660,7 +1881,9 @@
         'pointer-events': 'none',
       }, timeSvg).textContent = calloutTxt;
 
-      papersPane.appendChild(timeSvg);
+      var timeBox = scrollBox(timeSvg, 'Landmark papers by year and field', timeLeft, selX / W);
+      papersPane.appendChild(timeBox.el);
+      timeBox.settle();
 
       var pCard = h('div', { class: 'tv-step-bar' }, [
         h('div', { class: 'tv-step-note' }, [
@@ -1692,17 +1915,17 @@
       else renderPapersPane();
     }
 
+    var hadKatex = Boolean(window.katex);
     renderMode();
-    ensureKatex(function () { if (mode === 'bridges') renderBridgesPane(); });
+    if (!hadKatex) ensureKatex(function () { if (mode === 'bridges') renderBridgesPane(); });
     themeListeners.push(renderMode);
 
-    bridgesApi = {
+    return {
       act: function (el) {
         var m = el.dataset.mode || 'bridges';
-        topTabs.set(m);
         if (el.dataset.bridge) activeBridgeSlug = el.dataset.bridge;
-        if (el.dataset.step !== undefined) activeStepIdx = +el.dataset.step;
-        renderMode();
+        topTabs.set(m);
+        if (el.dataset.step !== undefined) goToStep(+el.dataset.step);
       },
     };
   }
@@ -1734,7 +1957,7 @@
       h('span', { class: 'grow' }),
       h('span', {
         class: 'fig-num',
-        text: data.totals.verificationSuites + ' suites · ' + data.totals.verificationTests.toLocaleString() + ' tests · ' + data.totals.verificationChecks.toLocaleString() + ' checks',
+        text: data.totals.verificationSuites + ' suites · ' + data.totals.verificationTests.toLocaleString() + ' tests',
       }),
     ]));
 
@@ -1773,7 +1996,7 @@
         h('div', { class: 'tv-prim-cell', html: '<b>' + prim.handles.toLocaleString() + '</b>draggable handles' }),
         h('div', { class: 'tv-prim-cell', html: '<b>' + prim.readouts.toLocaleString() + '</b>live KaTeX readouts' }),
         h('div', { class: 'tv-prim-cell', html: '<b>' + (prim.ode + prim.fft + prim.linalg).toLocaleString() + '</b>ODE / FFT / SVD calls' }),
-        h('div', { class: 'tv-prim-cell', html: '<b>' + data.totals.verificationChecks.toLocaleString() + '</b>audit assertions' }),
+        h('div', { class: 'tv-prim-cell', html: '<b>' + data.totals.verificationChecks.toLocaleString() + '</b>assertion call sites' }),
       ]);
       covBox.appendChild(primGrid);
     }
@@ -1792,7 +2015,7 @@
           html: rich('Tests the finite-$N_d$ detector DFT of an ellipse phantom against the exact analytical Bessel slice $2J_1(\\omega)/\\omega$ and verifies Hermitian conjugacy $F(-k_x) = F^*(k_x)$ across the 2D Fourier grid.'),
         }));
 
-        var cv = h('canvas', { class: 'tv-audit-canvas', width: 420, height: 205 });
+        var cv = h('canvas', { class: 'tv-audit-canvas', width: 420, height: 205, role: 'img' });
         caseBox.appendChild(cv);
 
         var sliderRow = h('div', { class: 'tv-slider-row' }, [
@@ -1889,7 +2112,7 @@
           }
 
           // Exact curve (green)
-          ctx.strokeStyle = dark ? '#4ade80' : '#16a34a';
+          ctx.strokeStyle = dark ? '#4ade80' : '#087353';
           ctx.lineWidth = 2.2;
           ctx.beginPath();
           for (var k = 0; k <= 180; k++) {
@@ -1904,7 +2127,7 @@
 
           // Sampled finite-detector DFT (amber/orange when aliased, blue when converged)
           var maxErr = 0;
-          var dftCol = ndVal < 28 ? (dark ? '#fbbf24' : '#d97706') : (dark ? '#60a5fa' : '#2563eb');
+          var dftCol = ndVal < 28 ? (dark ? '#fbbf24' : '#8a5700') : (dark ? '#60a5fa' : '#2563eb');
           ctx.strokeStyle = dftCol;
           ctx.lineWidth = 1.85;
           ctx.setLineDash([4, 2.5]);
@@ -1924,7 +2147,7 @@
 
           // Top legend inside canvas
           ctx.font = '600 10px -apple-system, sans-serif';
-          ctx.fillStyle = dark ? '#4ade80' : '#16a34a';
+          ctx.fillStyle = dark ? '#4ade80' : '#087353';
           ctx.fillText('— Exact 2J₁(ω)/ω', padL + 4, 15);
           ctx.fillStyle = dftCol;
           ctx.fillText('--- N_d = ' + ndVal + ' detector DFT (max err ' + maxErr.toFixed(3) + ')', padL + 108, 15);
@@ -1939,9 +2162,10 @@
 
           var lbl = caseBox.querySelector('#tv-nd-lbl');
           if (lbl) lbl.textContent = 'N_d = ' + ndVal + ' · ω_N = ' + nyq.toFixed(1);
+          cv.setAttribute('aria-label', 'Exact Fourier slice against a ' + ndVal + '-detector estimate: largest error ' + maxErr.toFixed(3) + ', Nyquist limit ' + nyq.toFixed(1) + '.');
           footNote.innerHTML = rich(
             '**Bessel quadrature error:** $' + maxErr.toFixed(3) +
-            '$ at $N_d = ' + ndVal + '$ · **Hermitian $-k_x$ residual:** $1.42\\times 10^{-3}$ (unconjugated) $\\to 3.8\\times 10^{-13}$ (restored).'
+            '$ at $N_d = ' + ndVal + '$ · **largest imaginary part** left in the suite’s $64\\times 64$ reconstruction: $0.18$ without the $-k_x$ conjugate, $4\\times 10^{-16}$ with it.'
           );
         }
         drawRadon();
@@ -1955,7 +2179,7 @@
           html: rich('In discrete haploid selection $p_{t+1} = \\frac{(1+s)p_t}{1+sp_t}$, log-odds $\\ln\\!\\big(\\frac{p_t}{1-p_t}\\big)$ grows linearly with exact slope $\\ln(1+s)$ per generation; using slope $s$ overestimates fixation speed.'),
         }));
 
-        var cv2 = h('canvas', { class: 'tv-audit-canvas', width: 420, height: 205 });
+        var cv2 = h('canvas', { class: 'tv-audit-canvas', width: 420, height: 205, role: 'img' });
         caseBox.appendChild(cv2);
 
         caseBox.appendChild(h('div', { class: 'tv-slider-row' }, [
@@ -2037,7 +2261,7 @@
           ctx.fillText('Log-odds ln(p_t / (1−p_t))', R_x0, 15);
 
           // Left panel curves: exact (green) vs weak-s ODE (dashed red)
-          ctx.strokeStyle = dark ? '#4ade80' : '#16a34a';
+          ctx.strokeStyle = dark ? '#4ade80' : '#087353';
           ctx.lineWidth = 2.1;
           ctx.beginPath();
           for (var t = 0; t <= T; t++) {
@@ -2066,7 +2290,7 @@
           ctx.setLineDash([]);
 
           // Right panel straight lines: slope ln(1+s) vs slope s
-          ctx.strokeStyle = dark ? '#4ade80' : '#16a34a';
+          ctx.strokeStyle = dark ? '#4ade80' : '#087353';
           ctx.lineWidth = 2.1;
           ctx.beginPath();
           for (var tr = 0; tr <= T; tr++) {
@@ -2102,6 +2326,7 @@
           var tHalfWeak = (0 - logit0) / selS;
           var lbl = caseBox.querySelector('#tv-s-lbl');
           if (lbl) lbl.textContent = 's=' + selS.toFixed(2) + ' · ln(1+s)=' + exactRate.toFixed(3);
+          cv2.setAttribute('aria-label', 'Allele frequency and log-odds over 25 generations at s = ' + selS.toFixed(2) + ': the exact model reaches one half after ' + tHalfExact.toFixed(1) + ' generations, the weak-selection shortcut after ' + tHalfWeak.toFixed(1) + '.');
           popNote.innerHTML = rich(
             '**Exact discrete slope** $\\ln(1+s) = ' + exactRate.toFixed(3) +
             '$ ($t_{1/2} = ' + tHalfExact.toFixed(1) + '$ gen) vs **weak-selection ODE** slope $s = ' +
@@ -2118,7 +2343,7 @@
         var checks = [
           ['DAG & schema gate (scripts/lib.mjs)', 'Verifies all 6,684 written + 6,890 planned items for cycle-free deps, valid IDs, and primary-source paper metadata (0 errors).'],
           ['Strict TeX escape detector (window.__texStrict)', 'Flags non-raw JS strings where "\\frac" became form-feed + "rac", "\\theta" became tab + "heta", or "\\nu" became newline + "u" before KaTeX parses.'],
-          ['Multi-mode interaction sweep (check.mjs --modes)', 'Mounts every viz(v) in headless Chromium, clicks through every segmented button (.seg) and toggle (.ctl-toggle), and checks window.__vizErrors.'],
+          ['Interaction sweep (check.mjs --modes, optional)', 'Clicks through every segmented button (.seg) and toggle (.ctl-toggle) of each mounted viz(v), saves screenshots, and reports window.__vizErrors.'],
           ['Blank-canvas & affordance check (tools/harness.html)', 'Samples alpha > 0 on a 37-pixel stride across every visible canvas and verifies at least one interactive handle, control, or 3D stage plus a live readout.'],
         ];
         checks.forEach(function (c) {
@@ -2139,7 +2364,7 @@
       renderCaseBox();
     });
 
-    auditApi = {
+    return {
       act: function (el) {
         var c = el.dataset.case || 'radon';
         caseTabs.set(c);
@@ -2150,43 +2375,66 @@
   // =========================================================================
   // Bootstrap & Prose Action Links (<a class="act" href="#tv-...">)
   // =========================================================================
-  var mapFig = document.getElementById('tv-map');
-  var wbFig = document.getElementById('tv-workbench');
-  var brFig = document.getElementById('tv-bridges');
-  var auFig = document.getElementById('tv-audit');
+  var INIT = {
+    'tv-map': initMap,
+    'tv-workbench': initWorkbench,
+    'tv-bridges': initBridges,
+    'tv-audit': initAudit,
+  };
+  var figs = Object.keys(INIT).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  if (!figs.length) return;
 
-  var firstFig = mapFig || wbFig || brFig || auFig;
-  if (!firstFig) return;
+  var ready = null;
+  function loadData() {
+    if (!ready) {
+      var katexReady = new Promise(function (resolve) {
+        ensureKatex(resolve);
+        setTimeout(resolve, 1500);
+      });
+      ready = Promise.all([
+        fetch(figs[0].dataset.src).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }),
+        katexReady,
+      ]).then(function (res) { return res[0]; });
+      ready.catch(function (err) {
+        console.error('Atlas figures failed to load:', err);
+        figs.forEach(function (fig) { window.figureFailed(fig); });
+      });
+    }
+    return ready;
+  }
 
-  var katexReady = new Promise(function (resolve) {
-    var done = false;
-    var finish = function () { if (!done) { done = true; resolve(); } };
-    ensureKatex(finish);
-    setTimeout(finish, 1500);
-  });
+  // Resolves to the figure's { act, ... } once it is mounted.
+  var mounted = {};
+  function ensureFigure(id) {
+    if (!mounted[id]) {
+      var fig = document.getElementById(id);
+      mounted[id] = loadData().then(function (data) {
+        var api = INIT[id](fig, data);
+        api.fig = fig;
+        return api;
+      });
+      mounted[id].catch(function () { window.figureFailed(fig); });
+    }
+    return mounted[id];
+  }
 
-  Promise.all([
-    fetch(firstFig.dataset.src).then(function (r) { return r.json(); }),
-    katexReady,
-  ]).then(function (res) {
-    var data = res[0];
-    if (mapFig) initMap(mapFig, data);
-    if (wbFig) initWorkbench(wbFig, data);
-    if (brFig) initBridges(brFig, data);
-    if (auFig) initAudit(auFig, data);
+  figs.forEach(function (fig) {
+    window.whenNear(fig, function () { ensureFigure(fig.id); });
   });
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a.act');
     if (!a) return;
-    var hash = a.getAttribute('href');
-    if (!hash || hash.slice(0, 4) !== '#tv-') return;
+    var id = (a.getAttribute('href') || '').slice(1);
+    if (!INIT[id]) return;
     e.preventDefault();
-    var target = document.querySelector(hash);
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (hash === '#tv-map' && mapApi) mapApi.act(a);
-    else if (hash === '#tv-workbench' && workbenchApi) workbenchApi.act(a);
-    else if (hash === '#tv-bridges' && bridgesApi) bridgesApi.act(a);
-    else if (hash === '#tv-audit' && auditApi) auditApi.act(a);
+    var go = function (api) {
+      document.getElementById(id).scrollIntoView({ behavior: SCROLL, block: 'start' });
+      if (api) api.act(a);
+    };
+    ensureFigure(id).then(go, function () { go(null); });
   });
 })();

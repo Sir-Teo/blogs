@@ -181,7 +181,8 @@ html.mt-lock { overflow: hidden; }
 .mt-told output span { color: var(--mute); }
 .mt-stage .mt-replay, .mt-stage .mt-web { flex: none; font-weight: 600; padding: 5px 11px; border-radius: 7px; border: 1px solid var(--line); }
 .mt-stage .mt-replay:hover, .mt-stage .mt-web:hover { background: #262a34; }
-.mt-stage .mt-mini { position: relative; inset: auto; height: 50px; margin-top: 6px; cursor: ew-resize; touch-action: none; border-radius: 6px; }
+.mt-stage .mt-mini { position: relative; inset: auto; height: 50px; margin-top: 6px; cursor: ew-resize; touch-action: pan-y; border-radius: 6px; }
+@media (pointer: coarse) { .mt-stage .mt-told input { height: 40px; } }
 
 /* the text version and the credits */
 .mt-list, .mt-credits { font-family: var(--font-sans, sans-serif); }
@@ -219,7 +220,7 @@ html.mt-lock { overflow: hidden; }
   .mt-stage .mt-scroll h3 { margin-top: 12px; font-size: 23px; }
   .mt-libbar { flex-wrap: wrap; padding: 10px; } .mt-stage .mt-libbar h3 { font-size: 20px; } .mt-libbar .mt-tabs { flex: 1; } .mt-libbar .mt-kinds { order: 3; flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; }
   .mt-shelves { padding-inline: 12px; } .mt-shelf { grid-template-columns: 1fr 1fr; }
-  .mt-told { flex-wrap: wrap; height: auto; gap: 4px 10px; } .mt-told label { flex: 1 1 100%; max-width: none; } .mt-told output { flex: 1; }
+  .mt-told { flex-wrap: wrap; height: auto; gap: 4px 10px; } .mt-told label, .mt-told output { flex: 1 1 100%; max-width: none; }
   .mt-stage .mt-mini { height: 40px; }
   .mt-zoom { display: none; }
 }

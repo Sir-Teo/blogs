@@ -76,6 +76,58 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function escapeHtml(t) {
+    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  // Says what a button press or a finished drag changed, for screen readers.
+  function announcer(fig) {
+    var el = h('p', { class: 'visually-hidden', role: 'status' });
+    fig.appendChild(el);
+    return function (text) { el.textContent = text; };
+  }
+  // Charts are drawn one SVG unit to one CSS pixel, so labels keep their size on phones.
+  function fitWidth(el, onResize) {
+    var W = Math.max(280, Math.round(el.getBoundingClientRect().width)) || 760;
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () {
+        var w = Math.round(el.getBoundingClientRect().width);
+        if (w && w !== W) { W = Math.max(280, w); onResize(); }
+      }).observe(el);
+    }
+    return function () { return W; };
+  }
+  // Pointer and arrow-key scrubbing. scrub(e) maps a pointer, step(n) moves n seconds.
+  function scrubber(el, label, scrub, step, done) {
+    var dragging = false;
+    el.setAttribute('role', 'slider');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', label);
+    el.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      el.setPointerCapture(e.pointerId);
+      scrub(e);
+    });
+    el.addEventListener('pointermove', function (e) { if (dragging) scrub(e); });
+    ['pointerup', 'pointercancel'].forEach(function (type) {
+      el.addEventListener(type, function () {
+        if (dragging && done) done();
+        dragging = false;
+      });
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      var n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+      if (!n) return;
+      e.preventDefault();
+      step(n);
+    });
+  }
+  function setSlider(el, value, max, text) {
+    el.setAttribute('aria-valuemin', 0);
+    el.setAttribute('aria-valuemax', Math.round(max));
+    el.setAttribute('aria-valuenow', Math.round(value));
+    el.setAttribute('aria-valuetext', text);
+  }
 
   // Shared image loaders for the barcode and keyframe atlases
   var barcodeImg = null, framesImg = null;
@@ -108,10 +160,11 @@
   function initAtlas(fig, data) {
     var body = mount(fig);
     var films = data.films;
+    var announce = announcer(fig);
     var maxDur = Math.max.apply(null, films.map(function (f) { return f.duration; }));
     var filterMode = 'all';
     var propWidth = true;
-    var activeIdx = 3; // Open on Riemann Hypothesis (striking domain coloring & prime staircase)
+    var activeIdx = 3; // Open on The Riemann Hypothesis
     var activeSample = 2;
     var activeTime = films[activeIdx].samples[activeSample][0];
 
@@ -146,7 +199,7 @@
     ]));
 
     // Top inspection stage
-    var screenCanvas = h('canvas', { class: 'atlas-screen', width: 384, height: 216 });
+    var screenCanvas = h('canvas', { class: 'atlas-screen', width: 384, height: 216, role: 'img' });
     var badgeEl = h('span', { class: 'atlas-badge' });
     var timeEl = h('span', { class: 'atlas-time' });
     var samplesBar = h('div', { class: 'atlas-samples', role: 'group', 'aria-label': 'Sampled keyframes' });
@@ -174,7 +227,7 @@
     svg('use', { href: LINK_ICONS_URL + '#youtube' }, watchIcon);
     watchEl.insertBefore(watchIcon, watchEl.firstChild);
     var kpiEl = h('div', { class: 'atlas-kpis' });
-    var sparkSvg = svg('svg', { class: 'atlas-spark', viewBox: '0 0 360 88', role: 'img', 'aria-label': 'Active pixel coverage across the film' });
+    var sparkSvg = svg('svg', { class: 'atlas-spark' });
     var chipsEl = h('div', { class: 'atlas-chips' });
 
     var metaCol = h('div', { class: 'atlas-meta' }, [
@@ -188,6 +241,7 @@
 
     var listWrap = h('div', { class: 'atlas-list' });
     body.appendChild(listWrap);
+    var sparkW = fitWidth(sparkSvg, drawStage);
 
     var rowEls = [];
 
@@ -230,10 +284,13 @@
     function buildRows() {
       clear(listWrap);
       rowEls = films.map(function (f, idx) {
-        var c = h('canvas', { class: 'atlas-bar', width: 300, height: 20 });
+        var c = h('canvas', { class: 'atlas-bar', width: 300, height: 20, 'aria-hidden': 'true' });
         var durTxt = fmtClock(f.duration) + (f.zh_duration ? ' · 中' : '');
+        var nameBtn = h('button', {
+          type: 'button', class: 'name', text: f.short, title: f.short, 'aria-pressed': String(idx === activeIdx)
+        });
         var row = h('div', { class: 'atlas-row' + (idx === activeIdx ? ' on' : '') }, [
-          h('span', { class: 'name', text: f.short }),
+          nameBtn,
           h('div', { class: 'atlas-bar-wrap' }, [c]),
           h('span', { class: 'dur', text: durTxt }),
         ]);
@@ -252,14 +309,17 @@
         c.addEventListener('pointermove', function (e) {
           if (dragging) scrubFromEvent(e);
         });
-        c.addEventListener('pointerup', function () { dragging = false; });
+        ['pointerup', 'pointercancel'].forEach(function (type) {
+          c.addEventListener(type, function () { dragging = false; });
+        });
         row.addEventListener('click', function (e) {
           if (e.target === c) return;
           selectFilmSample(idx, 2);
+          announceFrame();
         });
 
         listWrap.appendChild(row);
-        return { row: row, canvas: c };
+        return { row: row, canvas: c, name: nameBtn };
       });
       updateBarWidths();
       rowEls.forEach(function (_, idx) { drawSingleBar(idx); });
@@ -271,6 +331,14 @@
         var show = filterMode === 'all' || f.group === filterMode;
         r.row.style.display = show ? '' : 'none';
       });
+    }
+
+    function chapterOf(f, s) {
+      return f.chapters[s[1]] ? f.chapters[s[1]][1] : f.short;
+    }
+    function announceFrame() {
+      var f = films[activeIdx], s = f.samples[activeSample];
+      announce(f.title + ', frame at ' + fmtClock(s[0]) + ', ' + chapterOf(f, s));
     }
 
     function drawStage() {
@@ -292,16 +360,11 @@
         ctx.drawImage(framesImg, bestS * 384, activeIdx * 216, 384, 216, 0, 0, 384, 216);
       }
 
-      // Chapter at activeTime
-      var chTitle = f.chapters.length ? f.chapters[0][1] : f.short;
-      for (var i = 0; i < f.chapters.length; i++) {
-        if (f.chapters[i][0] <= activeTime + 0.5) {
-          chTitle = f.chapters[i][1];
-        }
-      }
-      badgeEl.textContent = chTitle;
-      timeEl.textContent = fmtClock(activeTime) + ' / ' + fmtClock(f.duration);
-      cueEl.innerHTML = '<b>Spoken (' + fmtClock(samp[0]) + '):</b> “' + samp[2] + '”';
+      // The overlay describes the frame shown, which can be minutes from the scrub position
+      badgeEl.textContent = chapterOf(f, samp);
+      timeEl.textContent = 'Frame at ' + fmtClock(samp[0]);
+      screenCanvas.setAttribute('aria-label', 'Frame at ' + fmtClock(samp[0]) + ' of ' + f.title + ', chapter: ' + chapterOf(f, samp));
+      cueEl.innerHTML = '<b>Spoken (' + fmtClock(samp[0]) + '):</b> “' + escapeHtml(samp[2]) + '”';
 
       // 8-keyframe quick-jump pills
       clear(samplesBar);
@@ -309,9 +372,14 @@
         var btn = h('button', {
           type: 'button',
           class: 'atlas-samp-btn' + (si === bestS ? ' on' : ''),
-          title: s[1] + ' (' + fmtClock(s[0]) + ')',
+          title: chapterOf(f, s) + ' (' + fmtClock(s[0]) + ')',
+          'aria-pressed': String(si === bestS),
           text: fmtClock(s[0]),
-          onclick: function () { selectFilmSample(activeIdx, si); }
+          onclick: function () {
+            selectFilmSample(activeIdx, si);
+            samplesBar.children[si].focus({ preventScroll: true });
+            announceFrame();
+          }
         });
         samplesBar.appendChild(btn);
       });
@@ -330,17 +398,19 @@
       kpiEl.innerHTML =
         '<span><b>' + (f.duration / 60).toFixed(0) + ' min</b>' + (f.zh_duration ? ' (EN & 中文)' : '') + '</span>' +
         '<span><b>' + f.scenes + '</b> scenes</span>' +
-        '<span>Active pixels now: <b>' + curCov.toFixed(1) + '%</b> (mean <b>' + f.mean_cov.toFixed(1) + '%</b>)</span>';
+        '<span>Drawn at ' + fmtClock(activeTime) + ': <b>' + curCov.toFixed(1) + '%</b> (mean <b>' + f.mean_cov.toFixed(1) + '%</b>)</span>';
 
       // Draw coverage sparkline
       clear(sparkSvg);
-      var W = 360, H = 88, padL = 28, padR = 8, padT = 14, padB = 18;
+      var W = sparkW(), H = 98, padL = 34, padR = 8, padT = 18, padB = 18;
+      sparkSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      setSlider(sparkSvg, activeTime, f.duration, fmtClock(activeTime) + ', ' + curCov.toFixed(1) + '% of the screen drawn');
       var pw = W - padL - padR, ph = H - padT - padB;
       var maxY = Math.max(16, Math.ceil(Math.max.apply(null, f.coverage) * 1.1));
       function xOf(u) { return padL + u * pw; }
       function yOf(v) { return padT + ph - clamp(v / maxY, 0, 1) * ph; }
 
-      svg('text', { x: padL, y: 10 }, sparkSvg).textContent = 'Screen pixels drawn (% ≠ #0E1117) across chapters';
+      svg('text', { x: 0, y: 10 }, sparkSvg).textContent = 'Share of the screen drawn, across chapters';
       [0, Math.round(maxY / 2), maxY].forEach(function (yv) {
         var y = yOf(yv);
         svg('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--line)', 'stroke-width': 1 }, sparkSvg);
@@ -392,27 +462,21 @@
     }
 
     // Sparkline scrubbing
-    var sparkDrag = false;
-    function scrubSpark(e) {
+    scrubber(sparkSvg, 'Position in the film', function (e) {
       var rect = sparkSvg.getBoundingClientRect();
-      var u = clamp(((e.clientX - rect.left) / rect.width * 360 - 28) / (360 - 36), 0, 0.999);
+      var u = clamp((e.clientX - rect.left - 34) / (rect.width - 42), 0, 0.999);
       selectFilmTime(activeIdx, u * films[activeIdx].duration);
-    }
-    sparkSvg.addEventListener('pointerdown', function (e) {
-      sparkDrag = true;
-      sparkSvg.setPointerCapture(e.pointerId);
-      scrubSpark(e);
-    });
-    sparkSvg.addEventListener('pointermove', function (e) { if (sparkDrag) scrubSpark(e); });
-    sparkSvg.addEventListener('pointerup', function () { sparkDrag = false; });
+    }, function (n) { selectFilmTime(activeIdx, activeTime + n * 15); });
 
     function selectFilmTime(idx, t) {
       var prev = activeIdx;
       activeIdx = idx;
       activeTime = clamp(t, 0, films[idx].duration);
       if (prev !== idx) {
-        if (rowEls[prev]) rowEls[prev].row.classList.remove('on');
-        if (rowEls[idx]) rowEls[idx].row.classList.add('on');
+        rowEls[prev].row.classList.remove('on');
+        rowEls[prev].name.setAttribute('aria-pressed', 'false');
+        rowEls[idx].row.classList.add('on');
+        rowEls[idx].name.setAttribute('aria-pressed', 'true');
         drawSingleBar(prev);
       }
       drawSingleBar(idx);
@@ -443,6 +507,7 @@
             renderRows();
           }
           selectFilmSample(idx, sIdx);
+          announceFrame();
         }
       });
     });
@@ -454,11 +519,18 @@
   function initScore(fig, data) {
     var body = mount(fig);
     var score = data.score;
+    var announce = announcer(fig);
     var segs = score.segments; // [en_start, en_dur, zh_start, zh_dur, kind, beat_idx]
     var mdata = score.math;
     var langMode = 'en';
-    var BEAT_SHOWCASE_EN = { 1: 35.0, 2: 79.0, 3: 104.0, 4: 136.0 };
-    var tCur = BEAT_SHOWCASE_EN[1]; // Open on complete Beat 1 cobweb & convergence table
+    // English time of a beat's bookmark, as shipped in the narration
+    function markEn(beat, name) { return score.en_lines[beat].marks[name][1] - 0.03; }
+    // Each beat opens after its last bookmark, when its drawing is complete
+    var BEAT_SHOWCASE_EN = {
+      1: markEn(1, 'd') + 1.5, 2: markEn(2, 'e') + 2.8, 3: markEn(3, 'c') + 2.5, 4: markEn(4, 'c') + 5.2
+    };
+    function beatStart(beat) { return segs[score.beats[beat].seg_range[0]][0] + 0.05; }
+    var tCur = BEAT_SHOWCASE_EN[1];
     var playing = false;
     var rafId = null, lastTs = 0;
 
@@ -473,10 +545,11 @@
       ['4', '4 · Newton'],
     ], '1', function (v) {
       stopPlay();
-      var baseT = BEAT_SHOWCASE_EN[Number(v)] || (score.beats[Number(v)].en_t + 12.0);
+      var baseT = BEAT_SHOWCASE_EN[Number(v)];
       tCur = langMode === 'en' ? baseT : mapTimeEnToZh(baseT);
       updateBeatTabHighlight();
       renderScore();
+      announce(score.beats[Number(v)].title + ', at ' + fmtClock(tCur));
     });
 
     var langTabs = tabs('Narration language', [
@@ -487,6 +560,7 @@
       tCur = v === 'zh' ? mapTimeEnToZh(tCur) : mapTimeZhToEn(tCur);
       langMode = v;
       renderScore();
+      announce((v === 'en' ? 'English' : 'Chinese') + ' narration, at ' + fmtClock(tCur));
     });
 
     var readoutEl = h('span', { class: 'fig-num' });
@@ -506,28 +580,25 @@
       role: 'img',
       'aria-label': 'Live Manim vector canvas for Contraction (Analysis, Built Part 4)'
     });
-    var pipCanvas = h('canvas', { width: 384, height: 216 });
-    var pipLabel = h('span', { text: '4K render' });
+    var pipCanvas = h('canvas', { width: 384, height: 216, role: 'img' });
+    var pipLabel = h('span', { text: '4K render', 'aria-hidden': 'true' });
     var pipWrap = h('div', { class: 'score-pip', title: 'Actual 2160p60 frame rendered by Manim' }, [pipCanvas, pipLabel]);
 
-    body.appendChild(h('div', { class: 'score-stage' }, [stageSvg, pipWrap]));
+    var stageScroll = h('div', { class: 'score-scroll', tabindex: '0', role: 'region', 'aria-label': 'Scene drawing, scrolls sideways on small screens' }, [stageSvg]);
+    body.appendChild(h('div', { class: 'score-stage' }, [stageScroll, pipWrap]));
 
     // Karaoke word-synced subtitle bar
     var karaokeEl = h('div', { class: 'score-karaoke' });
     body.appendChild(karaokeEl);
 
     // Dual-language 82-segment timeline
-    var tlSvg = svg('svg', {
-      class: 'score-timeline',
-      viewBox: '0 0 760 112',
-      role: 'img',
-      'aria-label': '82 partial-movie segments in English (144.8 s) and Chinese (151.3 s)'
-    });
+    var tlSvg = svg('svg', { class: 'score-timeline' });
     body.appendChild(tlSvg);
+    var tlW = fitWidth(tlSvg, function () { buildTimelineStatic(); renderScore(); });
 
     var legendEl = h('div', { class: 'legend', style: 'margin-top:6px' }, [
-      h('span', {}, [h('i', { style: 'background:var(--play-col)' }), 'self.play() · 57 segments (58.6 s in EN and 58.6 s in 中文 — identical)']),
-      h('span', {}, [h('i', { style: 'background:var(--wait-col)' }), 'vo.wait_until() holds · 25 segments (86.2 s in EN vs. 92.7 s in 中文 — stretches to fit speech)']),
+      h('span', {}, [h('i', { style: 'background:var(--play-col)' }), 'self.play() · 57 segments, 58.6 s in both languages']),
+      h('span', {}, [h('i', { style: 'background:var(--wait-col)' }), 'Waits · 25 segments, 86.2 s in English and 92.7 s in Chinese (16 fit the speech, 9 are fixed)']),
     ]);
     body.appendChild(legendEl);
 
@@ -562,6 +633,7 @@
     }
 
     function updateBeatTabHighlight() {
+      tCur = clamp(tCur, 0, langMode === 'en' ? score.en_duration : score.zh_duration);
       var si = currentSegIndex(tCur, langMode);
       var bIdx = Math.max(1, segs[si][5]);
       beatTabs.set(String(bIdx), true);
@@ -571,7 +643,8 @@
     var playheadGroup = null;
     function buildTimelineStatic() {
       clear(tlSvg);
-      var W = 760, padL = 58, padR = 14;
+      var W = tlW(), padL = 58, padR = 14;
+      tlSvg.setAttribute('viewBox', '0 0 ' + W + ' 112');
       var maxT = Math.max(score.en_duration, score.zh_duration);
       var tw = W - padL - padR;
       function xOf(t) { return padL + (t / maxT) * tw; }
@@ -654,6 +727,7 @@
         pctx.drawImage(framesImg, pipIdx * 384, 24 * 216, 384, 216, 0, 0, 384, 216);
       }
       pipLabel.textContent = '4K master · Beat ' + (pipIdx + 1);
+      pipCanvas.setAttribute('aria-label', 'Frame of the finished film, beat ' + (pipIdx + 1));
 
       if (beat === 0) {
         // Chapter card (0..4.02 s)
@@ -664,11 +738,11 @@
       }
 
       if (beat === 1) {
-        // Beat 1: Cobweb cos x = x (4.02..39.42 s)
-        // Bookmarks in line 1: a=5.21s, b=11.09s, c=17.48s, d=33.89s
+        // Beat 1: Cobweb cos x = x
+        var a1 = markEn(1, 'a'), b1 = markEn(1, 'b'), c1 = markEn(1, 'c'), d1 = markEn(1, 'd');
         svg('text', { x: W / 2, y: 32, fill: '#ffffff', 'text-anchor': 'middle', font: '600 18px var(--sans)' }, stageSvg)
           .textContent = 'Solve  cos x = x  by iterating:   xₙ₊₁ = cos xₙ';
-        if (te >= 17.4) {
+        if (te >= c1) {
           svg('text', { x: W / 2, y: 54, fill: '#9aa4b2', 'text-anchor': 'middle', font: '400 13.5px var(--mono)' }, stageSvg)
             .textContent = "on [0, 1],  |cos' x| = |sin x| ≤ sin 1 = 0.8415 = c :  every distance shrinks by c";
         }
@@ -689,8 +763,8 @@
         svg('line', { x1: cx(0), y1: cy(0), x2: cx(1.08), y2: cy(1.08), stroke: '#9aa4b2', 'stroke-width': 2 }, stageSvg);
         svg('text', { x: cx(0.36), y: cy(0.22), fill: '#9aa4b2', font: 'italic 13px var(--sans)' }, stageSvg).textContent = 'y = x';
 
-        // Curve y = cos x (drawn after 5.2s)
-        if (te >= 5.0) {
+        // Curve y = cos x
+        if (te >= a1) {
           var cPts = [];
           for (var i = 0; i <= 60; i++) {
             var xv = (i / 60) * 1.08;
@@ -700,9 +774,9 @@
           svg('text', { x: cx(0.22), y: cy(0.82), fill: '#58a6ff', font: 'italic 13.5px var(--sans)' }, stageSvg).textContent = 'y = cos x';
         }
 
-        // Cobweb spiral (animates over 11.1s..15.5s)
-        if (te >= 10.8) {
-          var webFrac = clamp((te - 10.8) / 4.2, 0.05, 1);
+        // Cobweb spiral, drawn over 4 s
+        if (te >= b1) {
+          var webFrac = clamp((te - b1) / 4, 0.05, 1);
           var xs = mdata.x;
           var totalSegs = 18;
           var segCount = Math.max(1, Math.round(webFrac * totalSegs));
@@ -723,13 +797,13 @@
               }, stageSvg);
             }
           }
-          if (te >= 15.0) {
+          if (te >= b1 + 4) {
             svg('circle', { cx: cx(mdata.fix), cy: cy(mdata.fix), r: 4.5, fill: '#ffffff' }, stageSvg);
           }
         }
 
-        // Right: Table of iterates n, x_n, |x_n - x*|, bound (fades in after 17.5s)
-        if (te >= 17.4) {
+        // Right: Table of iterates n, x_n, |x_n - x*|, bound
+        if (te >= c1) {
           var tx0 = 392, ty0 = 96;
           var cols = [0, 36, 126, 224];
           var hdrs = ['n', 'xₙ', '|xₙ − x*|', 'cⁿ/(1−c) |x₁−x₀|'];
@@ -737,7 +811,7 @@
             svg('text', { x: tx0 + cols[j], y: ty0, fill: '#9aa4b2', font: '600 12px var(--mono)' }, stageSvg).textContent = hTxt;
           });
           var rowsN = [0, 1, 2, 3, 5, 10, 20, 30];
-          var visRows = clamp(Math.floor((te - 17.8) / 0.45) + 1, 1, rowsN.length);
+          var visRows = clamp(Math.floor((te - c1 - 1) / 0.4) + 1, 1, rowsN.length);
           rowsN.slice(0, visRows).forEach(function (nVal, ri) {
             var ry = ty0 + 24 + ri * 23;
             var cells = [
@@ -750,7 +824,7 @@
               svg('text', { x: tx0 + cols[j], y: ry, fill: '#ececec', font: '12px var(--mono)' }, stageSvg).textContent = cTxt;
             });
           });
-          if (te >= 33.5) {
+          if (te >= d1) {
             svg('text', { x: tx0 + 36, y: ty0 + 224, fill: '#f7d154', font: '600 15px var(--mono)' }, stageSvg)
               .textContent = 'x* = ' + mdata.fix.toFixed(10);
           }
@@ -759,8 +833,9 @@
       }
 
       if (beat === 2) {
-        // Beat 2: Banach fixed-point proof & shrinking Cauchy discs (39.42..84.19 s)
-        // Bookmarks in line 2: a=48.72s, b=53.04s, c=60.53s, d=72.24s, e=77.59s
+        // Beat 2: Banach fixed-point proof & shrinking Cauchy discs
+        var a2 = markEn(2, 'a'), b2 = markEn(2, 'b'), c2 = markEn(2, 'c'), d2 = markEn(2, 'd'), e2 = markEn(2, 'e');
+        // After bookmark d the film lights box 3, marks x* (+1 s), lights box 4 (+2 s), then adds the line (+3 s)
         svg('text', { x: W / 2, y: 28, fill: '#ffffff', 'text-anchor': 'middle', font: '600 17px var(--sans)' }, stageSvg)
           .textContent = 'The contraction principle (Rudin 9.23)';
         svg('text', { x: W / 2, y: 48, fill: '#f7d154', 'text-anchor': 'middle', font: '13px var(--mono)' }, stageSvg)
@@ -768,10 +843,10 @@
 
         // 4-box ProofMap bar
         var pmLabels = ['1. steps shrink like cⁿ', '2. so (xₙ) is Cauchy', '3. X complete: xₙ → x*', '4. φ(x*) = x*; unique'];
-        var activeBox = te >= 77.4 ? 3 : te >= 72.0 ? 2 : te >= 60.4 ? 1 : te >= 52.9 ? 0 : -1;
+        var activeBox = te >= d2 + 2 ? 3 : te >= d2 ? 2 : te >= c2 ? 1 : te >= b2 ? 0 : -1;
         pmLabels.forEach(function (lbl, bi) {
           var bx = 34 + bi * 176, by = 60, bw = 164, bh = 28;
-          var lit = bi === activeBox || te >= 78.5;
+          var lit = bi === activeBox || te >= e2 + 2.6;
           svg('rect', {
             x: bx, y: by, width: bw, height: bh, rx: 4,
             fill: lit ? 'rgba(247, 209, 84, 0.14)' : '#161b22',
@@ -798,9 +873,9 @@
         function sy(p) { return cy0 - p[1] * scale; }
         var d10 = Math.hypot(pts2d[1][0] - pts2d[0][0], pts2d[1][1] - pts2d[0][1]);
 
-        // Shrinking Cauchy disc (active after bookmark c = 60.5s)
-        if (te >= 60.4) {
-          var discIdx = clamp(3 + Math.floor((te - 60.5) / 3.5), 3, 6);
+        // Shrinking Cauchy disc
+        if (te >= c2 + 3.6) {
+          var discIdx = clamp(3 + Math.floor((te - c2 - 4) / 0.6), 3, 8);
           var rWorld = Math.pow(cVal, discIdx) / (1 - cVal) * d10;
           svg('circle', {
             cx: sx(pts2d[discIdx]), cy: sy(pts2d[discIdx]), r: rWorld * scale,
@@ -809,7 +884,7 @@
         }
 
         // Spiral steps and points
-        var nVis = te < 48.5 ? 1 : clamp(Math.floor((te - 48.5) / 0.35) + 2, 1, pts2d.length);
+        var nVis = te < a2 + 1 ? 1 : clamp(Math.floor((te - a2 - 1) / 0.3) + 2, 1, pts2d.length);
         for (var j2 = 0; j2 < nVis - 1; j2++) {
           svg('line', {
             x1: sx(pts2d[j2]), y1: sy(pts2d[j2]),
@@ -821,17 +896,17 @@
           svg('circle', { cx: sx(pts2d[m]), cy: sy(pts2d[m]), r: m < 5 ? 4 : 3, fill: '#58a6ff' }, stageSvg);
         }
         svg('text', { x: sx(pts2d[0]) - 10, y: sy(pts2d[0]) - 8, fill: '#ececec', font: 'italic 13px var(--sans)' }, stageSvg).textContent = 'x₀';
-        if (te >= 72.0) {
+        if (te >= d2 + 1) {
           svg('circle', { cx: sx(star), cy: sy(star), r: 5, fill: '#ffffff' }, stageSvg);
           svg('text', { x: sx(star) - 22, y: sy(star) + 5, fill: '#f7d154', font: '600 13px var(--mono)' }, stageSvg).textContent = 'x*';
         }
 
         // Right: Proof derivation ladder
         var ladder = [
-          [53.0, 'd(xₙ₊₁, xₙ)  ≤  cⁿ d(x₁, x₀)', 'φ shrinks every distance by c'],
-          [60.5, 'd(xₘ, xₙ)  ≤  [cⁿ / (1 − c)] d(x₁, x₀)', 'triangle inequality + geometric series: Cauchy'],
-          [72.2, 'φ(x*) = lim φ(xₙ) = lim xₙ₊₁ = x*', 'X complete  &  φ continuous'],
-          [77.5, 'd(x*, y*) = d(φx*, φy*) ≤ c d(x*, y*)  ⇒  x* = y*', 'uniqueness (since c < 1)'],
+          [b2 + 1, 'd(xₙ₊₁, xₙ)  ≤  cⁿ d(x₁, x₀)', 'φ shrinks every distance by c'],
+          [c2 + 1, 'd(xₘ, xₙ)  ≤  [cⁿ / (1 − c)] d(x₁, x₀)', 'triangle inequality + geometric series: Cauchy'],
+          [d2 + 3, 'φ(x*) = lim φ(xₙ) = lim xₙ₊₁ = x*', 'X complete  &  φ continuous'],
+          [e2, 'd(x*, y*) = d(φx*, φy*) ≤ c d(x*, y*)  ⇒  x* = y*', 'uniqueness (since c < 1)'],
         ];
         ladder.forEach(function (row, ri) {
           if (te < row[0]) return;
@@ -843,11 +918,11 @@
       }
 
       if (beat === 3) {
-        // Beat 3: Why completeness matters — phi(x) = x/2 + 1/x on Q n [1, 2] (84.19..111.34 s)
-        // Bookmarks: a=87.48s, b=94.75s, c=101.29s
+        // Beat 3: Why completeness matters — phi(x) = x/2 + 1/x on Q n [1, 2]
+        var a3 = markEn(3, 'a'), b3 = markEn(3, 'b'), c3 = markEn(3, 'c');
         svg('text', { x: W / 2, y: 30, fill: '#ffffff', 'text-anchor': 'middle', font: '600 17.5px var(--sans)' }, stageSvg)
           .textContent = 'Why completeness matters:   φ(x) = x/2 + 1/x  on  ℚ ∩ [1, 2]';
-        if (te >= 87.3) {
+        if (te >= a3) {
           svg('text', { x: W / 2, y: 52, fill: '#9aa4b2', 'text-anchor': 'middle', font: '13px var(--mono)' }, stageSvg)
             .textContent = "maps rationals to rationals, and  |φ'(x)| = |1/2 − 1/x²| ≤ 1/2 :  a contraction";
         }
@@ -863,10 +938,10 @@
         });
 
         var qPts = [
-          [84.2, 1.0, '1'],
-          [94.7, 1.5, '3/2'],
-          [96.0, 17 / 12, '17/12'],
-          [97.5, 577 / 408, '577/408'],
+          [0, 1.0, '1'],
+          [b3, 1.5, '3/2'],
+          [b3 + 0.7, 17 / 12, '17/12'],
+          [b3 + 2.3, 577 / 408, '577/408'],
         ];
         qPts.forEach(function (qp, qi) {
           if (te < qp[0]) return;
@@ -877,8 +952,8 @@
           }
         });
 
-        // x127 Magnifier box around sqrt(2) = 1.41421356
-        if (te >= 95.8) {
+        // Magnifier box around sqrt(2) = 1.41421356
+        if (te >= b3 + 0.7) {
           var r2 = Math.SQRT2;
           var srcX = nx(r2);
           svg('rect', { x: srcX - 6, y: nlY - 9, width: 12, height: 18, rx: 2, fill: 'none', stroke: '#9aa4b2', 'stroke-width': 1.2 }, stageSvg);
@@ -887,27 +962,27 @@
           svg('line', { x1: srcX - 4, y1: nlY + 9, x2: mX, y2: mY, stroke: '#4b5563', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, stageSvg);
           svg('line', { x1: srcX + 4, y1: nlY + 9, x2: mX + mW, y2: mY, stroke: '#4b5563', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, stageSvg);
           svg('rect', { x: mX, y: mY, width: mW, height: mH, rx: 6, fill: '#131822', stroke: '#6b7280', 'stroke-width': 1.4 }, stageSvg);
-          svg('text', { x: mX + mW - 10, y: mY + 19, fill: '#9aa4b2', 'text-anchor': 'end', font: '600 11.5px var(--mono)' }, stageSvg).textContent = '×127';
 
           var inX0 = mX + 24, inX1 = mX + mW - 24, inY = mY + 76;
+          svg('text', { x: mX + mW - 10, y: mY + 19, fill: '#9aa4b2', 'text-anchor': 'end', font: '600 11.5px var(--mono)' }, stageSvg).textContent = '×' + Math.round(((inX1 - inX0) / 0.004) / (nlX1 - nlX0));
           function ix(v) { return inX0 + ((v - 1.413) / 0.004) * (inX1 - inX0); }
           svg('line', { x1: inX0, x2: inX1, y1: inY, y2: inY, stroke: '#9aa4b2', 'stroke-width': 1.6 }, stageSvg);
           [1.413, 1.414, 1.415, 1.416, 1.417].forEach(function (tv) {
             var tx = ix(tv);
             svg('line', { x1: tx, x2: tx, y1: inY - 4, y2: inY + 4, stroke: '#9aa4b2', 'stroke-width': 1.2 }, stageSvg);
-            svg('text', { x: tx, y: inY + 17, fill: '#9aa4b2', 'text-anchor': 'middle', font: '10px var(--mono)' }, stageSvg).textContent = tv.toFixed(3);
+            svg('text', { x: tx, y: inY + 17, fill: '#9aa4b2', 'text-anchor': 'middle', font: '11px var(--mono)' }, stageSvg).textContent = tv.toFixed(3);
           });
 
           // 17/12 and 577/408 inside magnifier
           var x17 = ix(17 / 12), x577 = ix(577 / 408);
-          svg('circle', { cx: x17, cy: inY, r: 4.5, fill: '#58a6ff' }, stageSvg);
-          svg('text', { x: x17, y: inY - 12, fill: '#58a6ff', 'text-anchor': 'middle', font: '600 11.5px var(--mono)' }, stageSvg).textContent = '17/12';
-          if (te >= 97.4) {
+          if (te >= b3 + 1.6) svg('circle', { cx: x17, cy: inY, r: 4.5, fill: '#58a6ff' }, stageSvg);
+          if (te >= b3 + 1.6) svg('text', { x: x17, y: inY - 12, fill: '#58a6ff', 'text-anchor': 'middle', font: '600 11.5px var(--mono)' }, stageSvg).textContent = '17/12';
+          if (te >= b3 + 2.3) {
             svg('circle', { cx: x577, cy: inY, r: 4.5, fill: '#58a6ff' }, stageSvg);
             svg('text', { x: x577 + 16, y: inY - 12, fill: '#58a6ff', 'text-anchor': 'middle', font: '600 11.5px var(--mono)' }, stageSvg).textContent = '577/408';
           }
           // Red hole at sqrt(2)
-          if (te >= 101.2) {
+          if (te >= c3) {
             svg('circle', { cx: nx(r2), cy: nlY, r: 6.5, fill: '#0e1117', stroke: '#ff6b6b', 'stroke-width': 2.4 }, stageSvg);
             svg('circle', { cx: ix(r2), cy: inY, r: 7.5, fill: 'none', stroke: '#ff6b6b', 'stroke-width': 2.5 }, stageSvg);
             svg('text', { x: ix(r2), y: inY + 36, fill: '#ff6b6b', 'text-anchor': 'middle', font: '600 12px var(--mono)' }, stageSvg).textContent = '√2 ∉ ℚ';
@@ -923,11 +998,11 @@
         return;
       }
 
-      // Beat 4: Newton's method is a contraction near a simple root (111.34..144.8 s)
-      // Bookmarks: a=113.86s, b=119.56s, c=128.42s
+      // Beat 4: Newton's method is a contraction near a simple root
+      var a4 = markEn(4, 'a'), b4 = markEn(4, 'b'), c4 = markEn(4, 'c');
       svg('text', { x: W / 2, y: 28, fill: '#ffffff', 'text-anchor': 'middle', font: '600 17px var(--sans)' }, stageSvg)
         .textContent = "Newton's method is a contraction near a simple root";
-      if (te >= 113.7) {
+      if (te >= a4) {
         svg('text', { x: W / 2, y: 50, fill: '#ececec', 'text-anchor': 'middle', font: '13px var(--mono)' }, stageSvg)
           .textContent = "g(x) = x − f(x)/f'(x),    g'(x) = f(x)f''(x)/(f'(x))² = 0  at the root";
       }
@@ -938,12 +1013,12 @@
       svg('line', { x1: nAxX, x2: nAxX + nAxS, y1: nAxY + nAxS, y2: nAxY + nAxS, stroke: '#6b7280', 'stroke-width': 1.4 }, stageSvg);
       svg('line', { x1: nAxX, x2: nAxX, y1: nAxY, y2: nAxY + nAxS, stroke: '#6b7280', 'stroke-width': 1.4 }, stageSvg);
       [1.0, 1.5, 2.0].forEach(function (tv) {
-        svg('text', { x: ncx(tv), y: nAxY + nAxS + 15, fill: '#9aa4b2', 'text-anchor': 'middle', font: '10.5px var(--mono)' }, stageSvg).textContent = tv.toFixed(1);
-        svg('text', { x: nAxX - 7, y: ncy(tv) + 4, fill: '#9aa4b2', 'text-anchor': 'end', font: '10.5px var(--mono)' }, stageSvg).textContent = tv.toFixed(1);
+        svg('text', { x: ncx(tv), y: nAxY + nAxS + 15, fill: '#9aa4b2', 'text-anchor': 'middle', font: '11px var(--mono)' }, stageSvg).textContent = tv.toFixed(1);
+        svg('text', { x: nAxX - 7, y: ncy(tv) + 4, fill: '#9aa4b2', 'text-anchor': 'end', font: '11px var(--mono)' }, stageSvg).textContent = tv.toFixed(1);
       });
       svg('line', { x1: ncx(1), y1: ncy(1), x2: ncx(2), y2: ncy(2), stroke: '#9aa4b2', 'stroke-width': 2 }, stageSvg);
 
-      if (te >= 113.8) {
+      if (te >= a4) {
         var gPts = [];
         for (var gi = 0; gi <= 50; gi++) {
           var xv2 = 1.0 + (gi / 50) * 1.0;
@@ -954,7 +1029,7 @@
         svg('text', { x: nAxX + nAxS / 2, y: nAxY - 7, fill: '#58a6ff', 'text-anchor': 'middle', font: '12px var(--mono)' }, stageSvg)
           .textContent = 'g(x) = x/2 + 1/x   (f = x² − 2)';
       }
-      if (te >= 119.5) {
+      if (te >= b4) {
         var r2n = Math.SQRT2;
         svg('line', {
           x1: ncx(1.0), y1: ncy(r2n), x2: ncx(1.8), y2: ncy(r2n),
@@ -963,9 +1038,10 @@
         svg('text', { x: ncx(1.82), y: ncy(r2n) + 4, fill: '#f7d154', font: '11.5px var(--mono)' }, stageSvg)
           .textContent = 'slope 0 at √2';
       }
-      if (te >= 128.4) {
+      if (te >= c4) {
         var xn = mdata.xn;
-        for (var nk = 0; nk < 3; nk++) {
+        var nRows = clamp(Math.floor((te - c4 - 1) / 0.7) + 2, 1, 5);
+        for (var nk = 0; nk < Math.min(3, nRows - 1); nk++) {
           svg('line', { x1: ncx(xn[nk]), y1: ncy(xn[nk]), x2: ncx(xn[nk]), y2: ncy(xn[nk + 1]), stroke: '#f7d154', 'stroke-width': 2 }, stageSvg);
           svg('line', { x1: ncx(xn[nk]), y1: ncy(xn[nk + 1]), x2: ncx(xn[nk + 1]), y2: ncy(xn[nk + 1]), stroke: '#f7d154', 'stroke-width': 2 }, stageSvg);
         }
@@ -973,16 +1049,19 @@
 
         // Quadratic error table on the right
         var txN = 376, tyN = 96;
-        svg('text', { x: txN, y: tyN, fill: '#9aa4b2', font: '600 12px var(--mono)' }, stageSvg).textContent = 'n      |xₙ − √2|       quadratic rate';
+        [[0, 'n'], [30, '|xₙ − √2|'], [148, 'quadratic rate']].forEach(function (col) {
+          svg('text', { x: txN + col[0], y: tyN, fill: '#9aa4b2', font: '600 12px var(--mono)' }, stageSvg).textContent = col[1];
+        });
         var rates = ['start at x₀ = 1', '1 digit', '2 digits', '5 digits (577/408)', '11 digits'];
-        mdata.nerr.slice(0, 5).forEach(function (ev, ni) {
+        mdata.nerr.slice(0, nRows).forEach(function (ev, ni) {
           var sErr = ev > 1e-3 ? ev.toFixed(4) : ev.toExponential(1);
           svg('text', { x: txN, y: tyN + 24 + ni * 23, fill: '#ececec', font: '12px var(--mono)' }, stageSvg)
-            .textContent = ni + '      ' + sErr;
+            .textContent = ni;
+          svg('text', { x: txN + 30, y: tyN + 24 + ni * 23, fill: '#ececec', font: '12px var(--mono)' }, stageSvg).textContent = sErr;
           svg('text', { x: txN + 148, y: tyN + 24 + ni * 23, fill: '#9aa4b2', font: '11.5px var(--sans)' }, stageSvg)
             .textContent = rates[ni];
         });
-        svg('text', { x: txN, y: tyN + 154, fill: '#f7d154', font: '600 13px var(--sans)' }, stageSvg)
+        if (te >= c4 + 4.1) svg('text', { x: txN, y: tyN + 154, fill: '#f7d154', font: '600 13px var(--sans)' }, stageSvg)
           .textContent = 'Error squares each step · correct digits double';
       }
     }
@@ -999,6 +1078,7 @@
 
       readoutEl.textContent = fmtPrecise(tCur) + ' / ' + fmtPrecise(maxDur) +
         ' · #' + si + ' ' + seg[4];
+      setSlider(tlSvg, tCur, maxDur, fmtClock(tCur) + ', ' + (seg[4] === 'play' ? 'animation' : 'wait') + ' ' + si);
 
       drawManimStage(te);
 
@@ -1047,7 +1127,7 @@
       // Update playhead on dual timeline
       if (playheadGroup) {
         clear(playheadGroup);
-        var W = 760, padL = 58, padR = 14;
+        var W = tlW(), padL = 58, padR = 14;
         var maxT = Math.max(score.en_duration, score.zh_duration);
         var tw = W - padL - padR;
         var xe = padL + (te / maxT) * tw;
@@ -1082,7 +1162,7 @@
       var si = currentSegIndex(te, 'en');
       var bIdx = segs[si][5];
       if (bIdx >= 1 && BEAT_SHOWCASE_EN[bIdx] && Math.abs(te - BEAT_SHOWCASE_EN[bIdx]) < 1.0) {
-        var bStart = score.beats[bIdx].en_t + 0.2;
+        var bStart = beatStart(bIdx);
         tCur = langMode === 'en' ? bStart : mapTimeEnToZh(bStart);
       }
       playing = true;
@@ -1097,27 +1177,23 @@
     }
 
     // Timeline scrubbing
-    var tlDrag = false;
-    function scrubTimeline(e) {
+    scrubber(tlSvg, 'Position in the scene', function (e) {
+      stopPlay();
       var rect = tlSvg.getBoundingClientRect();
-      var x = (e.clientX - rect.left) / rect.width * 760;
       var y = (e.clientY - rect.top) / rect.height * 112;
       var maxT = Math.max(score.en_duration, score.zh_duration);
-      var t = clamp((x - 58) / (760 - 72) * maxT, 0, maxT);
+      var t = clamp((e.clientX - rect.left - 58) / (rect.width - 72) * maxT, 0, maxT);
       if (y > 52 && langMode === 'en') tCur = mapTimeZhToEn(t);
       else if (y <= 52 && langMode === 'zh') tCur = mapTimeEnToZh(t);
       else tCur = t;
       updateBeatTabHighlight();
       renderScore();
-    }
-    tlSvg.addEventListener('pointerdown', function (e) {
+    }, function (n) {
       stopPlay();
-      tlDrag = true;
-      tlSvg.setPointerCapture(e.pointerId);
-      scrubTimeline(e);
+      tCur += n;
+      updateBeatTabHighlight();
+      renderScore();
     });
-    tlSvg.addEventListener('pointermove', function (e) { if (tlDrag) scrubTimeline(e); });
-    tlSvg.addEventListener('pointerup', function () { tlDrag = false; });
 
     buildTimelineStatic();
     renderScore();
@@ -1138,7 +1214,7 @@
           var te = Number(tSet);
           tCur = langMode === 'en' ? te : mapTimeEnToZh(te);
         } else if (bNum) {
-          var baseT = BEAT_SHOWCASE_EN[Number(bNum)] || (score.beats[Number(bNum)].en_t + 12.0);
+          var baseT = BEAT_SHOWCASE_EN[Number(bNum)];
           tCur = langMode === 'en' ? baseT : mapTimeEnToZh(baseT);
         }
         updateBeatTabHighlight();
@@ -1164,6 +1240,7 @@
 
   function initPalette(fig, data) {
     var body = mount(fig);
+    var announce = announcer(fig);
     var pal = data.palette;
     var lex = data.lexicon;
     var viewMode = 'palette';
@@ -1172,8 +1249,8 @@
     var selectedRule = lex.rules[0];
 
     var modeTabs = tabs('View mode', [
-      ['palette', 'Semantic colors (' + pal.total_tokens + ' tokens · ' + pal.total_refs.toLocaleString() + ' uses)'],
-      ['lexicon', 'IPA lexicon (' + lex.total_rules + ' rules · ' + lex.total_hits.toLocaleString() + ' fixes)'],
+      ['palette', 'Semantic colors (' + pal.tokens.length + ' of ' + pal.total_tokens + ')'],
+      ['lexicon', 'IPA lexicon (' + lex.rules.length + ' of ' + lex.total_rules + ')'],
     ], viewMode, function (v) {
       viewMode = v;
       renderView();
@@ -1242,7 +1319,7 @@
           h('div', { class: 'pal-insp-desc', text: t.desc }),
           h('div', {
             class: 'pal-insp-sub',
-            html: 'Referenced <b>' + t.count + ' times</b> across <b>' + t.videos + '</b> video packages in <code>explainer/style.py</code>.'
+            html: 'Defined in <code>explainer/style.py</code>; referenced <b>' + t.count + ' times</b> across <b>' + t.videos + '</b> video packages.'
           }),
         ]);
 
@@ -1254,24 +1331,30 @@
         svg('rect', { x: 0, y: 0, width: 250, height: 74, rx: 5, fill: '#0e1117', stroke: 'rgba(255,255,255,0.12)' }, pSvg2);
         svg('text', { x: 14, y: 24, fill: '#f87171', font: '500 11.5px var(--sans)' }, pSvg2).textContent = 'Default G2P:  ' + r.wrong;
         svg('text', { x: 14, y: 44, fill: '#4ade80', font: '600 12px var(--sans)' }, pSvg2).textContent = 'IPA override: ' + r.right;
-        svg('text', { x: 14, y: 63, fill: '#9aa4b2', font: '10.5px var(--mono)' }, pSvg2).textContent = r.ipa;
+        svg('text', { x: 14, y: 63, fill: '#9aa4b2', font: '11px var(--mono)' }, pSvg2).textContent = r.ipa;
 
         var meta2 = h('div', { class: 'pal-insp-meta' }, [
           h('div', { class: 'pal-insp-head' }, [
             h('span', { class: 'pal-insp-title', text: r.label }),
             h('span', { class: 'pal-insp-badge', text: 'regex: ' + r.pattern }),
-            h('span', { class: 'pal-insp-badge', text: r.hits + (r.hits === 1 ? ' narration line' : ' narration lines') }),
+            h('span', { class: 'pal-insp-badge', text: r.hits + (r.hits === 1 ? ' match' : ' matches') }),
           ]),
           h('div', { class: 'pal-insp-desc', text: r.note }),
           h('div', {
             class: 'pal-insp-sub',
-            html: r.example ? 'In <code>' + r.video + '</code>: “' + r.example + '”' : ''
+            html: r.example ? 'In <code>' + r.video + '</code>: “' + escapeHtml(r.example) + (r.example.length >= 160 ? '…' : '') + '”' : ''
           }),
         ]);
 
         inspectorWrap.appendChild(pSvg2);
         inspectorWrap.appendChild(meta2);
       }
+    }
+
+    // renderView rebuilds the cards, so put the keyboard focus back on the chosen one
+    function focusSelected() {
+      var on = contentWrap.querySelector('.on');
+      if (on) on.focus({ preventScroll: true });
     }
 
     function renderView() {
@@ -1290,16 +1373,19 @@
           var card = h('button', {
             type: 'button',
             class: 'pal-card' + (t === selectedToken ? ' on' : ''),
+            'aria-pressed': String(t === selectedToken),
             style: '--c:' + t.hex,
             onclick: function () {
               selectedToken = t;
               renderView();
+              focusSelected();
+              announce('C.' + t.name + ': ' + t.desc);
             }
           }, [
             h('div', { class: 'pal-top' }, [
               h('span', { class: 'pal-name' }, [
                 h('i', { class: 'pal-dot' }),
-                'C.' + t.name,
+                h('span', { text: 'C.' + t.name }),
               ]),
               h('span', { class: 'pal-cnt', text: '×' + t.count }),
             ]),
@@ -1317,14 +1403,17 @@
           var card = h('button', {
             type: 'button',
             class: 'lex-card' + (r === selectedRule ? ' on' : ''),
+            'aria-pressed': String(r === selectedRule),
             onclick: function () {
               selectedRule = r;
               renderView();
+              focusSelected();
+              announce(r.label + ': ' + r.wrong + ' becomes ' + r.right);
             }
           }, [
             h('div', { class: 'lex-head' }, [
               h('span', { class: 'lex-term', text: r.label }),
-              h('span', { class: 'lex-hits', text: r.hits + (r.hits === 1 ? ' line' : ' lines') }),
+              h('span', { class: 'lex-hits', text: r.hits + (r.hits === 1 ? ' match' : ' matches') }),
             ]),
             h('div', { class: 'lex-pair' }, [
               h('span', { class: 'lex-wrong', text: r.wrong }),
@@ -1355,6 +1444,8 @@
           grpFilter = grp;
           grpTabs.set(grp, true);
         }
+        var tName = a.getAttribute('data-token');
+        if (tName) selectedToken = pal.tokens.find(function (t) { return t.name === tName; }) || selectedToken;
         var rName = a.getAttribute('data-rule');
         if (rName) {
           var found = lex.rules.find(function (r) { return r.label === rName; });
@@ -1366,24 +1457,30 @@
   }
 
   // =========================================================================
-  // Figure 5: dead_air.py Pixel-Coverage Scanner (#ev-qa)
+  // Figure 5: Screen coverage before and after four fixes (#ev-qa)
   // =========================================================================
   function initQa(fig, data) {
     var body = mount(fig);
     var cases = data.qa.cases;
+    var announce = announcer(fig);
     var activeCaseIdx = 0;
     var showMask = false;
-    var thr = 0.30; // --sparse 0.003 = 0.30%
-    var tScrub = 0.5 * (cases[0].line_start + 1.5 + cases[0].mark_time);
+    var thr = 0.30; // dead_air.py's default --sparse 0.003
+    var tScrub = cases[0].still_time;
 
     var caseTabs = tabs('Visual pass commit', cases.map(function (c, i) {
       return [String(i), c.short_title || c.title];
     }), '0', function (v) {
       activeCaseIdx = Number(v);
-      var c = cases[activeCaseIdx];
-      tScrub = 0.5 * (c.line_start + 1.5 + c.mark_time);
+      tScrub = cases[activeCaseIdx].still_time;
       renderQa();
+      announceCase();
     });
+
+    function announceCase() {
+      var c = cases[activeCaseIdx];
+      announce(c.title + ': the old code waited ' + c.hold_sec.toFixed(1) + ' seconds before drawing');
+    }
 
     var maskCheck = h('label', { class: 'check' }, [
       h('input', {
@@ -1403,32 +1500,28 @@
     ]));
 
     // Side-by-side Before & After 16:9 canvases
-    var beforeCanvas = h('canvas', { width: 384, height: 216 });
+    var beforeCanvas = h('canvas', { width: 384, height: 216, role: 'img' });
     var beforeTag = h('span', { class: 'qa-tag bad' });
     var beforeCov = h('span', { class: 'qa-cov' });
 
-    var afterCanvas = h('canvas', { width: 384, height: 216 });
+    var afterCanvas = h('canvas', { width: 384, height: 216, role: 'img' });
     var afterTag = h('span', { class: 'qa-tag good' });
     var afterCov = h('span', { class: 'qa-cov' });
 
     body.appendChild(h('div', { class: 'qa-pair' }, [
-      h('div', { class: 'qa-box' }, [beforeCanvas, beforeTag, beforeCov]),
-      h('div', { class: 'qa-box' }, [afterCanvas, afterTag, afterCov]),
+      h('div', {}, [h('div', { class: 'qa-head' }, [beforeTag, beforeCov]), h('div', { class: 'qa-box' }, [beforeCanvas])]),
+      h('div', {}, [h('div', { class: 'qa-head' }, [afterTag, afterCov]), h('div', { class: 'qa-box' }, [afterCanvas])]),
     ]));
 
     var legendEl = h('div', { class: 'legend', style: 'margin-bottom:4px' }, [
-      h('span', {}, [h('i', { class: 'dash' }), 'Before fix (held < 0.30% bare header until <bookmark/>)']),
-      h('span', {}, [h('i', { style: 'background:var(--accent)' }), 'After fix (self.play() runs on word 1)']),
+      h('span', {}, [h('i', { class: 'dash' }), 'Before the fix, reconstructed: what was on screen until <bookmark/>']),
+      h('span', {}, [h('i', { style: 'background:var(--accent)' }), 'After the fix, measured']),
     ]);
     body.appendChild(legendEl);
 
-    var chartSvg = svg('svg', {
-      class: 'qa-chart',
-      viewBox: '0 0 760 156',
-      role: 'img',
-      'aria-label': 'Active-pixel percentage before and after moving vo.wait_until()'
-    });
+    var chartSvg = svg('svg', { class: 'qa-chart' });
     body.appendChild(chartSvg);
+    var chartW = fitWidth(chartSvg, renderQa);
 
     var diffWrap = h('div', { class: 'qa-diff' });
     body.appendChild(diffWrap);
@@ -1437,16 +1530,19 @@
     body.appendChild(noteEl);
 
     function drawFrameOrMask(canvas, caseIdx, isAfter) {
-      var ctx = canvas.getContext('2d');
+      var ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.fillStyle = '#0e1117';
       ctx.fillRect(0, 0, 384, 216);
       if (!framesImg || !framesImg.complete || !framesImg.naturalWidth) return;
 
       // In explainer-frames.webp:
-      // caseIdx 0..1 are in row 24 cols 4..7; caseIdx 2..3 are in row 25 cols 0..3
+      // caseIdx 0..1 are in row 24 cols 5 and 7; caseIdx 2..3 are in row 25 cols 1 and 3
       var row = caseIdx < 2 ? 24 : 25;
-      var col = (caseIdx < 2 ? 4 + caseIdx * 2 : (caseIdx - 2) * 2) + (isAfter ? 1 : 0);
-      ctx.drawImage(framesImg, col * 384, row * 216, 384, 216, 0, 0, 384, 216);
+      var col = (caseIdx < 2 ? 4 + caseIdx * 2 : (caseIdx - 2) * 2) + 1;
+      // The "before" picture keeps only the parts of the frame that the old code had already drawn
+      (isAfter ? [[0, 0, 384, 216]] : cases[caseIdx].keep).forEach(function (r) {
+        ctx.drawImage(framesImg, col * 384 + r[0], row * 216 + r[1], r[2], r[3], r[0], r[1], r[2], r[3]);
+      });
 
       if (showMask) {
         var imgData = ctx.getImageData(0, 0, 384, 216);
@@ -1465,24 +1561,23 @@
 
     function drawCanvases() {
       var c = cases[activeCaseIdx];
-      var w0 = c.window[0], w1 = c.window[1];
-      var idx = clamp(Math.round((tScrub - w0) * c.fps), 0, c.after.length - 1);
-      var bVal = c.before[idx];
-      var aVal = c.after[idx];
-
-      // Before commit: if tScrub is inside [line_start + 1.0, mark_time], show the bare-header frame
-      var inSparseGap = tScrub >= c.line_start + 1.0 && tScrub <= c.mark_time;
-      drawFrameOrMask(beforeCanvas, activeCaseIdx, !inSparseGap);
+      drawFrameOrMask(beforeCanvas, activeCaseIdx, false);
       drawFrameOrMask(afterCanvas, activeCaseIdx, true);
 
-      beforeTag.textContent = 'Before ' + c.commit + (bVal < thr ? ' · SPARSE (< 0.30%)' : '');
-      beforeCov.textContent = bVal.toFixed(2) + '% pixels drawn';
-      afterTag.textContent = 'After ' + c.commit + ' · visual plays on word 1';
-      afterCov.textContent = aVal.toFixed(2) + '% pixels drawn';
+      beforeTag.textContent = 'Before · reconstructed';
+      beforeCov.textContent = c.before_cov.toFixed(2) + '% drawn';
+      afterTag.textContent = 'After ' + c.commit + ' · frame at ' + fmtClock(c.still_time);
+      afterCov.textContent = coverageAt(c, c.still_time).toFixed(2) + '% drawn';
+      beforeCanvas.setAttribute('aria-label', 'Reconstructed screen before the fix: only the title, labels, or citation');
+      afterCanvas.setAttribute('aria-label', 'Frame at ' + fmtClock(c.still_time) + ' after the fix, with the drawing on screen');
+    }
+
+    function coverageAt(c, t) {
+      return c.after[clamp(Math.round((t - c.window[0]) * c.fps), 0, c.after.length - 1)];
     }
 
     function renderCodeBlock(title, lines) {
-      var box = h('div', { class: 'qa-code' }, [
+      var box = h('div', { class: 'qa-code', tabindex: '0', role: 'region', 'aria-label': title }, [
         h('div', { class: 'qa-code-hdr', text: title }),
       ]);
       (lines || []).forEach(function (pair) {
@@ -1498,12 +1593,15 @@
       tScrub = clamp(tScrub, w0, w1);
 
       var baseFile = c.file.split('/').pop();
-      commitReadout.textContent = baseFile + ' · −' + c.sparse_gap_sec.toFixed(1) + ' s gap';
+      var covNow = coverageAt(c, tScrub);
+      commitReadout.textContent = baseFile + ' · ' + fmtClock(tScrub) + ' · ' + covNow.toFixed(2) + '% drawn';
+      setSlider(chartSvg, tScrub, w1, fmtClock(tScrub) + ', ' + covNow.toFixed(2) + '% of the screen drawn after the fix');
 
       drawCanvases();
 
       clear(chartSvg);
-      var W = 760, H = 156, padL = 42, padR = 14, padT = 18, padB = 24;
+      var W = chartW(), H = 156, padL = 42, padR = 14, padT = 18, padB = 24;
+      chartSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       var pw = W - padL - padR, ph = H - padT - padB;
       var maxY = Math.max(8, Math.ceil(Math.max.apply(null, c.after) * 1.15));
       function xOf(t) { return padL + ((t - w0) / (w1 - w0)) * pw; }
@@ -1516,29 +1614,27 @@
         svg('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end' }, chartSvg).textContent = yv + '%';
       });
 
-      // Shaded red gap band where vo.wait_until held the bare screen before the commit
+      // Shaded red gap band where vo.wait_until held the bare screen in the old code
       var gx0 = xOf(c.line_start + 1.0), gx1 = xOf(c.mark_time);
       svg('rect', { class: 'gap-band', x: gx0, y: padT, width: Math.max(2, gx1 - gx0), height: ph }, chartSvg);
-      svg('text', { x: 0.5 * (gx0 + gx1), y: padT + 13, fill: 'var(--bad)', 'text-anchor': 'middle', font: '600 10.5px var(--sans)' }, chartSvg)
-        .textContent = c.sparse_gap_sec.toFixed(1) + ' s below 0.30% before ' + c.commit + ' (waiting for <' + c.mark + '/>)';
+      var gapText = c.hold_sec.toFixed(1) + ' s' + (gx1 - gx0 > 150 ? ' waiting for <' + c.mark + '/>' : ' wait');
+      svg('text', { x: 0.5 * (gx0 + gx1), y: padT - 6, fill: 'var(--bad)', 'text-anchor': 'middle', font: '600 12px var(--sans)' }, chartSvg)
+        .textContent = gapText;
 
       // After area & line
       var aPts = c.after.map(function (v, i) {
         return xOf(w0 + i / c.fps).toFixed(1) + ',' + yOf(v).toFixed(1);
       });
-      var bPts = c.before.map(function (v, i) {
-        return xOf(w0 + i / c.fps).toFixed(1) + ',' + yOf(v).toFixed(1);
-      });
       var areaD = 'M' + xOf(w0).toFixed(1) + ',' + yOf(0).toFixed(1) + ' L' + aPts.join(' L') + ' L' + xOf(w1).toFixed(1) + ',' + yOf(0).toFixed(1) + ' Z';
       svg('path', { class: 'after-area', d: areaD }, chartSvg);
       svg('path', { class: 'after-line', d: 'M' + aPts.join(' L') }, chartSvg);
-      svg('path', { class: 'before-line', d: 'M' + bPts.join(' L') }, chartSvg);
+      svg('path', { class: 'before-line', d: 'M' + gx0.toFixed(1) + ',' + yOf(c.before_cov).toFixed(1) + ' H' + gx1.toFixed(1) }, chartSvg);
 
       // 0.30% threshold line
       var yThr = yOf(thr);
       svg('line', { class: 'thr-line', x1: padL, x2: W - padR, y1: yThr, y2: yThr }, chartSvg);
-      svg('text', { x: W - padR - 4, y: yThr - 4, fill: 'var(--bad)', 'text-anchor': 'end', font: '500 9.5px var(--mono)' }, chartSvg)
-        .textContent = '0.30% dead-air threshold';
+      svg('text', { x: W - padR - 4, y: yThr - 4, fill: 'var(--bad)', 'text-anchor': 'end', font: '500 11px var(--sans)' }, chartSvg)
+        .textContent = '0.30% threshold';
 
       // Scrub cursor
       var cx = xOf(tScrub);
@@ -1551,27 +1647,22 @@
 
       // Side-by-side Python diff
       clear(diffWrap);
-      diffWrap.appendChild(renderCodeBlock('Before commit ' + c.commit + ' (' + c.file + ')', c.before_code));
-      diffWrap.appendChild(renderCodeBlock('After commit ' + c.commit + ' (' + c.file + ')', c.after_code));
+      diffWrap.appendChild(renderCodeBlock('Before ' + c.commit + ' (abridged)', c.before_code));
+      diffWrap.appendChild(renderCodeBlock('After ' + c.commit + ' (abridged)', c.after_code));
 
-      noteEl.innerHTML = '<b>' + c.title + '</b> (<code>' + c.commit + '</code>): ' + c.summary;
+      noteEl.innerHTML = '<b>' + escapeHtml(c.title) + '</b> (<code>' + c.commit + '</code>, <code>' + c.file + '</code>): ' + escapeHtml(c.summary);
     }
 
-    var qaDrag = false;
-    function scrubQa(e) {
+    scrubber(chartSvg, 'Position in the scene', function (e) {
       var c = cases[activeCaseIdx];
       var rect = chartSvg.getBoundingClientRect();
-      var u = clamp(((e.clientX - rect.left) / rect.width * 760 - 42) / (760 - 56), 0, 1);
+      var u = clamp((e.clientX - rect.left - 42) / (rect.width - 56), 0, 1);
       tScrub = c.window[0] + u * (c.window[1] - c.window[0]);
       renderQa();
-    }
-    chartSvg.addEventListener('pointerdown', function (e) {
-      qaDrag = true;
-      chartSvg.setPointerCapture(e.pointerId);
-      scrubQa(e);
+    }, function (n) {
+      tScrub += n * 0.5;
+      renderQa();
     });
-    chartSvg.addEventListener('pointermove', function (e) { if (qaDrag) scrubQa(e); });
-    chartSvg.addEventListener('pointerup', function () { qaDrag = false; });
 
     renderQa();
     onFramesReady(drawCanvases);
@@ -1584,9 +1675,9 @@
         if (idx >= 0) {
           activeCaseIdx = idx;
           caseTabs.set(String(idx), true);
-          var c = cases[idx];
-          tScrub = 0.5 * (c.line_start + 1.5 + c.mark_time);
+          tScrub = cases[idx].still_time;
           renderQa();
+          announceCase();
         }
       });
     });
@@ -1598,18 +1689,25 @@
   var figs = document.querySelectorAll('figure.fig[data-src]');
   if (!figs.length) return;
   var srcUrl = figs[0].getAttribute('data-src');
-  loadAtlases(srcUrl);
+  var inits = { 'ev-atlas': initAtlas, 'ev-score': initScore, 'ev-palette': initPalette, 'ev-qa': initQa };
+  var started = false;
 
-  fetch(srcUrl)
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-      var fAtlas = document.getElementById('ev-atlas');
-      if (fAtlas) initAtlas(fAtlas, data);
-      var fScore = document.getElementById('ev-score');
-      if (fScore) initScore(fScore, data);
-      var fPalette = document.getElementById('ev-palette');
-      if (fPalette) initPalette(fPalette, data);
-      var fQa = document.getElementById('ev-qa');
-      if (fQa) initQa(fQa, data);
-    });
+  function start() {
+    if (started) return;
+    started = true;
+    loadAtlases(srcUrl);
+    fetch(srcUrl)
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        figs.forEach(function (fig) { if (inits[fig.id]) inits[fig.id](fig, data); });
+      })
+      .catch(function (err) {
+        console.error('explainer-videos figures failed to load:', err);
+        figs.forEach(function (fig) { window.figureFailed(fig); });
+      });
+  }
+  figs.forEach(function (fig) { window.whenNear(fig, start); });
 })();

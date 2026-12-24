@@ -9,7 +9,7 @@
   const PROV_COL = {
     google: '#0155bf',
     anthropic: '#c05621',
-    openai: '#0e9972',
+    openai: '#087353',
   };
 
   const CAT_COL = {
@@ -17,6 +17,8 @@
     storage: '#0155bf',
     youtube: '#d63426',
     healthHome: '#c6840b',
+    health: '#0b7f86',
+    home: '#c6840b',
     colab: '#4f46e5',
     flow: '#7c3aed',
     otherMedia: '#a855f7',
@@ -54,9 +56,9 @@
       line2: get('--line-2', '#cfcecb'),
       google: get('--ai-google', '#0155bf'),
       claude: get('--ai-claude', '#c05621'),
-      openai: get('--ai-openai', '#0e9972'),
+      openai: get('--ai-openai', '#087353'),
       media: get('--ai-media', '#6d52b3'),
-      amber: get('--ai-amber', '#b57614'),
+      amber: get('--ai-amber', '#8a5700'),
       red: get('--ai-red', '#ad2111'),
       slate: get('--ai-slate', '#647080'),
       sans: get('--font-sans', 'Inter, -apple-system, BlinkMacSystemFont, sans-serif'),
@@ -223,14 +225,17 @@
     ].join('');
 
     const acts = el('div', { class: 'ais-actions' });
+    const views = el('div', { class: 'tabs', role: 'group', 'aria-label': 'View' });
+    const layers = el('div', { class: 'pills', role: 'group', 'aria-label': 'Value counted' });
+    acts.append(views, layers);
     const viewBtns = [
       ['cube', '3D Cube'],
       ['scatter', '2D Frontier'],
       ['bars', 'Stacked Bars'],
     ].map(([id, lbl]) => {
-      const b = el('button', { type: 'button', class: 'accent', 'aria-pressed': state.view === id ? 'true' : 'false' }, lbl);
+      const b = el('button', { type: 'button', 'aria-pressed': state.view === id ? 'true' : 'false' }, lbl);
       b.addEventListener('click', () => { state.view = id; syncButtons(); drawNow(); });
-      acts.appendChild(b);
+      views.appendChild(b);
       return [id, b];
     });
     const layerBtns = [
@@ -240,16 +245,16 @@
     ].map(([id, lbl]) => {
       const b = el('button', { type: 'button', 'aria-pressed': state.layer === id ? 'true' : 'false' }, lbl);
       b.addEventListener('click', () => { state.layer = id; syncButtons(); drawNow(); });
-      acts.appendChild(b);
+      layers.appendChild(b);
       return [id, b];
     });
     const annualBtn = el('button', { type: 'button', 'aria-pressed': 'false' }, 'Annual');
     annualBtn.addEventListener('click', () => { state.annual = !state.annual; syncButtons(); drawNow(); });
-    acts.appendChild(annualBtn);
+    layers.appendChild(annualBtn);
     head.append(legend, acts);
 
     const wrap = el('div', { class: 'ais-canvas-wrap' });
-    const canvas = el('canvas', { class: 'ais-canvas draggable', style: '--h: 385px' });
+    const canvas = el('canvas', { class: 'ais-canvas draggable', style: '--h: 385px', role: 'img', 'aria-label': 'Chart of twelve AI plans by monthly price, compute and media value, and hard retail floor. On realistic use Google AI Ultra 20x is highest at about $3,982 a month and ChatGPT Go lowest at $18.' });
     wrap.appendChild(canvas);
     const tip = makeTooltip(wrap);
     const readout = el('div', { class: 'ais-readout' });
@@ -300,8 +305,8 @@
     function drawCube(ctx, w, h, C) {
       hitPoints = [];
       const cx = w * 0.50;
-      const cy = h * 0.54;
-      const scale = w < 500 ? Math.min(w * 0.23, h * 0.31) : Math.min(w * 0.30, h * 0.36);
+      const cy = h * 0.47;
+      const scale = w < 500 ? Math.min(w * 0.23, h * 0.31) : Math.min(w * 0.30, h * 0.295);
 
       // Subtle shaded floor (Z = 0)
       const f00 = project3D(0, 0, 0, cx, cy, scale);
@@ -348,9 +353,9 @@
       const axX = project3D(0.5, -0.14, 0, cx, cy, scale);
       const axY = project3D(-0.14, 0.5, 0, cx, cy, scale);
       const axZ = project3D(0, 0, 1.12, cx, cy, scale);
-      haloText(ctx, 'PRICE ($5 → $500, log)', clamp(axX.x, 74, w - 74), clamp(axX.y, 14, h - 10), C.fg3, C.bg, 'center', 'middle', `600 9.2px ${C.mono}`);
-      haloText(ctx, state.layer === 'max' ? 'MAX COMPUTE (log)' : 'COMPUTE + MEDIA (log)', clamp(axY.x, 78, w - 78), clamp(axY.y, 14, h - 10), C.fg3, C.bg, 'center', 'middle', `600 9.2px ${C.mono}`);
-      haloText(ctx, 'HARD FLOOR ($0 → $507)', clamp(axZ.x, 78, w - 78), clamp(axZ.y, 14, h - 10), C.google, C.bg, 'center', 'middle', `600 9.2px ${C.mono}`);
+      haloText(ctx, 'PRICE ($5 → $500, log)', clamp(axX.x, 74, w - 74), clamp(axX.y, 14, h - 10), C.fg3, C.bg, 'center', 'middle', `600 11px ${C.mono}`);
+      haloText(ctx, state.layer === 'max' ? 'MAX COMPUTE (log)' : 'COMPUTE + MEDIA (log)', clamp(axY.x, 78, w - 78), clamp(axY.y, 14, h - 10), C.fg3, C.bg, 'center', 'middle', `600 11px ${C.mono}`);
+      haloText(ctx, 'HARD FLOOR ($0 → $507)', clamp(axZ.x, 78, w - 78), clamp(axZ.y, 14, h - 10), C.google, C.bg, 'center', 'middle', `600 11px ${C.mono}`);
 
       // Compute normalized coordinates for all 12 plans
       const logPMin = Math.log10(4), logPMax = Math.log10(600);
@@ -431,12 +436,12 @@
         }
         if (!collides || isAct) {
           placedLabels.push({ x: bx0, y: ly, w: boxW });
-          haloText(ctx, txt, lx, ly, isAct ? C.fg : C.fg2, C.bg, align, 'middle', `${isAct ? '600' : '500'} 10.2px ${C.sans}`);
+          haloText(ctx, txt, lx, ly, isAct ? C.fg : C.fg2, C.bg, align, 'middle', `${isAct ? '600' : '500'} 11px ${C.sans}`);
         }
       });
 
       // Subtle drag cue in top-right
-      ctx.font = `500 9.6px ${C.mono}`;
+      ctx.font = `500 11px ${C.mono}`;
       ctx.fillStyle = C.fg3;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
@@ -458,7 +463,7 @@
 
       // Grid
       ctx.strokeStyle = C.line; ctx.lineWidth = 0.8;
-      ctx.font = `10px ${C.mono}`; ctx.fillStyle = C.fg3;
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3;
       [5, 10, 20, 50, 100, 200, 500].forEach(xv => {
         const x = sx(xv);
         ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
@@ -473,6 +478,8 @@
         ctx.fillText(fmtUSD(yv, 0), pad.l - 7, y);
       });
 
+      const narrow = w < 520;
+
       // Clipped iso-multiplier rays
       ctx.save();
       ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
@@ -486,10 +493,11 @@
         ctx.lineWidth = m === 1 ? 1.4 : 0.9;
         ctx.stroke();
         ctx.setLineDash([]);
-        const lxP = m === 1 ? 260 : m === 20 ? 44 : m >= 50 ? 55 : 270;
+        const lxP = m === 1 ? 45 : !narrow ? (m === 50 ? 55 : 44)
+          : state.layer === 'hard' ? 11 : m === 50 ? 9 : m === 5 || state.layer === 'max' ? 14 : 11;
         const lyV = lxP * m;
         if (lyV > yMinVal * 1.15 && lyV < yMaxVal * 0.85) {
-          haloText(ctx, m === 1 ? '1× break-even' : m + '×', sx(lxP), sy(lyV) - 7, m === 1 ? C.red : C.fg3, C.bg, 'left', 'middle', `500 9.6px ${C.mono}`);
+          haloText(ctx, m === 1 ? '1× break-even' : m + '×', sx(lxP), sy(lyV) + (m === 1 ? 11 : -7), m === 1 ? C.red : C.fg3, C.bg, 'left', 'middle', `500 11px ${C.mono}`);
         }
       });
       ctx.restore();
@@ -501,12 +509,19 @@
         'google-ai-ultra-20x': [-9, -8], 'claude-ultra': [10, -1], 'chatgpt-pro-200': [10, 11],
         'chatgpt-pro-500': [-10, -9],
       };
+      if (narrow) {
+        offsets['chatgpt-pro-500'] = [0, -14, 'center'];
+        if (state.layer === 'hard') offsets['google-ai-plus'] = [0, -14, 'center'];
+        else offsets['claude-max'] = [-9, 6];
+      }
+      // Claude Pro and ChatGPT Plus share a price, so their $0 markers sit side by side.
+      const zeroShift = { 'claude-pro': -6, 'chatgpt-plus': 6 };
 
       data.plans.forEach(p => {
         const price = planPrice(p, state.annual);
         const val = planVal(p, state.layer);
         const zero = state.layer === 'hard' && val <= 0;
-        const x = sx(price);
+        const x = sx(price) + (zero ? zeroShift[p.id] || 0 : 0);
         const y = zero ? pad.t + ph - 8 : sy(val);
         const isAct = p.id === state.hoverId || p.id === state.selectedId;
         const col = PROV_COL[p.provider];
@@ -520,20 +535,20 @@
         }
         hitPoints.push({ p, x, y, r: 12 });
 
-        const [dx, dy] = offsets[p.id] || [9, 0];
-        const align = dx < 0 ? 'right' : 'left';
-        haloText(ctx, p.shortName + (zero ? ' ($0)' : ''), x + dx, y + dy, isAct ? C.fg : C.fg2, C.bg, align, 'middle', `${isAct ? '600' : '500'} 10.6px ${C.sans}`);
+        const [dx, dy, al] = zero ? [-5, p.id === 'claude-pro' ? -27 : -14, 'left'] : offsets[p.id] || [9, 0];
+        const align = al || (dx < 0 ? 'right' : 'left');
+        haloText(ctx, p.shortName + (zero ? ' ($0)' : ''), x + dx, y + dy, isAct ? C.fg : C.fg2, C.bg, align, 'middle', `${isAct ? '600' : '500'} 11px ${C.sans}`);
       });
 
-      ctx.font = `10.5px ${C.sans}`; ctx.fillStyle = C.fg3;
+      ctx.font = `11px ${C.sans}`; ctx.fillStyle = C.fg3;
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.fillText('Monthly subscription price (log scale)', pad.l + pw / 2, h - 4);
     }
 
     function drawBars(ctx, w, h, C) {
       hitPoints = [];
-      const padL = w < 520 ? 116 : 184;
-      const padR = w < 520 ? 84 : 118;
+      const padL = w < 520 ? 92 : 184;
+      const padR = w < 520 ? 106 : 118;
       const padT = 22, padB = 18;
       const pw = w - padL - padR;
 
@@ -545,8 +560,8 @@
       );
 
       // Grid ticks
-      ctx.font = `9.6px ${C.mono}`; ctx.fillStyle = C.fg3;
-      for (let i = 0; i <= 4; i++) {
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3;
+      for (let i = 0; i <= 4; i += w < 520 ? 2 : 1) {
         const v = (maxVal / 4) * i;
         const x = padL + (v / maxVal) * pw;
         ctx.beginPath(); ctx.moveTo(x, padT - 4); ctx.lineTo(x, h - padB);
@@ -584,12 +599,12 @@
         ctx.beginPath(); ctx.arc(8, cy, 3.6, 0, Math.PI * 2);
         ctx.fillStyle = PROV_COL[p.provider]; ctx.fill();
 
-        ctx.font = `${isAct ? '600' : '500'} ${w < 520 ? 10 : 11.2}px ${C.sans}`;
+        ctx.font = `${isAct ? '600' : '500'} ${w < 520 ? 11 : 11.2}px ${C.sans}`;
         ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(w < 520 ? p.shortName : p.name, 17, cy);
 
         if (w >= 520) {
-          ctx.font = `10px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
+          ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right';
           ctx.fillText(fmtUSD(price), padL - 10, cy);
         }
 
@@ -623,7 +638,7 @@
         ctx.strokeStyle = C.red; ctx.lineWidth = 1.7; ctx.stroke();
 
         const tot = planVal(p, state.layer);
-        ctx.font = `600 10.6px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
         ctx.fillText(fmtUSD(tot), padL + pw + 8, cy);
         ctx.fillStyle = tot >= price ? C.openai : C.fg3; ctx.textAlign = 'right';
         ctx.fillText(fmtMult(tot, price), w - 4, cy);
@@ -745,12 +760,12 @@
 
     registry['ai-landscape'] = {
       act(cmd) {
-        if (cmd === 'layer-hard') { state.layer = 'hard'; state.view = 'bars'; }
+        if (cmd === 'layer-hard') { state.layer = 'hard'; state.annual = false; state.view = 'bars'; }
         else if (cmd === 'layer-real') { state.layer = 'real'; }
         else if (cmd === 'layer-max') { state.layer = 'max'; }
-        else if (cmd === 'view-scatter') { state.view = 'scatter'; }
+        else if (cmd === 'view-scatter') { state.view = 'scatter'; state.layer = 'real'; state.annual = false; }
         else if (cmd === 'toggle-annual') { state.annual = true; state.selectedId = 'google-ai-pro'; state.layer = 'hard'; state.view = 'bars'; }
-        else if (cmd.startsWith('plan-')) { state.selectedId = cmd.slice(5); state.view = 'scatter'; }
+        else if (cmd.startsWith('plan-')) { state.selectedId = cmd.slice(5); state.view = 'scatter'; state.layer = 'real'; state.annual = false; }
         syncButtons();
         drawNow();
       },
@@ -772,7 +787,7 @@
     };
 
     const head = el('div', { class: 'ais-head' });
-    const leftTabs = el('div', { class: 'ais-actions', style: 'margin-left:0' });
+    const leftTabs = el('div', { class: 'tabs', role: 'group', 'aria-label': 'Price tier' });
     const bracketBtns = [
       ['budget', 'Budget'],
       ['20', '$20 Tier'],
@@ -786,13 +801,13 @@
       return [id, b];
     });
 
-    const rightTabs = el('div', { class: 'ais-actions' });
+    const rightTabs = el('div', { class: 'pills', role: 'group', 'aria-label': 'Value counted' });
     const layerBtns = [
       ['hard', 'Hard Floor'],
       ['real', 'Realistic'],
       ['max', 'Max Cap'],
     ].map(([id, lbl]) => {
-      const b = el('button', { type: 'button', class: 'accent', 'aria-pressed': state.layer === id ? 'true' : 'false' }, lbl);
+      const b = el('button', { type: 'button', 'aria-pressed': state.layer === id ? 'true' : 'false' }, lbl);
       b.addEventListener('click', () => { state.layer = id; sync(); draw(); });
       rightTabs.appendChild(b);
       return [id, b];
@@ -805,10 +820,12 @@
     legBtn.addEventListener('click', () => { state.legacyStorage = !state.legacyStorage; sync(); draw(); });
     const veoBtn = el('button', { type: 'button', 'aria-pressed': 'false' }, 'Ultra 5-cr Veo ($0.08/cr)');
     veoBtn.addEventListener('click', () => { state.ultraVeo = !state.ultraVeo; sync(); draw(); });
-    micro.append(legBtn, veoBtn);
+    const sens = el('div', { class: 'pills', role: 'group', 'aria-label': 'Sensitivity' });
+    sens.append(legBtn, veoBtn);
+    micro.append(sens);
 
     const wrap = el('div', { class: 'ais-canvas-wrap' });
-    const canvas = el('canvas', { class: 'ais-canvas', style: '--h: 350px' });
+    const canvas = el('canvas', { class: 'ais-canvas', style: '--h: 350px', role: 'img', 'aria-label': 'Flow chart from each plan’s monthly fee to the perks and compute it buys, one price tier at a time. The line below names the plan that returns the most.' });
     wrap.appendChild(canvas);
     const tip = makeTooltip(wrap);
     const readout = el('div', { class: 'ais-readout' });
@@ -820,7 +837,8 @@
       { id: 'apiCredits', label: 'Direct API Credits', short: 'API Credits', col: CAT_COL.apiCredits },
       { id: 'storage', label: 'Cloud Storage', short: 'Storage', col: CAT_COL.storage },
       { id: 'youtube', label: 'YouTube Premium', short: 'YouTube', col: CAT_COL.youtube },
-      { id: 'healthHome', label: 'Health & Home/Nest', short: 'Health/Home', col: CAT_COL.healthHome },
+      { id: 'health', label: 'Health Premium', short: 'Health', col: CAT_COL.health },
+      { id: 'home', label: 'Home Premium', short: 'Home', col: CAT_COL.home },
       { id: 'colab', label: 'Colab GPU Units', short: 'Colab GPUs', col: CAT_COL.colab },
       { id: 'flow', label: 'Flow Video (Veo)', short: 'Flow Video', col: CAT_COL.flow },
       { id: 'otherMedia', label: 'Image / Voice / Music', short: 'Voice/Img', col: CAT_COL.otherMedia },
@@ -838,7 +856,8 @@
         apiCredits: p.hard.apiCredits,
         storage,
         youtube: p.hard.youtube,
-        healthHome: p.hard.health + p.hard.home,
+        health: p.hard.health,
+        home: p.hard.home,
         colab: p.hard.colab,
         flow: state.layer === 'hard' ? 0 : (state.layer === 'max' || state.ultraVeo ? p.media.flowMax : p.media.flowReal),
         otherMedia: state.layer === 'hard' ? 0 : (state.layer === 'max' ? p.media.otherMax : p.media.otherReal),
@@ -875,15 +894,15 @@
         return { ...cat, sum };
       }).filter(c => c.sum > 0.01);
 
-      const leftW = w < 560 ? 114 : 158;
-      const rightW = w < 560 ? 132 : 178;
+      const leftW = w < 560 ? 122 : 158;
+      const rightW = w < 560 ? 132 : 188;
       const xL = leftW;
       const xR = w - rightW;
       const padT = 22, padB = 18;
       const availH = h - padT - padB;
 
       // Column headers
-      ctx.font = `600 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textBaseline = 'top';
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textBaseline = 'top';
       ctx.textAlign = 'left'; ctx.fillText('SUBSCRIPTION FEE', 2, 3);
       ctx.textAlign = 'right'; ctx.fillText('VALUE OUTPUT ($/MO)', w - 2, 3);
 
@@ -904,14 +923,16 @@
       const gapR = activeCats.length > 1 ? 8 : 0;
       const usableRightH = availH - gapR * Math.max(0, activeCats.length - 1);
       const rightSum = Math.max(1, activeCats.reduce((s, c) => s + c.sum, 0));
-      // Reserve minimum height per active category so small items (YouTube $8) stay crisp & readable
-      const rawHeights = activeCats.map(c => Math.max(16, (c.sum / rightSum) * usableRightH));
-      const rawTot = rawHeights.reduce((s, v) => s + v, 0);
-      const normScale = rawTot > usableRightH ? usableRightH / rawTot : 1;
+      // Small categories get a readable minimum height, taken from the taller ones.
+      const minCatH = Math.min(15, usableRightH / Math.max(1, activeCats.length));
+      const rawHeights = activeCats.map(c => Math.max(minCatH, (c.sum / rightSum) * usableRightH));
+      const excess = rawHeights.reduce((s, v) => s + v, 0) - usableRightH;
+      const spare = rawHeights.reduce((s, v) => s + v - minCatH, 0);
+      const catHeights = rawHeights.map(v => (excess > 0 && spare > 0 ? v - excess * (v - minCatH) / spare : v));
 
       let ry = padT;
       const rightNodes = activeCats.map((c, idx) => {
-        const nh = Math.max(13, rawHeights[idx] * normScale);
+        const nh = catHeights[idx];
         const node = { ...c, y: ry, h: nh, cursor: ry };
         ry += nh + gapR;
         return node;
@@ -980,15 +1001,15 @@
         ctx.fill();
 
         // Plan label + fee + multiplier
-        ctx.font = `600 ${w < 560 ? 10.6 : 11.8}px ${C.sans}`;
+        ctx.font = `600 ${w < 560 ? 11 : 11.8}px ${C.sans}`;
         ctx.fillStyle = dim ? C.fg3 : C.fg;
         ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
         ctx.fillText(ln.p.shortName, xL - 10, cy - 11);
 
-        ctx.font = `10px ${C.mono}`; ctx.fillStyle = C.fg3;
+        ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3;
         ctx.fillText(`${fmtUSDExact(ln.p.price)}/mo`, xL - 10, cy + 3);
 
-        ctx.font = `600 10.2px ${C.mono}`;
+        ctx.font = `600 11px ${C.mono}`;
         ctx.fillStyle = ln.tot >= ln.p.price ? C.openai : C.red;
         ctx.fillText(ln.tot > 0 ? `→ ${fmtUSD(ln.tot)} (${fmtMult(ln.tot, ln.p.price)})` : '→ $0.00 (0×)', xL - 10, cy + 16);
 
@@ -1002,8 +1023,8 @@
           ctx.restore();
           ctx.beginPath(); ctx.moveTo(xL + 8 + stubLen, cy - 6); ctx.lineTo(xL + 8 + stubLen, cy + 6);
           ctx.strokeStyle = rgba(C.red, 0.7); ctx.lineWidth = 1.8; ctx.stroke();
-          ctx.font = `500 9.4px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left';
-          ctx.fillText(w < 520 ? '$0' : 'no hard retail bundle', xL + 14 + stubLen, cy);
+          ctx.font = `500 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left';
+          ctx.fillText(w < 520 ? '$0' : 'no retail perks', xL + 14 + stubLen, cy);
         }
 
         hitZones.push({ kind: 'plan', key: ln.p.id, data: ln, x: 0, y: ln.y, w: xL + 10, h: ln.boxH });
@@ -1025,12 +1046,12 @@
           shownVal = fp.f[rn.id];
         }
 
-        ctx.font = `500 ${w < 560 ? 9.8 : 11}px ${C.sans}`;
+        ctx.font = `500 11px ${C.sans}`;
         ctx.fillStyle = dim ? C.fg3 : C.fg;
         ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(w < 560 ? rn.short : rn.label, xR + 8, cy);
 
-        ctx.font = `600 10.4px ${C.mono}`;
+        ctx.font = `600 11px ${C.mono}`;
         ctx.fillStyle = dim ? C.fg3 : C.fg2;
         ctx.textAlign = 'right';
         ctx.fillText(fmtUSD(shownVal), w - 2, cy);
@@ -1072,25 +1093,29 @@
     });
     canvas.addEventListener('pointerleave', () => { state.hoverKey = null; tip.hide(); draw(); });
 
-    // Gentle low-CPU pulse animation when visible in viewport
-    let vis = false;
-    const io = new IntersectionObserver(entries => { vis = entries[0].isIntersecting; }, { threshold: 0.05 });
-    io.observe(fig);
+    // The pulse runs only while the figure is on screen.
+    let pulseId = 0;
     function loop() {
-      if (!reducedMotion && vis) {
-        state.phase = (state.phase + 0.0045) % 1;
-        draw();
-      }
-      requestAnimationFrame(loop);
+      state.phase = (state.phase + 0.0045) % 1;
+      draw();
+      pulseId = requestAnimationFrame(loop);
     }
     window.addEventListener('resize', draw);
     sync();
     draw();
-    if (!reducedMotion) requestAnimationFrame(loop);
+    if (!reducedMotion) {
+      new IntersectionObserver(entries => {
+        const visible = entries[entries.length - 1].isIntersecting;
+        if (visible && !pulseId) pulseId = requestAnimationFrame(loop);
+        else if (!visible && pulseId) { cancelAnimationFrame(pulseId); pulseId = 0; }
+      }, { threshold: 0.05 }).observe(fig);
+    }
     fig.classList.add('ready');
 
     registry['ai-anatomy'] = {
       act(cmd) {
+        state.legacyStorage = false;
+        state.ultraVeo = false;
         if (cmd === 'budget-hard') { state.bracket = 'budget'; state.layer = 'real'; }
         else if (cmd === '20-hard') { state.bracket = '20'; state.layer = 'hard'; }
         else if (cmd === '20-real') { state.bracket = '20'; state.layer = 'real'; }
@@ -1128,13 +1153,17 @@
     ].join('');
 
     const acts = el('div', { class: 'ais-actions' });
-    const bTubes = el('button', { type: 'button', class: 'accent', 'aria-pressed': 'true' }, 'Fuel Tubes');
-    const bSpec = el('button', { type: 'button', class: 'accent', 'aria-pressed': 'false' }, 'API Price Spectrum');
+    const bTubes = el('button', { type: 'button', 'aria-pressed': 'true' }, 'Fuel Tubes');
+    const bSpec = el('button', { type: 'button', 'aria-pressed': 'false' }, 'API Price Spectrum');
     const bCarb = el('button', { type: 'button', 'aria-pressed': 'false' }, 'Google Pro: Carbon Pool');
     bTubes.addEventListener('click', () => { state.mode = 'tubes'; sync(); draw(); });
     bSpec.addEventListener('click', () => { state.mode = 'spectrum'; sync(); draw(); });
     bCarb.addEventListener('click', () => { state.googleCarbon = !state.googleCarbon; sync(); draw(); });
-    acts.append(bTubes, bSpec, bCarb);
+    const modes = el('div', { class: 'tabs', role: 'group', 'aria-label': 'View' });
+    modes.append(bTubes, bSpec);
+    const pool = el('div', { class: 'pills' });
+    pool.append(bCarb);
+    acts.append(modes, pool);
     head.append(legend, acts);
 
     // Compact persistent hairline slider strip (zero card boxes!)
@@ -1160,10 +1189,12 @@
       b.addEventListener('click', () => { state.util = u; state.cacheHit = c; sync(); draw(); });
       return [u, c, b];
     });
-    micro.append(sUtil, sCache, ...preBtns.map(x => x[2]));
+    const presets = el('div', { class: 'pills', role: 'group', 'aria-label': 'Presets' });
+    presets.append(...preBtns.map(x => x[2]));
+    micro.append(sUtil, sCache, presets);
 
     const wrap = el('div', { class: 'ais-canvas-wrap' });
-    const canvas = el('canvas', { class: 'ais-canvas', style: '--h: 350px' });
+    const canvas = el('canvas', { class: 'ais-canvas', style: '--h: 350px', role: 'img', 'aria-label': 'Bar chart of monthly API-priced compute for ten plans at the chosen utilization and cache hit rate. Google AI Ultra 20x has the second-highest ceiling at $9,483 a month against $737 for Claude Pro. A second view lists API prices for twelve models.' });
     wrap.appendChild(canvas);
     const tip = makeTooltip(wrap);
     const readout = el('div', { class: 'ais-readout' });
@@ -1204,7 +1235,7 @@
         state.animEff = te;
       }
 
-      const padL = w < 540 ? 116 : 162;
+      const padL = w < 540 ? 88 : 162;
       const padR = w < 540 ? 105 : 156;
       const padT = 18, padB = 14;
       const pw = w - padL - padR;
@@ -1213,8 +1244,8 @@
       const sx = v => padL + (Math.sqrt(v) / Math.sqrt(maxVal)) * pw;
 
       // Sqrt grid
-      ctx.font = `9.5px ${C.mono}`; ctx.fillStyle = C.fg3;
-      [0, 250, 1000, 3500, 10000].forEach(v => {
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3;
+      (w < 540 ? [0, 1000, 10000] : [0, 250, 1000, 3500, 10000]).forEach(v => {
         const x = sx(v);
         ctx.beginPath(); ctx.moveTo(x, padT - 4); ctx.lineTo(x, h - padB);
         ctx.strokeStyle = C.line; ctx.lineWidth = 0.7; ctx.stroke();
@@ -1236,13 +1267,13 @@
         }
 
         // Plan name + 5h lock badge
-        ctx.font = `${isHov ? '600' : '500'} ${w < 540 ? 10 : 11.2}px ${C.sans}`;
+        ctx.font = `${isHov ? '600' : '500'} ${w < 540 ? 11 : 11.2}px ${C.sans}`;
         ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(p.shortName, 4, cy);
 
         if (w >= 540) {
           const badgeTxt = p.has5hCap ? '5h wall' : 'no 5h';
-          ctx.font = `600 9px ${C.mono}`;
+          ctx.font = `600 11px ${C.mono}`;
           ctx.fillStyle = p.has5hCap ? C.fg3 : C.openai;
           ctx.textAlign = 'right';
           ctx.fillText(badgeTxt, padL - 10, cy);
@@ -1284,13 +1315,13 @@
 
         // Right-side numbers
         const rx = padL + pw + 8;
-        ctx.font = `600 10.6px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'left';
         ctx.fillText(fmtUSD(effVal, 0), rx, cy);
-        ctx.font = `9.6px ${C.mono}`; ctx.fillStyle = C.fg3;
+        ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3;
         if (w >= 540) {
-          ctx.fillText('/ ' + fmtUSD(rawMax, 0), rx + 52, cy);
+          ctx.fillText('/ ' + fmtUSD(rawMax, 0), rx + 48, cy);
         }
-        ctx.font = `600 10.2px ${C.mono}`; ctx.fillStyle = effVal >= p.price ? C.openai : C.red;
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = effVal >= p.price ? C.openai : C.red;
         ctx.textAlign = 'right';
         ctx.fillText((effVal / p.price).toFixed(1) + '×', w - 2, cy);
       });
@@ -1316,7 +1347,7 @@
       const lMin = Math.log10(0.008), lMax = Math.log10(65);
       const sx = v => padL + ((Math.log10(Math.max(0.008, v)) - lMin) / (lMax - lMin)) * pw;
 
-      ctx.font = `9.5px ${C.mono}`; ctx.fillStyle = C.fg3;
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3;
       [0.01, 0.1, 1, 10, 50].forEach(v => {
         const x = sx(v);
         ctx.beginPath(); ctx.moveTo(x, padT - 4); ctx.lineTo(x, h - padB);
@@ -1337,7 +1368,7 @@
 
         ctx.beginPath(); ctx.arc(7, cy, 3.2, 0, Math.PI * 2);
         ctx.fillStyle = col; ctx.fill();
-        ctx.font = `${isHov ? '600' : '500'} 10.8px ${C.sans}`;
+        ctx.font = `${isHov ? '600' : '500'} 11px ${C.sans}`;
         ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(r.model, 15, cy);
 
@@ -1358,7 +1389,7 @@
         ctx.beginPath(); ctx.arc(xo, cy, 4.8, 0, Math.PI * 2);
         ctx.fillStyle = col; ctx.fill();
 
-        ctx.font = `9.8px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'right';
+        ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'right';
         ctx.fillText(`$${r.input}/$${r.output}`, w - 2, cy);
       });
 
@@ -1418,9 +1449,9 @@
 
     registry['ai-compute'] = {
       act(cmd) {
-        if (cmd === 'uncached') { state.mode = 'tubes'; state.util = 1.0; state.cacheHit = 0.0; }
-        else if (cmd === 'cached-agent') { state.mode = 'tubes'; state.util = 0.35; state.cacheHit = 0.75; }
-        else if (cmd === 'carbon-pool') { state.mode = 'tubes'; state.googleCarbon = !state.googleCarbon; }
+        if (cmd === 'uncached') { state.mode = 'tubes'; state.util = 1.0; state.cacheHit = 0.0; state.googleCarbon = false; }
+        else if (cmd === 'cached-agent') { state.mode = 'tubes'; state.util = 0.35; state.cacheHit = 0.75; state.googleCarbon = false; }
+        else if (cmd === 'carbon-pool') { state.mode = 'tubes'; state.util = 1.0; state.cacheHit = 0.0; state.googleCarbon = true; }
         else if (cmd === 'rate-card') { state.mode = 'spectrum'; }
         sync();
         draw();
@@ -1447,7 +1478,7 @@
       '<span class="g"><i></i>Google 12m rollover arc</span>',
     ].join('');
 
-    const acts = el('div', { class: 'ais-actions' });
+    const acts = el('div', { class: 'pills', role: 'group', 'aria-label': 'Presets' });
     const presetBtns = [
       ['Zero API', 0, 0],
       ['Spiky $120', 120, 0.85],
@@ -1477,7 +1508,7 @@
     micro.append(sSp, sBu);
 
     const wrap = el('div', { class: 'ais-canvas-wrap' });
-    const canvas = el('canvas', { class: 'ais-canvas', style: '--h: 365px' });
+    const canvas = el('canvas', { class: 'ais-canvas', style: '--h: 365px', role: 'img', 'aria-label': 'Twelve months of API spending against two credit grants: $200 that expires each month and $100 that rolls over. With uneven spending part of the $200 grant expires; the $100 grant is fully used.' });
     wrap.appendChild(canvas);
     const tip = makeTooltip(wrap);
     const readout = el('div', { class: 'ais-readout' });
@@ -1529,16 +1560,17 @@
 
       // Split into 2 crisp lanes + bottom net-cost pill strip
       const lane1Top = padT + 14;
-      const lane1H = 112;
+      const narrow = w < 620;
+      const lane1H = narrow ? 98 : 112;
       const lane2Top = lane1Top + lane1H + 40;
-      const lane2H = 112;
+      const lane2H = lane1H;
       const stripTop = lane2Top + lane2H + 28;
 
       // Lane 1 Header: Monthly Expiration ($200 Claude Ultra / ChatGPT Pro 200)
       const avgWasted200 = exp200.reduce((s, m) => s + m.wasted, 0) / 12;
       const avgUsed200 = exp200.reduce((s, m) => s + m.used, 0) / 12;
-      ctx.font = `600 9.6px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText('CLAUDE ULTRA / CHATGPT PRO 200 ($200 GRANT · EXPIRES MONTHLY)', padL, padT - 2);
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(narrow ? '$200 · EXPIRES MONTHLY' : 'CLAUDE ULTRA / CHATGPT PRO 200 ($200 GRANT · EXPIRES MONTHLY)', narrow ? 2 : padL, padT - 2);
       ctx.textAlign = 'right';
       ctx.fillStyle = avgWasted200 > 1 ? C.amber : C.openai;
       ctx.fillText(avgWasted200 > 1 ? `−${fmtUSD(avgWasted200, 0)}/mo wasted` : '100% captured', w - padR, padT - 2);
@@ -1553,7 +1585,7 @@
       ctx.beginPath(); ctx.moveTo(padL, y200); ctx.lineTo(w - padR, y200);
       ctx.strokeStyle = rgba(C.fg3, 0.55); ctx.lineWidth = 1; ctx.stroke();
       ctx.restore();
-      ctx.font = `9px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillText('$200', padL - 6, y200);
       ctx.fillText('$0', padL - 6, lane1Top + lane1H);
 
@@ -1591,10 +1623,10 @@
       // Lane 2 Header: 12-Month Rollover ($100 Google AI Ultra 20x)
       const avgUsed100 = rol100.reduce((s, m) => s + m.used, 0) / 12;
       const capPct100 = Math.round((avgUsed100 / 100) * 100);
-      ctx.font = `600 9.6px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText('GOOGLE AI ULTRA 20X ($100 GRANT · 12-MONTH ROLLOVER BANK)', padL, lane2Top - 16);
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(narrow ? '$100 · 12-MO ROLLOVER' : 'GOOGLE AI ULTRA 20X ($100 GRANT · 12-MONTH ROLLOVER BANK)', narrow ? 2 : padL, lane2Top - 16);
       ctx.textAlign = 'right'; ctx.fillStyle = C.google;
-      ctx.fillText(`${capPct100}% captured · $0 expired`, w - padR, lane2Top - 16);
+      ctx.fillText(narrow ? `${capPct100}% used` : `${capPct100}% used · $0 expired`, w - padR, lane2Top - 16);
 
       const y2 = v => lane2Top + lane2H - (Math.min(v, maxSpend) / maxSpend) * lane2H;
       ctx.beginPath(); ctx.moveTo(padL, lane2Top + lane2H); ctx.lineTo(w - padR, lane2Top + lane2H);
@@ -1605,7 +1637,7 @@
       ctx.beginPath(); ctx.moveTo(padL, y100); ctx.lineTo(w - padR, y100);
       ctx.strokeStyle = rgba(C.google, 0.45); ctx.lineWidth = 1; ctx.stroke();
       ctx.restore();
-      ctx.font = `9px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillText('$100', padL - 6, y100);
       ctx.fillText('$0', padL - 6, lane2Top + lane2H);
 
@@ -1649,7 +1681,7 @@
           ctx.fill();
         }
         // Month labels
-        ctx.font = `${isH ? '600' : '400'} 9.5px ${C.mono}`;
+        ctx.font = `${isH ? '600' : '400'} 11px ${C.mono}`;
         ctx.fillStyle = isH ? C.fg : C.fg3;
         ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText(MONTHS[i], padL + i * colW + colW / 2, lane2Top + lane2H + 5);
@@ -1664,21 +1696,23 @@
         { label: 'Ultra / Pro 200', price: 200, grant: 200, roll: false, col: C.claude },
         { label: 'Pro 500', price: 500, grant: 500, roll: false, col: C.openai },
       ];
-      const sw = (w - 4) / stripPlans.length;
+      const perRow = narrow ? 3 : 6;
+      const sw = (w - 4) / perRow;
       stripPlans.forEach((sp, i) => {
         const sim = simYear(sp.grant, sp.roll);
         const used = sim.reduce((s, m) => s + m.used, 0) / 12;
         const net = Math.max(0, sp.price - used);
-        const sx0 = 2 + i * sw;
-        ctx.font = `500 9.4px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-        ctx.fillText(sp.label, sx0, stripTop);
+        const sx0 = 2 + (i % perRow) * sw;
+        const sy0 = stripTop + Math.floor(i / perRow) * 33;
+        ctx.font = `500 11px ${C.sans}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText(sp.label, sx0, sy0);
         ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = net < 1 ? C.openai : C.fg;
-        ctx.fillText(net < 1 ? 'Net $0' : `Net ${fmtUSD(net, 0)}`, sx0, stripTop + 13);
+        ctx.fillText(net < 1 ? 'Net $0' : `Net ${fmtUSD(net, 0)}`, sx0, sy0 + 14);
       });
 
       readout.innerHTML = `
         <span>At <strong>${fmtUSD(state.apiSpend, 0)}/mo</strong> (${Math.round(state.burstiness*100)}% variance): Claude Ultra / Pro 200 net <strong class="c">${fmtUSD(200 - avgUsed200, 0)}/mo</strong> (<span class="a">${fmtUSD(avgWasted200, 0)}/mo expires</span>)</span>
-        <span class="mono">Google Ultra 20x banks <strong class="g">${capPct100}%</strong> (${fmtUSD(avgUsed100, 0)}/mo)</span>
+        <span class="mono">Google Ultra 20x uses <strong class="g">${capPct100}%</strong> of its $100 grant</span>
       `;
     }
 
@@ -1736,9 +1770,9 @@
     data.plans.forEach((p, idx) => { anim[p.id] = { y: idx, surplus: 0 }; });
 
     const head = el('div', { class: 'ais-head' });
-    const acts = el('div', { class: 'ais-actions', style: 'margin-left:0' });
+    const acts = el('div', { class: 'pills', role: 'group', 'aria-label': 'Personas' });
     const personaBtns = data.personas.map(per => {
-      const b = el('button', { type: 'button', class: 'accent', 'aria-pressed': activePersona === per.id ? 'true' : 'false' }, per.label);
+      const b = el('button', { type: 'button', 'aria-pressed': activePersona === per.id ? 'true' : 'false' }, per.label);
       b.addEventListener('click', () => {
         Object.assign(state, per.state);
         activePersona = per.id;
@@ -1759,7 +1793,7 @@
       const top = el('div', { class: 'ais-tune-top' });
       const valEl = el('span', { class: 'v' });
       top.append(el('span', null, label), valEl);
-      const seg = el('div', { class: 'ais-seg' });
+      const seg = el('div', { class: 'ais-seg pills', role: 'group', 'aria-label': label });
       const btns = opts.map(([k, l]) => {
         const b = el('button', { type: 'button' }, l);
         b.addEventListener('click', () => { setter(k); activePersona = null; focusPlanId = null; sync(); kickAnim(); });
@@ -1775,10 +1809,10 @@
       const top = el('div', { class: 'ais-tune-top' });
       const out = el('output');
       top.append(el('span', null, label), out);
-      const inp = el('input', { type: 'range', min, max, step });
+      const inp = el('input', { type: 'range', min, max, step, 'aria-label': label });
       inp.addEventListener('input', () => { setter(Number(inp.value)); activePersona = null; focusPlanId = null; sync(); kickAnim(); });
       cell.append(top, inp);
-      return { cell, sync(txt, num) { out.textContent = txt; if (Number(inp.value) !== num) inp.value = num; } };
+      return { cell, sync(txt, num) { out.textContent = txt; inp.setAttribute('aria-valuetext', txt); if (Number(inp.value) !== num) inp.value = num; } };
     }
 
     const cStor = makeSegCell('Storage need', [[0,'0'],[2,'2T'],[5,'5T'],[20,'20T'],[30,'30T']], () => state.storageTB, v => { state.storageTB = v; });
@@ -1793,7 +1827,7 @@
     tuner.append(cStor.cell, cYT.cell, cHome.cell, cCode.cell, cApi.cell, cColab.cell, cVid.cell, cVI.cell);
 
     const wrap = el('div', { class: 'ais-canvas-wrap' });
-    const canvas = el('canvas', { class: 'ais-canvas', style: '--h: 345px' });
+    const canvas = el('canvas', { class: 'ais-canvas', style: '--h: 345px', role: 'img', 'aria-label': 'Ranking of twelve plans by monthly value minus price for the needs chosen above. The top plan is named in the line below.' });
     wrap.appendChild(canvas);
     const readout = el('div', { class: 'ais-readout' });
 
@@ -1804,7 +1838,7 @@
       const stor = (state.storageTB > 0 && p.hard.storageTB > 0)
         ? (p.hard.storageTB < 1 ? Math.min(3.99, Math.min(state.storageTB, p.hard.storageTB) * 10) : Math.min(state.storageTB, p.hard.storageTB) * 5.0)
         : 0;
-      const yt = state.youtube === 'lite' ? Math.min(7.99, p.hard.youtube) : state.youtube === 'family' ? p.hard.youtube : 0;
+      const yt = state.youtube === 'lite' ? Math.min(8.99, p.hard.youtube) : state.youtube === 'family' ? p.hard.youtube : 0;
       const hh = (state.health ? p.hard.health : 0) + (state.home === 'std' ? Math.min(10, p.hard.home) : state.home === 'adv' ? p.hard.home : 0);
       const colab = (state.colab > 0 && p.hard.colabUnits > 0) ? (Math.min(state.colab, p.hard.colabUnits) / 100) * 9.99 : 0;
       const api = (state.apiSpend > 0 && p.hard.apiCredits > 0) ? Math.min(state.apiSpend, p.hard.apiCredits) : 0;
@@ -1833,7 +1867,7 @@
     function sync() {
       personaBtns.forEach(([id, b]) => b.setAttribute('aria-pressed', activePersona === id ? 'true' : 'false'));
       cStor.sync(state.storageTB === 0 ? 'None' : state.storageTB + ' TB');
-      cYT.sync(state.youtube === 'none' ? '$0' : state.youtube === 'lite' ? '$8' : '$27');
+      cYT.sync(state.youtube === 'none' ? '$0' : state.youtube === 'lite' ? '$9' : '$27');
       cHome.sync(state.home === 'none' ? 'Off' : state.home === 'std' ? 'Std ($20)' : 'Adv ($30)');
       const cp = Math.round(state.coding * 100);
       cCode.sync(state.coding < 0.3 ? 'Light' : state.coding < 0.7 ? 'Daily' : 'Heavy', cp);
@@ -1879,7 +1913,7 @@
       // Zero axis vertical line
       ctx.beginPath(); ctx.moveTo(zeroX, padT - 4); ctx.lineTo(zeroX, h - padB);
       ctx.strokeStyle = C.line2; ctx.lineWidth = 1; ctx.stroke();
-      ctx.font = `600 9px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.fillText('$0 NET', zeroX, padT - 5);
 
       const focused = scored.find(s => s.p.id === focusPlanId) || scored[0];
@@ -1899,7 +1933,7 @@
         // Dot + plan short name
         ctx.beginPath(); ctx.arc(8, cy, 3.3, 0, Math.PI * 2);
         ctx.fillStyle = col; ctx.fill();
-        ctx.font = `${isFoc ? '600' : '500'} 10.6px ${C.sans}`;
+        ctx.font = `${isFoc ? '600' : '500'} 11px ${C.sans}`;
         ctx.fillStyle = C.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(s.p.shortName, 17, cy);
 
@@ -1918,7 +1952,7 @@
           ctx.fillStyle = rgba(C.red, 0.76); ctx.fill();
         }
 
-        ctx.font = `600 10.2px ${C.mono}`;
+        ctx.font = `600 11px ${C.mono}`;
         ctx.fillStyle = s.surplus >= 0 ? C.openai : C.red;
         ctx.textAlign = 'right';
         ctx.fillText(fmtSignedUSD(s.surplus), listW - 8, cy);
@@ -1939,7 +1973,7 @@
         // Title
         ctx.font = `600 11.2px ${C.sans}`; ctx.fillStyle = C.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText(`${focused.p.name} Breakdown`, dcx, 4);
-        ctx.font = `9.6px ${C.mono}`; ctx.fillStyle = C.fg3;
+        ctx.font = `11px ${C.mono}`; ctx.fillStyle = C.fg3;
         ctx.fillText(`Fee ${fmtUSDExact(focused.p.price)} → Realized ${fmtUSD(focused.total)}`, dcx, 20);
 
         // Donut arcs
@@ -1968,7 +2002,7 @@
         ctx.fillStyle = focused.surplus >= 0 ? C.openai : C.red;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(fmtSignedUSD(focused.surplus), dcx, dcy - 7);
-        ctx.font = `600 10.5px ${C.mono}`; ctx.fillStyle = C.fg2;
+        ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg2;
         ctx.fillText(`${focused.mult.toFixed(1)}× return`, dcx, dcy + 11);
 
         // Compact legend rows beneath donut
@@ -1978,9 +2012,9 @@
           if (ly > h - 10) return;
           ctx.beginPath(); ctx.arc(rx0 + 10, ly, 3.3, 0, Math.PI * 2);
           ctx.fillStyle = pt.col; ctx.fill();
-          ctx.font = `500 10.2px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.font = `500 11px ${C.sans}`; ctx.fillStyle = C.fg2; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
           ctx.fillText(pt.label, rx0 + 19, ly);
-          ctx.font = `600 10.2px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'right';
+          ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg; ctx.textAlign = 'right';
           ctx.fillText(fmtUSD(pt.val, 0), w - 4, ly);
           ly += 17;
         });
@@ -2042,7 +2076,7 @@
     const state = { provider: 'all', sortKey: 'real', sortDir: -1 };
 
     const head = el('div', { class: 'ais-head' });
-    const filters = el('div', { class: 'ais-actions', style: 'margin-left:0' });
+    const filters = el('div', { class: 'pills', role: 'group', 'aria-label': 'Company' });
     const fBtns = [
       ['all', 'All 12'],
       ['google', 'Google AI'],
@@ -2056,7 +2090,7 @@
     });
     head.append(filters, el('span', { class: 'ais-legend' }, 'Click any column header to sort'));
 
-    const wrap = el('div', { class: 'ais-matrix-wrap' });
+    const wrap = el('div', { class: 'ais-matrix-wrap', tabindex: 0, role: 'region', 'aria-label': 'Plan table, scrolls sideways' });
     body.innerHTML = '';
     body.append(head, wrap);
 
@@ -2086,13 +2120,21 @@
       const thead = el('thead');
       const trH = el('tr');
       cols.forEach(c => {
-        const arrow = state.sortKey === c.key ? (state.sortDir > 0 ? ' ↑' : ' ↓') : '';
-        const th = el('th', { class: c.num ? 'num' : '' }, c.label + arrow);
-        th.addEventListener('click', () => {
+        const active = state.sortKey === c.key;
+        const th = el('th', {
+          class: c.num ? 'num' : '',
+          scope: 'col',
+          'aria-sort': active ? (state.sortDir > 0 ? 'ascending' : 'descending') : null,
+        });
+        const btn = el('button', { type: 'button', 'data-key': c.key }, c.label);
+        if (active) btn.appendChild(el('span', { 'aria-hidden': 'true' }, state.sortDir > 0 ? ' ↑' : ' ↓'));
+        btn.addEventListener('click', () => {
           if (state.sortKey === c.key) state.sortDir *= -1;
           else { state.sortKey = c.key; state.sortDir = c.num ? -1 : 1; }
           render();
+          wrap.querySelector(`button[data-key="${c.key}"]`).focus({ preventScroll: true });
         });
+        th.appendChild(btn);
         trH.appendChild(th);
       });
       thead.appendChild(trH);
@@ -2100,7 +2142,7 @@
       const tbody = el('tbody');
       list.forEach(p => {
         const tr = el('tr');
-        const tdName = el('td');
+        const tdName = el('th', { scope: 'row' });
         tdName.innerHTML = `<span style="display:inline-block;width:6.5px;height:6.5px;border-radius:50%;background:${PROV_COL[p.provider]};margin-right:6px"></span><strong>${p.name}</strong>` +
           (p.ads ? ' <span class="ais-badge warn">Ads</span>' : '');
         const tdPrice = el('td', { class: 'num' }, fmtUSDExact(p.price));
@@ -2147,6 +2189,25 @@
     matrix: mountMatrix,
   };
 
+  // The readouts also change on hover, so only presses and slider commits are announced.
+  function addStatus(fig) {
+    if (!fig.querySelector('.ais-readout')) return;
+    fig.appendChild(el('p', { class: 'visually-hidden ais-status', role: 'status' }));
+    const body = fig.querySelector('.ais-body');
+    body.addEventListener('click', evt => { if (evt.target.closest('button')) announce(fig); });
+    body.addEventListener('change', () => announce(fig));
+  }
+
+  function announce(fig) {
+    const status = fig && fig.querySelector('.ais-status');
+    if (!status) return;
+    clearTimeout(status.timer);
+    // Wait for the bars to settle, because some readouts count up with them.
+    status.timer = setTimeout(() => {
+      status.textContent = fig.querySelector('.ais-readout').textContent.replace(/\s+/g, ' ').trim();
+    }, 700);
+  }
+
   function boot() {
     const figs = Array.prototype.slice.call(document.querySelectorAll('figure.fig.ais[data-ais]'));
     if (!figs.length) return;
@@ -2158,14 +2219,19 @@
       .then(data => {
         figs.forEach(fig => {
           const fn = MOUNTERS[fig.getAttribute('data-ais')];
-          if (fn) fn(fig, data);
+          if (!fn) return;
+          try {
+            fn(fig, data);
+            addStatus(fig);
+          } catch (err) {
+            console.error(err);
+            window.figureFailed(fig);
+          }
         });
       })
       .catch(err => {
-        figs.forEach(fig => {
-          const b = fig.querySelector('.ais-body');
-          if (b) b.textContent = 'Could not load subscription data: ' + err.message;
-        });
+        console.error(err);
+        figs.forEach(window.figureFailed);
       });
 
     document.querySelectorAll('.post-content a.act[data-do]').forEach(link => {
@@ -2176,6 +2242,7 @@
         evt.preventDefault();
         registry[targetId].act(cmd);
         const targetEl = document.getElementById(targetId);
+        announce(targetEl);
         if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
     });

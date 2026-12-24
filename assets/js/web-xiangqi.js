@@ -63,6 +63,30 @@
     var done = false;
     new IntersectionObserver(function (es) { if (es[0].isIntersecting && !done) { done = true; fn(); } }, { threshold: 0.5 }).observe(el);
   }
+  // Calls back when the reader first operates a figure, so autoplay can stand down.
+  function onUse(el, fn) {
+    ['click', 'input', 'keydown'].forEach(function (type) { el.addEventListener(type, fn, true); });
+  }
+  // Drag or tap to scrub. A touch waits for a sideways drag or a tap, so that
+  // scrolling the page past the chart leaves it alone.
+  function onScrub(el, fn) {
+    var start = null;
+    el.addEventListener('pointerdown', function (e) {
+      el.setPointerCapture(e.pointerId);
+      start = e.pointerType === 'touch' ? [e.clientX, e.clientY] : null;
+      if (!start) fn(e);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!e.buttons) return;
+      if (start) {
+        var dx = Math.abs(e.clientX - start[0]), dy = Math.abs(e.clientY - start[1]);
+        if (dx < 6 || dx < dy) return;
+        start = null;
+      }
+      fn(e);
+    });
+    el.addEventListener('click', fn);
+  }
   var ICONS = {
     play: 'M5 3.5v9l7-4.5z',
     pause: 'M5 3.5v9M11 3.5v9',
@@ -363,6 +387,9 @@
       if (p && (isRed(p) ? 'w' : 'b') === game.side) {
         game.sel = game.sel && game.sel.file === f && game.sel.rank === r ? null : { file: f, rank: r };
         game.say = null;
+      } else if (t.blocked.some(function (m) { return m.file === f && m.rank === r; })) {
+        hoverAt(f, r, t);
+        return;
       } else {
         game.sel = null;
       }
@@ -482,23 +509,24 @@
     var state = { c: 0, k: 115 };
     var board = makeBoard('Endgame position');
     drawCoords(board, 'uci');
-    var W = 640, H = 170, P = { l: 40, r: 8, t: 12, b: 30 };
+    var touched = false;
+    var W = 640, H = 170, P = { l: 40, r: 12, t: 12, b: 30 };
     var chart = svg('svg', { class: 'cchart', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Pikafish’s evaluation at every value of the halfmove clock' });
     var plot = svg('g', {}, chart);
     var cursor = svg('line', { class: 'cursor', y1: P.t, y2: H - P.b }, chart);
     var readout = h('div', { class: 'readout', 'aria-live': 'polite' });
     var out = h('output');
     var input = h('input', { type: 'range', min: '0', max: '120', step: '1', 'aria-label': 'Halfmove clock' });
-    input.addEventListener('input', function () { state.k = Number(input.value); render(); });
+    input.addEventListener('input', function () { if (sweeping) sweep(); state.k = Number(input.value); render(); });
     var gx = function (c) { return P.l + (W - P.l - P.r) * c / 120; };
     var TOP = 700;
     var gy = function (v) { return P.t + (H - P.t - P.b) * (1 - Math.max(0, Math.min(TOP, v)) / TOP); };
-    var scrub = function (e) { var p = local(chart, e, W, H); state.k = Math.max(0, Math.min(120, Math.round((p[0] - P.l) / (W - P.l - P.r) * 120))); render(); };
-    chart.addEventListener('pointerdown', function (e) { chart.setPointerCapture(e.pointerId); scrub(e); });
-    chart.addEventListener('pointermove', function (e) { if (e.buttons) scrub(e); });
+    var scrub = function (e) { if (sweeping) sweep(); var p = local(chart, e, W, H); state.k = Math.max(0, Math.min(120, Math.round((p[0] - P.l) / (W - P.l - P.r) * 120))); render(); };
+    onScrub(chart, scrub);
 
     function draw() {
       var c = data.clocks[state.c];
+      var bar = (W - P.l - P.r) / 120 * 0.73;
       clear(plot);
       var grid = svg('g', { class: 'grid' }, plot);
       [0, 200, 400, 600].forEach(function (v) {
@@ -513,7 +541,7 @@
       svg('text', { x: W - P.r, y: H - 3, 'text-anchor': 'end' }, plot).textContent = 'halfmove clock (plies without a capture)';
       c.rows.forEach(function (r) {
         var v = r.mate !== null ? TOP : r.cp;
-        svg('rect', { class: 'val' + (r.mate !== null ? ' mate' : ''), x: gx(r.clock) - 1.8, y: gy(v), width: 3.6, height: Math.max(1, gy(0) - gy(v)) }, plot);
+        svg('rect', { class: 'val' + (r.mate !== null ? ' mate' : ''), x: gx(r.clock) - bar / 2, y: gy(v), width: bar, height: Math.max(1, gy(0) - gy(v)) }, plot);
       });
     }
     function render() {
@@ -552,12 +580,25 @@
     body.appendChild(h('div', { class: 'fig-controls' }, [picker.el, h('span', { class: 'grow' }), sweepBtn, h('label', { class: 'slider' }, ['Clock', input, out])]));
     body.appendChild(h('div', { class: 'clockfig' }, [board.el, readout]));
     body.appendChild(chart);
+    // Match the drawing's width to the column, so the labels keep their size.
+    function fit() {
+      var w = Math.max(280, Math.min(640, Math.round(chart.getBoundingClientRect().width) || 640));
+      if (w === W) return;
+      W = w;
+      chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      draw();
+      render();
+    }
     draw();
     render();
-    onView(chart, function () { state.k = 0; sweep(); });
+    fit();
+    window.addEventListener('resize', fit);
+    onUse(body, function () { touched = true; });
+    onView(chart, function () { if (touched) return; state.k = 0; sweep(); });
 
     fig.xq = {
       set: function (o) {
+        touched = true;
         if (sweeping) sweep();
         if (o.position !== undefined) picker.set(o.position);
         if (o.clock !== undefined) { state.k = Number(o.clock); render(); }
@@ -571,6 +612,7 @@
   function repetition(fig, data) {
     var body = mount(fig);
     var state = { line: 'check', k: 0, style: 'chinese' };
+    var touched = false;
     var board = makeBoard('A repeating line');
     var head = h('div', { class: 'move-head', 'aria-live': 'polite' });
     var local = h('div', { class: 'verdict-box' });
@@ -655,7 +697,7 @@
     body.setAttribute('tabindex', '0');
     body.setAttribute('aria-label', 'Repeating line. Use the left and right arrow keys to step.');
     body.addEventListener('keydown', function (e) {
-      if (e.target.tagName === 'INPUT') return;
+      if (e.target.tagName === 'INPUT' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       var to = { ArrowLeft: state.k - 1, ArrowRight: state.k + 1, Home: 0, End: line.moves.length }[e.key];
       if (to === undefined) return;
       e.preventDefault();
@@ -667,10 +709,12 @@
       h('div', { class: 'side' }, [head, list, local, engine]),
     ]));
     load('check');
-    onView(board.el, function () { if (!REDUCE) { go(0); tp.play(); } });
+    onView(board.el, function () { if (!touched && !REDUCE) { go(0); tp.play(); } });
+    onUse(body, function () { touched = true; });
 
     fig.xq = {
       set: function (o) {
+        touched = true;
         tp.stop();
         if (o.line && o.line !== state.line) lineTabs.set(o.line);
         if (o.move !== undefined) go(Number(o.move));
@@ -715,8 +759,7 @@
     });
     var cursor = svg('line', { class: 'cursor', y1: PAD.t, y2: GH - PAD.b }, graph);
     var scrub = function (e) { var p = local(graph, e, GW, GH); go(Math.round((p[0] - PAD.l) / (GW - PAD.l - PAD.r) * last)); };
-    graph.addEventListener('pointerdown', function (e) { graph.setPointerCapture(e.pointerId); scrub(e); });
-    graph.addEventListener('pointermove', function (e) { if (e.buttons) scrub(e); });
+    onScrub(graph, scrub);
 
     var capt = h('div', { class: 'cands-cap' });
     var tbody = h('tbody');
@@ -848,7 +891,7 @@
     body.setAttribute('tabindex', '0');
     body.setAttribute('aria-label', 'Game review. Use the left and right arrow keys to step through moves.');
     body.addEventListener('keydown', function (ev) {
-      if (ev.target.tagName === 'INPUT' && ev.target.type === 'range') return;
+      if (ev.target.tagName === 'INPUT' || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
       var to = { ArrowLeft: state.k - 1, ArrowRight: state.k + 1, Home: 0, End: last }[ev.key];
       if (to === undefined) return;
       ev.preventDefault();
@@ -881,11 +924,11 @@
 
   // ---- Boot ------------------------------------------------------------------
   function boot() {
-    if (!X) return;
     var r = document.getElementById('xq-rules');
-    if (r) rules(r);
     var ids = ['xq-clock', 'xq-repetition', 'xq-review'];
     var figs = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!X) { figs.concat(r || []).forEach(window.figureFailed); return; }
+    if (r) rules(r);
     if (!figs.length) return;
     fetch(figs[0].getAttribute('data-src')).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -893,11 +936,7 @@
     }).then(function (data) {
       var builders = { 'xq-clock': clock, 'xq-repetition': repetition, 'xq-review': review };
       figs.forEach(function (fig) { builders[fig.id](fig, data); });
-    }, function (err) {
-      figs.forEach(function (fig) {
-        mount(fig).appendChild(h('p', { class: 'fig-loading', text: 'The figure data did not load (' + err.message + ').' }));
-      });
-    });
+    }, function () { figs.forEach(window.figureFailed); });
   }
 
   document.addEventListener('click', function (e) {

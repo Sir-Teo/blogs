@@ -35,7 +35,7 @@ SITE_DIR = ROOT / "_site"
 POST_SLUG = "reading-my-own-mcdonalds-export"
 SOCIAL_OUT = ROOT / "assets" / "social" / f"{POST_SLUG}.png"
 THUMB_SRC = ROOT / "_includes" / "post-thumb.html"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 BASE = "/blogs"
 
 MIME = {

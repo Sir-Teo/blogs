@@ -95,8 +95,7 @@
     const root = getComputedStyle(document.documentElement);
     const get = (k, fb) => (cs.getPropertyValue(k) || root.getPropertyValue(k) || fb).trim();
     const bg = get('--bg', '#ffffff');
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
-      || (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     return {
       dark: isDark, bg,
       fg: get('--fg', isDark ? '#f0ede8' : '#181817'),
@@ -106,7 +105,7 @@
       line2: get('--line-2', isDark ? 'rgba(255,255,255,0.20)' : 'rgba(24,24,23,0.20)'),
       blue: get('--m-blue', isDark ? '#7aa7ff' : '#1b59c8'),
       teal: get('--m-teal', isDark ? '#49b6a4' : '#1d6f63'),
-      amber: get('--m-amber', isDark ? '#e2a24a' : '#b36b14'),
+      amber: get('--m-amber', isDark ? '#e2a24a' : '#8a5700'),
       red: get('--m-red', isDark ? '#e56b5d' : '#b53a2d'),
       sans: get('--sans', 'system-ui, -apple-system, sans-serif'),
       mono: get('--mono', 'ui-monospace, SFMono-Regular, monospace'),
@@ -124,10 +123,22 @@
     return m ? `rgba(${m[1]},${m[2]},${m[3]},${a})` : s;
   }
 
+  /* An inline link scrolls its figure under a resting cursor, which fires hover events. Ignore
+     hover until the pointer moves, so the link's selection stays. */
+  let lastPt = null, heldPt = null;
+  function trackPointer(e) {
+    if (heldPt && (e.type === 'pointerdown' || Math.hypot(e.clientX - heldPt.x, e.clientY - heldPt.y) > 2)) heldPt = null;
+    lastPt = { x: e.clientX, y: e.clientY };
+  }
+  document.addEventListener('pointermove', trackPointer, { capture: true, passive: true });
+  document.addEventListener('pointerdown', trackPointer, { capture: true, passive: true });
+  const holdHover = () => { heldPt = lastPt; };
+  const hoverHeld = () => heldPt !== null;
+
   function setReadout(elOut, leftHtml, rightHtml) {
     elOut.innerHTML = `<span>${leftHtml}</span>${rightHtml ? `<span>${rightHtml}</span>` : ''}`;
   }
-  function makeShell(fig, legendItems, buttons) {
+  function makeShell(fig, name, legendItems, buttons) {
     const body = fig.querySelector('.mcd-body');
     body.innerHTML = '';
     const head = h('div', 'mcd-head');
@@ -159,19 +170,29 @@
 
     const stage = h('div', 'mcd-stage');
     stage.tabIndex = 0;
+    stage.setAttribute('role', 'group');
+    stage.setAttribute('aria-label', `${name}. Use left and right arrow keys to step through the data.`);
     body.appendChild(stage);
 
     const readout = h('div', 'mcd-readout');
-    readout.setAttribute('aria-live', 'polite');
     body.appendChild(readout);
 
+    // The readout changes on every hover, so only presses, key steps and links are announced.
+    const status = h('div', 'visually-hidden');
+    status.setAttribute('role', 'status');
+    body.appendChild(status);
+    const announce = () => { status.textContent = [...readout.children].map(n => n.textContent).join('. '); };
+    body.addEventListener('click', e => { if (e.target.closest('button')) announce(); });
+
     fig.classList.add('ready');
-    return { body, head, leg, actions, btns, subpills, stage, readout };
+    return { body, head, leg, actions, btns, subpills, stage, readout, announce };
   }
-  function bindKeys(stage, onStep) {
-    stage.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); onStep(1); }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); onStep(-1); }
+  function bindKeys(shell, onStep) {
+    shell.stage.addEventListener('keydown', e => {
+      if (e.target !== shell.stage || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault(); holdHover(); onStep(d); shell.announce();
     });
   }
 
@@ -179,9 +200,11 @@
   const themeWatchers = [];
   new MutationObserver(() => themeWatchers.forEach(fn => fn())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-  function makeCanvas3D(container, heightPx, initCam, drawFn, hoverFn, clickFn, hintText) {
+  function makeCanvas3D(container, heightPx, initCam, drawFn, hoverFn, clickFn, hintText, label) {
     const wrap = h('div', 'mcd-canvas-wrap');
     const canvas = document.createElement('canvas');
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', label);
     const hint = h('div', 'mcd-canvas-hint', hintText || 'drag to orbit · hover or click');
     wrap.append(canvas, hint);
     container.appendChild(wrap);
@@ -191,7 +214,7 @@
       tYaw: initCam.yaw, tPitch: initCam.pitch, tDist: initCam.dist || 2.5,
       cx: initCam.cx || 0, cz: initCam.cz || 0,
       tCx: initCam.cx || 0, tCz: initCam.cz || 0,
-      fW: initCam.fW || 0.72, fH: initCam.fH || 1.32, cyFrac: initCam.cyFrac || 0.56,
+      fW: initCam.fW || 0.72, fH: initCam.fH || 1.32, cyFrac: initCam.cyFrac || 0.56, tCyFrac: initCam.cyFrac || 0.56,
     };
     let cw = 700, ch = heightPx, dpr = Math.min(2, window.devicePixelRatio || 1);
     let dragging = false, moved = false, lx = 0, ly = 0, downX = 0, downY = 0;
@@ -233,13 +256,15 @@
         Math.abs(cam.pitch - cam.tPitch) > 0.002 ||
         Math.abs(cam.dist - cam.tDist) > 0.003 ||
         Math.abs(cam.cx - cam.tCx) > 0.002 ||
-        Math.abs(cam.cz - cam.tCz) > 0.002;
+        Math.abs(cam.cz - cam.tCz) > 0.002 ||
+        Math.abs(cam.cyFrac - cam.tCyFrac) > 0.002;
       if (moving && !dragging) {
         cam.yaw = lerp(cam.yaw, cam.tYaw, 0.16);
         cam.pitch = lerp(cam.pitch, cam.tPitch, 0.16);
         cam.dist = lerp(cam.dist, cam.tDist, 0.16);
         cam.cx = lerp(cam.cx, cam.tCx, 0.16);
         cam.cz = lerp(cam.cz, cam.tCz, 0.16);
+        cam.cyFrac = lerp(cam.cyFrac, cam.tCyFrac, 0.16);
       }
       render();
       if ((moving && !dragging) || (keepAlive && keepAlive())) schedule();
@@ -257,7 +282,7 @@
         cam.tYaw = cam.yaw; cam.tPitch = cam.pitch;
         lx = e.clientX; ly = e.clientY;
       }
-      if (hoverFn) hoverFn(mx, my);
+      if (hoverFn && !hoverHeld()) hoverFn(mx, my);
       schedule();
     });
     wrap.addEventListener('pointerup', e => {
@@ -268,16 +293,19 @@
     wrap.addEventListener('pointerleave', () => { dragging = false; mx = -1; my = -1; if (hoverFn) hoverFn(-1, -1); schedule(); });
 
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(wrap);
+    let onScreen = true;
+    if (typeof IntersectionObserver !== 'undefined') new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; }).observe(wrap);
     themeWatchers.push(() => { cachedTheme = null; render(); });
     resize();
 
     return {
-      wrap, canvas, cam, render: schedule,
+      wrap, canvas, cam, hint, render: schedule,
+      isOnScreen: () => onScreen,
       setKeepAlive(fn) { keepAlive = fn; },
       setPulse(p) { pulse = p; schedule(); },
-      flyTo(yaw, pitch, dist = 2.45, cx = 0, cz = 0) {
-        cam.tYaw = yaw; cam.tPitch = pitch; cam.tDist = dist; cam.tCx = cx; cam.tCz = cz;
-        if (reducedMotion) { cam.yaw = yaw; cam.pitch = pitch; cam.dist = dist; cam.cx = cx; cam.cz = cz; }
+      flyTo(yaw, pitch, dist = 2.45, cx = 0, cz = 0, cyFrac = initCam.cyFrac || 0.56) {
+        cam.tYaw = yaw; cam.tPitch = pitch; cam.tDist = dist; cam.tCx = cx; cam.tCz = cz; cam.tCyFrac = cyFrac;
+        if (reducedMotion) { cam.yaw = yaw; cam.pitch = pitch; cam.dist = dist; cam.cx = cx; cam.cz = cz; cam.cyFrac = cyFrac; }
         schedule();
       },
     };
@@ -287,13 +315,13 @@
      FIGURE 1 (#mcd-journey): Drag-Brush 52-Month Mirror Timeline + Gliding Spend Dot + 17s Pulse
      ============================================================================ */
   function buildJourney(fig, data) {
-    const shell = makeShell(fig, [
+    const shell = makeShell(fig, 'Monthly visits, spend and marketing pushes', [
       { cls: 'blue', label: 'Home (45)' },
       { cls: 'amber', label: 'Road (26)' },
       { cls: 'hollow', label: 'Dormant pushes (83)' },
       { cls: 'teal', label: 'Cum. spend ($667.85)' },
     ], [
-      { key: 'replay17', label: '▶ Replay 17s', cls: 'red-act', pressed: false },
+      { key: 'replay17', label: '▶ Replay 17s', cls: 'accent', pressed: false },
     ]);
 
     const months = data.monthly;
@@ -301,10 +329,10 @@
     let csAcc = 0;
     for (const m of months) { csAcc = Math.round((csAcc + m.spend) * 100) / 100; cumSpendM.push(csAcc); }
 
-    let brush = null, hoverIdx = 22, dragState = null;
+    let brush = null, dormantSpan = false, hoverIdx = 22, dragState = null;
     let replaySec = null, replayRaf = 0;
 
-    const svg = el('svg', { class: 'mcd-chart brushable' });
+    const svg = el('svg', { class: 'mcd-chart brushable', role: 'img', 'aria-label': '83 marketing pushes and no meals until June 2024, then 71 meals over 30 months and a running total of $667.85' });
     shell.stage.appendChild(svg);
 
     function stopReplay() {
@@ -438,22 +466,27 @@
         const r = svg.getBoundingClientRect();
         return clamp(Math.floor(((e.clientX - r.left) * (W / r.width) - ml) / step), 0, months.length - 1);
       };
-      hit.addEventListener('pointerdown', e => { stopReplay(); dragState = { start: idxFromEvt(e), moved: false }; hit.setPointerCapture(e.pointerId); });
+      hit.addEventListener('pointerdown', e => { stopReplay(); dragState = { start: idxFromEvt(e), moved: false, prev: brush, prevDormant: dormantSpan }; hit.setPointerCapture(e.pointerId); });
       hit.addEventListener('pointermove', e => {
         const i = idxFromEvt(e);
         if (dragState) {
           if (i !== dragState.start) dragState.moved = true;
+          dormantSpan = false;
           brush = [Math.min(dragState.start, i), Math.max(dragState.start, i)];
           draw(); return;
         }
-        if (!brush && replaySec === null) { hoverIdx = i; updateReadout(); }
+        if (!brush && replaySec === null && !hoverHeld()) { hoverIdx = i; updateReadout(); }
       });
       hit.addEventListener('pointerup', e => {
         if (!dragState) return;
         if (!dragState.moved) { brush = null; hoverIdx = idxFromEvt(e); draw(); }
         dragState = null;
       });
-      hit.addEventListener('pointercancel', () => { dragState = null; });
+      // The browser takes over the gesture when a touch turns into a vertical scroll.
+      hit.addEventListener('pointercancel', () => {
+        if (!dragState) return;
+        brush = dragState.prev; dormantSpan = dragState.prevDormant; dragState = null; draw();
+      });
       svg.appendChild(hit);
 
       function updateReadout() {
@@ -476,6 +509,11 @@
           const totDeals = slice.reduce((a, m) => a + m.deals, 0);
           const totPush = slice.reduce((a, m) => a + m.push, 0);
           const totPts = slice.reduce((a, m) => a + m.pts, 0);
+          if (dormantSpan) {
+            const jun = months[brush[1] + 1].push;
+            setReadout(shell.readout, `<strong>Aug 27 ’22 – Jun 20 ’24</strong> · 663 days · <span class="amber">${totPush + jun} marketing pushes</span> (${jun} in June 2024), 0 meals`, 'Click chart to clear brush');
+            return;
+          }
           const spanLbl = `${fmtYMShort(months[brush[0]].m)} – ${fmtYMShort(months[brush[1]].m)} (${slice.length} mo)`;
           if (totOrd === 0) {
             setReadout(shell.readout, `<strong>${spanLbl}</strong> · <span class="amber">${totPush} marketing pushes</span>, 0 meals, $0.00`, 'Click chart to clear brush');
@@ -492,7 +530,7 @@
         curCol.setAttribute('x', (ml + hoverIdx * step).toFixed(1));
         curLine.setAttribute('x1', cx.toFixed(1)); curLine.setAttribute('x2', cx.toFixed(1));
         cumDot.setAttribute('cx', cx.toFixed(1)); cumDot.setAttribute('cy', cumY(hoverIdx).toFixed(1));
-        const extra = m.m === '2026-02' ? ' · <span class="red">Chicago Global HQ</span>' : (m.m === '2026-10' ? ' · <span class="teal">LAX MCOPCO (4×)</span>' : '');
+        const extra = m.m === '2026-02' ? ' · <span class="red">Chicago Global HQ</span>' : (m.m === '2026-10' ? ' · <span class="teal">LAX MCOPCO (4×)</span>' : (m.push ? ` · <span class="amber">${m.push} pushes before the first meal</span>` : ''));
         if (hoverIdx < 22) {
           const tag = m.notable && m.notable.length ? ` · <span class="ink">${escHtml((m.notable[0].ver || m.notable[0].name).slice(0, 28))}</span>` : '';
           setReadout(shell.readout, `<strong>${fmtYM(m.m)}</strong> · Dormant (<span class="amber">${m.push} pushes</span>, $0 spent)${tag}`, 'Drag across months to sum any span');
@@ -508,7 +546,7 @@
 
     function startReplay17() {
       if (replaySec !== null) { stopReplay(); draw(); return; }
-      brush = null; hoverIdx = 22; replaySec = 0;
+      brush = null; dormantSpan = false; hoverIdx = 22; replaySec = 0;
       shell.btns.replay17.textContent = '❚❚ Stop';
       shell.btns.replay17.setAttribute('aria-pressed', 'true');
       let lastTs = performance.now(), latched = false;
@@ -527,13 +565,14 @@
     }
 
     shell.btns.replay17.addEventListener('click', startReplay17);
-    bindKeys(shell.stage, d => { stopReplay(); brush = null; hoverIdx = clamp(hoverIdx + d, 0, months.length - 1); draw(); });
+    bindKeys(shell, d => { stopReplay(); brush = null; dormantSpan = false; hoverIdx = clamp(hoverIdx + d, 0, months.length - 1); draw(); });
     observeWidth(shell.stage, draw);
     draw();
 
     const ERAS = { dormant: [0, 21], nyc: [22, 28], philly: [29, 40], boston: [41, 51] };
     return {
-      setEra(k) { stopReplay(); brush = ERAS[k] ? [...ERAS[k]] : null; draw(); },
+      announce: shell.announce,
+      setEra(k) { stopReplay(); brush = ERAS[k] ? [...ERAS[k]] : null; dormantSpan = k === 'dormant'; draw(); },
       replay17() { startReplay17(); },
     };
   }
@@ -542,7 +581,7 @@
      FIGURE 2 (#mcd-rhythm): Twin Synchronized 24-Hour Watch Dials (Home vs. Road + Linked Mon–Sun)
      ============================================================================ */
   function buildRhythm(fig, data) {
-    const shell = makeShell(fig, [
+    const shell = makeShell(fig, 'Order times at home and on the road', [
       { cls: 'blue', label: 'Home (45)' },
       { cls: 'amber', label: 'Road (26)' },
       { cls: 'hollow', label: '11p–7a empty (0)' },
@@ -556,7 +595,7 @@
     let lockedWd = null;  // 0..6 weekday cross-filter (null = all days)
     let sweeping = false, soundOn = false, sweepTimer = 0;
 
-    const svg = el('svg', { class: 'mcd-chart' });
+    const svg = el('svg', { class: 'mcd-chart', role: 'img', 'aria-label': 'Two 24-hour dials. At home orders peak at 6 to 7 pm with none at breakfast; on the road they cluster around 11 am and noon' });
     shell.stage.appendChild(svg);
 
     function stopSweep() {
@@ -570,8 +609,8 @@
       const stack = W < 540;
       const dialR = stack ? Math.min(82, W * 0.28) : Math.min(96, W * 0.16);
       const rIn = dialR * 0.26;
-      const panelPadTop = 40;
-      const barOffset = 78;
+      const panelPadTop = 44;
+      const barOffset = 86;
       const panelBot = barOffset + 22; // weekday labels sit at barOffset + 13
       const cy1 = dialR + panelPadTop;
       const midY = Math.round(cy1 + dialR + panelBot + 10);
@@ -587,8 +626,10 @@
       // Same radial max scale across BOTH dials so visual area/length is 100% honest 1-to-1!
       const hBins = Array.from({ length: 24 }, () => []);
       const rBins = Array.from({ length: 24 }, () => []);
-      homeOrds.forEach(o => hBins[o.local_hour].push(o));
-      roadOrds.forEach(o => rBins[o.local_hour].push(o));
+      // Four orders have a date but no known hour: they count in the weekday bars, not on a dial.
+      const timed = list => list.filter(o => o.local_hour !== null);
+      timed(homeOrds).forEach(o => hBins[o.local_hour].push(o));
+      timed(roadOrds).forEach(o => rBins[o.local_hour].push(o));
       const maxHr = Math.max(4, ...hBins.map(a => a.length), ...rBins.map(a => a.length));
 
       // Weekday totals (always computed from ALL orders so clicking any day bar works anytime!)
@@ -599,7 +640,7 @@
 
       const drawClockSide = (sideIdx, cx, cy, title, subTag, bins, wdCounts, col, isHome) => {
         // Title above dial
-        svg.appendChild(el('text', { class: (isHome ? 'blue ' : 'amber ') + 'title', x: cx, y: cy - dialR - 24, 'text-anchor': 'middle' }, title));
+        svg.appendChild(el('text', { class: (isHome ? 'blue ' : 'amber ') + 'title', x: cx, y: cy - dialR - 28, 'text-anchor': 'middle' }, title));
 
         // Subtle outer bezel & sleep corridor (11 pm .. 7 am)
         svg.appendChild(el('circle', { cx, cy, r: dialR + 5, fill: 'var(--m-paper)', stroke: 'var(--line-2)', 'stroke-width': 1.1 }));
@@ -673,12 +714,12 @@
           const hr = clamp(Math.floor((ang / (Math.PI * 2)) * 24), 0, 23);
           if (hr !== activeHr) { activeHr = hr; draw(); }
         };
-        dialHit.addEventListener('pointermove', e => { if (!sweeping) pickFromEvt(e); });
+        dialHit.addEventListener('pointermove', e => { if (!sweeping && !hoverHeld()) pickFromEvt(e); });
         dialHit.addEventListener('click', e => { stopSweep(); pickFromEvt(e); });
         svg.appendChild(dialHit);
 
         // Crisp subtitle badge below dial
-        svg.appendChild(el('text', { class: 'small', x: cx, y: cy + dialR + 28, 'text-anchor': 'middle' }, subTag));
+        svg.appendChild(el('text', { class: 'small', x: cx, y: cy + dialR + 38, 'text-anchor': 'middle' }, subTag));
 
         // Linked Mon–Sun clickable weekday cadence strip right beneath each dial!
         const stripW = Math.min(dialR * 2.18, stack ? W - 36 : W * 0.41);
@@ -722,10 +763,10 @@
       const narrowHalf = (stack ? W : W / 2) < 320;
       const homeSub = lockedWd !== null
         ? `${WDAYS[lockedWd]} · ${homeOrds.length} home meal${homeOrds.length === 1 ? '' : 's'}`
-        : (narrowHalf ? '6–7 pm: 26 · Breakfasts: 0 · Peak Wed' : '6–7 pm peak: 26 · Breakfasts: 0 · Peak: Wed (13)');
+        : (narrowHalf ? '6–7 pm: 26 · Breakfasts: 0 · Peak Wed' : '6–7 pm peak: 26 · Breakfasts: 0 · Peak: Wed (11)');
       const roadSub = lockedWd !== null
         ? `${WDAYS[lockedWd]} · ${roadOrds.length} road stop${roadOrds.length === 1 ? '' : 's'}`
-        : (narrowHalf ? 'Breakfasts: 4/4 · 11a–12p: 11 · Peak Sun' : 'Breakfasts: 4/4 · 11a–12p: 11 · Peak: Sun (11)');
+        : (narrowHalf ? 'Breakfasts: 3/3 · 11a–12p: 11 · Peak Sun' : 'Breakfasts: 3/3 · 11a–12p: 11 · Peak: Sun (12)');
 
       if (stack) {
         drawClockSide(0, W / 2, cy1, `Home Clock · ${homeOrds.length} meals`, homeSub, hBins, wdHomeAll, 'var(--m-blue)', true);
@@ -778,11 +819,12 @@
       shell.btns.snd.textContent = soundOn ? '♪ Sound ON' : '♪ Sound';
       if (soundOn) Sound.chime(4);
     });
-    bindKeys(shell.stage, d => { stopSweep(); activeHr = (activeHr + d + 24) % 24; draw(); });
+    bindKeys(shell, d => { stopSweep(); activeHr = (activeHr + d + 24) % 24; draw(); });
     observeWidth(shell.stage, draw);
     draw();
 
     return {
+      announce: shell.announce,
       filterWeekday(wd, focusHr) { stopSweep(); lockedWd = wd; if (focusHr !== undefined) activeHr = focusHr; draw(); },
       startSweep() { soundOn = true; shell.btns.snd.setAttribute('aria-pressed', 'true'); shell.btns.snd.textContent = '♪ Sound ON'; if (!sweeping) startSweep(); },
     };
@@ -817,7 +859,7 @@
   ];
 
   function buildAtlas(fig, data) {
-    const shell = makeShell(fig, [
+    const shell = makeShell(fig, 'Map of 71 stops', [
       { cls: 'blue', label: 'Franchise (35)' },
       { cls: 'teal', label: 'LAX MCOPCO' },
       { cls: 'red', label: 'HQ / IP ghosts' },
@@ -894,7 +936,7 @@
         }
         if (activeHopApex) {
           const ht = `+${fmtInt(activeHopMi)} mi`;
-          ctx.font = `600 10px ${th.mono}`; ctx.textAlign = 'center';
+          ctx.font = `600 11px ${th.mono}`; ctx.textAlign = 'center';
           ctx.lineWidth = 3.8; ctx.strokeStyle = th.bg; ctx.strokeText(ht, activeHopApex.x, activeHopApex.y - 7);
           ctx.fillStyle = th.blue; ctx.fillText(ht, activeHopApex.x, activeHopApex.y - 7);
         }
@@ -926,7 +968,7 @@
             if (midScreen) hitArcs.push({ arc, x: midScreen.x, y: midScreen.y, dx: dest.x, dy: dest.y });
             if (isSD && dest.x > 0 && dest.x < cw && dest.y > 0 && dest.y < ch) {
               const sdTxt = cw < 440 ? 'San Diego IP (2,579 mi)' : 'San Diego IP (2,579 mi error)';
-              ctx.font = `600 10.5px ${th.sans}`; const tw = ctx.measureText(sdTxt).width;
+              ctx.font = `600 11px ${th.sans}`; const tw = ctx.measureText(sdTxt).width;
               const lx = clamp(dest.x + 12, tw / 2 + 8, cw - tw / 2 - 8), ly = clamp(dest.y + 16, 14, ch - 10);
               ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = th.bg; ctx.strokeText(sdTxt, lx, ly);
               ctx.fillStyle = th.red; ctx.fillText(sdTxt, lx, ly);
@@ -967,7 +1009,7 @@
           ? ['Greater Boston, MA', 'Philadelphia, PA', 'Chicago Global HQ, IL', 'Houston (NASA Pkwy), TX', 'Los Angeles (LAX), CA']
           : ['Greater Boston, MA', 'Philadelphia, PA', 'Chicago Global HQ, IL', 'Houston (NASA Pkwy), TX', 'Douglas, WY', 'Los Angeles (LAX), CA']);
         const placedBoxes = [];
-        ctx.font = `500 ${cw < 440 ? 9.5 : 10.5}px ${th.sans}`;
+        ctx.font = `500 11px ${th.sans}`;
         for (const p of pillars) {
           const isHot = focusCity === p.loc.city;
           if (!anchors.has(p.loc.city) && !isHot) continue;
@@ -1003,12 +1045,13 @@
         lockedLoc = (bestL && lockedLoc && lockedLoc.city === bestL.city) ? null : bestL;
         updateReadout();
       },
-      'drag to orbit 3D US map · click any city prism to isolate routes'
+      'drag to orbit · click a city',
+      '3D map of the United States linking 71 stops in 15 states, 23,812 miles in order, with most visits around Boston, Philadelphia and New York'
     );
 
     if (!reducedMotion) {
       let ph = 0.25;
-      setInterval(() => { if (showGhosts && !document.hidden) { ph = (ph + 0.015) % 1; stage3d.setPulse(ph); } }, 65);
+      setInterval(() => { if (showGhosts && !document.hidden && stage3d.isOnScreen()) { ph = (ph + 0.015) % 1; stage3d.setPulse(ph); } }, 65);
     }
 
     const scRow = h('div', 'mcd-scrub-row');
@@ -1055,15 +1098,17 @@
         slider.value = scrubMax; updateReadout(); stage3d.render();
       }, reducedMotion ? 160 : 88);
     });
+    bindKeys(shell, d => { stopPlay(); lockedLoc = null; showGhosts = false; shell.btns.ghosts.setAttribute('aria-pressed', 'false'); scrubMax = clamp(scrubMax + d, 1, orders.length); slider.value = scrubMax; updateReadout(); stage3d.render(); });
     updateReadout();
 
     return {
+      announce: shell.announce,
       focusTrip(key) {
         stopPlay(); scrubMax = orders.length; slider.value = scrubMax; showGhosts = false; shell.btns.ghosts.setAttribute('aria-pressed', 'false');
         const tr = trips.find(t => t.key === key);
         if (tr) {
           stage3d.flyTo(tr.yaw, tr.pitch, tr.dist, tr.cx, tr.cz);
-          lockedLoc = locs.find(l => tr.cities.includes(l.city)) || null;
+          hoveredLoc = hoveredArc = null; lockedLoc = locs.find(l => tr.cities.includes(l.city)) || null;
           setReadout(shell.readout, `<strong>${escHtml(tr.title)}</strong> · ${escHtml(tr.story)}`, escHtml(tr.dates));
         }
       },
@@ -1076,13 +1121,13 @@
      FIGURE 4 (#mcd-menu): Wide Interactive Architectural Serving Tray
      ============================================================================ */
   function buildMenu(fig, data) {
-    const shell = makeShell(fig, [
+    const shell = makeShell(fig, 'Serving tray by product category', [
       { cls: 'blue', label: 'Core quartet' },
       { cls: 'teal', label: '$5 Meal pair (16:16)' },
       { cls: 'amber', label: 'Breakfast & rare' },
-      { cls: 'red', label: 'Hidden fees (17×)' },
+      { cls: 'red', label: 'Restaurant Ops (17×)' },
     ], [
-      { key: 'd365', label: '365d', cls: 'accent', pressed: true },
+      { key: 'd365', label: '365d', pressed: true },
       { key: 'd90', label: '90d', pressed: false },
       { key: 'd30', label: '30d', pressed: false },
     ]);
@@ -1095,7 +1140,7 @@
     ];
     let winKey = 'd365', selectedCat = 'Chicken McNuggets';
 
-    const svg = el('svg', { class: 'mcd-chart' });
+    const svg = el('svg', { class: 'mcd-chart', role: 'img', 'aria-label': 'Tray of 11 categories. In 365 days: 29 drinks, 28 fries, 27 McNuggets, 27 dips, 16 McDoubles and 16 bundles' });
     shell.stage.appendChild(svg);
 
     const PAIRS = {
@@ -1105,22 +1150,23 @@
     };
 
     function draw() {
-      const W = stageW(shell.stage), narrow = W < 540;
+      const W = stageW(shell.stage), narrow = W < 540, tight = W < 320;
       const vw = narrow ? 390 : 680, vh = narrow ? 354 : 346;
       svg.innerHTML = '';
       svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+      svg.style.setProperty('--label', `${Math.max(11, (11 * vw) / W).toFixed(1)}px`);
 
       svg.appendChild(el('rect', { x: 8, y: 8, width: vw - 16, height: vh - 16, rx: 18, fill: 'var(--bg)', stroke: 'var(--line-2)', 'stroke-width': 1.5 }));
       svg.appendChild(el('rect', { x: 20, y: 20, width: vw - 40, height: vh - 40, rx: 10, fill: 'var(--m-paper)', stroke: 'var(--line)', 'stroke-dasharray': '4 3' }));
 
-      svg.appendChild(el('text', { class: 'mono small', x: 32, y: 36 }, `MY ${winKey.slice(1)}-DAY SERVING TRAY · CLICK ANY ITEM`));
+      svg.appendChild(el('text', { class: 'mono small', x: 32, y: 36 }, `MY ${winKey.slice(1)}-DAY SERVING TRAY${tight ? '' : ' · CLICK ANY ITEM'}`));
       if (!narrow) svg.appendChild(el('text', { class: 'mono small', x: vw - 32, y: 36, 'text-anchor': 'end' }, 'AVG 3.3 ITEMS / ORDER · 73.1% MARGIN'));
 
       const maxWin = winKey === 'd365' ? 29 : winKey === 'd90' ? 10 : 2;
       const pos = narrow ? {
-        drink: [68, 86], fries: [152, 86], mcdouble: [242, 86], bundle: [324, 86],
+        drink: [60, 86], fries: [138, 86], mcdouble: [222, 86], bundle: [328, 86],
         nuggets: [96, 182], dips: [222, 182], mcflurry: [324, 182],
-        mcmuffin: [68, 278], hashbrown: [162, 278], mcpops: [248, 278], ops: [326, 278],
+        mcmuffin: [64, 278], hashbrown: [164, 278], mcpops: [256, 278], ops: [334, 278],
       } : {
         drink: [98, 88], fries: [236, 88], mcdouble: [404, 88], bundle: [568, 88],
         nuggets: [152, 184], dips: [352, 184], mcflurry: [552, 184],
@@ -1131,11 +1177,11 @@
       const hasPairFocus = pairedWith !== null;
       const tether = (a, b, lbl, col, active) => {
         const pad = narrow ? 22 : 31;
-        const pw = narrow ? 34 : 40;
+        const pw = 44;
         svg.appendChild(el('line', { x1: a[0] + pad, y1: a[1], x2: b[0] - pad, y2: b[1], stroke: col, 'stroke-width': active ? 2.2 : 1.3, 'stroke-dasharray': '4 3', opacity: active ? 0.96 : 0.38 }));
         const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
         svg.appendChild(el('rect', { x: mx - pw / 2, y: my - 8, width: pw, height: 16, rx: 8, fill: 'var(--bg)', stroke: col, 'stroke-width': active ? 1.5 : 0.9 }));
-        svg.appendChild(el('text', { class: 'mono small', x: mx, y: my + 3, 'text-anchor': 'middle', style: `fill:${col};font-size:9px;font-weight:600` }, lbl));
+        svg.appendChild(el('text', { class: 'mono small', x: mx, y: my + 3, 'text-anchor': 'middle', style: `fill:${col};font-weight:600` }, lbl));
       };
       tether(pos.nuggets, pos.dips, `${catByName.get('Chicken McNuggets')[winKey]}:${catByName.get('Dips / Sauces')[winKey]}`, 'var(--m-blue)', selectedCat === 'Chicken McNuggets' || selectedCat === 'Dips / Sauces');
       tether(pos.mcdouble, pos.bundle, `${catByName.get('McDoubles')[winKey]}:${catByName.get('Cross Menu Product Bundles')[winKey]}`, 'var(--m-teal)', selectedCat === 'McDoubles' || selectedCat === 'Cross Menu Product Bundles');
@@ -1169,9 +1215,11 @@
           }));
         }
         drawIcon(g, col);
-        g.appendChild(el('text', { class: 'small strong halo', x: 0, y: (r + 14).toFixed(1), 'text-anchor': 'middle', style: sel ? `fill:${col}` : '' }, `${shortLbl} (${val})`));
+        g.appendChild(el('text', { class: 'small strong halo', x: 0, y: (r + 14).toFixed(1), 'text-anchor': 'middle', style: sel ? `fill:${col}` : '' }, tight ? shortLbl : `${shortLbl} (${val})`));
         g.addEventListener('click', () => { selectedCat = catName; draw(); });
-        g.addEventListener('pointerenter', () => { selectedCat = catName; draw(); });
+        const hover = e => { if (e.pointerType !== 'touch' && !hoverHeld() && selectedCat !== catName) { selectedCat = catName; draw(); } };
+        g.addEventListener('pointerenter', hover);
+        g.addEventListener('pointermove', hover);
         svg.appendChild(g);
       };
 
@@ -1195,7 +1243,7 @@
 
       addItem('Cross Menu Product Bundles', pos.bundle, 'var(--m-teal)', (g, col) => {
         g.appendChild(el('rect', { x: -14, y: -12, width: 28, height: 24, rx: 5, fill: col, 'fill-opacity': 0.16, stroke: col, 'stroke-width': 1.6, 'stroke-dasharray': '3 2' }));
-        g.appendChild(el('text', { class: 'mono strong', x: 0, y: 4, 'text-anchor': 'middle', style: `fill:${col};font-size:12px` }, '$5'));
+        g.appendChild(el('text', { class: 'mono strong', x: 0, y: 4, 'text-anchor': 'middle', style: `fill:${col};font-size:13.5px` }, '$5'));
       }, 'Bundles');
 
       addItem('Chicken McNuggets', pos.nuggets, 'var(--m-blue)', (g, col) => {
@@ -1230,12 +1278,12 @@
       }, 'McPops');
 
       addItem('Restaurant Operations', pos.ops, 'var(--m-red)', (g, col) => {
-        g.appendChild(el('rect', { x: -10, y: -12, width: 20, height: 24, rx: 2, fill: col, 'fill-opacity': 0.14, stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '2.5 2' }));
-        g.appendChild(el('text', { class: 'mono strong', x: 0, y: 4, 'text-anchor': 'middle', style: `fill:${col};font-size:9.5px` }, 'TAX'));
-      }, 'Rest. Ops');
+        g.appendChild(el('rect', { x: -15, y: -12, width: 30, height: 24, rx: 2, fill: col, 'fill-opacity': 0.14, stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '2.5 2' }));
+        g.appendChild(el('text', { class: 'mono small strong', x: 0, y: 4, 'text-anchor': 'middle', style: `fill:${col}` }, 'OPS'));
+      }, narrow ? 'Ops' : 'Rest. Ops');
 
       const cur = catByName.get(selectedCat) || cats[0];
-      setReadout(shell.readout, `<strong>${escHtml(cur.name)}</strong> · ${cur.d365} orders (365d), ${cur.d90} (90d), ${cur.d30} (30d)`, `<span class="ink">${escHtml(cur.note)}</span>`);
+      setReadout(shell.readout, `<strong>${escHtml(cur.name)}</strong> · ${cur.d365} order${cur.d365 === 1 ? '' : 's'} (365d), ${cur.d90} (90d), ${cur.d30} (30d)`, `<span class="ink">${escHtml(cur.note)}</span>`);
     }
 
     for (const k of ['d365', 'd90', 'd30']) {
@@ -1245,7 +1293,7 @@
         draw();
       });
     }
-    bindKeys(shell.stage, d => {
+    bindKeys(shell, d => {
       const idx = TRAY_ORDER.indexOf(selectedCat);
       selectedCat = TRAY_ORDER[(idx + d + TRAY_ORDER.length) % TRAY_ORDER.length];
       draw();
@@ -1253,14 +1301,14 @@
     observeWidth(shell.stage, draw);
     draw();
 
-    return { selectCat(name) { winKey = 'd365'; for (const x of ['d365', 'd90', 'd30']) shell.btns[x].setAttribute('aria-pressed', x === 'd365' ? 'true' : 'false'); selectedCat = name; draw(); } };
+    return { announce: shell.announce, selectCat(name) { winKey = 'd365'; for (const x of ['d365', 'd90', 'd30']) shell.btns[x].setAttribute('aria-pressed', x === 'd365' ? 'true' : 'false'); selectedCat = name; draw(); } };
   }
 
   /* ============================================================================
      FIGURE 5 (#mcd-deals): Drag-Scrubbable 30-Month Coupon Staircase + Perforated Ticket
      ============================================================================ */
   function buildDeals(fig, data) {
-    const shell = makeShell(fig, [
+    const shell = makeShell(fig, 'Monthly coupon tiers', [
       { cls: 'teal', label: 'Band A: 50%→40%' },
       { cls: 'blue', label: 'Band B: 40%→30%' },
       { cls: 'red', label: 'Visits (H/M = −10pp)' },
@@ -1269,10 +1317,10 @@
     ]);
 
     const bau = data.bau_months;
-    let activeM = bau.length - 2, sweeping = false, sweepTimer = 0, scrubbing = false;
+    let activeM = bau.length - 2, sweeping = false, sweepTimer = 0, scrubbing = false, pressM = 0;
 
     const strip = h('div', 'mcd-coupon-strip');
-    const svg = el('svg', { class: 'mcd-chart' });
+    const svg = el('svg', { class: 'mcd-chart', role: 'img', 'aria-label': 'Discounts by month. McFlurry and 10-piece offers fall from 50% to 40% off, and 6-piece and 20-piece offers from 40% to 30%' });
     shell.stage.append(strip, svg);
 
     function stopSweep() { sweeping = false; clearInterval(sweepTimer); shell.btns.sweep.textContent = '▶ Sweep 30m'; shell.btns.sweep.setAttribute('aria-pressed', 'false'); }
@@ -1342,29 +1390,31 @@
         const r = svg.getBoundingClientRect();
         return clamp(Math.floor(((e.clientX - r.left) * (W / r.width) - ml) / step), 0, bau.length - 1);
       };
-      hit.addEventListener('pointerdown', e => { stopSweep(); scrubbing = true; hit.setPointerCapture(e.pointerId); activeM = idxFromEvt(e); draw(); });
-      hit.addEventListener('pointermove', e => { if (!sweeping && (scrubbing || e.pointerType === 'mouse')) { const i = idxFromEvt(e); if (i !== activeM) { activeM = i; draw(); } } });
+      hit.addEventListener('pointerdown', e => { stopSweep(); scrubbing = true; pressM = activeM; hit.setPointerCapture(e.pointerId); activeM = idxFromEvt(e); draw(); });
+      hit.addEventListener('pointermove', e => { if (!sweeping && (scrubbing || (e.pointerType === 'mouse' && !hoverHeld()))) { const i = idxFromEvt(e); if (i !== activeM) { activeM = i; draw(); } } });
       hit.addEventListener('pointerup', () => { scrubbing = false; });
-      hit.addEventListener('pointercancel', () => { scrubbing = false; });
+      hit.addEventListener('pointercancel', () => { if (scrubbing) { scrubbing = false; activeM = pressM; draw(); } });
       svg.appendChild(hit);
 
       const m = bau[activeM];
       const isHM = m.tier === 'H/M', isLow = m.tier === 'LOW';
-      const pct = m.nug10 || m.mcflurry || m.dbc6 || m.nug20 || (isHM ? 40 : 50);
-      const itemLbl = m.nug10 ? '10pc McNuggets' : m.mcflurry ? 'McFlurry' : m.dbc6 ? 'DBC / 6pc Nuggets' : 'Segmented Offer';
-      const slug = (m.offers && m.offers.length) ? m.offers[0].slug : 'No segmented BAU offer issued';
+      const LABELS = { '10pc Nuggets': '10pc McNuggets', '20pc Nuggets': '20pc McNuggets' };
+      const offer = ['10pc Nuggets', 'McFlurry', 'DBC / 6pc Nuggets', '20pc Nuggets']
+        .map(it => (m.offers || []).find(o => o.item === it && o.pct)).find(Boolean) || null;
+      const title = offer ? `${offer.pct}% off ${LABELS[offer.item] || offer.item}` : 'No offer';
+      const tierNote = isHM ? '10pp LESS THAN LOW' : isLow ? 'MAX BASELINE DISCOUNT' : offer ? 'EARLY COHORT' : '';
       strip.className = 'mcd-coupon-strip ' + (isHM ? 'is-hm' : isLow ? 'is-low' : '');
       strip.innerHTML = `
         <div class="c-left">
           <span class="c-eye">${fmtYM(m.m)} · TIER ${escHtml(m.tier || '—')} · ${m.orders} VISIT${m.orders === 1 ? '' : 'S'}</span>
-          <span class="c-title">${pct}% off ${escHtml(itemLbl)}</span>
-          <span class="c-slug">${escHtml(slug)}</span>
+          <span class="c-title">${escHtml(title)}</span>
+          <span class="c-slug">${offer ? escHtml(offer.slug) : 'No segmented offer in the export this month'}</span>
         </div>
         <div class="c-right">
-          <span class="c-num">${pct}%</span>
-          <span class="c-delta">${isHM ? '−10pp LOYALTY PENALTY' : isLow ? 'MAX BASELINE DISCOUNT' : 'EARLY COHORT'}</span>
+          <span class="c-num">${offer ? offer.pct + '%' : '—'}</span>
+          <span class="c-delta">${tierNote}</span>
         </div>`;
-      setReadout(shell.readout, `<strong>${fmtYM(m.m)}</strong> · Tier <span class="${isHM ? 'red' : 'teal'}">${escHtml(m.tier || '—')}</span> · ${m.orders} visit${m.orders === 1 ? '' : 's'}`, isHM ? '<span class="red">−10pp loyalty penalty active</span>' : '<span class="teal">50% / 40% baseline</span>');
+      setReadout(shell.readout, `<strong>${fmtYM(m.m)}</strong> · Tier <span class="${isHM ? 'red' : 'teal'}">${escHtml(m.tier || '—')}</span> · ${m.orders} visit${m.orders === 1 ? '' : 's'}`, isHM ? '<span class="red">40% / 30%, 10pp less than LOW</span>' : offer ? '<span class="teal">50% / 40% baseline</span>' : 'No segmented offer');
     }
 
     shell.btns.sweep.addEventListener('click', () => {
@@ -1377,11 +1427,12 @@
         draw();
       }, reducedMotion ? 220 : 135);
     });
-    bindKeys(shell.stage, d => { stopSweep(); activeM = clamp(activeM + d, 0, bau.length - 1); draw(); });
+    bindKeys(shell, d => { stopSweep(); activeM = clamp(activeM + d, 0, bau.length - 1); draw(); });
     observeWidth(shell.stage, draw);
     draw();
 
     return {
+      announce: shell.announce,
       jumpMonth(ym) { stopSweep(); const i = bau.findIndex(x => x.m === ym); if (i >= 0) { activeM = i; draw(); } },
       startSweep() { if (!sweeping) shell.btns.sweep.click(); },
     };
@@ -1391,7 +1442,7 @@
      FIGURE 6 (#mcd-kiosk): Clickable Wireframe iPhone + Directional Dual-Lane Oscilloscope
      ============================================================================ */
   function buildKiosk(fig, data) {
-    const shell = makeShell(fig, [
+    const shell = makeShell(fig, 'Phone and server events in four sessions', [
       { cls: 'blue', label: 'iPhone event' },
       { cls: 'amber', label: 'mParticle server' },
       { cls: 'red', label: 'Error / overflow' },
@@ -1421,7 +1472,7 @@
     const split = h('div', 'mcd-kiosk-grid');
     const phone = h('div', 'mcd-phone');
     const laneWrap = h('div', '');
-    const laneSvg = el('svg', { class: 'mcd-chart' });
+    const laneSvg = el('svg', { class: 'mcd-chart', role: 'img', 'aria-label': 'Session events in order on two lanes, iPhone above and server below' });
     const scRow = h('div', 'mcd-scrub-row');
     const slider = document.createElement('input');
     slider.type = 'range'; slider.min = 0; slider.max = 10; slider.value = 0;
@@ -1500,7 +1551,7 @@
         const col = isErr ? 'var(--m-red)' : st.tag === 'pay' ? 'var(--m-teal)' : (st.lane === 'server' ? 'var(--m-amber)' : 'var(--m-blue)');
         laneSvg.appendChild(el('circle', { cx: x.toFixed(1), cy: y, r: i === curStep ? 6.2 : (isErr ? 4.8 : 3.6), fill: i <= curStep ? col : 'var(--bg)', stroke: col, 'stroke-width': 1.7, opacity: i <= curStep ? 1 : 0.45 }));
         const hit = el('circle', { cx: x.toFixed(1), cy: y, r: 12, fill: 'transparent', style: 'cursor:pointer' });
-        hit.addEventListener('pointerenter', () => { if (!playing) { curStep = i; drawSession(); } });
+        hit.addEventListener('pointerenter', () => { if (!playing && !hoverHeld() && curStep !== i) { curStep = i; drawSession(); } });
         hit.addEventListener('click', () => { stopPlay(); curStep = i; drawSession(); });
         laneSvg.appendChild(hit);
       });
@@ -1508,7 +1559,10 @@
       const call = SESSION_CALLOUTS[sess.id];
       const specIdx = call ? steps.findIndex(st => st.tag === call.tag) : -1;
       if (specIdx >= 0) {
-        laneSvg.appendChild(el('text', { class: 'red halo small', x: clamp(xAt(specIdx), ml + 76, ml + pw - 76).toFixed(1), y: yApp - 18, 'text-anchor': 'middle' }, call.lbl));
+        const lbl = el('text', { class: 'red halo small', y: yApp - 18, 'text-anchor': 'middle' }, call.lbl);
+        laneSvg.appendChild(lbl);
+        const half = lbl.getComputedTextLength() / 2;
+        lbl.setAttribute('x', Math.min(Math.max(xAt(specIdx), ml + half), W - half - 2).toFixed(1));
       }
       laneSvg.appendChild(el('text', { class: 'mono small', x: ml, y: H - 7 }, `${steps[0].ts} (+0s)`));
       laneSvg.appendChild(el('text', { class: 'mono small', x: ml + pw, y: H - 7, 'text-anchor': 'end' }, `${steps[steps.length - 1].ts} (+${sess.duration_s}s)`));
@@ -1540,24 +1594,24 @@
 
     slider.addEventListener('input', () => { stopPlay(); curStep = parseInt(slider.value, 10); drawSession(); });
     shell.btns.play.addEventListener('click', () => { if (playing) stopPlay(); else startPlay(); });
-    bindKeys(shell.stage, d => { stopPlay(); curStep = clamp(curStep + d, 0, sessions[activeSess].steps.length - 1); drawSession(); });
+    bindKeys(shell, d => { stopPlay(); curStep = clamp(curStep + d, 0, sessions[activeSess].steps.length - 1); drawSession(); });
     observeWidth(shell.stage, drawSession);
     selectSession(0, false);
 
-    return { openSession(id) { const idx = sessions.findIndex(s => s.id === id); selectSession(idx >= 0 ? idx : 0, true); } };
+    return { announce: shell.announce, openSession(id) { const idx = sessions.findIndex(s => s.id === id); selectSession(idx >= 0 ? idx : 0, true); } };
   }
 
   /* ============================================================================
      FIGURE 7 (#mcd-mirror): Draggable 3D Kolmogorov Cake Manifold + Pulsing Beacon + Axis Ticks
      ============================================================================ */
   function buildMirror(fig, data) {
-    const shell = makeShell(fig, [
+    const shell = makeShell(fig, 'Predicted against actual purchases by category', [
       { cls: 'red', label: 'P(30d) > P(90d)' },
       { cls: 'blue', label: 'Valid (height = orders)' },
       { cls: 'hollow', label: '0-order ghost' },
     ], [
-      { key: 'topdown', label: 'Top-down 2D', cls: 'accent', pressed: false },
-      { key: 'churn', label: '+ Churn (6%>3%)', cls: 'red-act', pressed: false },
+      { key: 'topdown', label: 'Top-down 2D', pressed: false },
+      { key: 'churn', label: '+ Churn (6%, 3%)', pressed: false },
     ]);
 
     let isTopDown = false, showChurn = false, hoveredItem = null, lockedItem = null, hitNodes = [];
@@ -1593,10 +1647,10 @@
         ctx.beginPath(); ctx.moveTo(w00.x, w00.y); ctx.lineTo(w11.x, w11.y); ctx.stroke();
 
         // Crisp floor axis labels & 0% / 100% corner ticks
-        ctx.font = `500 9.5px ${th.mono}`; ctx.fillStyle = th.fg3; ctx.textAlign = 'center';
+        ctx.font = `500 11px ${th.mono}`; ctx.fillStyle = th.fg3; ctx.textAlign = 'center';
         const lbl90 = project(toX(0.55), 0, toZ(-0.11));
         ctx.fillText('P(≤90d) →', clamp(lbl90.x, 40, cw - 40), clamp(lbl90.y, 14, ch - 8));
-        const lbl30 = project(toX(-0.13), 0, toZ(0.52));
+        const lbl30 = project(toX(-0.13), 0, toZ(isTopDown ? 0.3 : 0.52));
         ctx.fillText('P(≤30d) →', clamp(lbl30.x, 40, cw - 40), clamp(lbl30.y, 14, ch - 8));
         for (const [tx, tz, str] of [[0, -0.06, '0%'], [1, -0.06, '100%'], [-0.07, 1, '100%']]) {
           const tp = project(toX(tx), 0, toZ(tz));
@@ -1604,11 +1658,11 @@
         }
 
         const impLbl = project(toX(0.20), 0.02, toZ(0.84));
-        ctx.font = `600 10px ${th.sans}`; ctx.fillStyle = th.red;
-        ctx.fillText('IMPOSSIBLE ZONE: P(30d) > P(90d)', clamp(impLbl.x, 96, cw - 96), clamp(impLbl.y, 16, ch - 12));
+        ctx.font = `600 11px ${th.sans}`; ctx.fillStyle = th.red;
+        ctx.fillText(cw < 460 ? 'IMPOSSIBLE ZONE' : 'IMPOSSIBLE ZONE: P(30d) > P(90d)', clamp(impLbl.x, 96, cw - 96), clamp(impLbl.y, 16, ch - 12));
 
         const list = [...data.ml.products];
-        if (showChurn) list.push({ cat: 'Churn (6%>3%)', p30: data.ml.churn_30, p90: data.ml.churn_90, actual_365: 0, impossible: true, note: 'Even Churn violates monotonicity: 6% (30d) vs 3% (90d)' });
+        if (showChurn) list.push({ cat: 'Churn (6%, 3%)', p30: data.ml.churn_30, p90: data.ml.churn_90, actual_365: 0, impossible: false, churn: true, note: 'Backwards only if churn means leaving within the window' });
 
         const activeIt = hoveredItem || lockedItem;
         const nodes = list.map(it => {
@@ -1618,7 +1672,7 @@
 
         for (const n of nodes) {
           const it = n.it, isHot = activeIt && activeIt.cat === it.cat;
-          const col = it.impossible ? th.red : (it.actual_365 > 0 ? th.blue : th.fg3);
+          const col = it.impossible ? th.red : it.churn ? th.amber : (it.actual_365 > 0 ? th.blue : th.fg3);
           if (it.impossible) {
             ctx.beginPath(); ctx.moveTo(n.base.x, n.base.y); ctx.lineTo(n.diagBase.x, n.diagBase.y);
             ctx.strokeStyle = rgba(th.red, 0.55); ctx.lineWidth = 1.4; ctx.setLineDash([2.5, 2.5]); ctx.stroke(); ctx.setLineDash([]);
@@ -1646,15 +1700,15 @@
               ctx.strokeStyle = rgba(th.red, 0.35); ctx.lineWidth = 1.2; ctx.setLineDash([2.5, 2.5]); ctx.stroke(); ctx.setLineDash([]);
             }
             ctx.beginPath(); ctx.arc(n.base.x, n.base.y, isCake ? 6.2 : (isHot ? 5.8 : 4.4), 0, Math.PI * 2);
-            ctx.fillStyle = it.impossible ? th.red : th.bg; ctx.fill();
-            ctx.strokeStyle = it.impossible ? th.bg : th.fg3; ctx.lineWidth = 1.6; ctx.stroke();
+            ctx.fillStyle = it.impossible || it.churn ? col : th.bg; ctx.fill();
+            ctx.strokeStyle = it.impossible || it.churn ? th.bg : th.fg3; ctx.lineWidth = 1.6; ctx.stroke();
           }
           hitNodes.push({ it, x: n.top.x, y: n.top.y, bx: n.base.x, by: n.base.y });
         }
 
-        const showSet = new Set(['Cakes', 'Potato Sides', 'Carbonated Beverages', 'Nuggets', 'Coffee', 'Breakfast Multiple Product Bundles', 'Churn (6%>3%)']);
+        const showSet = new Set(['Cakes', 'Potato Sides', 'Carbonated Beverages', 'Nuggets', 'Coffee', 'Breakfast Multiple Product Bundles', 'Churn (6%, 3%)']);
         const placed = [];
-        ctx.font = `600 10px ${th.sans}`;
+        ctx.font = `600 11px ${th.sans}`;
         const labelNodes = nodes
           .filter(n => showSet.has(n.it.cat) || (activeIt && activeIt.cat === n.it.cat))
           .sort((a, b) => (a.it.cat === 'Cakes' ? -1 : b.it.cat === 'Cakes' ? 1 : b.it.actual_365 - a.it.actual_365));
@@ -1692,7 +1746,7 @@
             ctx.strokeStyle = rgba(it.impossible ? th.red : th.blue, 0.5); ctx.lineWidth = 1; ctx.stroke();
           }
           ctx.textAlign = align; ctx.lineWidth = 4; ctx.strokeStyle = th.bg; ctx.strokeText(lbl, lx, ly);
-          ctx.fillStyle = it.impossible ? th.red : th.blue; ctx.fillText(lbl, lx, ly);
+          ctx.fillStyle = it.impossible ? th.red : it.churn ? th.amber : th.blue; ctx.fillText(lbl, lx, ly);
         }
         ctx.restore();
       },
@@ -1707,40 +1761,61 @@
         for (const hn of hitNodes) { const d = Math.min(Math.hypot(cx - hn.x, cy - hn.y), Math.hypot(cx - hn.bx, cy - hn.by)); if (d < bd) { bd = d; best = hn.it; } }
         lockedItem = best; updateReadout();
       },
-      'drag to orbit 3D manifold · click any tower or ghost dot'
+      'drag to orbit · click a tower or dot',
+      '3D plot of predicted purchase chance in 30 days against 90 days for 17 categories. Five have a higher 30-day chance, led by Cakes at 100% against 99%'
     );
 
     if (!reducedMotion) {
       let ph = 0;
-      setInterval(() => { if (!document.hidden) { ph = (ph + 0.022) % 1; m3d.setPulse(ph); } }, 75);
+      setInterval(() => { if (!document.hidden && m3d.isOnScreen()) { ph = (ph + 0.022) % 1; m3d.setPulse(ph); } }, 75);
     }
 
     function updateReadout() {
       const it = hoveredItem || lockedItem;
       if (it) {
-        const v = it.impossible ? `<span class="red">IMPOSSIBLE (+${Math.round((it.p30 - it.p90) * 100)}pp)</span>` : `<span class="blue">${it.actual_365} actual orders in 365d</span>`;
+        const v = it.churn ? '<span class="amber">depends on the definition</span>' : it.impossible ? `<span class="red">IMPOSSIBLE (+${Math.round((it.p30 - it.p90) * 100)}pp)</span>` : `<span class="blue">${it.actual_365} actual orders in 365d</span>`;
         setReadout(shell.readout, `<strong>${escHtml(it.cat)}</strong> · P(30d)=${Math.round(it.p30 * 100)}%, P(90d)=${Math.round(it.p90 * 100)}% · ${v}`, escHtml(it.note || `${it.actual_365} orders in 365d`));
       } else {
         setReadout(shell.readout, '<strong>5 of 17 cross the crimson wall</strong> · <span class="red">Cakes 100% > 99% (0 orders)</span>', 'CLV: Can’t Lose (Downgraded)');
       }
     }
 
-    shell.btns.topdown.addEventListener('click', () => {
-      isTopDown = !isTopDown;
-      shell.btns.topdown.setAttribute('aria-pressed', isTopDown ? 'true' : 'false');
-      if (isTopDown) m3d.flyTo(0.0, 1.52, 2.45, 0, 0);
+    function churnReadout() {
+      setReadout(shell.readout, '<strong>Churn Probability of Customer</strong> · 6% (next 30 days), 3% (next 90 days)', 'Backwards only if churn means leaving within the window');
+    }
+
+    function setTopDown(on) {
+      isTopDown = on;
+      shell.btns.topdown.setAttribute('aria-pressed', on ? 'true' : 'false');
+      m3d.hint.hidden = on;
+      if (on) m3d.flyTo(0.0, 1.52, stageW(shell.stage) < 460 ? 2.4 : 3.0, 0, 0, 0.47);
       else m3d.flyTo(-0.58, 0.56, 3.05, 0, 0);
-    });
+    }
+    shell.btns.topdown.addEventListener('click', () => setTopDown(!isTopDown));
     shell.btns.churn.addEventListener('click', () => {
       showChurn = !showChurn;
       shell.btns.churn.setAttribute('aria-pressed', showChurn ? 'true' : 'false');
+      if (showChurn) churnReadout();
+      else {
+        if (lockedItem && lockedItem.churn) lockedItem = null;
+        hoveredItem = null; updateReadout();
+      }
       m3d.render();
+    });
+    bindKeys(shell, d => {
+      const list = data.ml.products, i = list.findIndex(p => lockedItem && p.cat === lockedItem.cat);
+      hoveredItem = null; lockedItem = list[i < 0 ? (d > 0 ? 0 : list.length - 1) : (i + d + list.length) % list.length];
+      updateReadout(); m3d.render();
     });
     updateReadout();
 
     return {
-      showChurn() { showChurn = true; shell.btns.churn.setAttribute('aria-pressed', 'true'); m3d.render(); },
-      showTopDown() { isTopDown = true; shell.btns.topdown.setAttribute('aria-pressed', 'true'); m3d.flyTo(0.0, 1.52, 2.45, 0, 0); },
+      announce: shell.announce,
+      showChurn() {
+        showChurn = true; shell.btns.churn.setAttribute('aria-pressed', 'true'); m3d.render();
+        churnReadout();
+      },
+      showTopDown() { hoveredItem = lockedItem = null; updateReadout(); setTopDown(true); },
     };
   }
 
@@ -1754,6 +1829,7 @@
         const target = href.startsWith('#') ? document.querySelector(href) : null;
         if (target) { e.preventDefault(); target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); }
         const doKey = link.getAttribute('data-do');
+        holdHover();
         switch (doKey) {
           case 'era-dormant': apis.journey && apis.journey.setEra('dormant'); break;
           case 'era-nyc': apis.journey && apis.journey.setEra('nyc'); break;
@@ -1774,7 +1850,7 @@
           case 'tray-hq': apis.menu && apis.menu.selectCat('McPops'); break;
           case 'tray-ops': apis.menu && apis.menu.selectCat('Restaurant Operations'); break;
           case 'bau-low': apis.deals && apis.deals.jumpMonth('2025-06'); break;
-          case 'bau-hm': apis.deals && apis.deals.jumpMonth('2026-10'); break;
+          case 'bau-hm': apis.deals && apis.deals.jumpMonth('2025-10'); break;
           case 'sweep-bau': apis.deals && apis.deals.startSweep(); break;
           case 'sess-googleplus': apis.kiosk && apis.kiosk.openSession('2026-11-10'); break;
           case 'sess-mobile': apis.kiosk && apis.kiosk.openSession('2026-04-08'); break;
@@ -1783,6 +1859,8 @@
           case 'ml-churn': apis.mirror && apis.mirror.showChurn(); break;
           case 'ml-topdown': apis.mirror && apis.mirror.showTopDown(); break;
         }
+        const api = apis[href.replace('#mcd-', '')];
+        if (api) api.announce();
       });
     });
   }
@@ -1804,7 +1882,7 @@
       })
       .catch(err => {
         console.error('Failed to initialize McDonald’s visualizations:', err);
-        figs.forEach(f => { const b = f.querySelector('.mcd-body'); if (b) b.textContent = 'Could not load visualization data.'; });
+        figs.forEach(f => window.figureFailed(f));
       });
   }
 

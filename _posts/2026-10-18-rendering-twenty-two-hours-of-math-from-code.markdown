@@ -2,12 +2,12 @@
 layout: post
 title: "Rendering twenty-two hours of math from code"
 description: >-
-  How explainer-videos compiles twenty-four feature-length math, physics, ML,
-  and markets films from Python—synchronizing Manim geometry to word-level TTS
-  bookmarks in English and Chinese, enforcing a 222-token semantic color
-  palette, and scanning every frame for dead air.
+  How explainer-videos builds 24 long math, physics, ML, and markets films from
+  Python, with the voice setting the timing and a scanner looking for dead air.
+summary: "Twenty-four long math and physics films built from Python, with no video editor."
 image: /assets/social/rendering-twenty-two-hours-of-math-from-code.png
 date: 2026-10-18 08:00:00 -0400
+tags: [manim, python, animation, text-to-speech, math]
 excerpt: >-
   Twenty-four feature-length math, physics, and ML films with no video editor
   involved. The narrator's voice sets the timing, so translating a film needs
@@ -30,6 +30,7 @@ There's no video editor in the process. Every frame, equation, simulation, narra
 ## A film is a package
 
 <figure class="fig" id="ev-arch">
+<div class="arch-scroll" tabindex="0" role="region" aria-label="Architecture diagram, scrolls sideways">
 <svg class="arch" viewBox="0 0 680 272" role="img" aria-label="Architecture: compute.py writes simulation checkpoints, sNN_*.py defines VoiceoverScene classes with semantic colors, and tts.py synthesizes cached WAVs with word timestamps through a 513-rule IPA lexicon; manim render runs scenes in parallel with isolated TeX caches; tools/build.py normalizes audio to ALAC, runs two-pass loudnorm, embeds subtitles and chapters, and hands the master to dead_air.py and contact_sheet.py.">
 <defs>
 <marker id="ev-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="head-strong" d="M0,1 L9,5 L0,9 z"/></marker>
@@ -59,6 +60,7 @@ There's no video editor in the process. Every frame, equation, simulation, narra
 <text class="st" x="549" y="226">320×180 pixel scan vs #0E1117</text>
 <path class="edge-strong" d="M414 218 H432" marker-end="url(#ev-arrow)"/>
 </svg>
+</div>
 <figcaption>Each video lives in <code>videos/&lt;series&gt;/&lt;name&gt;/</code> and compiles from numerical checkpoints, scene scripts, and cached neural speech into a chaptered master.</figcaption>
 </figure>
 
@@ -66,19 +68,19 @@ Each film is a folder: a `compute.py` that runs the numerical simulations ahead 
 
 ## Twenty-four films, frame by frame
 
-<figure class="fig wide" id="ev-atlas" style="--reserve: 760px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
-<figcaption>All 24 completed films in the repository (16.4 hours in English, plus 5.6 hours of Chinese masters for <em>Analysis, Built</em>). Every horizontal ribbon is the film's vertical color profile over time; <span class="only-hover">click or drag</span><span class="only-touch">tap or drag</span> across any ribbon to inspect its rendered frames, subtitle track, and active-pixel density.</figcaption>
+<figure class="fig wide" id="ev-atlas" style="--reserve: 1090px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
+<figcaption>All 24 completed films in the repository (16.4 hours in English, plus 5.6 hours of Chinese masters for <em>Analysis, Built</em>). Each ribbon is a film's vertical color profile over time. <span class="only-hover">Click or drag</span><span class="only-touch">Tap or drag</span> across one to see the nearest of eight sampled frames with its subtitle, and how much of the screen is drawn at that moment.</figcaption>
 </figure>
 
-Each strip above squeezes a whole film into 300 thin slices of color, so you can see its structure before pressing play. Look for <a class="act" href="#ev-atlas" data-film="navier_stokes" data-sample="4">the Kármán vortex street</a> in *Navier–Stokes*, where blue velocity gives way to orange vorticity; <a class="act" href="#ev-atlas" data-film="riemann" data-sample="1">the rainbow phase portrait of ζ(s)</a> in [*The Riemann Hypothesis*](https://youtu.be/1vG6NoYvbN4); or <a class="act" href="#ev-atlas" data-film="llm" data-sample="4">the orange attention matrices and purple MLP blocks</a> in *How LLMs Work*.
+Each strip above squeezes a whole film into 300 thin slices of color, so you can see its structure before pressing play. Look for <a class="act" href="#ev-atlas" data-film="navier_stokes" data-sample="5">the blue and orange wake behind a cylinder at Re = 40</a> in *Navier–Stokes*; <a class="act" href="#ev-atlas" data-film="riemann" data-sample="5">the rainbow arrows of the sixth-power residue symbol</a> in [*The Riemann Hypothesis*](https://youtu.be/1vG6NoYvbN4); or <a class="act" href="#ev-atlas" data-film="llm" data-sample="2">an orange attention matrix from GPT-2</a> in *How LLMs Work*.
 
 ## The voice is the clock
 
-<figure class="fig wide" id="ev-score" style="--reserve: 670px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
-<figcaption><code>Contraction</code> (<code>videos/analysis/analysis4/s05_contraction.py</code>) rendered in English (144.8 s) and Chinese (151.3 s) from the same scene class. The 57 <code>self.play()</code> segments run for the exact same 58.6 s in both languages; the 25 <code>vo.wait_until()</code> holds stretch or contract around each language's word timestamps.</figcaption>
+<figure class="fig wide" id="ev-score" style="--reserve: 910px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
+<figcaption><code>Contraction</code> (<code>videos/analysis/analysis4/s05_contraction.py</code>) rendered in English (144.8 s) and Chinese (151.3 s) from the same scene class. The 57 <code>self.play()</code> segments run for the same 58.6 s in both languages. Of the 25 waits between them, 16 stretch or contract to fit the speech (11 <code>vo.wait_until()</code> holds and 5 waits for a line to end), and 9 are short fixed pauses.</figcaption>
 </figure>
 
-Scenes never hard-code a pause. Instead, the narration carries inline `<bookmark mark='...'/>` tags. `VoiceoverScene` strips them out before synthesizing the speech and records the moment the next word starts:
+Scenes don't hard-code the timing of the narration. Instead, the narration carries inline `<bookmark mark='...'/>` tags. `VoiceoverScene` strips them out before synthesizing the speech and records the moment the next word starts:
 
 ```py
 with self.voiceover(
@@ -96,22 +98,24 @@ Animations (`self.play()`) always take the same time. The waits (`vo.wait_until(
 
 ## One color per concept, one rule per word
 
-<figure class="fig wide" id="ev-palette" style="--reserve: 520px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
-<figcaption>The 222 semantic color tokens in <code>explainer/style.py</code> (referenced 11,085 times across 705 scene files) and the 513 regex-to-IPA pronunciation rules in <code>explainer/tts.py</code> (firing 2,808 times across the narration corpus).</figcaption>
+<figure class="fig wide" id="ev-palette" style="--reserve: 1340px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
+<figcaption>The 222 semantic color tokens in <code>explainer/style.py</code> (referenced 11,085 times across 705 Python files) and the 513 regex-to-IPA pronunciation rules in <code>explainer/tts.py</code> (firing 2,808 times across the narration corpus). The figure shows the most-used tokens in each group and a sample of the rules.</figcaption>
 </figure>
 
-No scene uses a raw hex color. Every one imports a named role from `explainer/style.py`, so a concept keeps one color across a whole series: <a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built">tolerance bands in gold (`C.EPS`) and holes in coral (`C.HOLE`)</a> throughout *Analysis, Built*, or <a class="act" href="#ev-palette" data-mode="palette" data-group="Language Models & RL">queries, keys, values, and attention</a> throughout the machine learning films.
+Scenes rarely write a raw hex color. A concept that recurs gets a named role in `explainer/style.py`, so it keeps one color across a whole series: <a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built" data-token="EPS">tolerance bands in gold (`C.EPS`) and holes in coral (`C.HOLE`)</a> throughout *Analysis, Built*, or <a class="act" href="#ev-palette" data-mode="palette" data-group="Language Models & RL" data-token="QUERY">queries, keys, values, and attention</a> throughout the machine learning films.
 
 Pronunciation works the same way. A lexicon of 513 rules feeds phonetic spellings to the Kokoro voice so that <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="Poisson">`Poisson`</a> is never read as "poison", the differential <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="dy">`dy`</a> never becomes "die", and <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="F = m a">`F = m a`</a> stays two letters instead of "Emma".
 
 ## Hunting dead air
 
-<figure class="fig wide" id="ev-qa" style="--reserve: 580px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
-<figcaption><code>tools/dead_air.py</code> downscales every frame to <code>320×180</code> and flags runs lasting at least 1.5 s where fewer than 0.30% of pixels differ from <code>#0E1117</code>—catching scenes where a <code>vo.wait_until()</code> hold sat before the drawing call instead of after it.</figcaption>
+<figure class="fig wide" id="ev-qa" style="--reserve: 770px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
+<figcaption>Four scenes where a <code>vo.wait_until()</code> hold sat before the drawing call instead of after it. The solid line is measured from the render after the fix, two frames a second at <code>320×180</code>, counting pixels that differ from <code>#0E1117</code>. The dashed line and the “before” pictures are reconstructed from the old code and its bookmark times, not re-rendered.</figcaption>
 </figure>
 
-Checking twenty-two hours of 4K footage by watching it doesn't scale. `tools/dead_air.py` streams each render through `ffmpeg` at 320×180 and measures how much of every frame differs from the dark background. Any stretch of 1.5 seconds or more where under 0.30% of the pixels are lit (a lone title, bare axes) gets flagged.
+Checking twenty-two hours of 4K footage by watching it doesn't scale. `tools/dead_air.py` streams each render through `ffmpeg`, samples four frames a second at 320×180, and measures how much of each one differs from the dark background. Any stretch of 1.5 seconds or more where under 0.30% of the pixels are lit gets flagged. In Part 3 of *Analysis, Built*, it caught 3.5 seconds of blank screen at the start of a section.
 
-The usual cause was one line in the wrong place: a `vo.wait_until()` placed *before* the `self.play()` it was meant to follow, so the drawing waited for a bookmark several sentences later while the screen sat nearly empty. The scanner found <a class="act" href="#ev-qa" data-case="balance">12.4 seconds of bare title before a router-load replay</a>, <a class="act" href="#ev-qa" data-case="width">14.5 seconds before a scaling card</a>, and <a class="act" href="#ev-qa" data-case="steering">8.0 seconds before a chain-of-thought schematic</a>. Across the eleven films in the two series, *Analysis, Built* and *AI, Built*, fixing what it found cut sparse stretches by 91%.
+The usual cause was one line in the wrong place: a `vo.wait_until()` placed *before* the `self.play()` it was meant to follow, so the drawing waited for a bookmark several sentences later while the screen sat nearly empty. Later parts of *AI, Built*, still in production, had the same mistake. The old code held <a class="act" href="#ev-qa" data-case="balance">a bare title for 12.4 seconds before a router-load replay</a>, <a class="act" href="#ev-qa" data-case="width">two lines of labels for 14.5 seconds before a scaling card</a>, and <a class="act" href="#ev-qa" data-case="steering">a title for 8.0 seconds before a chain-of-thought schematic</a>.
 
-Each tool here replaces something I'd otherwise do by watching. The voice sets the timing, so there's no timeline to adjust. Colors and pronunciations are code, so each is decided once. And the scanner watches every frame, so I only have to watch the ones it flags.
+Stretches like those are harder to catch. In the reconstructions, the text alone lights between 0.56% and 1.55% of the screen, enough to pass the 0.30% rule. The rule is good at blank screens and weak on nearly blank ones. In the eleven finished films of the two series, *Analysis, Built* and *AI, Built*, a coarser scan of the keyframes still finds 165 sparse seconds in 6.1 hours.
+
+Each tool here replaces something I'd otherwise do by watching. The voice sets the timing, so there's no timeline to adjust. Colors and pronunciations are code, so each is decided once. And the scanner goes through each film end to end, so I can start with the stretches it flags.

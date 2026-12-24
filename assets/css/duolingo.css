@@ -98,6 +98,7 @@
   border: 1.5px solid var(--fg-3);
   border-radius: 50%;
 }
+.duo-legend .amber.hollow i { border-color: var(--duo-amber); }
 .duo-legend .round i { border-radius: 50%; }
 .duo-legend .soft i {
   background: var(--duo-soft);
@@ -138,6 +139,12 @@
   outline: 1px solid var(--duo-blue);
   outline-offset: 4px;
   border-radius: 3px;
+}
+.duo-view:focus-visible::after {
+  content: '← → to step';
+  display: block;
+  font: 12px/1.45 var(--sans);
+  color: var(--fg-3);
 }
 .duo-chart text {
   fill: var(--fg-3);
@@ -207,7 +214,7 @@
 .duo-readout .ink { color: var(--fg-2); }
 .duo-readout .blue { color: var(--duo-blue); font-weight: 500; }
 .duo-readout .amber { color: var(--duo-amber); font-weight: 500; }
-.duo-error { padding: 18px; border: 1px solid var(--line-2); color: var(--fg-2); font: 14px/1.6 var(--sans); }
+.duo-note { margin: 0 0 8px !important; font: 12px/1.45 var(--sans); color: var(--fg-3); }
 
 @media (max-width: 600px) {
   .duo .fig-num { width: 100%; margin-left: 0; }

@@ -2,6 +2,7 @@
 layout: post
 title: "From an empty grid to a playable world"
 series: minecraft
+summary: How Minecraft works inside, rebuilt one system at a time in a small playable world.
 article_class: post-minecraft
 description: >-
   A look inside Minecraft Java Edition 26.3, from decompiled classes to a

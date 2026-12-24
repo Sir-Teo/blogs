@@ -43,6 +43,7 @@ assert t["selfViews"] == 179 and t["selfViewsNov"] == 147
 assert t["uniqueChannels"] == 1076 and t["oneOffChannels"] == 787
 assert round(t["oneOffChannels"] / t["uniqueChannels"] * 100, 1) == 73.1
 assert round(t["uniqueYTVideos"] / t["organicYT"] * 100, 1) == 91.8
+assert t["uniqueYTMTracks"] == 468 and round((1 - t["uniqueYTMTracks"] / t["organicYTM"]) * 100, 1) == 25.2
 assert t["activeDays"] == 355 and t["spanDays"] == 531 and t["longestStreak"] == 58
 assert t["sessions"] == 854 and t["searchSessions"] == 231 and t["feedSessions"] == 623
 assert round(t["feedSessions"] / t["sessions"] * 100, 1) == 73.0
@@ -81,11 +82,23 @@ assert S["ytmMedianSec"] == 178 and round(S["ytmSongWindowShare"] * 100, 1) == 4
 assert round(S["ytUnder60Share"] * 100, 1) == 39.2
 assert S["searchAvgLen"] == 6.07 and S["feedAvgLen"] == 3.13
 assert len(S["xrays"]) == 6
+assert [x["n"] for x in S["xrays"][:4]] == [39, 42, 48, 30]
+assert S["xrays"][2]["date"] == "2026-02-27" and round(S["xrays"][3]["durMin"]) == 9
+assert "Russell Westbrook" in S["xrays"][0]["items"][-1]["title"]
 
 assert len(d["accessLog"]["grid"]) == 28 and all(len(r) == 24 for r in d["accessLog"]["grid"])
+day = {x["d"]: x for x in d["accessLog"]["daily"]}
+assert day["2026-11-01"]["linux"] == 34231 and "34,231 requests" in post
+assert day["2026-11-04"]["blank"] + day["2026-11-05"]["blank"] == 50288
 hr = d["accessLog"]["hourly"]
 assert round(sum(hr["human"][2:7]) / sum(hr["human"]) * 100, 1) == 0.8
 assert round(sum(hr["machine"][2:7]) / sum(hr["machine"]) * 100, 1) == 17.6
+
+# Login and retention windows.
+assert d["geo"]["firstLogin"] == "2026-02-26" and "from February 26 through November 23" in post
+hz = {h["days"]: h for h in d["account"]["horizons"]}
+assert {k: h["rows"] for k, h in hz.items()} == {28: 212345, 270: 2058, 531: 11012, 3120: 28}
+assert hz[270]["span"].startswith("Feb 26")
 
 # 5. Prose action links resolve cleanly to real figures.
 fig_ids = set(re.findall(r'<figure[^>]+id="([^"]+)"', post))

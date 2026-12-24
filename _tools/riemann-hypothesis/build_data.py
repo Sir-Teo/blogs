@@ -252,14 +252,15 @@ def build_robin_data(limit: int = 60000):
     eg = math.exp(GAMMA)
     violations = []
     ratios = [0.0] * (limit + 1)
-    for n in range(3, limit + 1):
-        denom = eg * n * math.log(math.log(n))
-        r = sigma[n] / denom
-        ratios[n] = r
-        if r >= 1.0:
+    for n in range(2, limit + 1):
+        bound = eg * n * math.log(math.log(n))
+        ratios[n] = sigma[n] / bound
+        # Compare with the bound, not the ratio: at n = 2 the bound is negative.
+        if sigma[n] >= bound:
             violations.append(n)
 
     assert violations[-1] == 5040, f"Unexpected last violation: {violations[-1]}"
+    assert len(violations) == 27
     assert sigma[5040] == 19344
 
     # Collect local record peaks / colossally-abundant landmarks + envelope across log bins
@@ -445,9 +446,9 @@ def main():
                  "url": MIRROR + "Formalism/GammaFactorNonvanishing/CritLine.lean#L11-L32",
                  "gist": "The functional equation maps any zero of L(s, χ) with Re s < 1/2 to a zero of L(1−s, χ̄) with Re(1−s) > 1/2, locking all strip zeros onto Re s = 1/2."},
                 {"n": 1, "id": "endpoints", "stratum": "dest", "col": 2, "row": 4, "title": "Five Lean endpoints",
-                 "lean": "Main.riemannHypothesis (+ 4 GRH theorems)",
+                 "lean": "Main.riemannHypothesis (+ the same statement written out, 3 GRH theorems)",
                  "url": MIRROR + "Main.lean#L4-L12",
-                 "gist": "Exports Mathlib’s RiemannHypothesis plus four GRH formulations for all Dirichlet L-functions in 12 lines of Main.lean."},
+                 "gist": "Exports Mathlib’s RiemannHypothesis, the same statement written out in full, and three forms of GRH for Dirichlet L-functions in 12 lines of Main.lean."},
             ],
             "edges": [
                 {"from": "galois", "to": "inputs", "label": "Row0b"},

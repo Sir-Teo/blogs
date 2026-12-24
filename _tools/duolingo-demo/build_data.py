@@ -2,7 +2,7 @@
 
 Reads only whitelisted files from cache/ (see README) and writes
 assets/data/duolingo/overview.json. No identifiers, contact details, IPs,
-device tokens, birthdates, or avatar inferences are read or written.
+device tokens, birthdates, or avatar inferences are written.
 """
 import csv
 import json
@@ -60,15 +60,27 @@ def leagues():
 
 
 # --------------------------------------------------------------- inventory
-def classify(r, start, end):
+# inventory.csv writes a 12-hour clock without AM or PM: across 1,266 items the
+# hour is only ever 1 to 12. The UTC date is sound, the time of day is not.
+def duration(start, end):
+    """Minutes from start to end, allowing for either half of the day at both ends."""
+    half = 12 * 60
+    first, last = (t.replace(hour=t.hour % 12) for t in (start, end))
+    minutes = (last - first).total_seconds() / 60
+    for m in (minutes - half, minutes, minutes + half):
+        if 0 < m <= 60:
+            return m
+    return minutes if minutes > 0 else minutes + half
+
+
+def classify(r, minutes):
     if r["item_type"] != "Store Item":
         return {"Duolingo Plus subscription": "subscription", "Streak freeze": "streak",
                 "Streak repair": "streak", "Gem wager": "wager",
                 "Health refill": "gems"}.get(r["item_type"], "other")
     if r["payment_processor"] == "Immersive Plus" or "Free Trial" in r["product"]:
         return "pass"
-    if end:
-        minutes = (end - start).total_seconds() / 60
+    if minutes is not None:
         if 0 < minutes <= 60:
             return "boost"
         if 60 < minutes <= 3 * 1440:
@@ -79,15 +91,17 @@ def classify(r, start, end):
 
 
 def inventory():
-    events, subs = [], []
+    events, subs, hours = [], [], Counter()
     for r in rows("inventory.csv"):
         start = utc(r["purchase_datetime"])
         end = utc(r["expected_expiration"]) if r["expected_expiration"] else None
-        kind = classify(r, start, end)
+        minutes = duration(start, end) if end else None
+        kind = classify(r, minutes)
+        hours[start.hour] += 1
         local = start.astimezone(ET)
-        ev = {"t": local.strftime("%Y-%m-%dT%H:%M"), "kind": kind}
-        if end and kind in ("boost", "day"):
-            ev["min"] = round((end - start).total_seconds() / 60)
+        ev = {"t": start.date().isoformat(), "kind": kind}
+        if kind == "boost":
+            ev["min"] = round(minutes)
         if r["item_type"] in ("Streak freeze", "Streak repair", "Gem wager"):
             ev["label"] = r["item_type"] + (f" ({r['wager_day']} days)" if r["wager_day"] else "")
         events.append(ev)
@@ -102,9 +116,10 @@ def inventory():
         if kind == "pass" and "Free Trial" in r["product"]:
             subs.append({"start": local.date().isoformat(),
                          "end": end.astimezone(ET).date().isoformat(), "plan": "Free trial"})
-    events.sort(key=lambda e: e["t"])
+    assert set(hours) <= set(range(1, 13)), "Hours outside 1-12: the export may use a 24-hour clock now"
+    events.sort(key=lambda e: (e["t"], e["kind"], e.get("min", 0)))
     subs.sort(key=lambda s: s["start"])
-    return events, subs
+    return events, subs, [hours[h] for h in range(1, 13)]
 
 
 # ------------------------------------------------------------------ courses
@@ -167,9 +182,9 @@ def main():
     profile = {r["name"]: r["value"] for r in rows("profile.csv")}
     activity = json.loads((CACHE / "user-activity.json").read_text())
     weeks = leagues()
-    events, subs = inventory()
-    # A day counts as active when any store item was activated on it (ET).
-    days = Counter(e["t"][:10] for e in events if e["kind"] != "subscription")
+    events, subs, clock_hours = inventory()
+    # A day counts as active when any store item was activated on it (UTC).
+    days = Counter(e["t"] for e in events if e["kind"] != "subscription")
     data = {
         "generated": "2026-11-09",
         "joined": utc(profile["joined_at"]).astimezone(ET).date().isoformat(),
@@ -178,6 +193,7 @@ def main():
         "tiers": TIERS,
         "weeks": weeks,
         "events": events,
+        "clockHours": clock_hours,
         "days": dict(sorted(days.items())),
         "subscriptions": subs,
         "courses": courses(),

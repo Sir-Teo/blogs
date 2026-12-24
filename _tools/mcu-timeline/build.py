@@ -73,6 +73,7 @@ for e in ev:
 for e in ev:
     if e['s'] not in strands: errs.append(f"{e['id']}: unknown strand {e['s']}")
     if e['src'] not in src: errs.append(f"{e['id']}: unknown source {e['src']}")
+    for x in {x for x in e['to'] if e['to'].count(x) > 1}: errs.append(f"{e['id']} -> {x} is listed twice")
     for x in e['to']:
         if x not in seen: errs.append(f"{e['id']} -> {x} does not exist")
         elif seen[x]['t'] < e['t'] and not e['back']: errs.append(f"{e['id']} ({e['date']}) causes the earlier {x} ({seen[x]['date']})")

@@ -7,7 +7,7 @@ python3 _tools/mcu-timeline/frames.py   # only after adding pictures; needs Pill
 python3 _tools/mcu-timeline/build.py    # writes assets/data/mcu-timeline.json
 ```
 
-`build.py` checks everything it reads and exits 1 on a dangling link, a moment outside its reality, an unknown name, a thin description, or a title, character or reality with no text.
+`build.py` checks everything it reads and exits 1 on a dangling or repeated link, a moment outside its reality, an unknown name, a thin description, or a title, character or reality with no text.
 
 ## Files in `data/`
 

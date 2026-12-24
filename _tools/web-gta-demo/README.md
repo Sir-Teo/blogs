@@ -25,11 +25,12 @@ These follow from the port's code, so they change only if that code does:
 
 - Streaming at 70 m/s with the figure's toy loop: no holds with 2.0 s windows,
   holds from 2.1 s.
-- Braking at cruise 20, cars 4.8 long: stop below a 5.9-unit gap, crawl at 1
-  from 5.9 to 7.9, stop from 7.9 to 8.9. So a follower stopped 8.5 behind stays
-  put and one placed 7.5 behind creeps up to 5.9.
+- Braking at cruise 20, cars 4.8 long: stop below a 5.8-unit gap (centre to
+  centre), crawl at 1 from 5.8 to 7.8, stop from 7.8 to 8.8. So a follower
+  stopped 8.5 behind stays put and one placed 7.5 behind creeps up to 5.8.
 
 Numbers quoted from web-gta's docs, not measured here (drawn as static strips
 inside the figures by `assets/js/web-gta.js`): the streaming-hold story
-(1.3 to 1.9 s windows and 53 holds, then 60 to 350 ms and one hold), the census
-(CENSUS.md, 2026-10-08) and the 46 vs 93 MB texture figure.
+(1.3 to 1.9 s of worker time per window and 53 holds, then 60 to 350 ms and
+one hold), the census (CENSUS.md, 2026-10-08) and the 46 vs 93 MB for DXT1
+textures around Grove Street (web-gta commit 74cda6d6; all textures, 62 vs about 108 MB).

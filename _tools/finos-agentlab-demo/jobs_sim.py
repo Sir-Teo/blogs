@@ -91,6 +91,10 @@ def simulate(name: str, spec: dict) -> dict:
                     for key in cut:
                         if key in state:
                             state[key] = {**state[key], "status": "running"}
+                            # The stub had already logged a success for the
+                            # pass that was cut off: it failed instead.
+                            last = [e for e in events if e[0] == names.index(key)][-1]
+                            last[2] = 1
                 continue
             jobs._running.clear()
             jobs.tick(system, START + timedelta(minutes=m))

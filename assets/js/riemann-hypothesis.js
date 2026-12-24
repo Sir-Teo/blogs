@@ -8,7 +8,8 @@
    - Effortless exploration: cursor-anchored smooth wheel & trackpad-pinch zoom,
      momentum inertia pan, single-click wedge dive, double-click proof open,
      hover prefetch + live canvas spotlight on drawer pills, clickable zoom reset,
-     mobile bottom-sheet proof viewer, and keyboard shortcuts (/, Space, I, W, F, R, [). */
+     mobile bottom-sheet proof viewer, and keyboard shortcuts while the map has
+     focus (/, Space, I, W, F, R, [). */
 (function () {
   'use strict';
   const rootFig = document.getElementById('rh-mega');
@@ -389,7 +390,7 @@
     const ROOT_FILES = new Set(['Main', 'Statements']);
 
     function parseLeanSource(text) {
-      const lines = text.replace(/\r\n/g, '\n').split('\n');
+      const lines = text.replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
       const imports = [];
       const extImports = [];
       const decls = [];
@@ -847,9 +848,9 @@
     const el = document.createElement('div');
     el.className = 'rh-body';
     el.innerHTML =
-      `<div class="rh-stage">` +
-        `<canvas class="rh-canvas scroll-safe"></canvas>` +
-        `<div class="rh-hud-tl"><b>175,187</b><span class="rh-meta-long"> files · <b>3,614</b> dirs</span> · <b>109</b><span class="rh-meta-long"> thms</span> → <span class="blue">12 lines</span></div>` +
+      `<div class="rh-stage" tabindex="0" role="group" aria-label="Proof map. Keys: Space replays the cascade, slash searches, I opens the proof, F goes fullscreen, plus and minus zoom, R resets.">` +
+        `<canvas class="rh-canvas scroll-safe" role="img" aria-label="Radial map of the Lean proof: 175,187 files in 12 libraries form an outer ring, 109 nodes sit inside it, and most dependency arcs lead to Main.lean at the center. The selected item is described below the map."></canvas>` +
+        `<div class="rh-hud-tl"><b>175,187</b><span class="rh-meta-long"> files · <b>3,614</b> dirs</span> · <b>109</b><span class="rh-meta-long"> nodes</span> → <span class="blue">12 lines</span></div>` +
         `<div class="rh-hud-tr">` +
           `<div class="rh-search-wrap">` +
             `<button type="button" class="rh-search-toggle" data-open-search aria-label="Search Lean proofs">⌕ Search</button>` +
@@ -873,7 +874,7 @@
           `<button type="button" data-hud="zout" aria-label="Zoom out">−</button>` +
           `<button type="button" data-hud="full" hidden aria-label="Reset view">↺</button>` +
         `</div>` +
-        `<div class="rh-gesture-toast" aria-hidden="true">Pinch to zoom · tap ⤢ for fullscreen</div>` +
+        `<div class="rh-gesture-toast" aria-hidden="true">Two fingers to move and zoom · ⤢ for fullscreen</div>` +
         `<div class="rh-sheet-scrim" hidden></div>` +
         `<aside class="rh-drawer" hidden aria-label="Lean 4 proof inspector"></aside>` +
         `<div class="rh-hud-bot">` +
@@ -882,8 +883,7 @@
           ).join('') +
         `</div>` +
       `</div>` +
-      `<p class="rh-foot" aria-live="polite"></p>` +
-      `<button type="button" class="rh-back-pill" hidden>↩ Back to article</button>`;
+      `<p class="rh-foot" aria-live="polite"></p>`;
     fig.insertBefore(el, $('figcaption', fig));
     fig.classList.add('ready');
 
@@ -907,17 +907,14 @@
     const scrimEl = $('.rh-sheet-scrim', el);
     const drawerEl = $('.rh-drawer', el);
     const hudBot = $('.rh-hud-bot', el);
-    const backPill = $('.rh-back-pill', el);
 
     const isMobileSheet = () => window.innerWidth <= 720;
-    const isCoarsePtr = () => matchMedia('(pointer: coarse)').matches;
-    let touchUnlocked = false, toastTimer = 0;
+    let toastTimer = 0;
 
     function syncTouchAction() {
       const relZ = S.cam.k / Math.max(0.01, S.baseK);
       const offCenter = Math.hypot(S.cam.x, S.cam.y) > 28;
-      const freePan = S.fullscreen || touchUnlocked || relZ > 1.12 || !isCoarsePtr();
-      canvas.classList.toggle('scroll-safe', !freePan);
+      canvas.classList.toggle('scroll-safe', !S.fullscreen);
       if (mobResetBtn) mobResetBtn.hidden = !(relZ > 1.12 || offCenter);
     }
 
@@ -981,7 +978,6 @@
       const tgt = fitFullTarget(stageW, stageH);
       S.baseK = tgt.k;
       S.vel.x = 0; S.vel.y = 0;
-      touchUnlocked = false;
       if (!animate || reducedMotion()) { S.cam = { ...tgt }; S.camTarget = null; }
       else S.camTarget = tgt;
       S.camInited = true;
@@ -1652,7 +1648,7 @@
       cachedPhotons = photons;
       S.lastPhotons = photons.length;
 
-      // ---- 6. All 109 Verified Lean Declarations + Blazing Main.lean Core Singularity
+      // ---- 6. All 109 nodes + Blazing Main.lean Core Singularity
       const thmScale = clamp(Math.pow(k / 0.40, 0.30), 0.84, 1.75);
       for (let i = 0; i < NT; i++) {
         const t = thms[i];
@@ -1901,7 +1897,7 @@
       const hasFileSel = S.selType === 'file' && !!S.selFile;
 
       // 1. Rebuild cached static scene ONLY when camera, selection, sector-hover, shards, imports, cascade, or theme change!
-      //    (Zero rebuilds while sweeping hover across any of the 175,187 individual stars or 109 theorems!)
+      //    (Zero rebuilds while sweeping hover across any of the 175,187 individual stars or 109 nodes!)
       const sKey = `${w}x${H}x${canvasDpr}|${T.dark ? 1 : 0}|${S.cam.x.toFixed(2)},${S.cam.y.toFixed(2)},${k.toFixed(5)}|` +
         `${S.selType}:${S.selThm}:${S.selDir}:${S.selStar}|${S.hovTerr}|` +
         `${S.drawerOpen ? 1 : 0}|${S.importReqSeq}:${S.fileImports.length}|${shardVer}|` +
@@ -2221,11 +2217,7 @@
 
     // Prevent browser page-pinch when two fingers touch the canvas, while leaving 1-finger vertical scroll native!
     canvas.addEventListener('touchstart', ev => {
-      if (ev.touches.length >= 2) {
-        ev.preventDefault();
-        touchUnlocked = true;
-        syncTouchAction();
-      }
+      if (ev.touches.length >= 2) ev.preventDefault();
     }, { passive: false });
     canvas.addEventListener('touchmove', ev => {
       if (ev.touches.length >= 2) ev.preventDefault();
@@ -2241,8 +2233,6 @@
         pinchDist = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
         pinchMid = [(p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5];
         panMoved = true;
-        touchUnlocked = true;
-        syncTouchAction();
       } else {
         if (!isTouch || !canvas.classList.contains('scroll-safe')) {
           canvas.setPointerCapture?.(ev.pointerId);
@@ -2278,7 +2268,7 @@
             const tdx = pt[0] - downPt[0], tdy = pt[1] - downPt[1];
             if (Math.hypot(tdx, tdy) > 10) panMoved = true;
             if (Math.abs(tdx) > Math.abs(tdy) * 1.4 && Math.abs(tdx) > 26) {
-              flashGestureToast('Pinch to zoom · tap ⤢ for fullscreen');
+              flashGestureToast('Two fingers to move and zoom · ⤢ for fullscreen');
             }
             return;
           }
@@ -2327,7 +2317,7 @@
         if (isDblTap) {
           if (pk && pk.type === 'thm') { S.drawerOpen = true; selectTheorem(pk.idx, { fit: true }); }
           else if (pk && pk.type === 'dir' && pk.idx >= 0) { S.drawerOpen = true; selectDirectory(pk.idx, { fit: true }); }
-          else { touchUnlocked = true; smoothZoomBy(2.1, pt[0], pt[1], false); syncTouchAction(); }
+          else smoothZoomBy(2.1, pt[0], pt[1], false);
         } else if (pk) {
           if (pk.type === 'thm') selectTheorem(pk.idx, { fit: false });
           else if (pk.type === 'file') {
@@ -2340,7 +2330,6 @@
               });
             }
           } else if (pk.type === 'terr' && pk.idx >= 0) {
-            touchUnlocked = true;
             selectDirectory(pk.idx, { fit: true });
           } else if (pk.idx >= 0) {
             selectDirectory(pk.idx, { fit: false });
@@ -2401,13 +2390,17 @@
       document.body.style.overflow = (on || (S.drawerOpen && isMobileSheet())) ? 'hidden' : '';
       const btn = $('[data-hud="fs"]', hudBtns);
       if (btn) btn.textContent = on ? '✕' : '⤢';
+      if (on && !fig.contains(document.activeElement)) stageEl.focus({ preventScroll: true });
       syncTouchAction();
       requestAnimationFrame(() => { syncStageSize(); fitFullNow(false); S.dirtyDom = true; requestDraw(); });
     }
 
     function toggleDrawer(force) {
       S.drawerOpen = force !== undefined ? force : !S.drawerOpen;
-      if (!S.drawerOpen) S.sheetTall = false;
+      if (!S.drawerOpen) {
+        S.sheetTall = false;
+        if (drawerEl.contains(document.activeElement)) stageEl.focus({ preventScroll: true });
+      }
       if (S.drawerOpen) {
         if (S.selType === 'dir' && S.selDir >= 0 && dirs[S.selDir][4] > 0) {
           ensureDirFiles(S.selDir).then(() => { S.dirtyDom = true; requestDraw(); });
@@ -2420,9 +2413,9 @@
     cascadeBtn.addEventListener('click', triggerCascade);
 
     function handleHudAction(a) {
-      if (a === 'zin') { touchUnlocked = true; smoothZoomBy(1.55); syncTouchAction(); }
+      if (a === 'zin') { smoothZoomBy(1.55); syncTouchAction(); }
       else if (a === 'zout') { smoothZoomBy(1 / 1.55); syncTouchAction(); }
-      else if (a === 'fit') { touchUnlocked = true; fitSelection(true); syncTouchAction(); requestDraw(); }
+      else if (a === 'fit') { fitSelection(true); syncTouchAction(); requestDraw(); }
       else if (a === 'full') { S.cascade = -1; S.cascadeFreeze = false; fitFullNow(true); S.dirtyDom = true; requestDraw(); }
       else if (a === 'code') toggleDrawer();
       else if (a === 'fs') setFullscreen(!S.fullscreen);
@@ -2716,7 +2709,6 @@
       }
     });
 
-    // Power-user keyboard navigation (/, Space, I, W, F, R/0, +/-, [, Esc)
     let isVisible = true;
     document.addEventListener('keydown', ev => {
       if (ev.key === 'Escape') {
@@ -2724,8 +2716,14 @@
         if (S.drawerOpen) { toggleDrawer(false); return; }
         if (S.fullscreen) { setFullscreen(false); return; }
       }
-      if (!isVisible || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-      if (ev.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) || ev.target.isContentEditable)) return;
+    });
+
+    // Shortcuts belong to the figure, so Space still scrolls the page elsewhere
+    // and '/' is taken here before the site-wide search shortcut sees it.
+    fig.addEventListener('keydown', ev => {
+      if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.target.closest('button,a,summary,input,select,textarea,[role="button"],[contenteditable]')) return;
+      if (ev.key === ' ' && drawerEl.contains(ev.target)) return;
       if (ev.key === '/') { ev.preventDefault(); searchEl.focus(); searchEl.select(); }
       else if (ev.key === ' ') { ev.preventDefault(); triggerCascade(); }
       else if (ev.key === 'f' || ev.key === 'F') { ev.preventDefault(); setFullscreen(!S.fullscreen); }
@@ -2790,32 +2788,6 @@
       window.visualViewport.addEventListener('resize', () => {
         if (S.fullscreen && syncStageSize()) requestDraw();
       });
-    }
-
-    // "Back to article" floating return pill after jumping from inline prose links
-    let returnScrollY = null, returnArmed = false;
-    fig.showReturnPill = prevY => {
-      returnScrollY = prevY;
-      returnArmed = false;
-      if (backPill) backPill.hidden = false;
-    };
-    if (backPill) {
-      backPill.addEventListener('click', () => {
-        const y = returnScrollY;
-        returnScrollY = null;
-        returnArmed = false;
-        backPill.hidden = true;
-        if (y !== null) window.scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' });
-      });
-      window.addEventListener('scroll', () => {
-        if (returnScrollY === null) return;
-        if (window.scrollY < returnScrollY - 220) returnArmed = true;
-        if (returnArmed && window.scrollY >= returnScrollY - 120) {
-          returnScrollY = null;
-          returnArmed = false;
-          backPill.hidden = true;
-        }
-      }, { passive: true });
     }
 
     document.addEventListener('themechange', () => {
@@ -2940,33 +2912,22 @@
   }
 
   // ------------------------------------------------------------------- boot
-  function failure(fig) {
-    const p = document.createElement('p');
-    p.className = 'rh-error';
-    p.innerHTML = `This figure could not load. <a href="${rootFig.dataset.atlas || rootFig.dataset.src}">Open the data</a> or reload the page.`;
-    fig.insertBefore(p, $('figcaption', fig));
-    fig.classList.add('ready');
-  }
-
-  const atlasUrl = rootFig.dataset.atlas || rootFig.dataset.src;
+  const atlasUrl = rootFig.dataset.src;
   fetch(atlasUrl).then(r => {
     if (!r.ok) throw Error('atlas unavailable');
     return r.json();
   }).then(A => {
-    try { mountCosmos(rootFig, A, atlasUrl); } catch (e) { console.error('rh-mega', e); failure(rootFig); }
+    try { mountCosmos(rootFig, A, atlasUrl); } catch (e) { console.error('rh-mega', e); window.figureFailed(rootFig); }
   }).catch(e => {
     console.error(e);
-    failure(rootFig);
+    window.figureFailed(rootFig);
   });
 
   document.addEventListener('click', ev => {
     const a = ev.target.closest('a.act[href="#rh-mega"]');
     if (!a) return;
     ev.preventDefault();
-    const prevY = window.scrollY;
-    const figTop = rootFig.getBoundingClientRect().top + prevY;
     if (rootFig && rootFig.rhAction) rootFig.rhAction(a.dataset);
     rootFig.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    if (prevY > figTop + 260 && rootFig.showReturnPill) rootFig.showReturnPill(prevY);
   });
 })();

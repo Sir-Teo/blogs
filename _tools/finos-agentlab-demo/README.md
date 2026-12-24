@@ -33,7 +33,7 @@ connections itself).
 - `jobs_sim.py` (backend venv): drives `jobs.tick` over one simulated week
   for the ten system jobs, state in a dict, passes stubbed to succeed or fail.
   Scenarios: a plain week, every pass failing Tue 20:30–23:30, the box down
-  Wed 06:01–11:40 with the thesis scan cut off, and a Monday market holiday.
+  Wed 06:01–11:40 with the thesis scan cut off (its 06:00 pass logged as failed), and a Monday market holiday.
 - `evals_trim.py` (backend venv): trims `python -m evals --suite core
   --scripted --json` to ids, guards, checks, tools, rounds, tokens, seconds,
   and lists the core scenarios a scripted run skips.
@@ -68,7 +68,7 @@ scripted evals should be too, but their `seconds` move with the machine.
   23,925.
 - Scheduler: hourly jobs burn their three attempts a minute apart; the
   nightly sync (21:00 local) loses its day to the Tuesday outage; after the
-  restart the thesis scan refires (fires 2), the briefs are skipped, the
+  restart the thesis scan, failed at 06:00, refires (fires 2), the briefs are skipped, the
   morning briefing runs at 11:40.
 - Evals: 17 of the core suite's 34 scenarios run scripted, 144/144 checks (5.3 s here),
   19 check kinds; `horizon.early_lookup_survives` makes 16 calls in 4 rounds.

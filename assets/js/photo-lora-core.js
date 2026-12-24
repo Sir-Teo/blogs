@@ -48,8 +48,8 @@
       line: get('--line', '#e6e5e3'),
       line2: get('--line-2', '#cfcecb'),
       blue: get('--pl-blue', '#0155bf'),
-      teal: get('--pl-teal', '#0e9972'),
-      amber: get('--pl-amber', '#b57614'),
+      teal: get('--pl-teal', '#087353'),
+      amber: get('--pl-amber', '#8a5700'),
       red: get('--pl-red', '#ad2111'),
       purple: get('--pl-purple', '#6d52b3'),
       slate: get('--pl-slate', '#647080'),
@@ -108,7 +108,12 @@
     return stops[stops.length - 1][1];
   }
 
-  function setupCanvas(box, heightPx) {
+  // First text that fits maxW, longest first. The last one is the fallback.
+  function fit(ctx, maxW, ...texts) {
+    return texts.find(t => ctx.measureText(t).width <= maxW) || texts[texts.length - 1];
+  }
+
+  function setupCanvas(box, heightPx, label) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     const w = Math.max(280, Math.round(box.getBoundingClientRect().width || box.clientWidth || 720));
     const h = heightPx;
@@ -116,8 +121,10 @@
     if (!cvs) {
       cvs = document.createElement('canvas');
       cvs.className = 'pl-main-cvs';
+      cvs.setAttribute('role', 'img');
       box.appendChild(cvs);
     }
+    if (label) cvs.setAttribute('aria-label', label);
     if (cvs.width !== Math.round(w * dpr) || cvs.height !== Math.round(h * dpr)) {
       cvs.width = Math.round(w * dpr);
       cvs.height = Math.round(h * dpr);
@@ -150,10 +157,10 @@
       else fig.appendChild(body);
     }
     body.innerHTML =
-      `<div class="pl-head"><div class="pl-legend"></div><div class="pl-actions">${actionsHtml}</div></div>` +
-      `<div class="pl-subpills" hidden></div>` +
+      `<div class="pl-head"><div class="pl-legend"></div><div class="pl-actions pills">${actionsHtml}</div></div>` +
+      `<div class="pl-subpills pills" hidden></div>` +
       `<div class="pl-stage"></div>` +
-      `<p class="pl-readout" aria-live="polite"></p>`;
+      `<p class="pl-readout"></p><p class="visually-hidden" role="status"></p>`;
     fig.classList.add('ready');
     const legend = $('.pl-legend', body);
     const setLegend = items => {
@@ -164,6 +171,15 @@
       ).join('');
     };
     setLegend(legItems);
+    // The readout also follows hover and animation, so announce it only after a click.
+    const status = $('[role="status"]', body);
+    let announce = 0;
+    body.addEventListener('click', () => {
+      clearTimeout(announce);
+      announce = setTimeout(() => {
+        status.textContent = $('.pl-readout', body).innerText.replace(/\s+/g, ' ').trim();
+      }, 250);
+    });
     return {
       body,
       head: $('.pl-head', body),
@@ -200,6 +216,33 @@
     const seedIndex = sampleIndex % 8;
     el.style.backgroundImage = `url("${sheetUrl(dataPath, promptIndex)}")`;
     el.style.backgroundPosition = `${(seedIndex % 4) * (100 / 3)}% ${Math.floor(seedIndex / 4) * 100}%`;
+  }
+
+  const whenNear = window.whenNear || ((fig, fn) => fn());
+  const figureFailed = fig => { if (window.figureFailed) window.figureFailed(fig); };
+
+  // Like tileBgStyle, but holds the image requests until the figure is close.
+  function tileLoader(fig, dataPath) {
+    let near = false;
+    const waiting = new Map();
+    whenNear(fig, () => {
+      near = true;
+      waiting.forEach((idx, el) => tileBgStyle(el, dataPath, idx));
+      waiting.clear();
+    });
+    return (el, idx) => {
+      if (near) tileBgStyle(el, dataPath, idx);
+      else waiting.set(el, idx);
+    };
+  }
+
+  // The rows scroll sideways on phones, so bring the pressed pill into its row.
+  function showPressed(strip) {
+    const b = $('button[aria-pressed="true"]', strip);
+    if (!b || strip.scrollWidth <= strip.clientWidth) return;
+    const row = strip.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (r.left < row.left) strip.scrollLeft += r.left - row.left - 24;
+    else if (r.right > row.right) strip.scrollLeft += r.right - row.right + 24;
   }
 
   function wallCoords(sampleIndex) {
@@ -281,7 +324,7 @@
     wrap.appendChild(grid);
     ui.stage.appendChild(wrap);
 
-    let activeIdx = 4; // Start on the striking floating-windows street (#05) or #01
+    let activeIdx = 0;
     let filterCol = -1;
 
     function render() {
@@ -312,7 +355,10 @@
 
     tiles.forEach((btn, i) => {
       btn.addEventListener('click', () => { activeIdx = i; render(); });
-      btn.addEventListener('mouseenter', () => { activeIdx = i; render(); });
+      // Zero movement means the page scrolled under a still pointer, as after a jump link.
+      btn.addEventListener('mousemove', ev => {
+        if (i !== activeIdx && (ev.movementX || ev.movementY)) { activeIdx = i; render(); }
+      });
     });
     all('button[data-col]', ui.actions).forEach(btn => {
       btn.addEventListener('click', () => {
@@ -325,7 +371,6 @@
       });
     });
 
-    activeIdx = 0;
     render();
     return {
       select: i => { activeIdx = clamp(i, 0, 15); filterCol = -1; all('button[data-col]', ui.actions).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.col === '-1'))); render(); },
@@ -342,8 +387,8 @@
       <button type="button" data-lens="all" aria-pressed="true">All 2,048</button>
       <button type="button" data-lens="seed" aria-pressed="false">Shared seed</button>
       <button type="button" data-lens="camera" aria-pressed="false">Camera phrase</button>
-      <button type="button" data-lens="misses" class="red-act" aria-pressed="false">CLIP misses (280)</button>
-      <button type="button" data-lens="library" class="amber-act" aria-pressed="false">Library ≥ 0.85</button>
+      <button type="button" data-lens="misses" aria-pressed="false">CLIP misses (280)</button>
+      <button type="button" data-lens="library" aria-pressed="false">Library ≥ 0.85</button>
     `);
 
     const wrap = document.createElement('div');
@@ -411,14 +456,15 @@
     function draw() {
       const w = Math.max(300, Math.round(cbox.getBoundingClientRect().width || 720));
       const m = layoutMetrics(w);
-      const { ctx } = setupCanvas(cbox, m.totalH);
+      const { ctx } = setupCanvas(cbox, m.totalH,
+        'Contact sheet of all 2,048 generated images, in eight vertical bands, one per subject family. The gallery below shows the same images by subject.');
 
       ctx.fillStyle = '#0b0f17';
       ctx.fillRect(0, 0, w, m.totalH);
 
       const bandW = m.wallW / 8;
       // Family header bar
-      ctx.font = `600 ${w < 540 ? 9.5 : 11}px ${theme(fig).sans}`;
+      ctx.font = `600 11px ${theme(fig).sans}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       atlas.families.forEach((fam, f) => {
@@ -426,7 +472,7 @@
         ctx.fillStyle = FAM_COLORS[f];
         ctx.fillRect(bx + 2, 4, bandW - 4, 3);
         ctx.fillStyle = 'rgba(236,241,250,0.88)';
-        ctx.fillText(w < 520 ? fam.slice(0, 5) : fam, bx + bandW / 2, 16);
+        ctx.fillText(w < 520 && fam.length > 7 ? `${fam.slice(0, 5)}.` : fam, bx + bandW / 2, 16, bandW - 4);
       });
 
       if (wallImg) {
@@ -581,10 +627,12 @@
       });
     });
 
-    loadImage(`${dataPath}/all-samples.webp`).then(img => {
-      wallImg = img;
-      draw();
-    }).catch(() => draw());
+    whenNear(fig, () => {
+      loadImage(`${dataPath}/all-samples.webp`).then(img => {
+        wallImg = img;
+        draw();
+      }).catch(() => figureFailed(fig));
+    });
     observeWidth(cbox, draw);
     rebuildSubpills();
     draw();
@@ -608,6 +656,7 @@
   function buildGallery(fig, D, dataPath, hub) {
     const { atlas, neighbors, vd } = D;
     const rows = atlas.prompts;
+    const setTile = tileLoader(fig, dataPath);
     const subjects = rows.filter((_, i) => i % 4 === 0);
     const ui = makeShell(fig, [
       ['teal', '#1 CLIP match'],
@@ -616,15 +665,15 @@
     ], `
       <button type="button" data-mode="seeds" aria-pressed="true">8 Seeds</button>
       <button type="button" data-mode="cameras" aria-pressed="false">4 Cameras</button>
-      <button type="button" data-mode="same-seed" class="accent" aria-pressed="false">Same Seed · 8 Subjects</button>
+      <button type="button" data-mode="same-seed" aria-pressed="false">Same Seed · 8 Subjects</button>
     `);
 
     const famStrip = document.createElement('div');
-    famStrip.className = 'pl-subpills';
+    famStrip.className = 'pl-subpills pills';
     const subStrip = document.createElement('div');
-    subStrip.className = 'pl-subpills';
+    subStrip.className = 'pl-subpills pills';
     const auxStrip = document.createElement('div');
-    auxStrip.className = 'pl-subpills';
+    auxStrip.className = 'pl-subpills pills';
 
     const wrap = document.createElement('div');
     wrap.className = 'pl-obs-wrap';
@@ -710,7 +759,7 @@
       btn.setAttribute('aria-pressed', String(active));
       const row = rows[Math.floor(sampleIdx / 8)];
       btn.setAttribute('aria-label', `${row.scene}, ${row.view}, seed ${atlas.seeds[sampleIdx % 8]}`);
-      tileBgStyle(btn, dataPath, sampleIdx);
+      setTile(btn, sampleIdx);
       btn.innerHTML = `<span class="tl-cap"><span class="tl-lbl">${esc(label)}</span><span class="tl-rank ${rankClass(pt[2])}">#${pt[2]}</span></span>`;
       btn.onclick = onPick;
       return btn;
@@ -719,6 +768,7 @@
     function render(notify = false) {
       all('button[data-mode]', ui.actions).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
       renderPills();
+      [famStrip, subStrip, auxStrip].forEach(showPressed);
 
       const sampleIdx = currentSample();
       const promptIdx = Math.floor(sampleIdx / 8);
@@ -760,7 +810,8 @@
           grid.appendChild(makeTile(idx, sc, k === subjLocal, () => { subjLocal = k; render(true); }));
         }
         // Companion strip: same subject across 4 cameras for this shared seed
-        subbar.innerHTML = `<div class="pl-gal-subbar-hd"><span>Active Subject · 4 Cameras on Seed ${atlas.seeds[seedIdx]}</span><span>shared-seed lift +${(vd.galaxy.seed_stats[seedIdx].lift * 1000).toFixed(0)} mcos</span></div><div class="pl-gal-subbar-row"></div>`;
+        const lift = vd.galaxy.seed_stats[seedIdx].lift;
+        subbar.innerHTML = `<div class="pl-gal-subbar-hd"><span>Active Subject · 4 Cameras on Seed ${atlas.seeds[seedIdx]}</span><span>shared-seed lift ${lift < 0 ? '−' : '+'}${Math.abs(lift).toFixed(3)} cosine</span></div><div class="pl-gal-subbar-row"></div>`;
         const sRow = $('.pl-gal-subbar-row', subbar);
         VIEW_SHORT.forEach((v, c) => {
           const idx = (famIdx * 32 + subjLocal * 4 + c) * 8 + seedIdx;
@@ -792,7 +843,7 @@
           <a href="${esc(permalink.href)}">Permalink (#${sampleIdx})</a>
         </div>
       `;
-      tileBgStyle($('.pl-gal-hero-img', insp), dataPath, sampleIdx);
+      setTile($('.pl-gal-hero-img', insp), sampleIdx);
 
       const tGrid = $('.pl-twins-grid', insp);
       twins.forEach(([tIdx, sim1000]) => {
@@ -802,7 +853,7 @@
         b.className = 'pl-twin-btn';
         b.title = `${tRow.scene} (seed ${atlas.seeds[tIdx % 8]}, cos ${(sim1000 / 1000).toFixed(3)})`;
         b.innerHTML = `<div class="tw-img"></div><div class="tw-meta"><span class="tw-name">${esc(tRow.scene.replace(/^an?\s+/i, '').split(' ').slice(0, 2).join(' '))}</span><span class="tw-sim">.${String(sim1000).padStart(3, '0')}</span></div>`;
-        tileBgStyle($('.tw-img', b), dataPath, tIdx);
+        setTile($('.tw-img', b), tIdx);
         b.onclick = () => hub.openSample(tIdx, { scroll: false });
         tGrid.appendChild(b);
       });
@@ -847,7 +898,7 @@
       { id: 'sign', label: 'Blue Sign · 20261210', a: 65, b: 129, shortA: 'Bus stop', shortB: 'Laundromat', note: 'Same starting noise (seed 20261210): changing a bus stop into a laundromat preserves the blue invented-lettering panel in the exact same position.' },
       { id: 'frame', label: 'Glass Frame · 20261211', a: 66, b: 130, shortA: 'Bus stop', shortB: 'Laundromat', note: 'Same starting noise (seed 20261211): window mullions stay locked in place while circular washer doors materialize behind the glass.' },
       { id: 'gate', label: 'Departure Gate × Laundromat', a: 1377, b: 129, shortA: 'Departure gate', shortB: 'Laundromat', note: 'Seed 20261210 again: the hardest prompt in the sweep (“a departure gate with empty seats”) inherits the exact storefront facade that fooled CLIP 17 times.' },
-      { id: 'street', label: 'Bicycle × Bus Stop · 20261211', a: 2, b: 66, shortA: 'Red bicycle', shortB: 'Bus stop', note: 'Seed 20261211 (strongest cross-subject seed lift, +0.030 cosine): architectural verticals echo across two street subjects.' },
+      { id: 'street', label: 'Bicycle × Bus Stop · 20261211', a: 2, b: 66, shortA: 'Red bicycle', shortB: 'Bus stop', note: 'Seed 20261211 (cross-subject seed lift +0.030 cosine, third of the eight seeds): architectural verticals echo across two street subjects.' },
     ];
 
     const ui = makeShell(fig, [
@@ -855,7 +906,7 @@
       ['amber', 'Prompt B (right of curtain)'],
     ], `
       <button type="button" data-view="curtain" aria-pressed="true">Curtain Wipe</button>
-      <button type="button" data-view="edges" class="teal-act" aria-pressed="false">Sobel Edge Alignment</button>
+      <button type="button" data-view="edges" aria-pressed="false">Sobel Edge Alignment</button>
       <button type="button" data-view="diff" aria-pressed="false">|Δ Pixel| Heatmap</button>
     `);
 
@@ -874,16 +925,17 @@
     curtainWrap.className = 'pl-curtain-wrap';
     const mainCvs = document.createElement('canvas');
     mainCvs.width = 512; mainCvs.height = 512;
+    mainCvs.setAttribute('role', 'img');
     curtainWrap.appendChild(mainCvs);
 
     const side = document.createElement('div');
     side.className = 'pl-noise-side';
     const paneA = document.createElement('div');
     paneA.className = 'pl-noise-thumb';
-    paneA.innerHTML = `<canvas width="256" height="256"></canvas><span class="lbl-a"></span><small class="meta-a"></small>`;
+    paneA.innerHTML = `<canvas width="256" height="256" aria-hidden="true"></canvas><span class="lbl-a"></span><small class="meta-a"></small>`;
     const paneB = document.createElement('div');
     paneB.className = 'pl-noise-thumb';
-    paneB.innerHTML = `<canvas width="256" height="256"></canvas><span class="lbl-b"></span><small class="meta-b"></small>`;
+    paneB.innerHTML = `<canvas width="256" height="256" aria-hidden="true"></canvas><span class="lbl-b"></span><small class="meta-b"></small>`;
     side.append(paneA, paneB);
 
     grid.append(curtainWrap, side);
@@ -893,7 +945,7 @@
     let presetIdx = 0;
     let viewMode = 'curtain'; // 'curtain' | 'edges' | 'diff'
     let split = 0.5;
-    let imgA = null, imgB = null;
+    let near = false;
     let pixA = null, pixB = null;
     let edgeCorr = 0;
 
@@ -926,21 +978,30 @@
       return mag;
     }
 
-    function renderCanvases() {
-      if (!pixA || !pixB) return;
+    function renderText() {
       const p = PRESETS[presetIdx];
       const rowA = atlas.prompts[Math.floor(p.a / 8)];
       const rowB = atlas.prompts[Math.floor(p.b / 8)];
-
-      // Side reference thumbnails
-      const ctxA = $('canvas', paneA).getContext('2d');
-      const ctxB = $('canvas', paneB).getContext('2d');
-      ctxA.drawImage(pixA.canvas, 0, 0);
-      ctxB.drawImage(pixB.canvas, 0, 0);
       $('.lbl-a', paneA).textContent = rowA.scene;
       $('.meta-a', paneA).textContent = `Prompt A · seed ${atlas.seeds[p.a % 8]}`;
       $('.lbl-b', paneB).textContent = rowB.scene;
       $('.meta-b', paneB).textContent = `Prompt B · seed ${atlas.seeds[p.b % 8]}`;
+      mainCvs.setAttribute('aria-label', `${{
+        curtain: 'Curtain comparison', edges: 'Overlaid edge maps', diff: 'Pixel difference map',
+      }[viewMode]} of ${rowA.scene} and ${rowB.scene}, generated from the same noise. ${p.note}`);
+      const modeInfo = viewMode === 'curtain'
+        ? 'Drag across the frame to compare identical-noise geometry'
+        : viewMode === 'edges'
+          ? `White edges = aligned geometry (Sobel cosine ${edgeCorr.toFixed(3)}) · Cyan = A · Amber = B`
+          : 'Dark regions = pixels preserved across prompt change · Bright = rewritten content';
+      ui.out.innerHTML = `<span><strong>${esc(p.label)}:</strong> ${esc(p.note)}</span><span>${esc(modeInfo)}</span>`;
+    }
+
+    function renderCanvases() {
+      if (!pixA || !pixB) return;
+      const p = PRESETS[presetIdx];
+      $('canvas', paneA).getContext('2d').drawImage(pixA.canvas, 0, 0);
+      $('canvas', paneB).getContext('2d').drawImage(pixB.canvas, 0, 0);
 
       const ctx = mainCvs.getContext('2d');
       ctx.clearRect(0, 0, 512, 512);
@@ -968,16 +1029,16 @@
         ctx.fillText('‹ ›', sx, 256);
         // Corner pills
         const tag = (txt, x, align, col) => {
-          ctx.font = '600 12px Inter, sans-serif';
-          const tw = ctx.measureText(txt).width + 16;
+          ctx.font = '600 18px Inter, sans-serif';
+          const tw = ctx.measureText(txt).width + 22;
           const bx = align === 'left' ? x : x - tw;
           ctx.fillStyle = 'rgba(9,12,18,0.82)';
-          ctx.fillRect(bx, 10, tw, 24);
+          ctx.fillRect(bx, 10, tw, 32);
           ctx.fillStyle = col;
-          ctx.fillRect(bx, 10, 3, 24);
+          ctx.fillRect(bx, 10, 4, 32);
           ctx.fillStyle = '#f3f6fc';
           ctx.textAlign = 'left';
-          ctx.fillText(txt, bx + 9, 22);
+          ctx.fillText(txt, bx + 13, 27);
         };
         tag(p.shortA, 10, 'left', '#60a5fa');
         tag(p.shortB, 502, 'right', '#fbbf24');
@@ -1020,27 +1081,25 @@
         ctx.drawImage(tmp, 0, 0, 512, 512);
       }
 
-      const modeInfo = viewMode === 'curtain'
-        ? 'Drag across the frame to compare identical-noise geometry'
-        : viewMode === 'edges'
-          ? `White edges = aligned geometry (Sobel cosine ${edgeCorr.toFixed(3)}) · Cyan = A · Amber = B`
-          : 'Dark regions = pixels preserved across prompt change · Bright = rewritten content';
-      ui.out.innerHTML = `<span><strong>${esc(p.label)}:</strong> ${esc(p.note)}</span><span>${esc(modeInfo)}</span>`;
+      renderText();
     }
 
     async function loadPreset(i) {
       presetIdx = clamp(i, 0, PRESETS.length - 1);
       all('button[data-p]', ui.subpills).forEach((b, k) => b.setAttribute('aria-pressed', String(k === presetIdx)));
       const p = PRESETS[presetIdx];
+      if (!near) { renderText(); return; }
       const [imA, imB] = await Promise.all([
         loadImage(sheetUrl(dataPath, Math.floor(p.a / 8))),
         loadImage(sheetUrl(dataPath, Math.floor(p.b / 8))),
       ]);
-      imgA = imA; imgB = imB;
+      if (p !== PRESETS[presetIdx]) return;
       pixA = extractTilePixels(imA, p.a);
       pixB = extractTilePixels(imB, p.b);
       renderCanvases();
     }
+
+    const show = i => loadPreset(i).catch(() => figureFailed(fig));
 
     let dragging = false;
     const setSplitFromEv = ev => {
@@ -1056,7 +1115,7 @@
       setSplitFromEv(ev);
     });
     curtainWrap.addEventListener('pointermove', ev => { if (dragging) setSplitFromEv(ev); });
-    curtainWrap.addEventListener('pointerup', () => { dragging = false; });
+    ['pointerup', 'pointercancel'].forEach(type => curtainWrap.addEventListener(type, () => { dragging = false; }));
 
     paneA.style.cursor = 'pointer';
     paneB.style.cursor = 'pointer';
@@ -1072,10 +1131,11 @@
       };
     });
     all('button[data-p]', ui.subpills).forEach(btn => {
-      btn.onclick = () => loadPreset(Number(btn.dataset.p));
+      btn.onclick = () => show(Number(btn.dataset.p));
     });
 
-    loadPreset(0);
+    show(0);
+    whenNear(fig, () => { near = true; show(presetIdx); });
     return {
       select: (id, mode) => {
         const idx = PRESETS.findIndex(p => p.id === id);
@@ -1083,7 +1143,7 @@
           viewMode = mode;
           all('button[data-view]', ui.actions).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === viewMode)));
         }
-        loadPreset(idx >= 0 ? idx : 0);
+        show(idx >= 0 ? idx : 0);
       },
     };
   }
@@ -1115,8 +1175,10 @@
       const C = theme(fig);
       const w = Math.max(300, Math.round(box.getBoundingClientRect().width || 720));
       const stacked = w < 620;
-      const h = tab === 'census' ? (stacked ? 350 : 285) : (stacked ? 510 : 292);
-      const { ctx } = setupCanvas(box, h);
+      const h = tab === 'census' ? (stacked ? 526 : 306) : (stacked ? 510 : 292);
+      const { ctx } = setupCanvas(box, h, tab === 'census'
+        ? 'Bar charts. Of 25,002 stills, 59.2% are 4:3 and 30.0% are 3:2. The 2.63 GB photo tar became a 113.63 GB feature cache.'
+        : 'Two histograms, for screenshots and other stills. A centered square keeps a median 75% of the area, and the median caption is 77 words.');
       ctx.clearRect(0, 0, w, h);
 
       if (tab === 'census') {
@@ -1139,30 +1201,30 @@
           ctx.fillRect(padL, y + 14, leftW - 95, 13);
           ctx.fillStyle = i === 0 ? C.amber : C.blue;
           ctx.fillRect(padL, y + 14, Math.max(3, bw), 13);
-          ctx.font = `600 10.5px ${C.mono}`;
+          ctx.font = `600 11px ${C.mono}`;
           ctx.fillStyle = C.fg;
           ctx.fillText(`${fmtInt(b.count)} (${b.pct}%)`, padL + Math.max(3, bw) + 7, y + 24);
         });
 
         // Right: Data footprint & composition facts
         const rx = stacked ? padL : padL + leftW + 24;
-        const ry = stacked ? 245 : topY;
+        const ry = stacked ? 326 : topY;
         const rw = stacked ? w - 32 : w - rx - padR;
         ctx.font = `600 12px ${C.sans}`;
         ctx.fillStyle = C.fg;
-        ctx.fillText('Footprint Amplification: Photo Tar → Frozen Cache', rx, ry);
+        ctx.fillText(fit(ctx, rw, 'Footprint Amplification: Photo Tar → Frozen Cache', 'Photo Tar → Frozen Cache'), rx, ry);
 
         const cards = [
           { lbl: 'Prepared 256² Photo Tar', val: '2.63 GB', sub: '110.59 s export · 89 upscaled', frac: 2.63 / 113.63, col: C.blue },
-          { lbl: '391 Frozen Cache ZIPs (NF4 MLLM + VAE)', val: '113.63 GB', sub: '43.2× larger · avoids 4 extra encoder passes', frac: 1.0, col: C.teal },
-          { lbl: 'Portable Rank-32 LoRA Adapter', val: '151.5 MiB', sub: '79,380,480 BF16 weights · 476 tensors', frac: 0.015, col: C.amber },
+          { lbl: '391 Frozen Cache ZIPs (NF4 MLLM + VAE)', short: '391 Frozen Cache ZIPs', val: '113.63 GB', sub: '43.2× larger · avoids 4 extra encoder passes', frac: 1.0, col: C.teal },
+          { lbl: 'Portable Rank-32 LoRA Adapter', val: '151.5 MiB', sub: '79,380,480 BF16 weights · 476 tensors', frac: 0.15882 / 113.63, col: C.amber },
         ];
         cards.forEach((c, i) => {
           const cy = ry + 26 + i * 64;
           ctx.font = `600 11px ${C.sans}`;
           ctx.fillStyle = C.fg;
           ctx.textAlign = 'left';
-          ctx.fillText(c.lbl, rx, cy);
+          ctx.fillText(fit(ctx, rw - 76, c.lbl, c.short || c.lbl), rx, cy);
           ctx.font = `600 11.5px ${C.mono}`;
           ctx.fillStyle = c.col;
           ctx.textAlign = 'right';
@@ -1171,10 +1233,10 @@
           ctx.fillStyle = C.subtle;
           ctx.fillRect(rx, cy + 7, rw, 10);
           ctx.fillStyle = c.col;
-          ctx.fillRect(rx, cy + 7, Math.max(4, rw * c.frac), 10);
-          ctx.font = `400 10.2px ${C.mono}`;
+          ctx.fillRect(rx, cy + 7, Math.max(1.5, rw * c.frac), 10);
+          ctx.font = `400 11px ${C.mono}`;
           ctx.fillStyle = C.fg3;
-          ctx.fillText(c.sub, rx, cy + 31);
+          ctx.fillText(c.sub, rx, cy + 31, rw);
         });
 
         ui.out.innerHTML =
@@ -1205,7 +1267,7 @@
           const val = (maxY * g) / 4;
           const y = Math.round(yOf(val)) + 0.5;
           ctx.beginPath(); ctx.moveTo(panel.x, y); ctx.lineTo(panel.x + panel.w, y); ctx.stroke();
-          ctx.font = `400 10px ${C.mono}`;
+          ctx.font = `400 11px ${C.mono}`;
           ctx.fillStyle = C.fg3;
           ctx.textAlign = 'right';
           ctx.fillText(`${Math.round(val)}%`, panel.x - 6, y + 3);
@@ -1223,10 +1285,6 @@
         if (!isCrop) {
           ctx.fillStyle = rgba(C.teal, 0.09);
           ctx.fillRect(xOf(p10), panel.y, xOf(p90) - xOf(p10), panel.h);
-          ctx.font = `500 9.5px ${C.mono}`;
-          ctx.fillStyle = C.teal;
-          ctx.textAlign = 'center';
-          ctx.fillText(`p10–p90: ${p10}–${p90}w`, (xOf(p10) + xOf(p90)) / 2, panel.y + 11);
         }
 
         // Draw stepped polygons
@@ -1263,11 +1321,22 @@
         ctx.lineWidth = 1.1;
         ctx.beginPath(); ctx.moveTo(mx, panel.y); ctx.lineTo(mx, panel.y + panel.h); ctx.stroke();
         ctx.restore();
+        if (!isCrop) {
+          const range = `p10–p90: ${p10}–${p90}w`, rx = (xOf(p10) + xOf(p90)) / 2;
+          ctx.font = `500 11px ${C.mono}`;
+          ctx.textAlign = 'center';
+          ctx.save();
+          ctx.lineWidth = 4; ctx.strokeStyle = C.bg; ctx.lineJoin = 'round';
+          ctx.strokeText(range, rx, panel.y + 11);
+          ctx.restore();
+          ctx.fillStyle = C.teal;
+          ctx.fillText(range, rx, panel.y + 11);
+        }
 
         // X axis ticks
         ctx.strokeStyle = C.line2;
         ctx.beginPath(); ctx.moveTo(panel.x, panel.y + panel.h + 0.5); ctx.lineTo(panel.x + panel.w, panel.y + panel.h + 0.5); ctx.stroke();
-        ctx.font = `400 10px ${C.mono}`;
+        ctx.font = `400 11px ${C.mono}`;
         ctx.fillStyle = C.fg3;
         ctx.textAlign = 'center';
         const step = isCrop ? 4 : 3;
@@ -1279,14 +1348,17 @@
         ctx.fillStyle = C.fg;
         ctx.textAlign = 'left';
         ctx.fillText(title, panel.x, panel.y - 10);
-        ctx.font = `400 10.4px ${C.sans}`;
+        ctx.font = `400 11px ${C.sans}`;
         ctx.fillStyle = C.fg3;
         ctx.textAlign = 'center';
         ctx.fillText(xLabel, panel.x + panel.w / 2, panel.y + panel.h + 30);
 
         // Live Crop Viewfinder Inset inside Left Panel!
         if (isCrop) {
-          const keptFrac = clamp(((edges[hoverBin] + edges[hoverBin + 1]) / 2) / 100, 0.25, 1.0);
+          // The two crowded bins hold 4:3 frames and 9:19.5 phone screens.
+          const ratio = { 75: 3 / 4, 45: 9 / 19.5 }[edges[hoverBin]] || (edges[hoverBin] + edges[hoverBin + 1]) / 200;
+          const keptFrac = clamp(ratio, 0.25, 1.0);
+          const portrait = edges[hoverBin] === 45;
           const vx = panel.x + 12, vy = panel.y + 10, vw = 104, vh = 78;
           ctx.fillStyle = rgba(C.bg, 0.92);
           ctx.strokeStyle = C.line2;
@@ -1294,33 +1366,32 @@
           ctx.fillRect(vx, vy, vw, vh);
           ctx.strokeRect(vx, vy, vw, vh);
 
-          // Draw full preview frame with aspect ratio 1 / keptFrac (landscape) and centered square crop!
+          // Preview frame with its centered square crop
           const maxFrameW = 84, maxFrameH = 44;
-          const frameH = Math.min(maxFrameH, maxFrameW * keptFrac);
-          const frameW = Math.min(maxFrameW, frameH / keptFrac);
+          const frameH = portrait ? maxFrameH : Math.min(maxFrameH, maxFrameW * keptFrac);
+          const frameW = portrait ? frameH * keptFrac : frameH / keptFrac;
           const fx = vx + (vw - frameW) / 2;
-          const fy = vy + 14 + (maxFrameH - frameH) / 2;
+          const fy = vy + 10 + (maxFrameH - frameH) / 2;
           const sq = Math.min(frameW, frameH);
-          const sx = fx + (frameW - sq) / 2;
+          const sx = fx + (frameW - sq) / 2, sy = fy + (frameH - sq) / 2;
 
           // Discarded edges in soft crimson
           ctx.fillStyle = rgba(C.red, 0.22);
           ctx.fillRect(fx, fy, frameW, frameH);
           // Kept square in cobalt
           ctx.fillStyle = rgba(C.blue, 0.22);
-          ctx.fillRect(sx, fy, sq, sq);
+          ctx.fillRect(sx, sy, sq, sq);
           ctx.strokeStyle = C.blue;
           ctx.lineWidth = 1.4;
-          ctx.strokeRect(sx, fy, sq, sq);
+          ctx.strokeRect(sx, sy, sq, sq);
           ctx.strokeStyle = C.fg3;
           ctx.lineWidth = 0.8;
           ctx.strokeRect(fx, fy, frameW, frameH);
 
-          const keptPct = Math.round(keptFrac * 100);
-          ctx.font = `600 9.5px ${C.mono}`;
+          ctx.font = `600 11px ${C.mono}`;
           ctx.fillStyle = C.fg;
           ctx.textAlign = 'center';
-          ctx.fillText(`Kept ${keptPct}% · Lost ${100 - keptPct}%`, vx + vw / 2, vy + vh - 7);
+          ctx.fillText(`Kept ${edges[hoverBin]}–${edges[hoverBin + 1]}%`, vx + vw / 2, vy + vh - 7);
         }
       }
 
@@ -1344,7 +1415,7 @@
       }
     }
 
-    box.addEventListener('pointermove', ev => {
+    const inspect = ev => {
       if (tab !== 'dist' || !box._panels) return;
       const cvs = $('canvas.pl-main-cvs', box);
       if (!cvs) return;
@@ -1361,7 +1432,9 @@
         hoverCapBin = clamp(Math.floor(((x - p2.x) / p2.w) * DS.cap_other_pct.length), 0, DS.cap_other_pct.length - 1);
         draw();
       }
-    });
+    };
+    box.addEventListener('pointermove', inspect);
+    box.addEventListener('pointerdown', inspect);
 
     all('button[data-tab]', ui.actions).forEach(btn => {
       btn.onclick = () => {
@@ -1380,15 +1453,15 @@
   }
 
   // =========================================================================
-  // FIGURE 6: 72-Hour Pipeline & Compute Chronology (#pl-timeline)
+  // FIGURE 6: Pipeline & Compute Chronology (#pl-timeline)
   // =========================================================================
   function buildTimeline(fig, D) {
     const TL = D.timeline;
     const ROWS = [
       { key: 'Photos export', label: 'Photos export', hw: 'Local Mac · SQLite + Pillow', detail: '25,002 previews → 2.63 GB tar in 110.59 s', col: '#0155bf' },
       { key: 'Unconditional U-Net', label: 'Unconditional U-Net', hw: 'Colab T4 · 30.9M params', detail: '1,724 steps (55,124 exposures) · ~11.72 CU · stopped to pivot', col: '#ad2111' },
-      { key: 'Terra captions', label: 'Terra captions', hw: 'GPT-6.1 Terra API', detail: '25,002 captions · 7.19M tokens · $18.64 upper bound', col: '#b57614' },
-      { key: 'Frozen feature cache', label: 'Frozen feature cache', hw: 'Colab L4 · NF4 MLLM + VAE', detail: 'Session 1: 6,656 · Session 2: 18,346 → 391 ZIPs (113.63 GB)', col: '#0e9972' },
+      { key: 'Terra captions', label: 'Terra captions', hw: 'GPT-6.1 Terra API', detail: '25,002 captions · 7.19M tokens · $18.64 upper bound', col: '#8a5700' },
+      { key: 'Frozen feature cache', label: 'Frozen feature cache', hw: 'Colab L4 · NF4 MLLM + VAE', detail: 'Session 1: 6,656 · Session 2: 18,346 → 391 ZIPs (113.63 GB)', col: '#087353' },
       { key: 'Ming LoRA training', label: 'Ming LoRA training', hw: 'Colab L4 · BF16 DiT + r=32', detail: '5 epochs · 125,010 steps · 30.61 h · 83.58 CU · 1 Colab restart', col: '#6d52b3' },
     ];
 
@@ -1406,9 +1479,9 @@
       ['teal', 'L4 feature cache'],
       ['purple', 'L4 LoRA training'],
     ], `
-      <button type="button" data-zoom="full" aria-pressed="true">Full 68h Run</button>
-      <button type="button" data-zoom="overlap" class="teal-act" aria-pressed="false">Caption ∩ Cache Overlap</button>
-      <button type="button" data-zoom="restart" class="amber-act" aria-pressed="false">Restart Gap (59,411)</button>
+      <button type="button" data-zoom="full" aria-pressed="true">Full 66h Run</button>
+      <button type="button" data-zoom="overlap" aria-pressed="false">Caption ∩ Cache Overlap</button>
+      <button type="button" data-zoom="restart" aria-pressed="false">Restart Gap (59,411)</button>
     `);
 
     const box = document.createElement('div');
@@ -1431,7 +1504,7 @@
 
     function fmtEST(ms) {
       return new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+        timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
       }).format(new Date(ms)) + ' EST';
     }
 
@@ -1446,11 +1519,12 @@
     function draw() {
       const C = theme(fig);
       const w = Math.max(300, Math.round(box.getBoundingClientRect().width || 720));
-      const h = 232;
-      const { ctx } = setupCanvas(box, h);
+      const narrow = w < 620;
+      const h = narrow ? 258 : 246;
+      const { ctx } = setupCanvas(box, h, 'Timeline from December 8 to 11: photo export, first T4 experiment, captions, two feature-cache sessions, and two LoRA training sessions either side of a 25.6 minute restart.');
       ctx.clearRect(0, 0, w, h);
 
-      const padL = w < 520 ? 112 : 146, padR = 16, padT = 24, padB = 34;
+      const padL = w < 520 ? 124 : 146, padR = 16, padT = narrow ? 50 : 38, padB = 34;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
       const [lo, hi] = timeWindow();
@@ -1459,21 +1533,41 @@
       // Vertical time gridlines
       const stepHrs = zoom === 'full' ? 12 : zoom === 'overlap' ? 3 : 0.5;
       const stepMs = stepHrs * 3600000;
-      const firstTick = Math.ceil(lo / stepMs) * stepMs;
+      const est = 5 * 3600000; // ticks fall on round Eastern hours
+      const firstTick = Math.ceil((lo - est) / stepMs) * stepMs + est;
+      let tickEnd = -Infinity;
       ctx.strokeStyle = C.line;
       ctx.lineWidth = 1;
       for (let t = firstTick; t <= hi; t += stepMs) {
         const x = Math.round(xOf(t)) + 0.5;
         ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
-        ctx.font = `400 9.8px ${C.mono}`;
+        ctx.font = `400 11px ${C.mono}`;
         ctx.fillStyle = C.fg3;
         ctx.textAlign = 'center';
-        const d = new Date(t);
-        const lbl = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
-        }).format(d);
-        ctx.fillText(lbl, x, padT + plotH + 16);
+        const part = opts => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...opts }).format(new Date(t));
+        const day = part({ month: 'short', day: 'numeric' });
+        const time = part({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+        const lbl = !narrow ? `${day}, ${time}` : time === '00:00' ? day : zoom === 'full' ? '' : time;
+        const half = ctx.measureText(lbl).width / 2;
+        if (lbl && x - half > tickEnd + 8 && x + half < w) {
+          ctx.fillText(lbl, x, padT + plotH + 16);
+          tickEnd = x + half;
+        }
       }
+
+      // Callouts take the lowest row above the plot that has room.
+      const rowEnds = [];
+      const callout = (text, left, color) => {
+        ctx.font = `600 11px ${C.mono}`;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        const tw = ctx.measureText(text).width;
+        const x = clamp(left(tw), 4, w - 4 - tw);
+        let row = 0;
+        while (rowEnds[row] && rowEnds[row].some(([a, b]) => x < b + 10 && x + tw + 10 > a)) row++;
+        (rowEnds[row] = rowEnds[row] || []).push([x, x + tw]);
+        ctx.fillText(text, x, padT - 7 - row * 14);
+      };
 
       // Callout bands
       const capEnd = spans[2].intervals[0][1];
@@ -1489,10 +1583,7 @@
         if (ox1 > ox0) {
           ctx.fillStyle = rgba(C.teal, 0.13);
           ctx.fillRect(ox0, padT, ox1 - ox0, plotH);
-          ctx.font = `600 9.5px ${C.mono}`;
-          ctx.fillStyle = C.teal;
-          ctx.textAlign = 'center';
-          ctx.fillText('27m overlap', (ox0 + ox1) / 2, padT - 7);
+          callout('27m overlap', tw => (ox0 + ox1 - tw) / 2, C.teal);
         }
       }
       // 24s handoff marker
@@ -1504,20 +1595,14 @@
         ctx.lineWidth = 1.1;
         ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH); ctx.stroke();
         ctx.restore();
-        ctx.font = `600 9.5px ${C.mono}`;
-        ctx.fillStyle = C.purple;
-        ctx.textAlign = 'right';
-        ctx.fillText('24s handoff', hx - 4, padT - 7);
+        callout('24s handoff', tw => hx - 4 - tw, C.purple);
       }
       // Restart gap marker
       if (restartHi > lo && restartLo < hi) {
         const rx0 = Math.max(padL, xOf(restartLo)), rx1 = Math.min(padL + plotW, xOf(restartHi));
         ctx.fillStyle = rgba(C.amber, 0.16);
         ctx.fillRect(rx0, padT, Math.max(2, rx1 - rx0), plotH);
-        ctx.font = `600 9.5px ${C.mono}`;
-        ctx.fillStyle = C.amber;
-        ctx.textAlign = zoom === 'restart' ? 'center' : 'left';
-        ctx.fillText('Colab restart (25.6m)', zoom === 'restart' ? (rx0 + rx1) / 2 : rx1 + 4, padT - 7);
+        callout('Colab restart (25.6m)', tw => (zoom === 'restart' ? (rx0 + rx1 - tw) / 2 : rx1 + 4), C.amber);
       }
 
       // Swimlanes
@@ -1528,7 +1613,7 @@
           ctx.fillStyle = rgba(C.fg, 0.035);
           ctx.fillRect(0, padT + i * rowH, w, rowH);
         }
-        ctx.font = `${i === hoverRow ? 600 : 500} ${w < 520 ? 10.2 : 11.4}px ${C.sans}`;
+        ctx.font = `${i === hoverRow ? 600 : 500} ${w < 520 ? 11 : 11.4}px ${C.sans}`;
         ctx.fillStyle = i === hoverRow ? C.fg : C.fg2;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
@@ -1551,6 +1636,7 @@
         });
       });
 
+      box._plot = { padL, padT, plotW, plotH };
       if (hoverTime != null && hoverTime >= lo && hoverTime <= hi) {
         const cx = xOf(hoverTime);
         ctx.strokeStyle = rgba(C.fg, 0.4);
@@ -1565,19 +1651,21 @@
         `<span>${hoverTime ? fmtEST(hoverTime) : `${fmtEST(active.intervals[0][0])} → ${fmtEST(active.intervals[active.intervals.length - 1][1])}`}</span>`;
     }
 
-    box.addEventListener('pointermove', ev => {
+    const inspect = ev => {
       const cvs = $('canvas.pl-main-cvs', box);
       if (!cvs) return;
       const r = cvs.getBoundingClientRect();
       const x = ev.clientX - r.left;
       const y = ev.clientY - r.top;
-      const padL = r.width < 520 ? 112 : 146, padT = 24, plotH = 232 - 24 - 34;
+      const { padL, padT, plotW, plotH } = box._plot;
       const row = clamp(Math.floor(((y - padT) / plotH) * spans.length), 0, spans.length - 1);
       const [lo, hi] = timeWindow();
       hoverRow = row;
-      hoverTime = x >= padL ? lerp(lo, hi, clamp((x - padL) / (r.width - padL - 16), 0, 1)) : null;
+      hoverTime = x >= padL ? lerp(lo, hi, clamp((x - padL) / plotW, 0, 1)) : null;
       draw();
-    });
+    };
+    box.addEventListener('pointermove', inspect);
+    box.addEventListener('pointerdown', inspect);
     box.addEventListener('pointerleave', () => { hoverTime = null; draw(); });
 
     all('button[data-zoom]', ui.actions).forEach(btn => {
@@ -1598,7 +1686,7 @@
   window.PhotoLoraCore = {
     FAM_COLORS, SEED_COLORS, VIEW_SHORT, VIEW_COLORS,
     $, all, clamp, lerp, esc, fmtInt, reducedMotion,
-    theme, rgba, mixHex, viridis, magma, setupCanvas, observeWidth,
+    theme, rgba, mixHex, viridis, magma, fit, setupCanvas, observeWidth, whenNear, figureFailed, tileLoader, showPressed,
     makeShell, loadImage, sheetUrl, tileBgStyle, wallCoords, rankClass,
     buildHero, buildWall, buildGallery, buildNoiseLab, buildDatasetLab, buildTimeline,
   };

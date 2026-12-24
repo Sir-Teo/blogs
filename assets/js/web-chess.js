@@ -46,7 +46,7 @@
   }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function dot(q) { return h('i', { class: 'dot q-' + q }); }
-  function pawns(cp) { return (cp / 100).toFixed(cp >= 995 ? 0 : 1); }
+  function pawns(cp) { return (cp < 0 ? '−' : '') + Math.abs(cp / 100).toFixed(cp >= 995 ? 0 : 1); }
 
   function tabs(label, options, value, onChange) {
     var wrap = h('div', { class: 'tabs', role: 'group', 'aria-label': label });
@@ -93,6 +93,30 @@
   function local(el, e, w, hgt) {
     var r = el.getBoundingClientRect();
     return [(e.clientX - r.left) / r.width * w, (e.clientY - r.top) / r.height * hgt];
+  }
+
+  // Dragging on a chart. A finger has to tap or move sideways first, so that
+  // scrolling the page past a chart leaves it alone.
+  function draggable(el, onStart, onMove) {
+    var from = null, active = false;
+    function begin(e) { active = true; if (onStart) onStart(e); onMove(e); }
+    el.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary || e.button) return;
+      from = e;
+      el.setPointerCapture(e.pointerId);
+      if (e.pointerType !== 'touch') begin(e);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!from || e.pointerId !== from.pointerId) return;
+      if (active) onMove(e);
+      else if (Math.abs(e.clientX - from.clientX) > 6) begin(from);
+    });
+    el.addEventListener('pointerup', function (e) {
+      if (from && !active && e.pointerId === from.pointerId) begin(from);
+      from = null; active = false;
+    });
+    el.addEventListener('pointercancel', function () { from = null; active = false; });
+    return function () { return from !== null; };
   }
 
   // ---- Board ---------------------------------------------------------------
@@ -306,7 +330,7 @@
     var state = { before: 0, after: -300 };
     var X = function (cp) { return P.l + (W - P.l - P.r) * (Math.max(-LIM, Math.min(LIM, cp)) + LIM) / (2 * LIM); };
     var Y = function (wp) { return P.t + (H - P.t - P.b) * (100 - wp) / 100; };
-    var chart = svg('svg', { class: 'curve', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Winning chances against the engine score, with the positions before and after a move' });
+    var chart = svg('svg', { class: 'curve', viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': 'Winning chances against the engine score, with the positions before and after a move' });
     var grid = svg('g', { class: 'grid' }, chart);
     [-1200, -600, 0, 600, 1200].forEach(function (cp) {
       svg('line', { class: cp === 0 ? 'mid' : '', x1: X(cp), x2: X(cp), y1: P.t, y2: H - P.b }, grid);
@@ -327,28 +351,26 @@
       t.textContent = k;
       c.addEventListener('keydown', function (e) {
         var step = { ArrowLeft: -10, ArrowRight: 10, ArrowDown: -10, ArrowUp: 10, PageDown: -100, PageUp: 100 }[e.key];
-        if (!step) return;
+        if (!step || e.ctrlKey || e.metaKey || e.altKey) return;
         e.preventDefault();
         state[k] = Math.max(-LIM, Math.min(LIM, state[k] + step));
+        note.textContent = '';
         render();
       });
       return { k: k, c: c, t: t };
     });
     var drag = null;
-    chart.addEventListener('pointerdown', function (e) {
+    draggable(chart, function (e) {
       var p = local(chart, e, W, H);
       var db = Math.abs(p[0] - X(state.before)) + Math.abs(p[1] - Y(C.winPercentFromCp(state.before))) * 0.3;
       var da = Math.abs(p[0] - X(state.after)) + Math.abs(p[1] - Y(C.winPercentFromCp(state.after))) * 0.3;
       drag = db <= da ? 'before' : 'after';
-      chart.setPointerCapture(e.pointerId);
-      move(e);
-    });
-    chart.addEventListener('pointermove', function (e) { if (drag) move(e); });
-    chart.addEventListener('pointerup', function () { drag = null; });
+    }, move);
     function move(e) {
       var p = local(chart, e, W, H);
       var cp = (p[0] - P.l) / (W - P.l - P.r) * 2 * LIM - LIM;
       state[drag] = Math.round(Math.max(-LIM, Math.min(LIM, cp)) / 5) * 5;
+      note.textContent = '';
       render();
     }
 
@@ -416,9 +438,10 @@
           state.before = sign * g.frames[ply - 1].eval.cp;
           state.after = sign * g.frames[ply].eval.cp;
           note.textContent = moveLabel(g, ply) + ': ' + pawns(state.before) + ' before, ' +
-            (Math.abs(state.after) >= 10000 ? 'mated after' : pawns(state.after) + ' after') + ', for the side that moved.';
+            (state.after <= -10000 ? 'facing forced mate after' : pawns(state.after) + ' after') + ', for the side that moved.';
         } else {
           state.before = Number(o.before); state.after = Number(o.after);
+          note.textContent = '';
         }
         render();
       },
@@ -495,10 +518,9 @@
       note.textContent = 'Move ' + (i + 1) + ' of ' + g.n + ': accuracy ' + state.acc[i].toFixed(1) + ', weight ' + state.w[i].toFixed(2) + '.';
       render();
     }
-    var dragging = false;
-    chart.addEventListener('pointerdown', function (e) { dragging = true; chart.setPointerCapture(e.pointerId); setAt(e); });
+    var dragging = draggable(chart, null, setAt);
     chart.addEventListener('pointermove', function (e) {
-      if (dragging) { setAt(e); return; }
+      if (dragging() || e.pointerType === 'touch') return;
       var g = geom(), p = local(chart, e, W, H), i = Math.floor((p[0] - P.l) / g.span);
       if (i >= 0 && i < g.n && i !== state.hover) {
         state.hover = i;
@@ -506,8 +528,7 @@
         render();
       }
     });
-    chart.addEventListener('pointerup', function () { dragging = false; });
-    chart.addEventListener('pointerleave', function () { if (!dragging) { state.hover = -1; render(); } });
+    chart.addEventListener('pointerleave', function () { if (!dragging()) { state.hover = -1; render(); } });
 
     var opts = [['one', 'One blunder in forty']];
     data.games.forEach(function (g) {
@@ -588,8 +609,7 @@
       var p = local(graph, e, GW, GH);
       go(Math.round((p[0] - PAD.l) / (GW - PAD.l - PAD.r) * last()));
     }
-    graph.addEventListener('pointerdown', function (e) { graph.setPointerCapture(e.pointerId); scrub(e); });
-    graph.addEventListener('pointermove', function (e) { if (e.buttons) scrub(e); });
+    draggable(graph, null, scrub);
 
     function loadGame(i) {
       state.g = i;
@@ -732,6 +752,7 @@
     body.setAttribute('aria-label', 'Game review. Use the left and right arrow keys to step through moves.');
     body.addEventListener('keydown', function (e) {
       if (e.target.tagName === 'INPUT' && e.target.type === 'range') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       var to = { ArrowLeft: state.k - 1, ArrowRight: state.k + 1, Home: 0, End: last() }[e.key];
       if (to === undefined) return;
       e.preventDefault();
@@ -930,7 +951,7 @@
 
   // ---- Boot ------------------------------------------------------------------
   function boot() {
-    if (!C) return;
+    if (!C) { document.querySelectorAll('[id^="wc-"].fig').forEach(window.figureFailed); return; }
     installPieces();
     var dev = document.getElementById('wc-device');
     if (dev) device(dev);
@@ -940,11 +961,7 @@
     loadData(figs[0].getAttribute('data-src')).then(function (data) {
       var builders = { 'wc-grade': grade, 'wc-accuracy': accuracy, 'wc-review': review, 'wc-variety': variety };
       figs.forEach(function (fig) { builders[fig.id](fig, data); });
-    }, function (err) {
-      figs.forEach(function (fig) {
-        mount(fig).appendChild(h('p', { class: 'fig-loading', text: 'The figure data did not load (' + err.message + ').' }));
-      });
-    });
+    }, function () { figs.forEach(function (fig) { window.figureFailed(fig); }); });
   }
 
   document.addEventListener('click', function (e) {
