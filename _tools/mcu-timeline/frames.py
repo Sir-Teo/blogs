@@ -5,7 +5,9 @@ YouTube publishes four stills per video: 0 is the thumbnail, 1 to 3 come from a
 quarter, half and three quarters of the way in. The page loads them from YouTube,
 so nothing is copied here. This script only notes, for every frame in the events,
 how far to zoom in to hide black bars and whether a 1280 px version exists.
-The result goes to data/frames.json; frames already in it are skipped.
+The result goes to data/frames.json; frames already in it are skipped. A frame with
+words printed on it has six numbers, set by hand: zoom, large version, brightness,
+measured zoom, and the point to zoom in on (0 to 1 from the left and from the top).
 """
 import io, json, pathlib, re, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -51,7 +53,7 @@ def video(v):
         if f'{v}/{f}' not in used: continue
         W, H = im.size; y, x = one(f, 0), one(f, 1)
         y, x = (y + 1 if 2 < y < H * .16 else 0), (x + 1 if 2 < x < W * .15 else 0)
-        out[f'{v}/{f}'] = [round(1 / min(1 - 2 * y / H, 1 - 2 * x / W), 3), int(bool(get(f'https://i.ytimg.com/vi/{v}/{BIG[f]}.jpg'))), round(sum(im.getdata()) / (W * H))]
+        out[f'{v}/{f}'] = [round(1 / min(1 - 2 * y / H, 1 - 2 * x / W), 3), int(bool(get(f'https://i.ytimg.com/vi/{v}/{BIG[f]}.jpg'))), round(sum(i * n for i, n in enumerate(im.histogram())) / (W * H))]
     return out
 
 if __name__ == '__main__':

@@ -23,6 +23,7 @@ Every line is one entry, with fields split by `|`. Lines starting with `#` are c
 | `branches.txt` | `>` starts a group of small branches and ties it to a moment; each line under it is one world: name, number, ending, description |
 | `people.txt`, `profiles.txt` | characters, objects and places, and their pages |
 | `stories.txt` | guided storylines: `>` starts one with its code, name, colour and introduction; each line under it is a moment and how it leads on |
+| `chapters.txt` | the story: `!` title and introduction; `>` starts a chapter with its id, short name, title, dates, axis start, picture moment and `spoiler`; every line under it is a paragraph, with `[moment id\|words]`, `[who:code\|words]` and `[title:code\|words]` |
 | `videos.txt` | a YouTube video used for pictures: id, title code, name, channel |
 | `overview.txt` | moments that get a card first when the whole map is in view |
 | `frames.json` | written by `frames.py` |
@@ -32,7 +33,7 @@ Options of a moment, separated by `;`:
 - `id=` names it, so others can link to it
 - `to=a,b` what it causes
 - `d=` the date as shown, when it isn't the sorting date
-- `pic=VIDEOID/FRAME` a still, 0 to 3
+- `pic=VIDEOID/FRAME` a still, 0 to 3 (an entry in `frames.json` with six numbers was cropped by hand: zoom, large version, brightness, measured zoom, and the point to zoom in on)
 - `back=1` it causes something earlier, through time travel
 - `spoiler=1` belongs to *Avengers: Doomsday*, hidden until the reader asks
 

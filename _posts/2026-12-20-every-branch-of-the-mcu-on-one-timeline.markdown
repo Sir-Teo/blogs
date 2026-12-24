@@ -3,23 +3,25 @@ layout: post
 title: "Every branch of the MCU, on one timeline"
 description: >-
   An interactive timeline of the Marvel Cinematic Universe: 150 films, series
-  and shorts told in 2,388 moments, with all 350 realities they split into.
+  and shorts told in 2,406 moments, with all 360 realities they split into.
 date: 2026-12-20 00:30:00 -0500
 image: /assets/social/every-branch-of-the-mcu-on-one-timeline.png
 kicker: "Interactive timeline"
 excerpt: >-
-  150 Marvel films, series and shorts, told from start to finish in 2,388
-  moments, with every reality they branch into. Read any title as a story,
-  follow one character across universes, or open all 350 branches.
+  The whole Marvel story in twelve short chapters, on a map of 2,406 moments
+  from 150 films, series and shorts. Read it from the Big Bang, or follow one
+  character through 360 realities.
 styles:
   - /assets/css/mcu-timeline.css
 scripts:
   - /assets/js/mcu-timeline.js
 ---
 
-Until April 2019, the Marvel Studios films told one story on one line. Then the Avengers went back for the Infinity Stones in *Endgame* and the line split. Counting everything the films and shows have visited, created or wiped out, I get 350 realities, some of them on screen for a single second.
+Until April 2019, the Marvel Studios films told one story on one line. Then the Avengers went back for the Infinity Stones in *Endgame* and the line split. Counting everything the films and shows have visited, created or wiped out, I get 360 realities, some of them on screen for a single second.
 
-I came out of *Avengers: Doomsday* this week wanting to see all of them at once, with the whole story attached. So this covers every film, series, special and short I could find, 150 in all, told in 2,388 moments. Each one says what happens, who is involved, why, and what it leads to. You can follow a story here without having seen it.
+I came out of *Avengers: Doomsday* this week wanting to see all of them at once, with the whole story attached. So this covers every film, series, special and short I could find, 150 in all, told in 2,406 moments. Each one says what happens, who is involved, why, and what it leads to.
+
+You don't need to have seen any of it. <a class="act" href="#mcu-timeline" data-mt="story:c1">The whole story is twelve short chapters</a>, about 20 minutes of reading from the Big Bang to this winter. The numbers in the text are the numbers on the map.
 
 *Doomsday* itself is behind a wall at the right-hand edge. Nothing on this page, including the search box and the text version, says what happens in it until you press the button. Everything older is spoiled.
 
@@ -33,15 +35,17 @@ I came out of *Avengers: Doomsday* this week wanting to see all of them at once,
       <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4"/></svg>Left open, or not seen again</span>
       <span><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><text x="10" y="13.6" text-anchor="middle" style="font:700 10px sans-serif;fill:currentColor;stroke:none">21</text></svg>That many more branches: click to open them</span>
     </span>
-    Drag to move and zoom with the buttons or a pinch. Open a card to read that moment, or open a title to read all of it in order. The axis is spaced by moments, not by years.
+    The panel tells the story in chapters. Its numbered phrases are the gold dots on the line, and pressing one opens that moment. Drag to move and zoom with the buttons or a pinch. Open a card to read that moment, or open a title to read all of it in order. The axis is spaced by moments, not by years.
   </figcaption>
 </figure>
 
 <details class="mt-list"><summary>Read it as a list</summary><div></div></details>
 
-## Four ways in
+## Five ways in
 
-**By storyline.** 22 of them follow one thread through many titles, step by step, and say how each step leads to the next. <a class="act" href="#mcu-timeline" data-mt="tale:tour">Start with the whole MCU in 32 steps</a> if you've lost track. After that, pick <a class="act" href="#mcu-timeline" data-mt="tale:stones">the Infinity Stones</a>, <a class="act" href="#mcu-timeline" data-mt="tale:multiverse">how one timeline became hundreds</a>, <a class="act" href="#mcu-timeline" data-mt="tale:loki">Loki</a>, or <a class="act" href="#mcu-timeline" data-mt="tales">any of the others</a>. The arrow keys move between steps.
+**From the beginning.** <a class="act" href="#mcu-timeline" data-mt="story:c1">Start with chapter 1</a> if you're new. Skip to <a class="act" href="#mcu-timeline" data-mt="story:c7">the war with Thanos</a> or <a class="act" href="#mcu-timeline" data-mt="story:c10">the point where one timeline becomes many</a> if you aren't.
+
+**By storyline.** 22 of them follow one thread through many titles, step by step, and say how each step leads to the next. <a class="act" href="#mcu-timeline" data-mt="tale:tour">Start with the backbone, 45 steps from the first stone to now</a>, if you've lost track. After that, pick <a class="act" href="#mcu-timeline" data-mt="tale:stones">the Infinity Stones</a>, <a class="act" href="#mcu-timeline" data-mt="tale:multiverse">how one timeline became hundreds</a>, <a class="act" href="#mcu-timeline" data-mt="tale:loki">Loki</a>, or <a class="act" href="#mcu-timeline" data-mt="tales">any of the others</a>. The arrow keys move between steps.
 
 **By title.** <a class="act" href="#mcu-timeline" data-mt="titles">Open the list of titles</a> and pick one. The panel tells its whole story in order, from the first scene to the last one after the credits, and lists the titles it picks up from and carries on in. <a class="act" href="#mcu-timeline" data-mt="title:eg"><em>Endgame</em></a> alone has 35 moments in six realities.
 
@@ -51,9 +55,9 @@ I came out of *Avengers: Doomsday* this week wanting to see all of them at once,
 
 ## The branches
 
-52 realities have a line of their own, because whole stories take place in them. The other 298 are seen for a moment or only named, so they hang in groups from the scene that shows them. A circle with a number stands for that many worlds, and it opens when you click it.
+52 realities have a line of their own, because whole stories take place in them. The other 308 are seen for a moment or only named, so they hang in groups from the scene that shows them. A circle with a number stands for that many worlds, and it opens when you click it.
 
-The biggest groups are <a class="act" href="#mcu-timeline" data-mt="group:tvacases">branches the TVA cut</a> (37), <a class="act" href="#mcu-timeline" data-mt="group:tvamap">Earths on the TVA's map</a> (32) and <a class="act" href="#mcu-timeline" data-mt="group:prisoners">prisoners of Strange Supreme</a> (26). My favourite is <a class="act" href="#mcu-timeline" data-mt="group:falling">the fall in <em>Multiverse of Madness</em></a>, where Doctor Strange and America Chavez drop through 19 worlds in about 40 seconds. One of them is made of paint.
+The biggest groups are <a class="act" href="#mcu-timeline" data-mt="group:tvacases">branches the TVA cut</a> (37), <a class="act" href="#mcu-timeline" data-mt="group:tvamap">Earths on the TVA's map</a> (35) and <a class="act" href="#mcu-timeline" data-mt="group:prisoners">prisoners of Strange Supreme</a> (26). My favourite is <a class="act" href="#mcu-timeline" data-mt="group:falling">the fall in <em>Multiverse of Madness</em></a>, where Doctor Strange and America Chavez drop through about 20 worlds in 40 seconds. One of them is made of paint.
 
 <a class="act" href="#mcu-timeline" data-mt="told:eg">Set the slider to <em>Endgame</em></a> and 18 lines are showing. 12 of them are film and television worlds from before the MCU or beside it, and five are branches the Avengers had just made. Everything else arrives in the next seven years.
 
@@ -63,9 +67,9 @@ Start with <a class="act" href="#mcu-timeline" data-mt="follow:space">the Tesser
 
 ## Causes that come second
 
-There are 4,844 links between moments, and 347 of them cross from one reality to another. Open any card and its causes and effects are listed under it. 1,137 of the links run from one title to another, and <a class="act" href="#mcu-timeline" data-mt="web">you can see them all at once</a>.
+There are 4,963 links between moments, and 346 of them cross from one reality to another. Open any card and its causes and effects are listed under it. 1,154 of the links run from one title to another, and <a class="act" href="#mcu-timeline" data-mt="web">you can see them all at once</a>.
 
-In 42 links the effect comes before its cause. The Avengers' trips for the Stones make up 12 of them, and the time travel in *Agents of S.H.I.E.L.D.* another 12. One pair goes in a full circle: <a class="act" href="#mcu-timeline" data-mt="go:kamala1">Kamala Khan puts on a bangle</a> in 2025, it sends her to 1947, and what she does there is the reason her family still has a bangle to give her.
+In 46 links the effect comes before its cause. The Avengers' trips for the Stones make up 11 of them, and the time travel in *Agents of S.H.I.E.L.D.* another 12. One pair goes in a full circle: <a class="act" href="#mcu-timeline" data-mt="go:kamala1">Kamala Khan puts on a bangle</a> in 2025, it sends her to 1947, and what she does there is the reason her family still has a bangle to give her.
 
 ## Dates nobody agrees on
 
@@ -80,8 +84,8 @@ What stayed with me after drawing it was how much gets left behind. Of the 52 re
 <details class="methods">
   <summary>How it was made</summary>
   <p><strong>Scope.</strong> Marvel Studios films, Disney+ series, specials and shorts; Marvel Television, including the Netflix, Hulu and Freeform series; web shorts and the 2024 headset story; and the Fox, Sony and older Marvel worlds that later crossed over. A few Marvel screen stories never crossed over and are left out, among them the 2003 <em>Hulk</em>, <em>Ghost Rider</em>, the older <em>Punisher</em> films, the 2015 <em>Fantastic Four</em>, <em>Legion</em> and <em>The Gifted</em>. So are comics, games and theme parks. The data stops on December 19, 2026, so the second season of <em>Your Friendly Neighborhood Spider-Man</em>, due in January, isn't here.</p>
-  <p><strong>Sources.</strong> Wikipedia's plot summaries and the MCU wiki for what happens, and the wiki's year pages for when. I then checked every title against those pages a second time and added what was missing. The descriptions are newly written summaries, about 365,000 words in all. Small scene details that neither source covers were filled in from memory and not checked against the films, so some of those will be wrong.</p>
-  <p><strong>Branches.</strong> The list starts from the MCU wiki's list of alternate universes and adds the animated and older worlds the wiki doesn't cover. If a world is on screen for a second, the entry says what can be seen and nothing more. I count a person from another universe as evidence of that universe, so the 23 Deadpools in the Corps who can be told apart are 23 worlds. Crowds and wreckage that can't be told apart share one entry, so 350 is a minimum.</p>
+  <p><strong>Sources.</strong> The MCU wiki and other fan wikis, and Wikipedia's plot summaries, for what happens; the MCU wiki's year pages for when. AI agents did much of the research, writing and checking. One read every title against its pages and a second checked the first, which led to about 1,500 corrections and 50 added moments. The descriptions and chapters are newly written, about 377,000 words in all. Nobody went back to the films scene by scene, so where a wiki is wrong, this probably is too.</p>
+  <p><strong>Branches.</strong> The list starts from the MCU wiki's list of alternate universes and adds the animated and older worlds the wiki doesn't cover. If a world is on screen for a second, the entry says what can be seen and nothing more. I count a person from another universe as evidence of that universe, so the 23 Deadpools in the Corps who can be told apart are 23 worlds. Crowds and wreckage that can't be told apart share one entry, so 360 is a minimum.</p>
   <p><strong>Names.</strong> Realities use the number said on screen where there is one, such as Earth-616, 828 or 838. Most of the rest have plain names I made up, because numbers for them come from handbooks or fans. <em>Agents of S.H.I.E.L.D.</em> and its neighbours have a line of their own beside Earth-616, since the films have never settled whether they count.</p>
   <p><strong>Pictures.</strong> Every picture is a still that YouTube publishes for a trailer or clip, loaded from YouTube when you open the page. Nothing is copied here. Press Watch to play the video it comes from. Moments with no fitting still have none.</p>
   <p>Download the data: <a href="{{ '/assets/data/mcu-timeline.json' | relative_url }}">moments and realities</a>, <a href="{{ '/assets/data/mcu-timeline-text.json' | relative_url }}">descriptions</a> (JSON). Both files include what happens in <em>Avengers: Doomsday</em>.</p>

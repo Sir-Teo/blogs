@@ -132,7 +132,7 @@ elk|Elektra|2005-01-14|film|Pre-MCU Marvel
 f05|Fantastic Four (2005)|2005-07-08|film|Pre-MCU Marvel
 f07|Fantastic Four: Rise of the Silver Surfer|2007-06-15|film|Pre-MCU Marvel
 tas|X-Men: The Animated Series|1992-10-31|animation|Marvel Animation
-iag2|I Am Groot, season 2|2023-09-06|short|Phase Five
+iag2|I Am Groot, season 2|2023-09-06|animation|Phase Five
 run2|Runaways, season 2|2018-12-21|series|Marvel Television
 run3|Runaways, season 3|2019-12-13|series|Marvel Television
 cd2|Cloak & Dagger, season 2|2019-04-04|series|Marvel Television
@@ -141,7 +141,7 @@ whih|WHIH Newsfront|2015-07-02|short|Web shorts
 thor1|Team Thor|2016-08-28|short|Web shorts
 thor2|Team Thor: Part 2|2017-02-14|short|Web shorts
 darryl|Team Darryl|2018-02-20|short|Web shorts
-bugle|The Daily Bugle|2019-09-24|short|Web shorts
+bugle|The Daily Bugle|2019-10-23|short|Web shorts
 bl2|Blade II|2002-03-22|film|Pre-MCU Marvel
 bl3|Blade: Trinity|2004-12-08|film|Pre-MCU Marvel
 within|The Spider Within: A Spider-Verse Story|2023-06-12|short|Spider-Verse

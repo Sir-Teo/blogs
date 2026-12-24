@@ -148,13 +148,29 @@ n = collections.Counter()
 for e in ev:
     k = (e['s'], e['t']); e['x'] = round(X[e['t']] + SAME * n[k], 3); n[k] += 1
 ticks = []
+# ---- the whole story in chapters; the era names on the axis are their short names ----------
+chapters = []; story = []
+for l in (D / 'chapters.txt').read_text().splitlines():
+    if not l or l[0] == '#': continue
+    if l[0] == '!': story.append(l[1:]); continue
+    if l[0] == '>': chapters.append(dict(zip(('id', 'short', 'title', 'when', 'start', 'pic', 'sp'), l[1:].split('|')), p=[], ev=[])); continue
+    c = chapters[-1]; c['p'].append(l.replace('*', ''))
+    for kind, code in re.findall(r'\[([\w-]+)(?::([\w-]+))?\|', l):
+        if code:
+            if code not in (names if kind == 'who' else src if kind == 'title' else ()): errs.append(f"chapter {c['id']}: no {kind} {code}")
+        elif kind not in seen: errs.append(f"chapter {c['id']}: no moment {kind}")
+        elif seen[kind]['sp'] and not c['sp']: errs.append(f"chapter {c['id']}: {kind} belongs to Doomsday")
+        elif kind not in c['ev']: c['ev'].append(kind)
+for c in chapters:
+    if c['pic'] not in seen: errs.append(f"chapter {c['id']}: no picture moment {c['pic']}")
+wall_ = round(min(e['x'] for e in ev if e['src'] == 'dd' and e['t'] >= day('2028-12-02')) - .12, 3)
 for y, lab in [(-13.8e9, '13.8 bn years ago'), (-5000, '5000 BC'), (-1260, '1260 BC'), (965, '965'), (1521, '1521')] + [(y, str(y)) for y in [1602, 1693, 1750, 1845, 1893, 1918, 1931, 1939, 1943, 1945, 1949, 1960, 1964, 1970, 1980, 1988, 1992, 1995, 1999, 2002, 2005] + list(range(2008, 2030))]:
     ticks.append([round(xat(y * 365.2425), 3), lab])
-story = collections.defaultdict(list)
-for e in sorted(ev, key=lambda e: e['k']): story[e['src']].append(e)
-for l in story.values():
+byT = collections.defaultdict(list)
+for e in sorted(ev, key=lambda e: e['k']): byT[e['src']].append(e)
+for l in byT.values():
     for i, e in enumerate(l): e['k'] = i
-eras = [[n, round(0 if d is None else xat(day(d)), 3)] for n, d in [('Before 1900', None), ('The war', '1918-07-04'), ('Cold War', '1949'), ('1990s and 2000s', '1990'), ('Avengers', '2008'), ('Fallout', '2016-01'), ('Snap', '2018-05-15'), ('Blip and after', '2023-10'), ('Multiverse', '2024-09-15'), ('Now', '2027-01')]]
+eras = [[c['short'], 0 if n == 0 else wall_ if c['sp'] else round(xat(day(c['start'])), 3)] for n, c in enumerate(chapters)]
 out_ev = []
 for e in ev:
     o = {k: e[k] for k in ('id', 'x', 's', 'i', 'k', 'src', 'title', 'who', 'text', 'd', 'pic')}
@@ -175,15 +191,15 @@ for k, s in strands.items():
 wall = round(min(e['x'] for e in ev if e['src'] == 'dd' and e['t'] >= day('2028-12-02')) - .12, 3)      # where Doomsday begins
 errs += [f"{e['id']}: lies behind the Doomsday wall" for e in ev if e['src'] != 'dd' and e['x'] > wall]
 data = dict(built='2026-12-20', end=round(X[marks[-1]] + 1, 3), wall=wall, hwr=round(seen['hwr']['x'], 3) if 'hwr' in seen else 0,
-    ticks=ticks, eras=eras, strands=st, sources={k: [p[1], p[2], p[3], p[4]] for k, p in src.items()},
+    ticks=ticks, eras=eras, story=story, chapters=[dict(id=c['id'], title=c['title'], when=c['when'], ev=c['ev'], pic=seen[c['pic']]['pic'], **({'sp': 1} if c['sp'] else {})) for c in chapters if c['pic'] in seen], strands=st, sources={k: [p[1], p[2], p[3], p[4]] for k, p in src.items()},
     tales=[dict(id=q['id'], n=q['n'], c=q['c'], s=[i for i, _ in q['steps']]) for q in tales],
     people={k: [p[1], p[2], p[3]] + profiles.get(k, ['', '', ''])[1:] for k, p in names.items()}, events=out_ev, groups=groups,
     facts={k: [p[1], p[2], p[3], [c.split('=') for c in p[4].split(';') if c.count('=') == 1]] for k, p in facts.items()},
-    frames={k: v[:2] for k, v in frames.items()}, videos={k: [v[2], v[3], v[1]] for k, v in videos.items() if any(e['pic'].startswith(k) for e in ev)})
+    frames={k: v[:2] + v[4:] if len(v) == 6 else v[:2] for k, v in frames.items()}, videos={k: [v[2], v[3], v[1]] for k, v in videos.items() if any(e['pic'].startswith(k) for e in ev)})
 OUT.parent.mkdir(exist_ok=True)
 # The map needs names, dates and links; the long texts go in a second file that loads behind it.
 text = dict(e={e['id']: e.pop('text') for e in out_ev}, s={s['id']: [s.pop('text'), s.pop('why', ''), s.pop('how', '')] for s in st},
-    g={b['id']: [b['text']] + [p[3] for p in b['rows']] for b in groups}, p={k: p[2] for k, p in profiles.items() if k in names}, f={k: p[3] for k, p in facts.items()}, t={q['id']: [q['text']] + [x for _, x in q['steps']] for q in tales})
+    g={b['id']: [b['text']] + [p[3] for p in b['rows']] for b in groups}, p={k: p[2] for k, p in profiles.items() if k in names}, f={k: p[3] for k, p in facts.items()}, c={c['id']: c['p'] for c in chapters}, t={q['id']: [q['text']] + [x for _, x in q['steps']] for q in tales})
 for p in data['people'].values(): del p[4:]
 for f in data['facts'].values(): f[2] = ''
 data['groups'] = [{**b, 'text': '', 'rows': [p[:3] for p in b['rows']]} for b in groups]

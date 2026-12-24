@@ -1,40 +1,51 @@
 # >id|name|colour|introduction
 # moment id|how this step connects to the one before it
 >tour|The whole MCU, start to here|#e6bd72|New here, or lost somewhere around phase four? These steps are the backbone. They take you from the stones that start it all, through the Avengers' rise and the Snap, to the day reality splits and the branches begin to collide. Every other storyline hangs off one of them.
-bigbang|The universe begins, and six objects of unlimited power come out of it. For the first twenty-odd films, the real question is who ends up holding them.
-tons|One of the six sits inside a blue cube in Norway. A Nazi scientist finds it during the war, which gives Hydra weapons nobody else can match.
-serum|The Allies answer with a man instead of a machine. The formula works once, its inventor is shot, and everybody spends the next eighty years trying to copy it.
-valk|Steve stops Hydra's plane and goes down with it. The cube ends up on the sea floor, where Howard Stark finds it, so both halves of this story wait in the cold.
-cm_fury|Fifty years later a pilot with the cube's energy in her blood shows Nick Fury how small Earth is. He starts a file on people who could defend it.
-iamim|Howard's son builds himself a suit and says so on live television. From now on heroes have names and addresses, and Fury has his first candidate.
+bigbang|The universe begins, and six Infinity Stones come out of it, each with power over a part of reality. For the first twenty-odd films, the real question is who ends up holding them.
+tons|One of the six sits inside a glowing blue cube in Norway. In the Second World War it is found by the head of Hydra, the secret science division of Nazi Germany. It gives Hydra weapons nobody else can match.
+serum|The Allies answer with a man instead of a machine. A serum turns Steve Rogers, small and often ill, into Captain America. It works once, its inventor is shot, and everybody spends the next eighty years trying to copy it.
+valk|Steve stops Hydra's plane and goes down with it into the ice. The cube falls into the sea. The inventor Howard Stark finds it there, but he does not find Steve, who lies frozen for almost seventy years.
+cm_fury|Fifty years later Carol Danvers, a pilot with the cube's energy in her blood, shows Nick Fury how small Earth is. He works for S.H.I.E.L.D., a secret agency, and he starts a plan for a team of people who could defend the planet.
+iamim|Howard's son Tony builds himself a suit of armour, becomes Iron Man and says so on live television. From now on heroes have names and addresses, and Fury has his first candidate.
+loki1|Far away in Asgard, whose people were once taken for gods, two princes fight. Thor has learned to care about Earth and its people. His brother Loki wants a throne, loses, and falls into space.
 thaw|The search for that wartime plane finally pays off. Steve Rogers wakes up in a century he does not know, just in time.
-ny12|Loki comes for the cube with a borrowed army. Fury's candidates fight as a team for the first time, and the planet learns that it is not alone.
-hydraout|The agency that built the team turns out to have Hydra inside it. Steve pulls it down, and the Avengers have nobody above them any more.
-ultron1|Tony, badly shaken by New York, builds a machine to guard the world. It decides the world is the problem, and a city dies before it is stopped.
-leipzig|After that city, governments want the Avengers on a leash. Tony agrees, Steve refuses, and the team breaks in half at an airport.
-siberia|What finishes them off is older than the law. Steve's best friend killed Tony's parents, and Steve already knew.
-snap|So when the collector of the stones finally arrives, he meets the heroes in separate groups. He wins, and half of everybody is gone.
-years5|The stones are destroyed and nothing can be undone. Five years pass, and people build lives around the gap.
-langback|Then a man walks out of a storage unit. For him it has been five hours, and that is the clue that time can be travelled.
-heist12|The Avengers borrow the stones from their own past. In 2012 a Loki grabs the cube and disappears, which nobody has time to worry about.
-natdies|One stone costs a life. Natasha makes sure that it is hers.
-snapback|Bruce Banner brings back everyone who was lost. An older Thanos has followed them home.
-ironsnap|Tony takes the stones and ends the war, and it kills him. The story that began with the Big Bang is over. The branches are what it leaves behind.
-westview|The first person to break under the losses is Wanda. She bends a whole town into the family life she was denied, and reads the wrong book afterwards.
-lokivariant|Meanwhile the Loki who got away is arrested by an office that deletes every timeline but one. That is why there has only been one story so far.
-hwr|The man behind the office is killed at his desk. With nobody pruning them, timelines begin to multiply.
-spell|The walls between them are thin now. A spell goes wrong, and old enemies and two more Spider-Men come through into Peter's world.
-illdead|Wanda goes looking for her sons in other universes, and shows what one person from next door can do to an Earth.
-councilk|The man at the desk had thousands of versions, and all of them now know that they are free.
-godloki|The branches start to die, because nothing was built to carry so many. Loki gives up his own life to hold them together, and for a while it works.
-wadevoid|Not everyone waits to see. A Deadpool and a Wolverine nobody wanted save their own universe by hand.
-sam24|Back home there is a new Captain America, a man with no serum and a lot of doubts.
-thunder|There is also a new team in the old tower. They are former assassins, and the sign says New Avengers.
-galactus|One universe over, four astronauts beat a god who wanted their son. Their world is safe, for now.
+av1_deal|The fallen Loki is picked up by Thanos, a warlord who wants all six stones. Loki gets an army and may rule Earth, if he brings back the blue cube.
+ny12|Loki attacks New York. Iron Man, Captain America, Thor, the Hulk and the agents Black Widow and Hawkeye fight side by side for the first time. They are the Avengers, and the planet learns that it is not alone.
+hydraout|S.H.I.E.L.D., the agency that built the team, turns out to have Hydra inside it, left over from the war. Steve pulls it down, and the Avengers have nobody above them any more.
+xandar|Out in space five misfits, the Guardians of the Galaxy, keep another of the stones from a man who wants to destroy a planet with it. One of them, Gamora, is a daughter of Thanos who has run away from him.
+ultron1|Tony, badly shaken by New York, builds a machine to guard the world. The machine, Ultron, decides that people are the problem. A city in Eastern Europe is destroyed before the Avengers stop him.
+vision1|Something good comes out of that fight as well. Vision is an artificial man with one of the stones in his forehead. He and Wanda Maximoff, who got her powers from the same stone, will fall in love.
+leipzig|After that city, governments want to decide when the Avengers may act. Tony agrees, Steve refuses, and the team breaks in half at an airport.
+siberia|What finishes them off is older than the law. Steve's best friend Bucky was once made into a killer by Hydra, and he murdered Tony's parents. Steve knew and did not tell Tony.
+dormammu|Meanwhile a proud surgeon, Stephen Strange, has become a sorcerer. He saves the Earth with an amulet that can turn back time. It holds another of the stones.
+titan|The Avengers are still split when Thanos comes for the stones himself. Strange has looked at millions of possible futures and seen only one in which they win. To reach it, he has to give Thanos his stone.
+snap|Thanos takes the last stone out of Vision's head and snaps his fingers. Half of all living things turn to dust. He believes that the other half will live better.
+years5|The Avengers find Thanos and kill him, but he has already destroyed the stones, so nothing can be undone. Five years pass, and people build lives around the gap.
+langback|Then Scott Lang, known as Ant-Man, comes back from a world smaller than an atom, where he had been trapped. For him it has been five hours, and that is the clue that time can be travelled.
+heist12|The stones still exist in the past, so the Avengers go there to borrow them. In 2012 the Loki of that time grabs the blue cube and disappears, which nobody has time to worry about.
+natdies|One stone can only be had if somebody dies for it. Natasha Romanoff, the Black Widow, makes sure that it is her.
+snapback|Bruce Banner, the man who is also the Hulk, uses the six stones to bring back everyone who was lost. But a younger Thanos, from 2014, has followed the Avengers home.
+ironsnap|Tony takes the stones, turns Thanos and his army to dust and ends the war, and it kills him. The story that began with the Big Bang is over. The branches are what it leaves behind.
+dance|Steve takes the borrowed stones back to where they came from. Then he stays in the past with Peggy Carter, the woman he loved during the war. It looks like a happy ending. Keep it in mind, because it has a price.
+westview|The first person to break under the losses is Wanda. Thanos killed Vision for his stone. She bends a whole town into the family life she was denied, with Vision and two sons made by magic. She loses them again, and keeps a book of evil magic.
+lokivariant|Meanwhile the Loki who got away in 2012 is arrested by an office outside time. It deletes every timeline but one. That is why there has only been one story so far.
+hwr|The man who secretly runs the office is killed at his desk by Sylvie, another version of Loki, whose life he erased. With nobody to cut them back, timelines begin to multiply.
+spell|The walls between the worlds are thin now. Peter Parker, the young Spider-Man, asks Doctor Strange to make everyone forget his name. The spell goes wrong, and old enemies and two more Spider-Men come through from other universes.
+illdead|Wanda's book has told her that her two sons are alive in other universes. She goes looking for them, and shows what one person from next door can do to an Earth.
+councilk|The dead man at the desk was only one version of a man called Kang. There are thousands more. They have seen that people on one Earth are starting to touch the multiverse, and they do not like it.
+godloki|But something worse than the Kangs happens first. The branches start to die, because nothing was built to carry so many. Loki gives up his own life among people to hold them together, and for a while it works.
+wadevoid|Not everyone waits for help. In the universe of the X-Men, a joking mercenary called Deadpool and a Wolverine nobody wanted save their world by hand. Keep that world in mind.
+sam24|Back on the main Earth there is a new Captain America. Steve gave his shield to Sam Wilson, an old friend with no serum and a lot of doubts.
+thunder|There is also a second team, in the Avengers' old tower. They are former assassins and other damaged people, led by Yelena, Natasha's sister. The sign says New Avengers.
+galactus|One universe over, four astronauts with strange powers, the Fantastic Four, beat a giant who eats planets and wanted their son. Their world is safe, for now.
 ship|Then their ship appears in the sky over the main Earth. Something has gone wrong next door.
-branchdie|Universes are touching, and each time two of them touch, at least one is destroyed. Next comes Avengers: Doomsday.
-xwar|The first collision we see from the inside sets two Earths of heroes against each other.
-merge|The last one leaves a single planet, stitched together from what is left, and one man in charge of it.
+branchdie|Universes are touching, and each time two of them touch, at least one is destroyed. Nobody at the office outside time knows why. The answer comes in Avengers: Doomsday.
+arrive828|It goes back to Steve's happy ending. Loki hid him and Peggy on the Earth of the Fantastic Four. The energy of their arrival blew up a laboratory there and killed the wife and son of a scientist, Victor von Doom.
+lokidead|Doom, now a masked king and sorcerer, blames the freedom to jump between worlds. He kills Loki and takes the power that held the branches together. Nothing keeps the universes apart any more.
+xwar|The first collision we see from the inside sets two Earths of heroes against each other. One is the X-Men's, and they win by blowing up the other.
+dd_betray|Soon only three Earths are left. Their heroes join forces to push the planets apart, and they trust Doom, who seems to be helping. He turns their machines against them.
+doomface|Thor beats Doom and pulls off his mask. Under it is the face of Tony Stark, on a different man from a different world. Thor hesitates, and Doom kills him.
+merge|The last two Earths crash together. Doom uses the life of Steve's young son to stitch one planet out of what is left. He rules it as a god, and the story stops here until the next film.
 
 >stones|Six stones, one glove|#c377ff|Follow the Infinity Stones from the beginning of the universe to the day they are turned to dust, and then through the one that got away. Half of the early films turn out to be about a stone that nobody in the film recognises.
 bigbang|All six are made in the first moment of the universe, and they scatter.
@@ -44,8 +55,8 @@ tfa_odin|The blue one, Space, belongs to Odin until he leaves it in a small town
 tons|Hydra finds it there and runs a war on it.
 dredge|Howard Stark looks for Steve Rogers and finds the cube instead. It goes into a government vault.
 cm_goose|In 1995 it is hidden inside a cat for safe keeping, which costs Nick Fury an eye.
-av1_deal|Thanos owns a second stone, Mind, hidden in a sceptre. He lends it to Loki to fetch him the first. It is the worst trade he ever makes.
-ny12|Loki loses, and both stones stay behind with people who do not know what they have.
+av1_deal|Thanos owns another stone, Mind, hidden in a sceptre. He lends it to Loki, who is to fetch him the blue one. It is the worst trade he ever makes.
+ny12|Loki loses. His brother Thor takes the blue one home to Asgard. The sceptre stays on Earth, with people who do not know what is inside it.
 tdw_collector|After the red stone wakes in London, Asgard gives it to a collector. Two stones should not be kept in one place, they say.
 g1_knowhere|That same collector explains it all to the Guardians, who have just walked in with the purple one, Power.
 xandar|Power kills whoever touches it, unless they share the pain. The Guardians hold hands, win, and leave it with the police of Xandar.
@@ -62,11 +73,11 @@ vormir|It has the highest price. Thanos pays it with the daughter he says he lov
 titan|Strange hands over Time to save Tony's life, having seen the one future in which that helps.
 snap|Mind is torn out of Vision's head. The set is complete, and half of all life is gone.
 eg_stonesgone|Three weeks later the stones no longer exist. Thanos used them to destroy themselves, so that nobody can reverse it.
-heist12|The only stones left are in the past, so that is where the Avengers go. They come home with six, and one of 2012's is missing.
+heist12|The only stones left are in the past, so that is where the Avengers go. In 2012 the blue one slips away with a younger Loki. They fetch an earlier one from 1970 instead and come home with six.
 snapback|Bruce uses them to bring everyone back.
 ironsnap|Tony uses them last.
 eg_return|The borrowed ones go back to the moments they came from, all except one.
-lokivariant|That one has reached an office outside time, where a drawer full of Infinity Stones is used as paperweights.
+lokivariant|The Loki who took that one has been arrested by an office outside time, where a drawer full of Infinity Stones is used as paperweights.
 
 >multiverse|How one timeline became hundreds|#b99cff|Why is there suddenly a multiverse, and who let it out? It looks like an accident with a spell, but several people broke it, in several places. These steps put them in the order that makes sense.
 ds1_ancient|The first real warning comes from a woman who has looked at many possible futures. There are other worlds, and some of them are hungry.
@@ -77,19 +88,20 @@ lokivariant|The escaped Loki learns that there are police for this. They delete 
 l1_files|He works out where somebody could hide from them: inside disasters, where nothing you do changes anything.
 hwr|At the end of time sits the person who set it up. He says that he did it to prevent a war between his own selves. Sylvie kills him anyway.
 spell|At about the same moment, as far as that means anything, Peter Parker asks a sorcerer to change the world's memory. The spell leaks.
-nwh_bridge|Everyone who knows Peter's name comes through, from worlds that had their own films long ago.
+nwh_bridge|People who know Peter's secret come through, from worlds that had their own films long ago.
 mom_orchard|Wanda has read in the Darkhold that she has sons in other universes, and that one girl can open the way.
 illdead|She proves how fragile another Earth is. Its greatest heroes last a few minutes.
 clea|Strange's use of the same book has damaged two universes so badly that they begin to collide. He is asked to help to fix it.
-dar|A villain tears a hole to steal a sun. Monica Rambeau closes it from the wrong side.
+dar|Later a leader of the Kree tears a hole in space to steal a sun for her dying planet. Monica Rambeau closes it from the wrong side.
 loom|The machine that feeds the branches into time was built for one. It bursts.
 godloki|Loki takes the branches in his own hands and turns them into a tree. From now on they may live.
 l2_after|The time police change their job, from deleting worlds to watching them.
-dpw_nova|They still have a place where they throw things away, and people have been living there.
+dpw_nova|They still have a place outside time where they used to throw people away, the Void. Some of those people are still living there.
 sternswarn|A prisoner with a very good brain has done the mathematics. He tells Sam Wilson that other worlds are out there and that they will come.
-branchdie|He is right. Too many branches lean on each other, and they start to crash.
+branchdie|He is right. Earths begin to appear in each other's skies, and they start to crash.
+lokidead|The time police cannot see why. Somebody has killed Loki and torn out the power that held the tree together. His name is Victor von Doom, and he wants no other worlds at all.
 xwar|From here on, every universe that wants to live needs another one to die.
-merge|In the end there is nothing left to branch.
+merge|In the end there is nothing left to branch. Doom builds one single world out of the pieces.
 
 >steve|Steve and Bucky|#6fb2ff|Two boys from Brooklyn, born in the same neighbourhood and frozen in two different kinds of ice. Most of what Captain America does after the war, including the things he gets wrong, he does for James Barnes.
 steveborn|Steve is small, ill and stubborn. Bucky Barnes is the one who pulls him out of fights.
@@ -99,14 +111,14 @@ serum|The doctor's formula gives him a body that matches his nerve.
 tfa_azzano|Bucky is captured. In the factory where he is held, a scientist tries his own version of the formula on him, and it partly works.
 captain-america-stops-being-|The army wants Steve on a stage. He hears that Bucky is a prisoner and walks into enemy land alone.
 buckyfall|A year later Bucky falls from a train in the Alps. Steve believes that he is dead, and that it is his fault.
-valk|Days after that he puts a plane full of bombs into the ice, with himself in it.
+valk|A few weeks later he puts a plane full of bombs into the ice, with himself in it.
 thaw|He wakes up almost seventy years later, and everybody he knew is old or gone.
 tws_soldier|What he does not know is that Bucky lived, because of those tests. Hydra found him in the snow and made a weapon of him.
 dec91|They wipe his memory, freeze him between jobs and use him as a killer. One of the jobs is Howard Stark and his wife.
 mask|In Washington the killer's mask comes off in the middle of a fight. Steve says his name, and it means nothing to him.
 tws_river|Steve stops fighting back. Something in Bucky remembers, and he pulls his friend out of the river.
 cw_bucharest|Two years later Bucky is blamed for a bombing he did not commit. Steve chooses him over the law and over his own team.
-siberia|Then Tony finds out about his parents, and learns that Steve had known.
+siberia|Then Howard Stark's son Tony, Iron Man, finds out who killed his parents, and learns that Steve had known.
 cw_freeze|Steve leaves the shield behind. Bucky asks to be frozen until somebody can get the code words out of his head.
 bp_bucky|Shuri takes care of it in Wakanda, and for a while he keeps goats.
 tf_cure|One night a friend reads all ten words to him, and nothing happens.
@@ -119,22 +131,24 @@ tf_rj|Bucky is left with the faces. One of them belongs to a boy who only saw to
 tf_amends|He keeps a list of names, people he has to apologise to.
 sam24|The shield goes to Sam, and Bucky helps him to carry it.
 tb_bucky|By 2027 he is a congressman with a metal arm, and he ends up leading misfits as damaged as he was.
-knock|And the dance is interrupted by a knock on the door.
-dd_bucky|The two of them get one more conversation.
+knock|Back in the 1940s, the dance with Peggy is interrupted by a knock on the door. It is Loki. The police of time are after them, and they have to leave.
+arrive828|Loki hides them on another Earth, where they have a son and call him James. They do not know that their arrival has killed the family of a man called Victor von Doom.
+dd_bucky|When the worlds begin to collide, Steve comes back to his own Earth for help. He and Bucky get one more conversation, about the name of the boy.
+worldheart|Doom makes Steve pay for the family he lost. Steve reaches for the hammer he once lifted, and this time it does not come.
 
->tony|Tony Stark's long shadow|#ff6a4d|Tony spends eleven years trying to make up for the weapons he sold. Nearly every attempt creates the next enemy. After his death, people are still fighting over what he left on the shelf.
+>tony|Tony Stark's long shadow|#ff6a4d|Tony spends fifteen years trying to make up for the weapons he sold. Nearly every attempt creates the next enemy. After his death, people are still fighting over what he left on the shelf.
 heist70|Start with his father, met in a corridor in 1970 by a grown-up son he does not recognise. Howard is already worried that he puts work first.
 dec91|Howard and Maria Stark die on an empty road. Tony thinks it was an accident for twenty-five years.
 im1_heir|At twenty-one he is given the company, and he never asks who else is buying.
-cave|Seventeen years later a bomb with his own name on it nearly kills him.
+cave|Sixteen years later a bomb with his own name on it nearly kills him.
 im1_escape|A doctor called Yinsen keeps him alive, dies so that he can get away, and asks him not to waste it.
-im1_weapons|He closes the weapons business. His partner, who has been selling to both sides, decides to get rid of him.
+im1_weapons|He closes the weapons business. His partner, who secretly sells to both sides, has already paid once to have him killed. Now he tries again.
 iamim|He is handed a cover story and cannot read it out.
 vanko|The first man to come for him is the son of somebody his father cheated.
-im2_expo74|What saves him that year is something his father hid for him when he was four.
+im2_expo74|What saves him that year is something his father hid for him when he was three.
 av1_nuke|Over New York he carries a missile through a hole in the sky and sees the fleet waiting on the other side. He never really comes back from that.
 bern|A scientist whom he once left waiting on a roof built a terrorist to hurt him. He ends by blowing up his own suits.
-aou_nightmare|Wanda shows him his friends dead and the world unguarded. She does not need to invent the fear.
+aou_nightmare|Wanda Maximoff lost her parents to one of his bombs. She shows him his friends dead and the world unguarded. She does not need to invent the fear.
 ultron1|So he builds a guardian, in secret, and it tries to wipe out everyone.
 cw_grief|A mother hands him a photograph of her son, who died in the rubble. That is why he signs.
 queens|He goes to a flat in Queens to recruit a fifteen-year-old, and gains somebody to be careful about.
@@ -149,8 +163,9 @@ edith|A man whom Tony once humiliated talks the boy out of them.
 ih_mit|A student at his old university tries to finish what he started, without his money.
 ih_zeke|She meets the son of the partner who tried to kill him.
 doomface|And then his face turns up again, on somebody who is not him.
+podlands|At the very end one more Tony Stark, from yet another Earth, falls out of the sky alive.
 
->hydra|Hydra never dies|#e0584f|Hydra is beaten in 1945, again in 2014 and again in 2015. Each time it had already moved into the building of the people who beat it.
+>hydra|Hydra never dies|#e0584f|Hydra is beaten in 1945, again in 2014 and again in 2015. It keeps coming back, because after the war it moved into the agency that was founded by the people who beat it.
 tfa_schmidt|It starts as a weapons division of Nazi Germany. Its leader injects himself with an unfinished serum, which makes him stronger and more of what he already was.
 tons|He believes in old legends and finds one that is true, a cube with more energy in it than all the armies of Europe.
 tfa_cube|With weapons made from it, Hydra does not need Germany any more.
@@ -158,14 +173,14 @@ tfa_weapons|The scientist behind the weapons, Arnim Zola, is captured and starts
 s2_reinhardt|Another of its scientists is locked up for life. He will be out in forty-four years, and will look younger.
 paperclip|Zola does better. America hires him, and he rebuilds Hydra inside S.H.I.E.L.D., one recruit at a time.
 tws_soldier|His best work is a killer with a metal arm, kept on ice between murders.
-acarter|Peggy Carter spends the late 1940s cleaning up after the same people, without knowing that they are down the corridor.
+acarter|He has help with the memory wiping. In 1946 Peggy Carter arrests a Soviet doctor who can control minds, and puts him in prison. His cellmate is Zola.
 dec91|In 1991 the killer is sent after Howard Stark.
 cw_five|What he steals that night makes five more like him. Nobody can control them, so they are frozen too.
 s1_wardboy|New people are still being recruited. One is an angry teenager in a youth prison.
 tws_zola|Zola is long dead when Steve and Natasha find him, living in a basement full of tape.
 tws_stern|It has reached the Senate as well.
 hydraout|Hydra's plan is three flying warships that shoot people before they do anything wrong. Steve burns the whole house down to stop it.
-aosfall|For Coulson's team the same day shows what became of the teenager.
+aosfall|The S.H.I.E.L.D. agent Phil Coulson has a small team. The same day shows them what became of the teenager, who is one of them.
 s2_obelisk|With the house gone, its pieces fight over old relics.
 s2_heads|Its leaders argue over who is in charge, and Coulson helps them to finish each other off.
 tws_twins|One piece, in Sokovia, has a sceptre and two orphans.
@@ -174,7 +189,7 @@ am1_trap|The Ant-Man suit nearly goes to a Hydra buyer, who walks away with a sa
 hive|The oldest branch of all has been waiting for a god from another planet. It gets him, in a dead man's body.
 s5_school|And it always had schools. The best pupil of one of them is a general in the Air Force by now.
 framework|In a simulated world where Hydra won, good people do terrible things for it. They remember all of it when they wake up.
-cw_handler|The last man with Hydra's code book is drowned in his own sink. One book is enough to break the Avengers.
+cw_handler|Back in 2016, the last man with Hydra's code book is drowned in his own sink. One book is enough to break the Avengers.
 chron1|At last the S.H.I.E.L.D. team lands in 1931 and has to protect the boy whose family will pay for all this, because history needs him.
 
 >wanda|Wanda, Vision and their sons|#ff4f7b|She starts as an enemy with a grudge and ends under a mountain. In between she has a husband and two children who were never supposed to exist, and who keep turning up.
@@ -190,20 +205,20 @@ visdies|To keep the stone from Thanos she has to kill him. Thanos turns back tim
 westview|She comes back five years later to a man without a grave and a plot of land. The town that stands on it becomes a television show.
 wv_adverts|What hurts her leaks into it through the adverts.
 wv_geraldine|Twins are born in it. Billy and Tommy are ten within a week.
-darkhold|She sets the town free and says good night to her family. Then she opens Agatha's book.
+darkhold|The witch Agatha Harkness wants her magic, and Wanda beats her. Then she sets the town free, says good night to her family, and opens Agatha's book, the Darkhold.
 whitevis|A second Vision leaves with all the first one's memories and no idea what to do with them.
-billyk|At that same moment a boy dies in a car outside the town, and somebody else wakes up in his body.
+billyk|As the spell over the town ends, a boy dies in a car outside it. Wanda's son Billy wakes up in his body.
 mom_orchard|The book has told her that her boys are alive in other universes. She will kill one girl to get to them.
 mom_throne|On a mountain she finds a throne that has been waiting for her for longer than there have been kings.
 wundagore|She sees the boys look at her with fear, and pulls the mountain down on top of herself.
-road|Billy, who does not know who he is, goes looking for power with the witch who robbed his mother.
+road|Billy, who does not know who he is, goes looking for power with the witch who tried to rob his mother.
 tommyback|He remembers that he had a brother, and finds him a body as well.
-vq_ultronsaved|Their father has been keeping a secret since Sokovia, and it is not a small one.
+vq_ultronsaved|Their father, the rebuilt Vision, has been keeping a secret since Sokovia. He never killed Ultron. He copied his mind and locked it away.
 vqstart|He has been hiding with it in a Scottish pub, with a head full of old computers.
 vq_tommy|The boy whom he rescues says that he is his son.
 vqend|To stop Ultron he uses the thing that hurt him most: a sitcom with no way out.
-wakeup|And somebody in a hood has been digging at the mountain.
-dd_wanda|What they want is what she can do.
+wakeup|Wanda, it turns out, never died under the mountain. In 2024 somebody in a hood digs her out.
+dd_wanda|He is Victor von Doom, and what he wants is her power.
 
 >loki|Loki's two lives|#5fe08a|One Loki dies at Thanos's hands in 2018 and stays dead. Another one slips away in 2012 with the cube, and goes on to have the strangest career of anybody on this map.
 odin965|Odin ends a war and brings home the enemy king's abandoned baby. He tells nobody, the child included.
@@ -211,7 +226,7 @@ thor_boys|Two boys are told that only one of them can be king. One of them is no
 l1_cooper|He is bored for centuries, and sometimes it shows.
 thor_truth|He finds out as a grown man, and it explains too much.
 loki1|He tries to win his father's respect by destroying a planet. When that fails he lets go of the bridge.
-av1_deal|At the bottom he meets Thanos, who offers him Earth.
+av1_deal|At the bottom he finds a new master, Thanos, who offers him Earth in return for a blue cube of great power.
 ny12|He loses, and is taken home in chains.
 tdw_frigga|The only person who still visits him in prison is his mother. She dies while he is locked up.
 lokithrone|He fakes his own death and takes the throne in his father's shape. He mostly uses it to put on plays.
@@ -228,7 +243,7 @@ l2_control|The office begins to fall apart, and he learns to jump through time o
 l2_loops|He spends centuries trying to fix the machine, and finds that it cannot be fixed.
 godloki|He wanted a throne all his life. The one he gets is at the end of time, alone, holding everything up.
 knock|From there he can see every branch, and he starts to knock on doors.
-lokidead|Somebody else has worked out where the branches are tied together.
+lokidead|Doctor Doom has worked out where the branches are tied together. He tears that power out of Loki's chest and kills him.
 lokifound|His brother is the one who finds him.
 
 >asgard|The fall of Asgard|#8fd3ff|Thor starts with a father, a mother, a brother, a hammer and a golden city. This is the order in which he loses them, and what he builds after each one.
@@ -236,10 +251,10 @@ rag_conquest|The gold comes first, and it comes from conquest, with the king's d
 rag_banished|When he has enough and she does not, he locks her away and has her painted over.
 rag_valkyries|The women who stop her from getting out nearly all die for it.
 odin965|By now Odin is known as a wise king, and Asgard is proud of how it got there.
-banish|A thousand years later the heir starts a war out of vanity. His father throws him out.
+banish|A thousand years later his heir Thor starts a war out of vanity. Odin throws him out.
 thor_destroyer|In a small town in New Mexico he offers his life for strangers, and the hammer comes back.
 loki1|He breaks the bridge to stop his brother, and loses him.
-tdw_frigga|Dark Elves come looking for the red stone, and his mother dies hiding Jane.
+tdw_frigga|Dark Elves come looking for the red stone, which has got into Jane Foster, the woman Thor loves. His mother dies hiding her.
 lokithrone|He turns down the crown. He does not notice who he is giving it back to.
 iw_eitri|While the wrong man sits on the throne, nobody answers when the dwarves call for help.
 aou_thor|A vision warns him about the stones and shows him Asgard dead.
@@ -247,21 +262,22 @@ lat_split|The woman he gave up the crown for slips away from him too, over dinne
 odindies|His father dies on a cliff in Norway, and mentions a sister.
 rag_hela|Hela built the golden city, with blood. She breaks the hammer in one hand.
 rag_arena|He falls onto a rubbish planet, and the champion he has to fight there is the Hulk.
-sakaar|The only way to beat Hela is to let the old prophecy come true. He saves the people and lets the place burn.
-ship18|A few hours later Thanos kills half of them, along with Loki and Heimdall.
+sakaar|Hela draws her strength from Asgard itself. So he saves the people and lets a fire demon burn the place, as an old prophecy said.
+ship18|A few months later, on the way to Earth, Thanos kills half of them, along with Loki and Heimdall.
 nidavellir|He has an axe made that can kill Thanos, and nearly dies making it.
 iw_thorarrives|He arrives in time to strike, and strikes too low.
 thordone|Three weeks later he aims for the neck. It changes nothing.
 newasgard|The rest of his people live in a fishing village, and their king does not come out of his house.
 heist13|On the worst day of his life, in 2013, his mother gives him an hour.
 thorleaves|He hands the crown to Valkyrie and leaves with the Guardians.
-gorr|Far away, a father whose god laughed at him picks up a sword.
+gorr|Far away a father called Gorr loses his daughter, and his god laughs at him. He picks up a cursed sword and swears to kill every god.
 lat_jane|The broken hammer puts itself together for Jane, who is dying.
 eternity|She chooses to die a hero. Thor chooses to sit with her instead of winning.
-lovekid|He goes home with somebody else's daughter, and has a family again.
+lovekid|Gorr uses his last wish to bring his daughter back to life, and dies. Thor takes the girl home, and has a family again.
 herc|Zeus, whom he left bleeding, sends a son after him.
-dd_thorspeech|He asks everybody to come home as one family, and then goes to look for his brother.
+dd_thorspeech|When whole worlds begin to collide, Thor asks the quarrelling heroes to come home as one family. Then he goes to look for his brother.
 lokifound|It is one loss more.
+doomface|Thor finds the man who did it, Doctor Doom, and beats him. Under the mask he sees a dead friend's face and hesitates. Doom kills him.
 
 >spiders|Three Spider-Men, and then a thousand|#ff5f5f|The same bite happens in world after world. The boy is called Peter, or Miles, or Ben. He always loses somebody, and he always goes out again the next night.
 raimi1|The first one on film is bitten on a school trip in 2002. He lets a thief run, and the thief kills his uncle.
@@ -278,22 +294,22 @@ iw_dust|He dies at sixteen, and is back five years later for the same school yea
 edith|He gives Tony's weapons to a kind stranger, who turns out to have written the whole disaster.
 ffh_exposed|As a parting gift the stranger tells the world his name.
 spell|He asks Doctor Strange to make everyone forget. He keeps changing his mind while the spell is running.
-nwh_cure|The villains who come through are all men who die fighting some Spider-Man. May thinks that they can be helped, and one of them kills her.
+nwh_cure|Several of the villains who come through are about to die fighting some Spider-Man at home. May thinks that they can be helped, and one of them kills her.
 nwh_three|That night Ned opens a door, and two strangers in the same suit climb through it.
 nwh_lab|They compare what they have lost.
 nwh_peace|Two of them get to say something to men they could not save.
 nwhpull|The oldest stops the youngest from becoming a killer. The middle one gets to catch a girl who falls.
 forget|The price for closing the sky is that nobody will ever remember Peter Parker.
 mjfall|Eddie Brock is sent home from a bar and leaves a drop behind.
-miles1|In a brighter universe another boy is bitten by a spider that was meant for somebody else.
+miles1|In a brighter universe another boy, Miles Morales, is bitten by a spider that was meant for somebody else. He learns to jump.
 miles2|There is a whole society of them, with a rule: somebody close to you has to die. Miles does not accept it.
 bnd1|Four years after the spell, Peter lives alone above a city that loves Spider-Man and has never heard of him.
-bnd_key|The city gives him its key, and there is nobody he can show it to.
+bnd_key|The autumn before, the city gave him its key, and there was nobody he could show it to.
 bnd_letter|The girl he left finds a letter and reads it.
 peter-tells-ned-his-name|He introduces himself to his best friend, and they start again.
 bnd_tracker|Then somebody reports a Spider-Man who is not on Earth.
 dd_spidey|Doom has been watching the main Earth's Spider-Man too.
-sm1127|One of the other worlds is not so lucky.
+sm1127|The oldest of the three, the one from 2002, is less lucky. His whole Earth is blown up, and he dies with it.
 
 >fisk|Daredevil against the Kingpin|#d8574a|One grew up in Hell's Kitchen and went blind there. The other grew up there and killed his father with a hammer. They have fought over the same few streets for more than ten years, and the streets keep changing sides.
 matt-murdock-loses-his-sight|A boy loses his sight, then his father, and starts to hear everything.
@@ -304,21 +320,21 @@ nd1_gallery|The man behind the kidnappers falls in love in front of a white pain
 nd1_door|He does not like to be embarrassed in front of her.
 nd1_public|Wilson Fisk steps in front of the cameras before anyone can name him, and people like what they see.
 dare1|Matt gets a proper suit and a name. Fisk goes to prison.
-nd2_prison|From there he runs the prison.
-nd2_chain|A man with a skull on his chest asks Matt whether his way has ever saved anyone for good.
-defend|Matt brings a building down on himself to stop an old enemy, and everybody thinks that he is dead.
+nd2_prison|From there he takes over the prison, with the help of Frank Castle, a former marine who kills criminals.
+nd2_chain|A few weeks earlier the same Frank Castle, with a skull on his chest, had chained Matt to a chimney. He asked whether his way has ever saved anyone for good.
+defend|Matt brings a building down on himself to stop the Hand, an old order of killers, and everybody thinks that he is dead.
 nd3_fisk|Fisk helps the FBI and moves into a hotel. He owns the hotel.
 nd3_coach|One of the agents who guard him has been dangerous since he was a boy.
 nd3_bulletin|Fisk puts a Daredevil suit on that agent and sends him out to kill.
 dare3|Matt has him on the floor and lets him live, for a price: leave my friends alone.
-ec_work|Fisk has been busy elsewhere. He has raised a deaf girl as his own, after having her father killed.
+ec_work|Fisk has another secret. He has helped to bring up a deaf girl, Maya Lopez, since she was small. When she is grown up he has her father killed, and takes her in.
 ec_interp|He teaches her that she can trust nobody else.
 maya-lopez-shoots-the-kingpi|She finds out, and shoots him in the face.
 echo|He survives. She reaches into his memory and tries to take the hammer out of his hand.
 ec_mayor|It leaves him changed. He watches television and sees that the city wants a fighter for mayor.
-brick|Matt has stayed out of it, apart from helping a boy in Queens who is in worse trouble.
+brick|Matt has stayed out of his way. The summer before, he worked as a lawyer for a boy in Queens who was in worse trouble, Spider-Man.
 foggy|Then the agent with the perfect aim comes back and kills Matt's best friend. Matt takes off the suit.
-mayor|Fisk wins the election. They have coffee and agree to stay what they are now.
+mayor|Fisk wins the election. He and Matt meet in a diner, and each warns the other not to go back to what he was.
 ba1_ball|Neither can. At a party Matt throws himself in front of a bullet meant for Fisk.
 martial|Fisk thanks the city by turning off its lights and banning masks.
 ba2_vanessa|His wife dies from an attack meant for him, and nobody is left to slow him down.
@@ -329,13 +345,13 @@ ba2_prison|The city is free of Fisk, and Matt goes to prison for it.
 >guardians|The Guardians, a family of strays|#ffab45|None of them has a home when they meet, in a prison. Every one of their films is about a terrible father, and about finding out who the real one was.
 zen|Thanos kills half of a planet and adopts a girl from it. He thinks that he has been kind.
 ego2|Another father, a living planet, meets a woman in Missouri. He plants something there, and leaves her with a tumour.
-g2_slave|The thief whom he pays to collect his children was once a child who was sold.
-quill88|The evening she dies, their son is picked up by thieves from space. Yondu is paid to deliver him, and doesn't.
+g2_slave|Yondu, the thief whom he pays to collect his children, was once a child who was sold.
+quill88|The evening the woman dies, her son Peter is picked up by thieves from space. Yondu is paid to deliver him to his father, and does not.
 g2_banished|The other thieves throw Yondu out for what he has done, and he never tells Peter why.
 g3_evo|Far away, a man who hates anything imperfect makes a copy of Earth and looks for animals to fill it.
 batch89|One of the animals is a raccoon, who is made clever and then learns why. His friends do not survive the lesson.
-morag|Twenty-six years later the boy steals an orb. That puts him in the way of everyone else.
-kyln|They meet in prison and break out because it pays.
+morag|Twenty-six years after he was taken, the boy from Missouri steals an orb. That puts him in the way of everyone else.
+kyln|He meets Thanos's daughter Gamora, the raccoon Rocket, the tree Groot and the fighter Drax in prison. They break out because it pays.
 g1_groot|By the end one of them dies for the others.
 xandar|They hold on to a stone that should kill them, and it doesn't.
 g2_father|Peter's real father finds him, and he is charming, immortal and a god.
@@ -349,8 +365,8 @@ gamora2|A younger Gamora arrives through time. She has never met him.
 g3_ravager|She makes a life with other thieves.
 ghs_knowhere|The rest of them buy a town inside a skull and try to be respectable.
 ghs_sister|At Christmas Mantis tells Peter that they have the same father, and he takes it as a present.
-adam|The old experiment wants Rocket back. Half of the team has never heard why he does not talk about it.
-counter|The man who made him builds perfect worlds and burns them when they disappoint him.
+adam|The man who made Rocket wants him back, and sends a golden fighter to fetch him. Half of the team has never heard why Rocket does not talk about it.
+counter|That man builds perfect worlds and burns them when they disappoint him.
 g3_rocket|Rocket dies for a moment and sees his friends. It is not his time.
 g3_split|They win, and go their separate ways, which is what families are supposed to be able to do.
 newguard|Rocket is captain now.
@@ -358,7 +374,7 @@ newguard|Rocket is captain now.
 >shield|Coulson's second life|#7aa7c7|Phil Coulson dies in The Avengers, and then gets seven seasons of television. His team saves the world about once a year, usually while the films are looking the other way.
 coulson-buys-petrol|The first time we see what he can do, he has only stopped for petrol.
 coulsondies|Loki kills him, and Fury uses it to bring the Avengers together.
-coulson2|A few months later he is back at work with a new team, and remembers a beach in Tahiti.
+coulson2|More than a year later he is back at work with a new team, and remembers a beach in Tahiti.
 s1_truth|There was no beach. He was dead for days, and something alien was used to bring him back.
 s1_tahiti|The same blood saves Skye, a hacker whom he has taken in, and shows that she is not ordinary either.
 s1_wardboy|Somebody else on the team has a past that he has not mentioned.
@@ -369,14 +385,14 @@ skye-becomes-quake|A relic from that time turns her into Daisy Johnson, who can 
 s2_war|Her parents find her, which is worse than it was not knowing them.
 s2_theta|Coulson's secret ship saves a city, and the Avengers never hear who sent it.
 s3_outbreak|The thing that changed her gets into the sea. People all over the world wake up with powers.
-hive|Coulson kills the traitor with his bare hand, and that gives something much older a body.
+hive|Coulson kills the traitor with his mechanical hand, and that gives something much older a body.
 s4_rider|A burning man in a black car is hunting the people who wronged him. He leads them to a book called the Darkhold.
 framework|The book teaches an android to want things. She locks the team up in a better world where Hydra won.
 shatter|As soon as they are free, they are taken to a future in which the Earth is broken.
 aosloop|They go home and stop it from happening. Coulson pays for it, and tells them late.
 s6_tahiti|He is dying, and picks a beach. A real one this time.
 someone-with-coulson-s-face|Then somebody with his face drives in through a wall.
-chron1|The last chase goes backwards through the history of S.H.I.E.L.D., to where Hydra began.
+chron1|The team builds a robot with Coulson's memories. With him they chase their enemies backwards through the history of S.H.I.E.L.D., to where Hydra began.
 aosend|A year later they meet once more, in a room where none of them is really present.
 
 >serum|Everyone wants a super-soldier|#8fb8e8|One doctor, one good result, and then eighty years of people trying to copy it without him. Follow the needle, and the Hulk, the Winter Soldier, Luke Cage and the new Captain America are all the same story.
@@ -390,17 +406,17 @@ tih_accident|The army asks Bruce Banner for help and does not say what with. He 
 tih_blonsky|A soldier who is sent to catch him asks for the same treatment.
 tih_abomination|He gets too much of it.
 bnw_camp|Another accident of that night in Harlem, Samuel Sterns, is locked up and put to work.
-im3_soldiers|Extremis grows back arms and legs. Some of the people it is tried on explode.
+im3_soldiers|A private company tries another way, a treatment called Extremis. It grows back arms and legs, and some of the people it is tried on explode.
 s1_serum|By 2013 somebody has mixed all of these together and put them into one man.
 nl1_seagate|In a prison in Georgia a doctor runs his own copy on inmates. A guard turns the dial too far, and Luke Cage's skin cannot be cut any more.
 nj1_thompson|Two scientists only want to save their sick son. They make a man whom nobody can disobey.
 bw_split|The Red Room goes after the mind instead, and trains girls until they have no choice left.
-tf_flag|In 2024 a scientist makes it at last, small and clean. Teenagers steal it.
+tf_flag|In 2024 a scientist makes it at last, small and clean. Young rebels steal it.
 walker|The man whom the government has picked to be Captain America takes a dose and kills somebody in front of a crowd.
-sam24|Sam Wilson is offered the same chance and does not need it.
+sam24|Steve's friend Sam Wilson becomes Captain America in the end, without any serum.
 bnw_heart|In his cell Sterns has been treating a general's heart, in his own way.
 bnw_pills|The general is president now, and does not know what is in his pills.
-bnwstart|He finds out in the rose garden.
+bnwstart|In the garden of the White House he loses his temper and turns into a red Hulk.
 shulk|A few drops of Banner's blood also got into his cousin. She handles it better than all of them.
 tb_bobboy|The last volunteer is a boy from Florida whom nobody ever protected.
 bobwakes|His project is called Sentry. It works, and everybody in the building should run.
@@ -416,27 +432,27 @@ budapest|She changes sides for good by blowing up the man in charge. She also ki
 im2_natasha|Years later she is working for Fury, and keeps an eye on Tony Stark from his own office.
 av1_cell|She gets Loki to tell her his plan by letting him think that she is broken.
 hydraout|She puts every secret that she has on the internet to bring Hydra down.
-leipzig|She signs the Accords, then lets Steve walk away.
-bw_sisters|On the run, she meets Yelena again. They fight first and have a drink afterwards.
+leipzig|A new law puts the Avengers under government control. She signs it, and then lets Steve, who refuses, get away.
+bw_sisters|On the run, she meets Yelena again, the little girl from Ohio. They fight first and have a drink afterwards.
 redroom|They bring down the Red Room, which was in the sky all along.
-hk_blip|Yelena goes into a bathroom, and five years pass before she comes out.
+hk_blip|Yelena goes into a bathroom and turns to dust, like half of all living things. She comes out a moment later, and five years have passed.
 natdies|In those five years her sister dies on another planet, and nobody can tell her how.
 yelgrave|A woman called Valentina gives her a name to blame: Clint Barton.
 hk_truth|He whistles something that only Natasha could have taught him, and Yelena puts the gun away.
 valcard|Valentina collects people like this. She has already picked up a disgraced Captain America.
 tb_lab|By 2027 Yelena is tired of cleaning up for her.
-bobwakes|The last job is a trap for everybody who knows too much. They meet a man in pyjamas.
+bobwakes|The last job is a trap for everybody who knows too much. Yelena and the others meet a man in pyjamas called Bob.
 tb_void|He can fly, and he can also turn people into shadows. The second part is the bigger one.
 tb_hug|They do not beat him. They stay with him.
 thunder|Valentina saves her own skin by calling them the New Avengers in front of the press.
 tb_cereal|They are printed on a cereal box. Not everybody buys it.
-ship|Fourteen months later they are the ones who see the ship.
-sentry|And they are the ones with a man who can push back a planet.
+ship|Fourteen months later they are the ones who see a ship arrive from another universe.
+sentry|Another Earth begins to fall towards theirs, and Bob is the one man who can push back a planet.
 
 >wakanda|Wakanda, from hiding to open doors|#9d7be0|The richest country on Earth spent several thousand years pretending to be poor. These steps show what that cost, and what it cost to stop.
 vib|A meteorite lands in Africa and changes the plants. One tribe eats the right flower.
 noni_spy|The country hides, and sends out spies to bring back every piece of its metal.
-a-wakandan-fights-at-troy|That means standing beside friends in other people's wars, and leaving them to die.
+a-wakandan-fights-at-troy|That means standing beside friends in other people's wars, and sometimes killing them to keep the secret.
 namor-is-born-under-the-sea|A second piece of the same rock fell into the sea near Mexico, and a second people hid from the world with it.
 wf_hacienda|Their king comes up once, to bury his mother, and sees what people do to each other on land.
 lastpanther|In 1896 somebody comes back from a bad future to say that hiding is what will destroy them.
@@ -461,29 +477,29 @@ dd_talokan|The peace between the two nations is soon needed.
 >kree|Skrulls, Kree and Nick Fury's promise|#6bc46d|In 1997 Nick Fury promises some refugees that he will find them a planet. Almost thirty years later they are still waiting, and they can look like anybody.
 s2_inhumans|Thousands of years before any of this, the Kree try to turn humans into soldiers, and then leave them to it.
 cm_marvell|In the 1980s they are at war with the Skrulls. One of their own scientists is so ashamed of it that she hides Skrull families above Earth.
-carol89|She is building an engine from the blue cube to get them away. Her test pilot shoots it, and takes in the blast.
+carol89|She is building an engine from the blue cube to get them away. Her test pilot, Carol Danvers, shoots it, and takes in the blast.
 cm_vers|The Kree take the pilot home, call her Vers and tell her that the Skrulls are terrorists.
 cm_skrulls|Six years later a hunt for one of them goes wrong, and she falls to Earth.
 cm_truth|The Skrulls turn out to be families without a home.
 cm_leave|She leaves with them to look for one, and Fury stays to help the rest.
 fury-hires-the-refugees|In 1997 he makes them an offer. Work for me as spies, and I will keep looking.
 si_varra|One of them borrows a dying woman's face, and falls in love with him.
-cm_fury|He builds a whole career on what they find out for him, and calls his team after her.
-coulson2|The other side has left things here as well. Alien blood from a dead Kree brings Coulson back.
-si_face|The youngest of his spies is given a man to kill, and wears that man's face from then on.
+cm_fury|He had been planning a team of heroes since 1995, and named it after the call sign on Carol's plane, Avenger. What the Skrulls find out for him makes his career.
+coulson2|The other side has left things here as well. Alien blood from a dead Kree brings his agent Phil Coulson back to life.
+si_face|Gravik, the youngest of his spies, is given a man to kill, and wears that man's face from then on.
 skye-becomes-quake|The old experiments have left something too. Some of their descendants live in Utah, and others on the Moon.
 iw_pager|When everything is lost, Fury has one message to send.
 si_million|While he is gone, the Skrulls' leader invites a million more.
 nick-fury-is-on-holiday|He is tired after that. For a while the Nick Fury whom people meet is a Skrull called Talos, and Fury is in space.
-gravik|The spy with the dead man's face has run out of patience.
+gravik|Gravik, the spy with the dead man's face, has run out of patience. He bombs a square in Moscow and shoots Fury's deputy while he looks like Fury.
 si_talos|Talos, who has kept his side of the promise for thirty years, dies in a field in England.
-si_final|Talos's daughter ends it with the stolen powers of the Avengers.
+si_final|Talos's daughter G'iah kills Gravik with the stolen powers of the Avengers.
 skrullwar|The president's answer is to call every alien an enemy.
 tm_dar|Carol had kept a promise too. In 1995 she broke the machine that ruled the Kree, and a soldier crawled out from under it.
 tm_hala|Thirty years of civil war later, their sun is dying.
 tarnax|The soldier leads them now. She takes air, water and light from the worlds that Carol loves, and the Skrulls lose theirs first.
 dar|Stopping her tears a hole in the sky, and Monica Rambeau is left on the wrong side.
-binary|She wakes up next to her dead mother, and a blue doctor with a beard.
+binary|She wakes up beside a woman who looks like her dead mother, and a blue doctor with a beard.
 dd_marvels|Somebody else has noticed how strong these two are.
 
 >magic|The sorcerers and the book of the damned|#ff9f43|There is a book that answers any question and ruins whoever asks it. It goes through a television series, a witch's cellar, a sorcerer's library and a mountain, and leaves the same mess behind each time.
@@ -491,7 +507,7 @@ mom_chthon|Before there are sorcerers there is a demon, who writes everything he
 ds1_agamotto|Later a man learns a better kind of magic and builds three houses to guard the world with it.
 salem|In 1693 a young witch drains her teachers dry, her own mother among them. She will own a copy of the demon's book for a long time.
 aaa_seven|She leaves seven children alive, and they do not forget it.
-crash|In 2016 a surgeon ruins his hands and goes to Nepal, to look for anybody who can repair them.
+crash|In 2016 the surgeon Stephen Strange ruins his hands and goes to Nepal, to look for anybody who can repair them.
 ds1_kamartaj|What he finds is the school. He reads whatever he is told not to.
 ds1_ancient|The head of the school has been borrowing from the dark for centuries. It comes out when she dies.
 dormammu|Strange beats a god by being more annoying than it is.
@@ -499,7 +515,7 @@ ds1_mordo|A friend decides that the trouble is sorcerers in general, and starts 
 s4_aida|In another corner of the world the book has been read by an android. It is the same Darkhold, or one very like it.
 titan|Strange looks at fourteen million futures, and gives away the stone he swore to guard.
 darkhold|Agatha Harkness loses her magic and the book to Wanda Maximoff, who at first only looks at it.
-spell|Strange agrees to a small spell for a boy who is upset.
+spell|Strange agrees to a small spell for a boy who is upset. It goes wrong and tears holes between the universes.
 wi1_split|In another world he would not accept one death, and ate everything that he could reach to undo it. Nothing was left of his universe.
 ill838|In yet another he used the book, destroyed a world by accident, and asked his friends to kill him.
 momwanda|In ours it is Wanda who uses it, and she burns down the school.
@@ -509,12 +525,12 @@ wundagore|Wanda destroys every copy there is, in every universe.
 clea|It leaves its mark on him. He has a third eye now, and a stranger says that he has caused a collision.
 aaa_agnes|Agatha wakes up from three years of believing that she is somebody else, and wants her power back.
 agathaway|She ends up as a ghost, and as a teacher, which nobody expected.
-ironheart1|In Chicago, the one who grants wishes shows his face at last. His name is Mephisto.
+ironheart1|In Chicago another old power shows his face, a being who grants wishes and takes a price for them. His name is Mephisto.
 bnd_warning|Strange comes out of hiding. Somebody is collecting powerful people, and he is on the list.
 dd_strange|Magic is the first thing that Doom wants out of the way.
 
 >xmen|The X-Men, in every universe|#ffd84a|They had thirteen films, two of which undid some of the others, and then a cartoon that went on after twenty-seven years. Follow Charles, Erik, Jean and Logan through all of it.
-gate|A boy in Auschwitz bends a gate when they take away his mother. Another boy, in a mansion, is lonely.
+gate|Erik, a boy in Auschwitz, bends a gate when they take away his mother. Charles, a boy in a mansion, is lonely.
 xfc_rescue|They meet in the water in 1962, and for a summer they are friends.
 cuba|On a beach one of them decides that humans will never stop. The other will not walk again.
 dfp_kennedy|The one who hates humans is soon locked up for a murder that he says he tried to prevent.
@@ -533,30 +549,30 @@ logandies|Logan is old, ill and digging graves there. He dies for a daughter who
 genosha|In the cartoon's world the mutants finally have a country. It lasts for one evening.
 xtime|The survivors are thrown through time, to the beginning of their oldest enemy.
 worst0|In yet another world a Logan came home too late, and everyone was dead.
-dpw_laura|The daughter refuses to die with her universe, and is thrown into the rubbish heap outside time.
+dpw_laura|That daughter, Laura, refuses to die with her universe, and is thrown into the rubbish heap outside time.
 resist|That other Logan lands there as well. They live beside heroes whose films were never finished.
 wadevoid|He and Deadpool save the universe in which the first Logan died.
 binary|An X-Man turns up where nobody expected one, at the bedside of Monica Rambeau.
 bnd_jean|In the main universe, years later, people start to do things that they did not decide to do.
-jeanbnd|She is called Jean Grey, and she has been looking for her sister.
-dd_xjoin|The old team's Earth has three new members.
+jeanbnd|She is this universe's own Jean Grey, and she has been looking for her sister.
+dd_xjoin|The old X-Men have three new members. Logan and Deadpool are two of them.
 xwar|Then it meets another Earth.
-dd_guilt|They win, and Erik is the one who has to live with it.
+dd_guilt|They win, because Erik blows up the other planet with everybody on it. He is the one who has to live with that.
 dd_magneto|He still comes when he is needed.
-dd_heliodor|Charles is not there to see it.
-tenend|It is the end of their world.
+tenend|It does not save their world. Doom destroys it, and Scott Summers stays behind so that the others can get away.
+dd_heliodor|A week later one of Doom's witches kills Charles. Erik is now nearly the last of the old team.
 
 >kang|One man, thousands of enemies|#8f7bff|He has been a scientist, a conqueror, a stammering inventor and the owner of time. His story is told out of order, and the first version we meet is also the last one standing.
 sylviekid|A girl is playing in Asgard when soldiers arrest her. She never finds out what she did.
 l1_files|She has been hiding from them ever since, in the last hours before disasters.
 l1_keepers|She gets as far as the three lizards who are said to run time, and one of them is a robot.
-hwr|The real owner is a tired man with an apple. He has seen everything up to this minute. If he dies, he warns them, the others will come.
-l1_war|He means a war. He has already won it once, and he built the time police so that it would not start again.
-l1_statue|By the time that Loki is back at the office, the others seem to have been there already.
+hwr|With the help of Loki she finds the real owner, a tired man with an apple. He has seen everything up to this minute. If he dies, he warns them, other versions of him will come. She kills him anyway.
+l1_war|What he feared was a war between his own selves. He had already won it once, and he built the time police so that it would not start again.
+l1_statue|Loki runs back to the office to warn them, but he lands in its past. The man with the apple still rules it openly there, and nobody knows Loki.
 qm_council|In the first round of that war they held a council, and there was one member whom all the others feared.
 qm_exile|They threw him into a world below atoms. Janet van Dyne helped him there, and then saw what he was.
 qm_empire|He does there what he always does.
-kang1|Thirty years later her granddaughter's experiment knocks on his door.
+kang1|In 2026 an experiment by Cassie Lang, whose father lives with Janet's daughter, knocks on his door.
 qm_cross|He is beaten by a teenager, a revolution and a great many ants.
 councilk|His other selves hold a meeting. They are less afraid of the one who died than of the people who killed him.
 l2_book|One of them was still a child in Chicago when somebody pushed a handbook through his window.
@@ -571,7 +587,7 @@ egx_collapse|The great war between the Kangs never comes. Something else does.
 np1_carousel|His wife and children are shot in Central Park. The gangs were there, and so were people whom he used to work for.
 nd2_chain|He deals with the gangs first, and explains himself to a man in a red suit whom he has chained to a chimney.
 nd2_trial|He gets a trial and throws it away.
-nd2_smith|Karen Page is the one who goes on digging. One of his own officers is behind it.
+nd2_smith|Karen Page, a reporter, is the one who goes on digging. One of his own officers is behind it.
 np1_micro|He is officially dead when a hacker on a screen calls him by his name.
 np1_sarah|Frank hides in the life of another man who is officially dead.
 np1_billy|The last person whom he trusts from the old unit was in on it.
@@ -582,10 +598,10 @@ np2_photos|On the road he helps a girl in a bar, and ends up with somebody to lo
 frank2|His friend comes back without a memory, and this time Frank finishes it.
 np2_skull|Somebody offers him a job and a quieter life, and he says no to both.
 ba1_castle|In 2027 policemen have his skull tattooed on their arms. He does not take it as a compliment.
-ba1_flat|He turns up anyway when they come for Matt.
+ba1_flat|He turns up anyway when the mayor's police come for Matt.
 ba1_free|They put him into a cage, for a while.
 pun_grave|With nobody left to punish, he sits beside a grave and thinks about stopping.
-baonef|A family in a burning building gives him another reason.
+baonef|A family attacked in their coffee shop gives him another reason.
 pun_back|So he goes on.
 bnd_staten|A boy in a spider suit saves his life, which he finds embarrassing.
 bnd_boat|When the boy needs somewhere to hide a girl, Frank has a boat.
@@ -608,24 +624,26 @@ doom68|A man in a green cloak is found kneeling beside him, with his mask in his
 thunder|On the main Earth there are two teams that both call themselves the Avengers.
 ship|The astronauts' ship arrives there.
 branchdie|The time police watch two Earths come together, and cannot do anything.
-knock|Loki goes to see Steve and Peggy. They cannot stay where they are.
-collected|Somebody collects Bruce Banner from a cell.
+knock|Loki warns Steve and Peggy that the time police are after them. He offers to hide them on another Earth.
+collected|Somebody collects Bruce Banner from an underground laboratory.
 egx_forge|And somebody makes a mask.
 bnd_warning|Doctor Strange has noticed that powerful people are disappearing.
 dd_family|First there is a happy man, with a wife, a son and a Nobel Prize.
-arrive828|One mistake takes all of it away, and the people who made it have no idea.
-dd_king|Doom uses his grief to build a country.
-lokidead|Then he lets go of the branches.
+arrive828|That happy man lives on the Earth where Loki hides Steve and Peggy. The energy of their arrival blows up his laboratory and kills his wife and son. They have no idea.
+dd_king|Victor von Doom puts on a mask and makes himself king of a country.
+lokidead|Then he kills Loki, takes the power that held the branches together, and lets them fall.
 dd_tvafall|Nobody is left who could put them back, because he goes for the time police next.
 xwar|The universes begin to fall into each other, and each one fights to be the one left over.
 reedask|Reed Richards asks the cleverest man he knows for help. It is the wrong man.
 plan|The plan is good, except for who is behind it.
+lokifound|Steve and Thor go to look for Loki. They find him dead, and find out who killed him.
 dd_betray|He only ever wanted the cannons.
-scottdies|Scott Lang makes sure that he does not get all three.
-tenend|The X-Men lose their Earth.
-doomface|Under the mask is a face that everybody mourned.
+scottdies|The cannons on the other two Earths are wrecked before they can fire. Scott Lang, Ant-Man, gives his life for one of them.
+tenend|But the third one fires, and the X-Men lose their Earth.
+dd_heliodor|Now the last two Earths are falling towards each other. Bob, the strongest of the New Avengers, pushes them apart while Charles Xavier keeps his mind steady. One of Doom's witches kills Charles, and Bob fails.
+doomface|Thor pulls off Doom's mask, and under it is a face that everybody mourned, Tony Stark's. It belongs to a different man. Thor hesitates, and Doom kills him.
 worldheart|Steve reaches for the hammer, and this time it does not come.
 dd_ark|Everyone whom he wants to keep is already asleep in his tower.
-merge|Doom remakes what is left in his own image.
+merge|Doom uses the life of Steve's young son to remake what is left in his own image.
 dd_creed|Nobody in it remembers that there was ever anything else.
 podlands|And one more Tony Stark falls out of the sky, alive.

@@ -3,16 +3,16 @@
 battle|Battleworld|Battleworld|0|#57e08a||2028-12-30||open|Named in Avengers: Doomsday
 tva|The TVA, the Void and the End of Time|TVA and the Void|-3|#ff9a3d||2023-09|2028-12-11|destroyed|Outside time, so its position here follows story order, not a calendar
 mtv|Marvel Television (ABC, Hulu, Freeform)|Marvel TV|-1|#8fb7c9|616|1946||fades|Part of the wider canon, but absent from Marvel Studios' official timeline
-aosf|The destroyed-Earth future|Shattered Earth|-2|#6f93a8|mtv|2017-05-10|2018-06|averted|Agents of S.H.I.E.L.D., season 5
-aosc|The Chronicom-altered past|Chronicom branch|-2|#7fa6b5|mtv|1931|1983-12|left|Agents of S.H.I.E.L.D., season 7
+aosf|The destroyed-Earth future|Shattered Earth|-2|#6f93a8|mtv|2017-05-10|2018-06|averted|Agents of S.H.I.E.L.D., season 5, numbered Earth-17516 in a fan reference guide
+aosc|The Chronicom-altered past|Chronicom branch|-2|#7fa6b5|mtv|1931|1983-12|left|Agents of S.H.I.E.L.D., season 7, numbered Earth-19859 in a fan reference guide
 e1949|Steve and Peggy's life|Steve and Peggy|1|#9fd0ff|616|1949||left|Whether this is a branch or the main past was argued over by Endgame's own makers
 e1970|The 1970 visit|1970|2|#ffd98a|616|1970-04|1970-12|restored|Created in the Time Heist
-e2012|The 2012 branch|2012|1|#ffb15c|616|2012-05-04|2012-06|pruned|Created in the Time Heist
+e2012|The 2012 branch|2012|1|#ffb15c|616|2012-05-04|2012-06|pruned|Created in the Time Heist, numbered Earth-1130 in a fan reference guide
 e2013|The 2013 visit|2013|2|#ffd98a|616|2013-11|2013-12|restored|Created in the Time Heist
 e2014|The 2014 branch|2014|1|#ffb15c|616|2014-08-01|2014-10|left|Created in the Time Heist
 828|Earth-828|Earth-828|3|#5fb4ff||1957|2028-12-30|merged|Named on screen; the number is Jack Kirby's birthday
 838|Earth-838|Earth-838|5|#c59bff||2010||collapse|Named on screen by its own Christine Palmer
-617|Earth-617|Earth-617|6|#b48be8||2024-09|2024-11-30|left|Named for the Defender Strange
+617|Earth-617|Earth-617|6|#b48be8||2024-09|2024-11-30|left|The number isn't said in the film and comes from director Sam Raimi's audio commentary
 sin|Sinister Strange's Earth|Sinister Earth|7|#8d6fc0||2024-06||collapse|Never numbered on screen
 bin|Binary's Earth|Binary's Earth|2|#e9d36b||2026-06||collapse|Never numbered on screen
 foxa|Fox X-Men, original run|X-Men (original)|6|#ffd23f||1845|2023-08|erased|Erased from history in Days of Future Past
@@ -25,24 +25,24 @@ ff05|The 2005 Fantastic Four's Earth|2005 Fantastic Four|8|#6aa6e0||2005|2008|vo
 1438|Earth-1438|Earth-1438|3|#ff8c5a||2028-11|2028-12-03|destroyed|Named in Avengers: Doomsday
 raimi|Raimi's Spider-Man|Spider-Man (Raimi)|-8|#ff5a5a||2002||unseen|Marvel's handbooks call it Earth-96283
 webb|Webb's Spider-Man|Amazing Spider-Man|-9|#4f8fff||2012||unseen|Marvel's handbooks call it Earth-120703
-ssu|Sony's Spider-Man Universe|Venom's universe|-7|#b9c2d6||2003||unseen|Usually called Earth-688
+ssu|Sony's Spider-Man Universe|Venom's universe|-7|#b9c2d6||2003||unseen|Numbered Earth-688 in Across the Spider-Verse
 noir|Spider-Noir's Earth|Spider-Noir|-9|#b8b8b8||1918|1934|unseen|No number given
 sv|The Spider-Verse|Spider-Verse|-10|#ff4fa3||2018||unseen|Miles is from Earth-1610, Miguel from Earth-928
 x97|X-Men '97|X-Men '97|-10|#ffc93c||1992|2000|unseen|Earth-92131
-yf|Your Friendly Neighborhood Spider-Man|Friendly Spider-Man|-4|#e8574f|616|2015-09||unseen|A branch of the Sacred Timeline
-zom|Zombie Earth|Zombies|-5|#86a85a|616|2018-05-30||collapse|The What If...? episode's world
-wcarter|Captain Carter's world|Captain Carter|-2|#6fc3ff|616|1943-06-22|2018|unseen|What If...? branch
-wtch|Star-Lord T'Challa's world|Star-Lord T'Challa|-3|#a77be0|616|1988-11|2009|unseen|What If...? branch
+yf|Your Friendly Neighborhood Spider-Man|Friendly Spider-Man|-4|#e8574f|616|2015-09||unseen|A branch of the Sacred Timeline, numbered Earth-86445 in a fan reference guide
+zom|Zombie Earth|Zombies|-5|#86a85a|616|2018-05-30||collapse|The What If...? episode's world, numbered Earth-89521 in a fan reference guide
+wcarter|Captain Carter's world|Captain Carter|-2|#6fc3ff|616|1943-06-22|2018|unseen|What If...? branch, numbered Earth-82111 in a fan reference guide
+wtch|Star-Lord T'Challa's world|Star-Lord T'Challa|-3|#a77be0|616|1988-11|2009|unseen|What If...? branch, numbered Earth-21818 in a fan reference guide
 wquill|The world Peter Quill attacks|Quill attacks Earth|-4|#d58a4a|616|1988-12|1990|unseen|What If...? branch
-wpym|The murdered-Avengers world|Avengers murdered|-3|#b54848|616|2010-03|2011-01|unseen|What If...? branch
-wkill|Killmonger's war|Killmonger wins|-4|#9d6b3c|616|2008-02|2010|unseen|What If...? branch
-wstr|Strange Supreme's world|Strange Supreme|-5|#7a5bd6|616|2016-02|2018|destroyed|What If...? branch
-wparty|Party Thor's world|Party Thor|-5|#ffa94d|616|965|2012|unseen|What If...? branch
-wult|Infinity Ultron's world|Ultron wins|-4|#ff4040|616|2015-05-05|2017|unseen|What If...? branch
-wneb|Nova Nebula's world|Nova Nebula|-2|#7e8fe0|616|2014-06|2019|unseen|What If...? branch
+wpym|The murdered-Avengers world|Avengers murdered|-3|#b54848|616|2010-03|2011-01|unseen|What If...? branch, numbered Earth-51825 in a fan reference guide
+wkill|Killmonger's war|Killmonger wins|-4|#9d6b3c|616|2008-02|2010|unseen|What If...? branch, numbered Earth-32938 in a fan reference guide
+wstr|Strange Supreme's world|Strange Supreme|-5|#7a5bd6|616|2016-02|2018|destroyed|What If...? branch, numbered Earth-91233 in a fan reference guide
+wparty|Party Thor's world|Party Thor|-5|#ffa94d|616|965|2012|unseen|What If...? branch, numbered Earth-72124 in a fan reference guide
+wult|Infinity Ultron's world|Ultron wins|-4|#ff4040|616|2015-05-05|2017|unseen|What If...? branch, numbered Earth-29929 in a fan reference guide
+wneb|Nova Nebula's world|Nova Nebula|-2|#7e8fe0|616|2014-06|2019|unseen|What If...? branch, numbered Earth-625 in season 3
 whap|Happy Hogan's Christmas|Happy's Christmas|-3|#7bb661|616|2014-12|2015-02|unseen|What If...? branch
 wsak|Sakaar's Iron Man|Iron Man on Sakaar|-2|#e0a23b|616|2012-05-05|2013-01|unseen|What If...? branch
-wkah|Kahhori's world|Kahhori|-2|#58c7b5|616|1400|1520|unseen|What If...? branch
+wkah|Kahhori's world|Kahhori|-2|#58c7b5|616|1400|1520|unseen|What If...? branch, numbered Earth-43166 in a fan reference guide
 whel|Hela of the Ten Rings|Hela in China|-3|#3f9d78|616|1200|1400|unseen|What If...? branch
 w1602|The 1602 world|1602|-2|#c9a36a|616|1602|1603|unseen|What If...? branch
 w1872|The 1872 world|1872|-2|#b5835a|616|1860|1873|unseen|What If...? branch
