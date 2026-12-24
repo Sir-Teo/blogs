@@ -30,7 +30,7 @@
     box.innerHTML = `
       <div class="tw-top">
         <div class="tw-tabs" role="group" aria-label="Ways to read">${[['story', 'Story'], ['time', 'Timeline'], ['wiki', 'Wiki']].map(([k, t]) => `<button type="button" data-view="${k}" aria-pressed="false">${t}</button>`).join('')}</div>
-        <div class="tw-find"><label>${I.find}<input type="search" placeholder="Search people, places, events" aria-label="Search the wiki" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="tw-hits"></label><div class="tw-hits" id="tw-hits" role="listbox" aria-label="Results" hidden></div></div>
+        <div class="tw-find"><label>${I.find}<input type="search" placeholder="Search people, places, events" aria-label="Search the wiki" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="tw-hits"></label><div class="tw-hits" id="tw-hits" tabindex="-1" role="listbox" aria-label="Results" hidden></div></div>
         <button type="button" class="tw-sq" data-act="big" aria-label="Full screen">${I.big}</button>
       </div>
       <div class="tw-body">
@@ -89,6 +89,7 @@
           ${back.length ? `<h3>Pages that mention ${esc(e.name)}</h3>${chips(back.slice(0, 12))}${more > 0 ? `<details class="tw-in"><summary>${more} more</summary>${chips(back.slice(12))}</details>` : ''}` : ''}${src(w.src)}` };
       },
       quest(id) {
+        if (!Q) return { name: 'Quest', html: `<h2>${esc(D.told[id])}</h2><p>This quest could not be loaded. Check your connection and open it again.</p>` };
         const s = Q[id], who = D.entries.filter(e => W.entries[e.id].told.includes(id)).slice(0, 14).map(e => e.id), ev = EV.filter(e => W.events[e.id].told.includes(id)).map(e => e.id);
         return { name: 'Quest', html: `<div class="tw-meta">${esc(s.kind === 'Journey' ? 'Main story' : s.kind === 'Event' ? 'Limited event' : s.kind === 'History' ? 'History' : s.kind + ' story')} · ${LANES[REGION[s.r]][0]}</div><h2>${esc(s.title)}</h2>${paras(s.body)}
           ${ev.length ? `<h3>On the timeline</h3><ul class="tw-evs">${ev.map(i => evRow(i)).join('')}</ul>` : ''}${who.length ? `<h3>Who and what</h3>${chips(who)}` : ''}<p class="tw-src"><a href="#teyvat-${id}">Open this quest in the atlas</a> for its sources and the quests around it.</p>` };
@@ -119,7 +120,7 @@
         if (narrow()) {
           let era = -1;
           chart.style.width = chart.style.height = '';
-          chart.innerHTML = shown.map(e => `${e.era !== era ? `<h3 data-era="${era = e.era}">${esc(D.eras[era].name)}<em>${esc(D.eras[era].when)}</em></h3>` : ''}${card(e)}`).join('');
+          chart.innerHTML = shown.map(e => `${e.era !== era ? `<h3 aria-level="2" data-era="${era = e.era}">${esc(D.eras[era].name)}<em>${esc(D.eras[era].when)}</em></h3>` : ''}${card(e)}`).join('');
         } else {
           const last = {}; let x = LEFT + 14, prev = -1; X = {}; eraX = [];
           for (const e of shown) {
@@ -194,10 +195,12 @@
     const markDir = () => { for (const b of dir.querySelectorAll('.tw-list button')) { const on = st.at.k === 'entry' && b.dataset.go === 'entry:' + st.at.id; if (on) { b.setAttribute('aria-current', 'true'); const l = b.closest('.tw-list'), y = b.offsetTop; if (y < l.scrollTop + 40 || y > l.scrollTop + l.clientHeight - 60) l.scrollTop = y - l.clientHeight / 3; } else b.removeAttribute('aria-current'); } };
 
     /* ---- moving around ---- */
-    const titleOf = a => a.k === 'chapter' ? a.id ? `chapter ${C[a.id].n + 1}` : 'the chapters' : a.k === 'entry' ? EN[a.id].name : a.k === 'event' ? E[a.id].title : a.k === 'quest' ? D.told[a.id] || 'the quest' : 'the wiki';
-    const hash = a => a.k === 'chapter' ? '#story' + (a.id ? '-' + a.id : '') : a.k === 'entry' ? '#wiki-' + a.id : a.k === 'event' ? '#event-' + a.id : a.k === 'quest' ? '#quest-' + a.id : '#wiki';
+    const titleOf = a => a.k === 'chapter' ? a.id ? `chapter ${C[a.id].n + 1}` : 'the chapters' : a.k === 'entry' ? EN[a.id].name : a.k === 'event' ? E[a.id].title : a.k === 'quest' ? D.told[a.id] || 'the quest' : a.k === 'none' ? 'the timeline' : 'the wiki';
+    const hash = a => a.k === 'chapter' ? '#story' + (a.id ? '-' + a.id : '') : a.k === 'entry' ? '#wiki-' + a.id : a.k === 'event' ? '#event-' + a.id : a.k === 'quest' ? '#quest-' + a.id : a.k === 'none' ? '#timeline' : '#wiki';
+    let asked = 0;
     async function go(k, id = '', o = {}) {
-      if (k === 'quest') { try { await quests(); } catch (e) { return console.error(e); } if (!Q[id]) return; }
+      const turn = ++asked;
+      if (k === 'quest') { try { await quests(); } catch (e) { console.error(e); } if (turn !== asked) return; if (Q ? !Q[id] : !D.told[id]) { if (!page.firstChild) go('chapter', '', { fresh: 1, quiet: 1 }); return; } }
       if (!o.back && !o.fresh && st.at.k) { st.trail.push({ ...st.at, view: st.view, top: page.scrollTop, q: o.q }); if (st.trail.length > 60) st.trail.shift(); }
       if (o.fresh) st.trail = [];
       st.at = { k, id }; if (o.view) st.view = o.view; else if (k === 'chapter') st.view = 'story'; else if (k === 'home') st.view = 'wiki';
@@ -205,12 +208,12 @@
       if (!o.quiet) history.replaceState(null, '', hash(st.at));
     }
     function paint(o = {}) {
-      const a = st.at, open = a.k !== 'none', p = open ? P[a.k](a.id) : null, prev = st.trail[st.trail.length - 1];
+      const had = box.contains(document.activeElement), a = st.at, open = a.k !== 'none', p = open ? P[a.k](a.id) : null, prev = st.trail[st.trail.length - 1];
       box.dataset.view = st.view; box.classList.toggle('reading', open); box.classList.toggle('home', a.k === 'home');
       box.querySelectorAll('.tw-tabs [data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === st.view));
       dir.hidden = st.view !== 'wiki'; $('.tw-time').hidden = st.view === 'wiki'; read.hidden = !open; if (st.view !== 'wiki') drawChart();
       if (open) {
-        const i = a.k === 'chapter' && a.id ? C[a.id].n : -1, seq = a.k === 'event' ? shown.length ? shown : EV : null, j = seq ? seq.findIndex(e => e.id === a.id) : -1;
+        const i = a.k === 'chapter' && a.id ? C[a.id].n : -1, seq = a.k === 'event' ? st.view !== 'wiki' && shown.length ? shown : EV : null, j = seq ? seq.findIndex(e => e.id === a.id) : -1;
         const l = i >= 0 ? CH[i - 1] ? 'chapter:' + CH[i - 1].id : 'chapter:' : j > 0 ? 'event:' + seq[j - 1].id : '', r = i >= 0 ? CH[i + 1] && 'chapter:' + CH[i + 1].id : a.k === 'chapter' ? 'chapter:' + CH[0].id : j >= 0 && seq[j + 1] ? 'event:' + seq[j + 1].id : '';
         const what = a.k === 'event' ? ' event' : ' chapter';
         nav.innerHTML = `${prev && a.k !== 'chapter' ? `<button type="button" class="tw-back" data-act="back">${I.back}<span>Back to ${esc(titleOf(prev))}</span></button>` : `<span>${esc(p.name)}</span>`}
@@ -221,28 +224,29 @@
       if (st.view === 'wiki') { if (!dir.firstChild) drawDir(); markDir(); }
       else { const c = chapter(); requestAnimationFrame(() => { markMini(); if (a.k === 'event') reveal([a.id], o.fresh); else if (c && !o.top) reveal(c.ev, o.fresh); else if (c) follow(1); }); keep(); }
       tip.hidden = true;
-      if (o.focus) page.focus({ preventScroll: true });
+      const f = document.activeElement; if (o.focus || (had && (!box.contains(f) || !f.offsetParent))) [page, scroll, $('.tw-tabs [aria-pressed=true]')].find(n => n.offsetParent).focus({ preventScroll: true });
       if (!o.quiet && narrow()) { const y = box.getBoundingClientRect().top; if (y < 0 || y > innerHeight * .5) fig.scrollIntoView(); }
     }
     const resume = () => go('chapter', kept.id, { fresh: 1, top: kept.top, focus: 1 });
     function back() { const p = st.trail.pop(); if (p) go(p.k, p.id, { back: 1, view: p.view, top: p.top, focus: 1 }); const a = p && p.q && page.querySelector(`a[data-go="${p.q}"]`); if (a) { a.classList.add('was'); a.focus({ preventScroll: true }); tip.hidden = true; } }
     function view(v) { if (v === 'story') st.view === 'story' && st.at.k === 'chapter' ? go('chapter', '', { fresh: 1 }) : resume(); else if (v === 'wiki') go('home', '', { fresh: 1, view: v }); else { st.trail = []; st.at = { k: 'none' }; st.view = 'time'; paint(); if (!narrow()) reveal([shown[0].id], 1); history.replaceState(null, '', '#timeline'); } }
-    function lane(l) { st.lane = l; if (st.view !== 'time') { st.view = 'time'; st.trail = []; st.at = { k: 'none' }; paint(); } else drawChart(); if (shown[0]) narrow() ? scroll.scrollTop = 0 : reveal([shown[0].id], 1); }
+    function lane(l) { st.lane = l; if (st.view !== 'time') { st.view = 'time'; st.trail = []; st.at = { k: 'none' }; paint(); history.replaceState(null, '', '#timeline'); } else drawChart(); if (shown[0]) narrow() ? scroll.scrollTop = 0 : reveal([shown[0].id], 1); }
     $('.tw-pick').addEventListener('change', ev => lane(ev.target.value));
     const big = () => { const on = box.classList.toggle('full'); document.documentElement.classList.toggle('ty-lock', on); const b = $('[data-act=big]'); b.innerHTML = on ? I.close : I.big; b.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen'); if (!on) fig.scrollIntoView(); };
 
     box.addEventListener('click', ev => {
-      const b = ev.target.closest('[data-go],[data-view],[data-act],[data-lvl],[data-step],[data-x],[data-lane]'); if (!b || (b.matches('a') && (ev.metaKey || ev.ctrlKey || ev.shiftKey))) return;
+      if (ev.target.closest('a[href^="#teyvat-"]')) { if (box.classList.contains('full')) big(); history.replaceState(null, '', hash(st.at)); return; }
+      const b = ev.target.closest('[data-go],[data-view],[data-act],[data-lvl],[data-step],[data-x],[data-lane]'); if (!b || b === box || (b.matches('a') && (ev.metaKey || ev.ctrlKey || ev.shiftKey))) return;
       const d = b.dataset, key = ev.detail === 0; 
       if (b.tagName === 'A') ev.preventDefault();
       if (d.go !== undefined) { const [k, id] = d.go.split(':'); shut(); if (b.closest('.tw-hits')) { input.value = ''; go(k, id, { fresh: 1, view: k === 'entry' || k === 'quest' ? 'wiki' : k === 'event' ? 'time' : 'story', focus: 1 }); } else if (k === 'chapter') { go(k, id, { fresh: 1, focus: key || !!b.closest('.tw-page') }); } else if (b.closest('.tw-dir')) go(k, id, { fresh: 1, focus: key || narrow() }); else go(k, id, { focus: key || !!b.closest('.tw-page'), q: b.tagName === 'A' && d.go }); }
       else if (d.step) { const [k, id] = d.step.split(':'); go(k, id, { back: 1 }); const again = nav.querySelector(`[aria-label="${b.getAttribute('aria-label')}"]`); (again && !again.disabled ? again : page).focus({ preventScroll: true }); }
       else if (d.view) view(d.view);
-      else if (d.lane) lane(st.lane === d.lane ? '' : d.lane);
+      else if (d.lane) { const side = b.closest('.tw-names'); lane(st.lane === d.lane ? '' : d.lane); if (side && !b.isConnected) chart.querySelector(`.tw-names [data-lane="${d.lane}"]`).focus({ preventScroll: true }); }
       else if (d.lvl) { st.lane = ''; const mid = shown.find(e => X[e.id] >= scroll.scrollLeft + LEFT); st.lvl = +d.lvl; drawChart(); if (mid && !narrow()) { const m = shown.find(e => e.n >= mid.n); if (m) scroll.scrollLeft = X[m.id] - LEFT - 20; } }
       else if (d.x) scroll.scrollTo({ left: d.x - LEFT, behavior: calm ? 'auto' : 'smooth' });
       else if (d.act === 'back') back(); else if (d.act === 'big') big(); else if (d.act === 'resume') resume(); else if (d.act === 'home') go('home', '', { fresh: 1 });
-      else if (d.act === 'shut') { const was = st.at; st.trail = []; st.at = { k: 'none' }; paint(); const c = was.k === 'event' && chart.querySelector(`[data-go="event:${was.id}"]`); (c || scroll).focus({ preventScroll: true }); history.replaceState(null, '', '#timeline'); }
+      else if (d.act === 'shut') { const was = st.at; st.trail = []; st.at = { k: 'none' }; paint(); const c = was.k === 'event' && chart.querySelector(`[data-go="event:${was.id}"]`); (c || scroll).focus({ preventScroll: true }); const y = c ? c.offsetTop - scroll.scrollTop : -1; if (was.k === 'event' && narrow() && (y < 0 || y > scroll.clientHeight - 40)) reveal([(shown.find(e => e.n >= E[was.id].n) || shown[shown.length - 1]).id]); history.replaceState(null, '', '#timeline'); }
     });
     box.addEventListener('keydown', ev => {
       if (ev.key !== 'Escape') return;
@@ -254,7 +258,7 @@
     let grab = null;
     scroll.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse' && ev.button === 0 && !narrow()) grab = { x: ev.clientX, y: ev.clientY, l: scroll.scrollLeft, t: scroll.scrollTop, on: 0 }; });
     addEventListener('pointermove', ev => { if (!grab) return; const dx = ev.clientX - grab.x; if (!grab.on && Math.abs(dx) < 5) return; grab.on = 1; scroll.classList.add('drag'); scroll.scrollLeft = grab.l - dx; scroll.scrollTop = grab.t - (ev.clientY - grab.y); });
-    addEventListener('pointerup', () => { if (grab && grab.on) scroll.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true }), setTimeout(() => scroll.classList.remove('drag')); grab = null; });
+    addEventListener('pointerup', () => { if (grab && grab.on) { const stop = e => { e.stopPropagation(); e.preventDefault(); }; scroll.addEventListener('click', stop, true); setTimeout(() => { scroll.removeEventListener('click', stop, true); scroll.classList.remove('drag'); }); } grab = null; });
     scroll.addEventListener('scroll', markMini, { passive: true });
     chart.addEventListener('pointerover', ev => { const b = ev.target.closest('.tw-ev'); if (ev.pointerType === 'mouse' && st.at.k !== 'event') arrows(null, b && b.dataset.go.slice(6)); });
     chart.addEventListener('pointerleave', () => arrows(st.at.k === 'event' ? st.at.id : null));
@@ -289,6 +293,7 @@
       else if (ev.key === 'Enter') { ev.preventDefault(); o[Math.max(0, act)].click(); }
     });
     document.addEventListener('pointerdown', ev => { if (!ev.target.closest('.tw-find')) shut(); });
+    $('.tw-find').addEventListener('focusout', ev => { if (ev.relatedTarget && !ev.relatedTarget.closest('.tw-find')) shut(); });
     dir.addEventListener('input', ev => { const [a, b] = dir.querySelectorAll('select'); st.type = a.value; st.land = b.value; st.term = dir.querySelector('input').value; drawDir(); dir.querySelector('.tw-list').scrollTop = 0; });
 
     /* ---- links from the article and the address ---- */
@@ -302,7 +307,7 @@
     }
     document.addEventListener('click', ev => { const a = ev.target.closest('a[href^="#"]'); if (a && !ev.defaultPrevented && !box.contains(a) && open(a.getAttribute('href'))) { ev.preventDefault(); page.focus({ preventScroll: true }); } });
     addEventListener('hashchange', () => open(location.hash));
-    let was = null; new ResizeObserver(() => { const n = narrow(); if (n !== was) { was = n; chart.dataset.key = ''; } if (st.view !== 'wiki') drawChart(); markMini(); }).observe(box);
+    let was = null; new ResizeObserver(() => { const n = narrow(), turned = was !== null && n !== was; if (n !== was) { was = n; chart.dataset.key = ''; } if (st.view !== 'wiki') { drawChart(); if (turned && !n) st.at.k === 'event' ? reveal([st.at.id], 1) : follow(1); } markMini(); }).observe(box);
     if (!open(location.hash)) go('chapter', '', { fresh: 1, quiet: 1 }); first = false;
     fig.classList.add('ready'); fig.wiki = { open, go, D };
   }
