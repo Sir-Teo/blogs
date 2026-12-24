@@ -2,8 +2,8 @@
 :root {
   --cjk-serif: "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun;
   --cjk-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC";
-  --font-serif: "Iowan Old Style", "Iowan Old Style BT", "Newsreader", Charter, Georgia, var(--cjk-serif), serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, var(--cjk-sans), sans-serif;
+  --font-serif: "Iowan Old Style", "Iowan Old Style BT", "Newsreader", "Newsreader Georgia", "Newsreader Noto", "Newsreader Times", Charter, Georgia, var(--cjk-serif), serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Inter Segoe", "Inter Roboto", "Inter Arial", "Segoe UI", Roboto, "Helvetica Neue", Arial, var(--cjk-sans), sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, var(--cjk-sans), monospace;
 }
 :lang(zh-CN) { line-break: strict; hanging-punctuation: allow-end; }

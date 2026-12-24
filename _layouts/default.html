@@ -28,13 +28,6 @@
   <link rel="alternate" hreflang="{% if zh %}zh-CN{% else %}en{% endif %}" href="{{ page.url | absolute_url }}">
   {%- endif %}
   <link rel="icon" href="{% if page.neutral %}data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%23282828'/%3E%3C/svg%3E{% else %}data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='3.5' fill='%23282828'/%3E%3Cpath d='M4.2 4.6h7.6v1.45H8.85V12H7.15V6.05H4.2z' fill='%23ffffff'/%3E%3C/svg%3E{% endif %}">
-  <link rel="preload" href="{{ '/assets/fonts/inter-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-  {%- unless zh %}
-  <script>
-    // Apple devices already have the first serif in the list. Everyone else fetches Newsreader early, so text doesn't reflow.
-    if (!/Mac|iPhone|iPad/.test(navigator.platform)) document.head.insertAdjacentHTML('beforeend', '<link rel="preload" href="{{ '/assets/fonts/newsreader-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>');
-  </script>
-  {%- endunless %}
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
   {%- assign needs_math = page.math -%}
   {%- if content contains '$$' or content contains '\(' or content contains '\[' or content contains 'data-tex' or content contains 'math/tex' -%}{%- assign needs_math = true -%}{%- endif -%}

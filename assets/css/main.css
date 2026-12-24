@@ -105,6 +105,14 @@
 }
 
 /* ---------------------------------------------------------------- tokens */
+/* What stands in until the fonts above arrive, scaled to their width so lines break in the same places. */
+@font-face { font-family: "Newsreader Georgia"; font-weight: 400 700; src: local("Georgia"), local("Gelasio"); size-adjust: 93%; }
+@font-face { font-family: "Newsreader Noto"; font-weight: 400 700; src: local("Noto Serif"); size-adjust: 86.2%; }
+@font-face { font-family: "Newsreader Times"; font-weight: 400 700; src: local("Times New Roman"), local("Liberation Serif"); size-adjust: 102.1%; }
+@font-face { font-family: "Inter Segoe"; font-weight: 400 700; src: local("Segoe UI"); size-adjust: 107.7%; }
+@font-face { font-family: "Inter Roboto"; font-weight: 400 700; src: local("Roboto"); size-adjust: 107.4%; }
+@font-face { font-family: "Inter Arial"; font-weight: 400 700; src: local("Arial"), local("Liberation Sans"); size-adjust: 106.8%; }
+
 :root {
   color-scheme: light;
   font-synthesis: none;
@@ -160,8 +168,8 @@
   --code-purple: var(--code-blue);
 
   /* Typography */
-  --font-serif: "Iowan Old Style", "Iowan Old Style BT", "Newsreader", Charter, Georgia, serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Iowan Old Style BT", "Newsreader", "Newsreader Georgia", "Newsreader Noto", "Newsreader Times", Charter, Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Inter Segoe", "Inter Roboto", "Inter Arial", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-wordmark: "Chakra Petch", var(--font-sans);
 
