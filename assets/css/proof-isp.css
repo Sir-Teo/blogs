@@ -1,0 +1,21 @@
+/* A machine that leaves nothing in place. The shared look is in quiet.css. */
+.post-content .isp :is(p, ul) { margin: 0; } .isp-pic { position: relative; -webkit-user-select: none; user-select: none; touch-action: pan-y; }
+.isp-pic svg { width: 100%; } .isp-pic svg text { fill: var(--faint); font: 400 12px var(--font-sans); } .isp-pic svg text.k { fill: var(--ink); } .isp-pic svg text.one { fill: var(--one); font-weight: 500; } .isp-pic svg text.two { fill: var(--two); font-weight: 500; }
+.isp .isp-pic + .q-say { margin-top: 10px; } .isp-tap { cursor: pointer; }
+/* the part of a drawing that can be dragged: an unseen button over the drawn handle */
+.isp .isp-grip { position: absolute; top: 0; left: 0; width: 48px; height: 48px; margin: -24px; border-radius: 50%; cursor: grab; touch-action: none; } .isp .isp-grip:active { cursor: grabbing; } .isp .isp-grip:focus-visible { border-radius: 50%; outline-offset: -8px; } .isp [hidden] { display: none !important; }
+.post-content .isp .q-say { min-height: 4.5em; } .isp .q-more p { max-width: 62ch; padding-bottom: 10px; color: var(--soft); font: 400 14px/1.55 var(--font-sans); } .isp .q-more p b { color: var(--ink); font-weight: 500; }
+.isp .q-tabs button { min-width: 32px; } .isp-side { margin-top: 12px; } .isp .q-table { margin-bottom: 8px; } .isp .q-table td { vertical-align: top; } .isp .q-table :is(th, td):first-child { white-space: nowrap; padding-right: 18px; }
+
+/* the row of ten copies: a small button on every tie */
+.isp .isp-knot { position: absolute; top: 0; left: 0; width: 64px; height: 36px; margin: -18px 0 0 -32px; padding: 0; border: 0; background: none; color: var(--faint); font-size: 12px; } .isp .isp-knot:hover { color: var(--ink); text-decoration: underline; }
+.isp-dots { position: absolute; inset: 0; cursor: pointer; } .isp .isp-dots:focus-visible { outline-offset: 4px; }
+
+/* results for and against */
+.isp-card { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 4px 16px; min-height: 168px; margin-top: 10px; } .isp-card .q-bar { margin: 0; gap: 8px; } .isp-card .q-btn { width: 44px; padding: 0; } .isp-card > div:last-child { grid-column: 1 / 3; } .post-content .isp-card .isp-head { font: 500 17px/1.35 var(--font-sans); } .post-content .isp-card .q-say { min-height: 0; margin: 4px 0 6px; }
+
+@media (min-width: 760px) {
+  .isp-two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 44px; align-items: center; } .isp-side { margin: 0; } .isp-card { min-height: 128px; }
+  .post-content .isp .q-say { min-height: 3em; } .post-content .isp .isp-two .q-say { min-height: 6em; }
+}
+@media (max-width: 759px) { .isp-hoop .isp-pic { max-width: 330px; margin: 0 auto; } }

@@ -69,3 +69,4 @@ The MCU timeline and the Teyvat wiki carry about 700,000 English words in `asset
 | finding-the-shortest-road-between-towns | 在空地上加一个路口，最多能省多少路 |
 | two-shapes-with-the-same-x-rays | 两个形状，同样的 X 光片 |
 | covering-any-solid-with-eight-smaller-copies | 没有凹陷的立体，八个缩小的自己就能盖住 |
+| a-machine-that-leaves-nothing-in-place | 一台什么都不留在原位的机器 |
