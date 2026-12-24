@@ -121,7 +121,7 @@
   }
 
   function responsive(container, render) {
-    let last = 0;
+    let last = Math.round(container.clientWidth); // every caller draws once itself
     new ResizeObserver(entries => {
       const w = Math.round(entries[0].contentRect.width);
       if (w && w !== last) { last = w; render(); }
@@ -1684,11 +1684,11 @@
     const loading = el('p', { class: 'lbj-loading', role: 'status', text: 'Loading archived career…' });
     fig.prepend(loading);
     function boot() {
-      get(fig.dataset.src).then(data => {
+      get(fig.dataset.src).then(data => window.inTurn(() => {
         timeline(data);
         fn(fig, data);
         loading.remove();
-      }).catch(err => {
+      })).catch(err => {
         console.error('LeBron figure ' + id, err);
         fig.querySelector('.fig-body')?.remove();
         fig.classList.add('ready');

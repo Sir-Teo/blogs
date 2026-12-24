@@ -135,7 +135,7 @@
     return Math.max(280, Math.round(r.width || node.clientWidth || 720));
   }
   function observeWidth(node, fn) {
-    let last = 0;
+    let last = stageW(node); // every caller draws once itself
     if (typeof ResizeObserver === 'undefined') return;
     new ResizeObserver(() => {
       const w = stageW(node);
@@ -6334,15 +6334,15 @@
       fetch(geoSrc).then(r => { if (!r.ok) throw new Error(`GEO HTTP ${r.status}`); return r.arrayBuffer(); }),
       fetch(latSrc).then(r => { if (!r.ok) throw new Error(`LATENT3D HTTP ${r.status}`); return r.arrayBuffer(); }),
       fetch(worldSrc).then(r => { if (!r.ok) throw new Error(`WORLD HTTP ${r.status}`); return r.json(); }),
-    ]).then(([D, buf, geoBuf, latBuf, worldRaw]) => {
+    ]).then(async ([D, buf, geoBuf, latBuf, worldRaw]) => {
       const gc = D.embedding && D.embedding.tiles ? D.embedding.tiles.grid_cols : 200;
       const gr = D.embedding && D.embedding.tiles ? D.embedding.tiles.grid_rows : 125;
       const cRng = D.embedding && D.embedding.clip_aes_range ? D.embedding.clip_aes_range : [-0.12, 0.14];
       const BIN = parseAtlasBin(buf, gc, gr, cRng);
-      const LAT = parseLatentBin(latBuf, BIN.n);
+      const LAT = await window.inTurn(() => parseLatentBin(latBuf, BIN.n));
       BIN.z3 = LAT.z3; BIN.nn = LAT.nn; BIN.nnSim = LAT.nnSim;
-      const GEO = parseGeoBin(geoBuf);
-      const WORLD = decodeWorldGeo(worldRaw);
+      const GEO = await window.inTurn(() => parseGeoBin(geoBuf));
+      const WORLD = await window.inTurn(() => decodeWorldGeo(worldRaw));
       // Each figure is built the first time it is near the viewport or something calls its API,
       // so the thumbnail sheets load only for readers who get that far.
       const built = {}, apis = {};
@@ -6362,11 +6362,14 @@
       };
       figs.forEach(fig => {
         Object.defineProperty(apis, fig.id, { enumerable: true, get: () => build(fig) });
-        window.whenNear(fig, () => build(fig));
+        window.whenNear(fig, () => {
+          if (galaxy && fig.getAttribute('data-ph') !== 'storage') build(galaxy);
+          window.inTurn(() => build(fig));
+        });
       });
       window.addEventListener('beforeprint', () => figs.forEach(build));
       const appHost = document.getElementById('ph-appendix');
-      if (appHost) buildAppendix(appHost, D, apis);
+      if (appHost) window.inTurn(() => buildAppendix(appHost, D, apis));
       window.__phApis = apis;
 
       document.querySelectorAll('a.act[data-do]').forEach(a => {

@@ -38,7 +38,8 @@
     }
   });
 
-  function start([{stories, paths, people}, quests]) {
+  const pause = () => window.inTurn(() => {});
+  async function start([{stories, paths, people}, quests]) {
     const portrait = p => `<span aria-hidden="true" class="ty-face" style="--px:${(p.slot%12)*100/11}%;--py:${Math.floor(p.slot/12)*10}%"></span>`;
     people.forEach((p,slot)=>{
       p.slot=slot;
@@ -58,7 +59,7 @@
       ['teyvat chapter interlude','interlude chapter']
     ];
     const byId = new Map();
-    for (const s of stories.concat(index)) {
+    await window.inTurns(stories.concat(index), s => {
       s.id = (s.kind==='Index'?'q':'')+s.ids[0];
       s.items = s.era ? [{label:s.era,title:s.title}] : s.ids.map(i=>quests[i]);
       const names=s.items.flatMap(q=>q.cast||[]).map(n=>normalize(n));
@@ -75,13 +76,14 @@
         if(names.some(name=>words.includes(' '+name+' '))) s.keywords+=' '+names.join(' ');
       }
       byId.set(s.id,s);
-    }
+    });
     people.forEach(p=>{
       p.count=new Set(p.ids.map(id=>recap.get(id))).size;
       // Translated data keeps the English name in "en", so either name finds a person.
       const name=normalize(p.en||p.name);
       p.terms=(p.en ? normalize(p.name)+' ' : '')+name+' '+(aliases.find(set=>set.includes(name))||[]).join(' ');
     });
+    await pause();
     atlas.innerHTML = `
       <div class="ty-mast"><span><b>✧</b> Teyvat <i>/</i> Story atlas</span>
           <div class="ty-views" role="group" aria-label="Explore the atlas">
@@ -606,6 +608,7 @@
       update();
       new ResizeObserver(drawLines).observe(chart);
     }
+    await pause();
     filter();
     openLink();
     root.classList.add('ready');

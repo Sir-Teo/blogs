@@ -315,7 +315,10 @@
     starCanvas.width = BAKE_N; starCanvas.height = BAKE_N;
     const starCtx = starCanvas.getContext('2d');
 
-    function bakeGalaxy(T) {
+    // Returns the steps, so the first bake can spread them over several tasks.
+    function bakeSteps(T) {
+      const steps = [];
+      steps.push(() => {
       // 1. Soft cosmic nebula bloom around dense semantic clusters
       nebCtx.clearRect(0, 0, NEB_N, NEB_N);
       const nh = NEB_N / 2;
@@ -338,14 +341,14 @@
         nebCtx.beginPath(); nebCtx.arc(px, py, rad, 0, Math.PI * 2); nebCtx.fill();
       }
       nebCtx.globalCompositeOperation = 'source-over';
+      });
 
       // 2. Crisp 2048x2048 canvas: subtle ambient 6,570-edge real import filament web + all 2,270 glowing stars!
-      starCtx.clearRect(0, 0, BAKE_N, BAKE_N);
       const bh = BAKE_N / 2;
 
       // Ambient 6,570 real import filaments grouped by source territory color
-      starCtx.lineWidth = 0.7;
-      for (let ti = 0; ti < terrs.length; ti++) {
+      steps.push(() => { starCtx.clearRect(0, 0, BAKE_N, BAKE_N); starCtx.lineWidth = 0.7; });
+      terrs.forEach((_, ti) => steps.push(() => {
         starCtx.beginPath();
         for (let i = 0; i < NF; i++) {
           if (fileTerr[i] !== ti) continue;
@@ -362,10 +365,10 @@
         }
         starCtx.strokeStyle = alpha(terrCols[ti], T.dark ? 0.075 : 0.055);
         starCtx.stroke();
-      }
+      }));
 
       // All 2,270 real .lean file stars (luminous halos + hot cores weighted by real line count!)
-      for (let i = 0; i < NF; i++) {
+      for (let from = 0; from < NF; from += 500) steps.push(() => { for (let i = from; i < Math.min(NF, from + 500); i++) {
         const f = files[i], ti = fileTerr[i], col = terrCols[ti];
         const px = bh + f[5] * BAKE_SCALE, py = bh + f[6] * BAKE_SCALE;
         const r = fileRad[i] * 1.45;
@@ -378,14 +381,24 @@
           starCtx.fillStyle = 'rgba(255,255,255,0.72)';
           starCtx.beginPath(); starCtx.arc(px, py, r * 0.45, 0, Math.PI * 2); starCtx.fill();
         }
-      }
+      } });
+      return steps;
+    }
+    let baking = false;
+    async function firstBake(T) {
+      baking = true;
+      // Drawing one pixel from the canvas makes the browser finish what the step queued up.
+      for (const step of bakeSteps(T)) await window.inTurn(() => { step(); sceneCtx.drawImage(starCanvas, 0, 0, 1, 1); });
+      await window.inTurn(() => sceneCtx.drawImage(nebCanvas, 0, 0, 1, 1));
+      bakedTheme = T.dark ? 'dark' : 'light';
+      baking = false;
     }
 
     function ensureBaked(T) {
       const key = T.dark ? 'dark' : 'light';
       if (bakedTheme !== key) {
         bakedTheme = key;
-        bakeGalaxy(T);
+        bakeSteps(T).forEach(step => step());
       }
     }
 
@@ -1618,6 +1631,7 @@
     }
 
     function render(updateDom = false) {
+      if (baking) return; // firstBake() is followed by a full render
       const T = cachedT;
       const w = stageW, H = stageH;
       if (!S.camInited) fitFullNow(false);
@@ -2518,8 +2532,8 @@
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) requestDraw(); });
 
-    // In a task of its own, so the frame shows before the panels fill in.
-    setTimeout(() => { render(true); requestDraw(); }, 0);
+    // In tasks of their own, so the frame shows and the page scrolls while the stars are laid out.
+    firstBake(cachedT).then(() => window.inTurn(() => { render(true); requestDraw(); })).catch(e => { console.error('ns-mega', e); window.figureFailed(fig); });
   }
 
   // ------------------------------------------------------------------- boot

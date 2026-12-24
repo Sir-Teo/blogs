@@ -4305,7 +4305,7 @@
         if (!r.ok) throw new Error("Failed to load " + atlasUrl);
         return r.json();
       })
-      .then((A) => mountFig6(atlasFig, A))
+      .then((A) => window.inTurn(() => mountFig6(atlasFig, A)))
       .catch((err) => {
         console.error("[riemann-minimal] atlas load error:", err);
         if (!$(".rm-shell", atlasFig)) window.figureFailed(atlasFig);

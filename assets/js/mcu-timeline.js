@@ -91,7 +91,9 @@
 
   // The map comes first; the descriptions are a second, larger file, fetched once the reader turns to the map or the list.
   const load = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  load(fig.dataset.src).then(start)
+  load(fig.dataset.src)
+    .then(D => window.inTurn(() => { new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); return D; }))   // the first date loads the browser's date formats
+    .then(D => window.inTurn(() => start(D)))
     .catch(e => { const l = fig.querySelector('.mt-loading'); if (l) l.remove(); window.figureFailed(fig); console.error(e); });
 
   function start(D) {
@@ -1078,7 +1080,10 @@
     new ResizeObserver(size).observe(stage); size();
     st.tz = st.z = small ? 7 : fitZ(); st.tx = st.x = small ? (E.ny12 || E.snap).x + 14 : fitX(); if (st.grow < 1) EV.forEach(e => e.a = 0);
     { const g0 = st.grow; openStory(''); st.grow = g0; st.z = st.tz; st.x = st.tx = clamp(st.tx, minX(), maxX()); sh = side() / 2; CX = W / 2 - sh; }     // the list of chapters is open from the start
-    new IntersectionObserver(en => { vis = en[en.length - 1].isIntersecting; if (vis) kick(); }, { rootMargin: '80px' }).observe(stage);
+    // Measure the first cards a few at a time, then draw.
+    const top0 = st.tz < 11 ? 1 : st.tz < 26 ? 2 : 3;
+    window.inTurns(EV.filter(e => e.i <= top0 && isTold(e)), e => dims(e, far() ? 1 : 0)).then(() =>
+      new IntersectionObserver(en => { vis = en[en.length - 1].isIntersecting; if (vis) kick(); }, { rootMargin: '80px' }).observe(stage));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
     fig.mt = { st, E, S, D, B, WORLDS, openGroup, select, openStory, follow, view, setTold, reveal, library, openTitle, openTale, TALES, CROSS, hits: () => hits };
   }

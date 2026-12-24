@@ -308,10 +308,27 @@
     var observer = new IntersectionObserver(function (entries) {
       if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
       observer.disconnect();
-      fn();
+      window.inTurn(fn);
     }, { rootMargin: '800px 0px' });
     observer.observe(fig);
   };
+
+  // Run heavy pieces of work one after another, each in a task of its own. Returns a promise of fn's result.
+  var lastTurn = Promise.resolve();
+  window.inTurn = function (fn) {
+    var turn = lastTurn.then(function () {
+      return new Promise(function (resolve, reject) {
+        window.setTimeout(function () {
+          // Boxed, so the next piece doesn't wait for a promise that fn returns.
+          try { resolve({ result: fn() }); } catch (error) { reject(error); }
+        }, 0);
+      });
+    });
+    lastTurn = turn.catch(function () {});
+    return turn.then(function (box) { return box.result; });
+  };
+  // The first number written with commas loads the browser's language data, which takes a moment. Get it over with early.
+  window.inTurn(function () { (1234).toLocaleString('en-US'); });
 
   // Run fn on each item, handing the page back between items once 30ms have gone by,
   // so building many figures never blocks scrolling or a tap for long.

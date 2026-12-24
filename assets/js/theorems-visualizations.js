@@ -2412,9 +2412,11 @@
     if (!mounted[id]) {
       var fig = document.getElementById(id);
       mounted[id] = loadData().then(function (data) {
-        var api = INIT[id](fig, data);
-        api.fig = fig;
-        return api;
+        return window.inTurn(function () {
+          var api = INIT[id](fig, data);
+          api.fig = fig;
+          return api;
+        });
       });
       mounted[id].catch(function () { window.figureFailed(fig); });
     }

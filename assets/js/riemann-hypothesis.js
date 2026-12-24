@@ -564,7 +564,9 @@
       nebCtx.globalCompositeOperation = 'source-over';
     }
 
-    function splatStars(targetCtx, rgbList, dark, filterDirMask) {
+    // Returns the steps, so the first bake can spread them over several tasks.
+    function splatSteps(targetCtx, rgbList, dark, filterDirMask) {
+      const steps = [], SLICE = 12000;
       const img = targetCtx.createImageData(BAKE_N, BAKE_N);
       const buf = img.data;
       const half = BAKE_N / 2;
@@ -593,7 +595,7 @@
       const wHalo = filterDirMask ? (dark ? 0.18 : 0.10) : (dark ? 0.085 : 0.048);
 
       if (!filterDirMask) {
-        for (let i = 0; i < sPtr; i++) {
+        for (let from = 0; from < sPtr; from += SLICE) steps.push(() => { for (let i = from; i < Math.min(sPtr, from + SLICE); i++) {
           const px = (half + starX[i] * BAKE_SCALE) | 0;
           const py = (half + starY[i] * BAKE_SCALE) | 0;
           const [r, g, b] = rgbList[starT[i]];
@@ -602,8 +604,8 @@
           splat(px - 1, py, r, g, b, wHalo);
           splat(px, py + 1, r, g, b, wHalo);
           splat(px, py - 1, r, g, b, wHalo);
-        }
-      } else {
+        } });
+      } else steps.push(() => {
         for (let j = 0; j < nonEmptyDirs.length; j++) {
           const di = nonEmptyDirs[j];
           if (!filterDirMask[di]) continue;
@@ -619,8 +621,18 @@
             splat(px, py - 1, r, g, bl, wHalo);
           }
         }
-      }
-      targetCtx.putImageData(img, 0, 0);
+      });
+      steps.push(() => targetCtx.putImageData(img, 0, 0));
+      return steps;
+    }
+    const splatStars = (...args) => splatSteps(...args).forEach(step => step());
+    let baking = false;
+    async function firstBake(T) {
+      baking = true;
+      await window.inTurn(() => bakeNebulaBloom(T));
+      await window.inTurns(await window.inTurn(() => splatSteps(starCtx, terrRgb, T.dark, null)), step => step());
+      bakedTheme = T.dark ? 'dark' : 'light';
+      baking = false;
     }
 
     function ensureBaked(T) {
@@ -1868,6 +1880,7 @@
     }
 
     function render(updateDom = false) {
+      if (baking) return; // firstBake() is followed by a full render
       const T = cachedT;
       const w = stageW, H = stageH;
       if (!S.camInited) fitFullNow(false);
@@ -2910,8 +2923,8 @@
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) requestDraw(); });
 
-    // In a task of its own, so the frame shows before the panels fill in.
-    setTimeout(() => { render(true); requestDraw(); }, 0);
+    // In tasks of their own, so the frame shows and the page scrolls while the stars are laid out.
+    firstBake(cachedT).then(() => window.inTurn(() => { render(true); requestDraw(); })).catch(e => { console.error('rh-mega', e); window.figureFailed(fig); });
   }
 
   // ------------------------------------------------------------------- boot
