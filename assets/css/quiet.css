@@ -1,0 +1,43 @@
+/* Quiet figures: the shared look of the interactive posts. A figure is drawn straight on the page, in thin lines and
+   flat colour, with one main thing to do. Add class "quiet" to the figure, load this file before the post's own, and
+   use these names and parts instead of new ones. See _tools/quiet-figures.md. */
+.quiet {
+  --ink: #282828; --soft: #5f5c59; --faint: #757270; /* text: main, second, labels (all 4.5:1 on white) */
+  --line: #dedcd8; --hair: #eeece9; --wash: #f7f6f4; /* axes and borders, grid lines, a resting surface */
+  --one: #0155bf; --two: #c2500a; --one-wash: #dbe7f6; --two-wash: #f8e3d5; /* the subject, and the other side when there are two */
+  color: var(--ink); font: 400 14px/1.5 var(--font-sans); font-variant-numeric: tabular-nums;
+}
+.post-content figure.quiet { width: min(880px, 100vw - 32px); margin: 2rem 0 2.6rem 50%; transform: translateX(-50%); }
+.post-content figure.quiet > figcaption { max-width: var(--col); margin: 14px auto 0; }
+.quiet button, .quiet select, .quiet input { font: inherit; color: inherit; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+.quiet button { cursor: pointer; touch-action: manipulation; }
+.quiet :focus-visible { outline: 2px solid var(--one); outline-offset: 2px; border-radius: 4px; }
+.quiet .q-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the one sentence that says what is on show, and the one number that matters */
+.post-content .quiet .q-say { margin: 0; max-width: 62ch; color: var(--ink); font: 400 15px/1.5 var(--font-sans); }
+.quiet .q-num { font: 500 34px/1.1 var(--font-sans); letter-spacing: -.02em; }
+.post-content .quiet .q-label { margin: 0; color: var(--faint); font: 400 13px/1.4 var(--font-sans); }
+
+/* controls: one filled button at most; choices are words with a line under the chosen one */
+.quiet .q-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 14px; }
+.quiet .q-go, .quiet .q-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 14px; font-weight: 500; transition: background-color .15s, border-color .15s; }
+.quiet .q-btn:hover { border-color: #a5a29e; } .quiet .q-go { border-color: var(--ink); background: var(--ink); color: #fff; } .quiet .q-go:hover { background: #000; }
+.quiet .q-btn[aria-pressed="true"] { border-color: var(--ink); }
+.quiet .q-tabs { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.quiet .q-tabs button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--faint); font-size: 14px; }
+.quiet .q-tabs button:hover { color: var(--ink); } .quiet .q-tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 500; box-shadow: inset 0 -2px var(--ink); }
+.quiet :is(.q-go, .q-btn, .q-tabs button):disabled { opacity: .4; cursor: default; }
+.quiet .q-slide { display: flex; flex: 1 1 220px; align-items: center; gap: 12px; min-width: 0; color: var(--soft); font-size: 14px; }
+.quiet .q-slide b { min-width: 2.6em; color: var(--ink); font-weight: 500; text-align: right; }
+.quiet .q-slide input { flex: 1; min-width: 0; height: 40px; margin: 0; background: none; appearance: none; -webkit-appearance: none; cursor: pointer; touch-action: pan-y; }
+.quiet .q-slide input::-webkit-slider-runnable-track { height: 2px; background: var(--line); } .quiet .q-slide input::-moz-range-track { height: 2px; background: var(--line); }
+.quiet .q-slide input::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -8px; border: 0; border-radius: 50%; background: var(--ink); appearance: none; -webkit-appearance: none; } .quiet .q-slide input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink); }
+.quiet .q-pick { min-height: 40px; padding: 0 4px; border: 0; border-bottom: 1px solid #a5a29e; border-radius: 0; background: #fff; }
+
+/* depth, one tap away */
+.quiet .q-more { margin-top: 14px; border-top: 1px solid var(--line); } .quiet .q-more > summary { display: flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 14px; cursor: pointer; list-style: none; }
+.quiet .q-more > summary::-webkit-details-marker { display: none; } .quiet .q-more > summary::before { content: '+'; width: 1.2em; color: var(--faint); } .quiet .q-more[open] > summary::before { content: '\2212'; }
+.quiet .q-more > summary:hover { color: var(--ink); }
+.quiet .q-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 13.5px; } .quiet .q-table :is(th, td) { padding: 7px 8px 7px 0; border: 0; border-bottom: 1px solid var(--hair); background: none; text-align: left; } .quiet .q-table th { color: var(--faint); font-weight: 400; }
+.quiet canvas, .quiet svg { display: block; }
