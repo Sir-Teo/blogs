@@ -1,0 +1,41 @@
+/* "Two shapes with the same X-rays". The shared look is in quiet.css; this holds the layout of the seven figures, the four cases and the eight runs. */
+.xr [hidden] { display: none !important; }
+.xr-two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: center; gap: 12px 40px; }
+.xr-field { position: relative; } .xr-field canvas, .xr-plot canvas { width: 100%; touch-action: pan-y; }
+.xr-field.wide { aspect-ratio: 1.25; } .xr-field.square { aspect-ratio: 1.04; } .xr-field.tall { aspect-ratio: 1.07; } .xr-field.graph { height: 230px; margin-bottom: 14px; }
+.xr-field.graph canvas, .xr-bounce canvas { cursor: pointer; }
+.xr-plots { display: grid; gap: 14px; margin-bottom: 14px; }
+.xr-plot canvas { height: 84px; cursor: crosshair; } .xr-plots.n3 canvas { height: 62px; } .xr-plot.low canvas { height: 92px; cursor: ew-resize; } .xr .xr-field canvas { height: 100%; }
+.post-content .xr-plot .q-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; margin-bottom: 4px; } .xr-plot b { color: var(--ink); font-weight: 500; }
+.xr .q-say { min-height: 3em; }
+.xr-pick { min-height: 48px; } .xr-pick svg { flex: none; }
+.xr-choose { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 16px; margin-top: 6px; } .post-content .xr-choose .q-label { white-space: nowrap; }
+.xr .xr-choose .q-tabs { gap: 0 16px; } .xr .q-tabs button { min-width: 36px; }
+.xr-more { padding-bottom: 10px; } .post-content .xr-more p { max-width: 62ch; margin: 10px 0 0; color: var(--soft); font: inherit; } .xr-dial { min-width: 52px; padding: 0 8px !important; }
+.post-content .xr-more td { vertical-align: middle; }
+
+/* a handle over a drawing: the dot is small, the place to touch it is not */
+.xr .xr-grip { position: absolute; left: -22px; top: -22px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; }
+.xr-grip::before { content: ""; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px var(--ink); transition: transform .15s; }
+.xr-grip:hover::before, .xr-grip:active::before { transform: scale(1.2); } .xr-grip:active { cursor: grabbing; }
+.xr-grip.blue::before { background: var(--one); box-shadow: 0 0 0 1px var(--one); }
+.xr-grip.small { left: -20px; top: -20px; width: 40px; height: 40px; } .xr-grip.small::before { width: 12px; height: 12px; background: var(--one); box-shadow: 0 0 0 1px var(--one); }
+.xr-grip.open::before { width: 14px; height: 14px; border: 1.5px solid var(--ink); background: none; box-shadow: none; }
+
+/* the four cases, and the eight runs */
+.post-content .xr-cases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 24px; margin: 2rem 0; padding: 0; list-style: none; color: #5f5c59; font: 400 13px/1.45 var(--font-sans); }
+.post-content .xr-cases li { display: flex; flex-direction: column; margin: 0; padding: 0; } .post-content :is(.xr-cases, .xr-runs) li::before { content: none; }
+.xr-cases svg { display: block; width: 100%; height: auto; margin-bottom: 8px; fill: none; stroke: #dedcd8; stroke-width: 1.2; } .xr-cases svg :is(ellipse, .a, .b) { stroke: #282828; stroke-width: 1.8; } .xr-cases svg .a { stroke: #c2500a; } .xr-cases svg .b { stroke: #0155bf; } .xr-cases svg circle { fill: #282828; stroke: none; }
+.xr-cases b { color: #282828; font-weight: 500; } .xr-cases small { color: #757270; font-size: 12px; }
+.post-content .xr-runs { display: grid; gap: 7px; margin: 1.8rem 0; padding: 0; list-style: none; color: #5f5c59; font: 400 13px/1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+.post-content .xr-runs li { display: grid; grid-template-columns: 44px 196px minmax(0, 1fr); align-items: center; margin: 0; padding: 0; } .xr-runs span { color: #757270; } .xr-runs i { font-style: normal; }
+.xr-runs u { height: 6px; width: calc(var(--w) * 1%); margin-left: calc(var(--s) * 1%); background: #d3d0cb; } .xr-runs .near u { background: #757270; } .xr-runs .won u { background: #0155bf; } .xr-runs .won i { color: #282828; font-weight: 500; }
+
+@media (max-width: 760px) {
+  .xr-two { grid-template-columns: minmax(0, 1fr); } .xr-field.square { aspect-ratio: 1.12; } .xr-plots { margin-bottom: 10px; }
+  .xr-plots.n2 { grid-template-columns: 1fr 1fr; gap: 14px 20px; } .xr-plots.n3 { grid-template-columns: 1fr 1fr; gap: 10px 20px; } .xr-plots.n3 > :last-child { grid-column: 1 / -1; } .post-content :is(.n2 .xr-plot, .n3 .xr-plot:not(:last-child)) .q-label { flex-direction: column; min-height: 2.8em; } #xr-landing .q-say { min-height: 4.5em; } #xr-rhythm .q-say { min-height: 6em; } /* the readout keeps a line of its own, so that nothing jumps when it grows */ .xr-plot canvas { height: 72px; } .xr-plot.low canvas { height: 84px; } .xr-field.graph { height: 190px; }
+  .post-content .xr-cases { grid-template-columns: 1fr 1fr; } .post-content .xr-runs li { grid-template-columns: 44px 190px minmax(0, 1fr); }
+}
+@media (max-width: 360px) { .xr .xr-choose .q-tabs { gap: 0 10px; } .xr-choose { column-gap: 12px; } }
+@media (min-width: 600px) and (max-width: 760px) { .xr-field { width: min(100%, 520px); margin-inline: auto; } .xr-field.graph { width: 100%; } }
+@media (max-height: 500px) and (min-width: 600px) { .xr-two { grid-template-columns: minmax(0, 1fr) 300px; gap: 12px 28px; align-items: start; } .xr-field { width: auto; } }

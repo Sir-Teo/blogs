@@ -840,6 +840,33 @@
     </g>
   </svg>
 
+  {%- when 'two-shapes-with-the-same-x-rays' -%}
+  <!-- Two lamps on a line, their beams, and two overlapping shapes with the same X-rays -->
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
+    <g class="thumb-wire">
+      <path d="M20 57 L57 9 M20 57 L79 21 M84 57 L47 9 M84 57 L25 21"/>
+    </g>
+    <path class="thumb-ink" d="M39 41 C37 33, 46 24.500, 55 24 C62 23.800, 64.500 29, 62.500 34.500 C60 41, 41.500 47.500, 39 41 Z"/>
+    <g class="thumb-accent">
+      <path class="thumb-flow" d="M45.500 46.500 C41 40, 43.500 24.500, 52 20 C58.500 17.500, 61.500 23, 59 32 C56.500 41, 49.500 51, 45.500 46.500 Z"/>
+      <circle class="thumb-node-act" cx="20" cy="57" r="2.200"/><circle class="thumb-node-act" cx="84" cy="57" r="2.200"/>
+    </g>
+  </svg>
+
+  {%- when 'covering-any-solid-with-eight-smaller-copies' -%}
+  <!-- Eight smaller copies: a box between two opposite lamps, and the rim they miss -->
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
+    <g class="thumb-wire">
+      <path d="M36 25 L52 33 V53 M52 33 L68 25" fill="none"/>
+      <path d="M12 16 L26 24 M20.5 23.5 L26 24 L23 19.3 M92 52 L78 44 M83.5 44.5 L78 44 L81 48.7" fill="none"/>
+    </g>
+    <g class="thumb-accent">
+      <path class="thumb-flow" d="M52 17 L68 25 V45 L52 53 L36 45 V25 Z" fill="none"/>
+    </g>
+  </svg>
+
   {%- else -%}
   <svg class="post-thumb" viewBox="0 0 104 68">
     <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
