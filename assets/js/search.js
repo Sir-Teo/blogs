@@ -1,4 +1,5 @@
 // Show the field once search is ready. Load article text on the first query.
+// Terms match the start of a word, and the best matches come first.
 (function () {
   'use strict';
 
@@ -12,13 +13,13 @@
   var filters = drawer.querySelector('.post-filters');
   var filterButtons = filters ? Array.prototype.slice.call(filters.querySelectorAll('button[data-series]')) : [];
   var filterLabels = new Map(filterButtons.map(function (btn) {
-    var clone = btn.cloneNode(true);
-    clone.querySelectorAll('.tab-count').forEach(function (el) { el.remove(); });
-    return [btn.dataset.series, clone.textContent.trim()];
+    return [btn.dataset.series, btn.title];
   }));
   var activeSeries = 'all';
   var status = document.getElementById('search-status');
   var empty = drawer.querySelector('.search-empty');
+  var emptyText = empty.querySelector('span');
+  var showAll = empty.querySelector('button');
   var indexRequest = null;
   var indexLoaded = false;
   var indexFailed = false;
@@ -30,6 +31,32 @@
 
   function keywords(query) {
     return normalize(query).split(/[^\p{L}\p{N}+#]+/u).filter(Boolean);
+  }
+
+  // Chinese and Japanese text has no spaces, so there a term can match anywhere.
+  var unspaced = /[\u3040-\u30ff\u3400-\u9fff]/;
+
+  function findTerm(text, term, from) {
+    var position = text.indexOf(term, from);
+    while (position > 0) {
+      var before = text.slice(Math.max(0, position - 2), position);
+      if (unspaced.test(term[0]) || unspaced.test(before.slice(-1)) || !/[\p{L}\p{N}]$/u.test(before)) break;
+      position = text.indexOf(term, position + 1);
+    }
+    return position;
+  }
+
+  function score(post, term) {
+    var position = findTerm(post.titleText, term, 0);
+    if (position !== -1) {
+      while (position !== -1) {
+        if (!/^[\p{L}\p{N}]/u.test(post.titleText.slice(position + term.length))) return 5;
+        position = findTerm(post.titleText, term, position + 1);
+      }
+      return 4;
+    }
+    if (findTerm(post.about, term, 0) !== -1) return 2;
+    return findTerm(post.text, term, 0) !== -1 ? 1 : 0;
   }
 
   function highlight(element, text, terms) {
@@ -54,10 +81,10 @@
 
     var ranges = [];
     terms.forEach(function (term) {
-      var position = folded.indexOf(term);
+      var position = findTerm(folded, term, 0);
       while (position !== -1) {
         ranges.push([starts[position], ends[position + term.length - 1]]);
-        position = folded.indexOf(term, position + term.length);
+        position = findTerm(folded, term, position + term.length);
       }
     });
     ranges.sort(function (a, b) { return a[0] - b[0]; });
@@ -82,10 +109,10 @@
   }
 
   function snippet(post, terms) {
-    var bodyTerms = terms.filter(function (term) { return post.summary.indexOf(term) === -1; });
+    var bodyTerms = terms.filter(function (term) { return findTerm(post.visible, term, 0) === -1; });
     if (!bodyTerms.length || !post.content) return post.excerpt;
     var folded = normalize(post.content);
-    var positions = bodyTerms.map(function (term) { return folded.indexOf(term); })
+    var positions = bodyTerms.map(function (term) { return findTerm(folded, term, 0); })
       .filter(function (position) { return position !== -1; });
     if (!positions.length) return post.excerpt;
     var start = Math.max(0, Math.min.apply(null, positions) - 60);
@@ -107,8 +134,10 @@
     return decoder.value;
   }
 
-  var posts = Array.prototype.map.call(document.querySelectorAll('#posts > li'), function (item) {
+  var list = document.getElementById('posts');
+  var posts = Array.prototype.map.call(list.children, function (item, index) {
     var titleElement = item.querySelector('.post-index-title');
+    var summaryElement = item.querySelector('.post-index-summary');
     var excerptElement = item.querySelector('.post-index-excerpt');
     var title = titleElement.textContent;
     var excerpt = excerptElement ? (excerptElement.dataset.excerpt || excerptElement.textContent || '') : '';
@@ -118,35 +147,43 @@
       excerptElement.hidden = true;
       item.querySelector('.post-index-body').appendChild(excerptElement);
     }
-    var summary = normalize(title + ' ' + excerpt);
+    var visible = normalize(title + ' ' + excerpt);
     return {
       item: item,
+      index: index,
       series: item.dataset.series || 'standalone',
       url: item.querySelector('.post-index-link').getAttribute('href'),
       title: title,
+      titleText: normalize(title),
       titleElement: titleElement,
+      summaryElement: summaryElement,
+      summary: summaryElement ? summaryElement.textContent : '',
+      about: summaryElement ? normalize(summaryElement.textContent) : '',
       excerpt: excerpt,
       excerptElement: excerptElement,
-      summary: summary,
+      visible: visible,
       content: '',
-      text: summary
+      text: visible
     };
   });
 
   function setSeries(series) {
     activeSeries = filterLabels.has(series) ? series : 'all';
     filterButtons.forEach(function (btn) {
-      btn.setAttribute('aria-pressed', btn.dataset.series === activeSeries ? 'true' : 'false');
+      var pressed = btn.dataset.series === activeSeries;
+      btn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      if (pressed) {
+        // The row scrolls sideways on phones.
+        var row = filters.getBoundingClientRect();
+        var box = btn.getBoundingClientRect();
+        if (box.left < row.left || box.right > row.right) filters.scrollLeft += box.left - row.left - 40;
+      }
     });
   }
 
   function openDrawer(focusInput) {
     drawer.classList.add('is-open');
-    if (focusInput) {
-      requestAnimationFrame(function () {
-        input.focus();
-      });
-    }
+    if (focusInput) input.focus();
   }
 
   function closeDrawer() {
@@ -166,15 +203,22 @@
     var query = input.value.trim();
     var terms = keywords(query);
     var count = 0;
+    var elsewhere = 0;
 
     posts.forEach(function (post) {
-      var seriesMatches = activeSeries === 'all' || post.series === activeSeries;
-      var textMatches = terms.every(function (term) { return post.text.indexOf(term) !== -1; });
-      var matches = seriesMatches && textMatches;
+      var scores = terms.map(function (term) { return score(post, term); });
+      var textMatches = scores.every(Boolean);
+      var matches = textMatches && (activeSeries === 'all' || post.series === activeSeries);
+      post.score = scores.reduce(function (sum, value) { return sum + value; }, 0);
+      if (textMatches && !matches) elsewhere++;
       post.item.hidden = !matches;
       if (matches) {
         count++;
         highlight(post.titleElement, post.title, terms);
+        if (post.summaryElement) {
+          highlight(post.summaryElement, post.summary, terms);
+          post.summaryElement.hidden = terms.length > 0 && !post.summaryElement.querySelector('mark');
+        }
         if (terms.length) {
           var text = snippet(post, terms);
           post.excerptElement.hidden = !text;
@@ -186,8 +230,17 @@
       }
     });
 
+    var ordered = posts.slice();
+    if (terms.length) ordered.sort(function (a, b) { return b.score - a.score || a.index - b.index; });
+    ordered.forEach(function (post, i) {
+      if (list.children[i] !== post.item) list.insertBefore(post.item, list.children[i]);
+    });
+
     clear.hidden = !input.value;
-    empty.hidden = (!terms.length && activeSeries === 'all') || count > 0 || !!indexRequest;
+    empty.hidden = !terms.length || count > 0 || !!indexRequest;
+    emptyText.hidden = elsewhere > 0;
+    showAll.hidden = !elsewhere;
+    showAll.textContent = elsewhere === 1 ? 'Show 1 match in all posts' : 'Show ' + elsewhere + ' matches in all posts';
     var label = filterLabels.get(activeSeries) || '';
     if (!terms.length && activeSeries === 'all') {
       status.textContent = '';
@@ -195,12 +248,12 @@
       status.textContent = 'Searching…';
     } else if (!terms.length) {
       status.textContent = activeSeries === 'standalone'
-        ? count + (count === 1 ? ' standalone post.' : ' standalone posts.')
+        ? count + (count === 1 ? ' post' : ' posts') + ' outside any series.'
         : count + (count === 1 ? ' post' : ' posts') + ' in “' + label + '”.';
     } else {
       status.textContent = count + (count === 1 ? ' post' : ' posts') + ' found for “' + query + '”'
-        + (activeSeries !== 'all' ? (activeSeries === 'standalone' ? ' in standalone posts' : ' in “' + label + '”') : '') + '.';
-      if (indexFailed) status.textContent += ' Article text is unavailable; searching titles and summaries.';
+        + (activeSeries !== 'all' ? (activeSeries === 'standalone' ? ' outside any series' : ' in “' + label + '”') : '') + '.';
+      if (indexFailed) status.textContent += ' Article text is unavailable; searching titles and opening paragraphs.';
     }
   }
 
@@ -217,7 +270,8 @@
         posts.forEach(function (post) {
           var entry = content.get(post.url);
           post.content = entry ? decode(entry.content) : '';
-          post.text = post.summary + ' ' + normalize(post.content + ' ' + (entry ? entry.keywords || '' : ''));
+          if (entry) post.about += ' ' + normalize(entry.keywords || '');
+          post.text = post.visible + ' ' + normalize(post.content);
         });
         indexLoaded = true;
         indexRequest = null;
@@ -268,6 +322,12 @@
     });
   });
 
+  showAll.addEventListener('click', function () {
+    setSeries('all');
+    search(true);
+    input.focus();
+  });
+
   drawer.hidden = false;
   input.addEventListener('focus', function () { openDrawer(false); });
   input.addEventListener('input', function () { search(true); });
@@ -283,6 +343,10 @@
   if (closeBtn) {
     closeBtn.addEventListener('click', closeDrawer);
   }
+  // The Search link in the header only changes the hash when this page is open.
+  window.addEventListener('hashchange', function () {
+    if (window.location.hash === '#post-search') openDrawer(true);
+  });
   window.addEventListener('popstate', function () {
     var params = new URL(window.location.href).searchParams;
     var q = params.get('q') || '';

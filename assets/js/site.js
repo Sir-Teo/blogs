@@ -1,6 +1,8 @@
 // Enhancements for every page: auto-hiding fixed header, mobile menu overlay,
 // left sticky TOC with sliding active dot and wide-figure collision avoidance,
-// heading anchors, code language badges, copy buttons, and '/' search shortcut.
+// heading anchors, a way back after an in-text link jumps to a figure, code
+// language badges, copy buttons, the '/' search shortcut, and two helpers for
+// post scripts: whenNear(fig, fn) and figureFailed(fig).
 (function () {
   'use strict';
 
@@ -14,6 +16,9 @@
     hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
     hamburger.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
     mobileMenu.hidden = !open;
+    // The overlay covers the page, so keep focus out of what is behind it.
+    var wrapper = document.getElementById('wrapper');
+    if (wrapper) wrapper.inert = open;
     document.body.style.overflow = open ? 'hidden' : '';
     if (open && header) {
       header.removeAttribute('data-scroll-hidden');
@@ -85,12 +90,20 @@
   var shell = document.querySelector('.post-content-shell');
   var article = shell ? shell.querySelector('.post-content') : null;
   if (shell && article) {
+    // Rendered math repeats its source in hidden MathML; leave that out of labels.
+    var headingLabel = function (h) {
+      var copy = h.cloneNode(true);
+      copy.querySelectorAll('.katex-mathml, .heading-anchor').forEach(function (n) { n.remove(); });
+      return copy.textContent.trim();
+    };
     var heads = Array.prototype.slice.call(article.querySelectorAll(':scope > h2[id], :scope > h3[id]'));
     heads.forEach(function (h) {
+      var label = headingLabel(h);
       var a = document.createElement('a');
       a.className = 'heading-anchor';
       a.href = '#' + h.id;
-      a.setAttribute('aria-label', 'Link to “' + h.textContent.trim() + '”');
+      a.setAttribute('aria-label', 'Link to “' + label + '”');
+      h.setAttribute('aria-label', label);
       a.textContent = '#';
       h.insertBefore(a, h.firstChild);
     });
@@ -98,7 +111,7 @@
     var tocNav = null;
     var marker = null;
     var links = [];
-    var wideEls = Array.prototype.slice.call(article.querySelectorAll('figure.wide, .wide-table'));
+    var wideEls = Array.prototype.slice.call(article.querySelectorAll('figure.fig, figure.wide, .wide-table'));
 
     if (heads.length >= 2) {
       var buildList = function (listClass) {
@@ -109,7 +122,7 @@
           li.className = h.tagName.toLowerCase();
           var a = document.createElement('a');
           a.href = '#' + h.id;
-          a.textContent = h.textContent.replace(/^#/, '').trim();
+          a.textContent = headingLabel(h);
           li.appendChild(a);
           ol.appendChild(li);
           return a;
@@ -220,12 +233,108 @@
     updateToc();
   }
 
+  // ---- Way back after an in-text link jumps to a figure -------------------
+  if (article) {
+    var backButton = null;
+    var backLink = null;
+    var backTop = 0;
+    var stopWatching = null;
+
+    var onScreen = function (el) {
+      var r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < window.innerHeight;
+    };
+    var dropBack = function () {
+      if (stopWatching) stopWatching();
+      if (backButton) backButton.remove();
+      backButton = null;
+      window.removeEventListener('scroll', onBackScroll);
+      document.removeEventListener('keydown', onBackKey);
+    };
+    var onBackScroll = function () { if (onScreen(backLink)) dropBack(); };
+    var onBackKey = function (event) { if (event.key === 'Escape') dropBack(); };
+    var showBack = function () {
+      backButton = document.createElement('button');
+      backButton.type = 'button';
+      backButton.className = 'btn jump-back';
+      backButton.textContent = 'Back to where you were';
+      backButton.addEventListener('click', function () {
+        var link = backLink;
+        var by = link.getBoundingClientRect().top - backTop;
+        dropBack();
+        link.focus({ preventScroll: true });
+        window.scrollBy({ top: by, behavior: 'instant' });
+      });
+      document.body.appendChild(backButton);
+      window.addEventListener('scroll', onBackScroll, { passive: true });
+      document.addEventListener('keydown', onBackKey);
+    };
+
+    // Capture phase, because figure scripts cancel these clicks. Only a jump
+    // the link itself made counts, so stop as soon as the reader scrolls.
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest ? event.target.closest('a.act') : null;
+      if (!link || !article.contains(link)) return;
+      dropBack();
+      backLink = link;
+      backTop = link.getBoundingClientRect().top;
+      var last = window.scrollY;
+      var still = 0;
+      var ticks = 0;
+      var timer = window.setInterval(function () {
+        var moved = Math.abs(window.scrollY - last) > 1;
+        last = window.scrollY;
+        still = moved ? 0 : still + 1;
+        ticks++;
+        if (still < 3 || (ticks < 8 && onScreen(link))) return;
+        stopWatching();
+        if (!onScreen(link)) showBack();
+      }, 100);
+      var events = ['wheel', 'touchmove', 'keydown'];
+      stopWatching = function () {
+        window.clearInterval(timer);
+        events.forEach(function (name) { window.removeEventListener(name, stopWatching); });
+        stopWatching = null;
+      };
+      events.forEach(function (name) { window.addEventListener(name, stopWatching, { passive: true }); });
+    }, true);
+  }
+
+  // ---- Helpers for post scripts -------------------------------------------
+  // Run fn once, when the figure is within 800px of the viewport.
+  window.whenNear = function (fig, fn) {
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    var observer = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      observer.disconnect();
+      fn();
+    }, { rootMargin: '800px 0px' });
+    observer.observe(fig);
+  };
+
+  // Say so in a figure whose data or script failed, instead of leaving a gap.
+  window.figureFailed = function (fig) {
+    if (!fig || fig.querySelector('.figure-failed')) return;
+    var p = document.createElement('p');
+    p.className = 'fig-note figure-failed';
+    p.setAttribute('role', 'status');
+    p.textContent = 'This figure could not load. ';
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn';
+    retry.textContent = 'Reload the page';
+    retry.addEventListener('click', function () { window.location.reload(); });
+    p.appendChild(retry);
+    fig.insertBefore(p, fig.querySelector(':scope > figcaption'));
+    fig.classList.add('ready');
+  };
+
   // ---- Code blocks: language badge, keyboard scroll, and copy button ------
-  document.querySelectorAll('.post-content pre').forEach(function (pre) {
+  document.querySelectorAll('.post-content pre').forEach(function (pre, i) {
     if (pre.scrollWidth > pre.clientWidth + 1 && !pre.hasAttribute('tabindex')) {
       pre.tabIndex = 0;
       pre.setAttribute('role', 'region');
-      pre.setAttribute('aria-label', 'Code');
+      pre.setAttribute('aria-label', 'Code block ' + (i + 1));
     }
   });
 

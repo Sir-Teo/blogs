@@ -17,26 +17,36 @@ directory is ignored.
 
 ## Design
 
-One column, editorial serif prose paired with crisp system UI fonts, warm greys
-plus one accent reserved for data, interactive affordances, and figures. The
-design lives in three places:
+One column, light only: editorial serif prose, sans-serif interface text, and one
+accent reserved for data, interactive affordances, and figures. All fonts are
+served from `assets/fonts/`, with their licences. The design lives in three
+places:
 
-- `_layouts/` (`default`, `home`, `post`, `page`) and `_includes/post-thumb.html`:
-  page structure and the inline SVG schematic thumbnails on the index. Post
-  headers and index rows show date, reading time, figure count, and any `links:`
-  from front matter.
-- `assets/css/main.css`: every colour token (light and dark, including
-  `--accent`, `--amber`, `--good`, `--bad`), typography, figures, unified
-  methods disclosures, and the shared figure controls (`.fig-controls`,
-  `.tabs`, `.btn`, `.check`, range inputs).
-- `assets/js/site.js`: theme toggle, heading anchors, reading progress hairline,
-  contents rail on wide screens and collapsible contents on narrow screens, home
-  index micro-figure interactions, and copy buttons on code blocks.
+- `_layouts/` (`default`, `home`, `post`, `page`): page structure. Post headers
+  show date, figure count, reading time, and any `links:` from front matter.
+  Index rows show date, title, series part, figure count, and reading time.
+- `assets/css/main.css`: every colour token (including `--accent`, `--amber`,
+  `--good`, `--bad`), typography, figures, unified methods disclosures, and the
+  shared figure controls (`.fig-controls`, `.tabs` for switching views, `.pills`
+  for filters and presets, `.btn`, `.check`, range inputs).
+- `assets/js/site.js`: auto-hiding header, phone menu, heading anchors, contents
+  rail on wide screens and collapsible contents on narrow screens, a button back
+  to the sentence after an in-text link jumps to a figure, and copy buttons on
+  code blocks.
+
+### Front matter
+
+- `description:` is the search result and link preview text. Put the result
+  first and stay near 150 characters.
+- `summary:` is optional: one plain line of at most 90 characters, shown under
+  the title on the home page. Use it when the title doesn't name the subject.
+- `tags:` are extra words a reader might search for. They are not shown.
+- `math: true` loads KaTeX when only a script writes the equations.
 
 ### Figures
 
 Write a figure as `<figure class="fig">` with a `<figcaption>`; captions are
-numbered automatically ("Figure 1."). Add `wide` to let it extend 80px past
+numbered automatically ("Figure 1:"). Add `wide` to let it extend 80px past
 the text column on large screens. Interactive figures mount their content
 above the caption from a post-specific script:
 
@@ -50,17 +60,36 @@ scripts:
   - /assets/js/my-post.js
 ```
 
-Data a figure needs goes in `assets/data/`.
+Data a figure needs goes in `assets/data/`. `site.js` gives post scripts two
+helpers: `whenNear(fig, fn)` runs `fn` once the figure is within 800px of the
+viewport, for heavy downloads, and `figureFailed(fig)` puts a message and a
+reload button in a figure whose data did not arrive.
+
+Wrap a wide opening diagram so that it stays readable on a phone and scrolls
+sideways:
+
+```html
+<div class="arch-scroll" tabindex="0" role="region" aria-label="Architecture diagram, scrolls sideways">
+  <svg class="arch" viewBox="0 0 680 320">...</svg>
+</div>
+```
+
+Figures work with touch and a keyboard as well as a mouse:
+
+- Use `touch-action: pan-y` so a vertical swipe still scrolls the page, and
+  `none` only in full screen.
+- A page-wide key handler ignores modifier keys and focused controls.
+- Where the action differs, write
+  `<span class="only-hover">Hover</span><span class="only-touch">Tap</span>`.
 
 ### Mathematics
 
-Every post uses the same locally bundled KaTeX runtime, fonts, and
-`assets/css/math.css`. The mathematical atlas uses that runtime too; it does
-not load a second version from a CDN. See the official
+Every post with math uses the same locally bundled KaTeX runtime, fonts, and
+`assets/css/math.css`. The layout loads them only when the page contains math. See the official
 [auto-render](https://katex.org/docs/autorender) and
 [rendering options](https://katex.org/docs/options) documentation.
 
-Write inline math with paired double dollars in a paragraph:
+Write inline math with paired double dollars in a paragraph or a figure caption:
 
 ```text
 The fitted total is $$\widehat M = N/F(\hat\theta)$$.
@@ -79,28 +108,25 @@ For dynamic HTML or text inside an HTML link, use
 `BlogMath.render(element)` is available for explicit rendering; inserted
 math is also detected automatically. Code blocks and SVG chart labels
 are left alone. Rendered math includes a MathML representation for assistive
-technology, inherits the current theme, and scrolls within its own block
+technology, inherits the text colour, and scrolls within its own block
 when a long expression cannot fit.
-
-Destination icons use the local SVG sprite in `assets/icons.svg`, rendered by
-`_includes/link-icon.html` for navigation and post links. GitHub, YouTube,
-Bilibili, websites, and RSS each have a small icon that follows the current text colour.
-`site.js` also adds these icons to external links in article and page prose.
 
 ### Search
 
-The home page filters posts by series, title, summary, and full article text.
-Use the header's search icon from any other page, or press `/` outside a form
-field. Search ignores case and accents, accepts punctuation between keywords,
-and matches every keyword in a query, including post tags and categories.
+The home page filters posts by series and searches titles, descriptions, series
+names, tags, and full article text. Use the Search link in the header from any
+page, or press `/` outside a form field. Search ignores case and accents, accepts
+punctuation between keywords, and matches every keyword in a query at the start
+of a word. Matches in the title come first, then descriptions, series names and
+tags, then article text.
 Matching words are highlighted; matches in the article body show a short passage
 for context. Clear the field or press Escape to show all posts again. Queries
 and series filters are saved in `?q=` and `?series=` so results can be
 bookmarked or shared.
 
 Jekyll generates `search.json` from published posts at build time; the browser
-loads it only when someone searches. If it cannot load, title and summary
-search still works. No search service, API key, or extra dependency is needed.
+loads it only when someone searches. If it cannot load, titles and opening
+paragraphs can still be searched. No search service, API key, or extra dependency is needed.
 
 ## Writing
 
@@ -143,15 +169,24 @@ interactive articles. `Reading my own Duolingo export` is the reference post.
 A post joins a series with `series: <key>` in its front matter, using a key
 from `_data/series.yml`. The post header then shows the series name (unless the
 post sets its own `kicker`), and the end of the post lists every part, oldest
-first.
+first. `label` is the short name on the home page's filter buttons.
+
+### Feed
+
+`feed.xml` holds the 50 newest posts in full. Posts with scripts start with a
+line that links to the site, because feed readers cannot run the figures.
 
 ### Social cards
 
 Each post has a 1200×630 preview image in `assets/social/`, used by link
-previews on social sites and chat apps. Regenerate them after adding a post or
-changing a title or thumbnail:
+previews on social sites and chat apps. `home.png` serves the home and About
+pages. The schematic drawings on the cards are in `_includes/post-thumb.html`,
+which the site itself does not show. After adding a post or changing a title or
+drawing, name the posts to render, or leave the names off to render every card:
 
 ```sh
 bundle exec jekyll build
-node _tools/social-cards/render.cjs
+node _tools/social-cards/render.cjs reading-my-own-duolingo-export home
 ```
+
+A post without a drawing keeps the image already in `assets/social/`.

@@ -1,5 +1,5 @@
 /* Thinking Machines editorial blog theme (Connectionism) adapted for Teo's blog.
-   Pure white paper ground, Iowan Old Style serif prose, crisp neo-grotesque UI,
+   Pure white paper ground, Iowan Old Style or Newsreader serif prose, crisp neo-grotesque UI,
    left sticky TOC rail with active dot, Tufte sidenotes, and full compatibility
    with all interactive figure stylesheets. */
 
@@ -19,6 +19,88 @@
   font-weight: 400 700;
   font-display: swap;
   src: url("../fonts/newsreader-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* A browser fetches a subset only when the page uses a character in its range. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/inter-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-400-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/chakra-petch-500-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -66,10 +148,10 @@
 
   /* Syntax highlighting palette (Thinking Machines syntax.min.css) */
   --code-red: #cb071d;
-  --code-blue: #0277aa;
-  --code-green: #7eac21;
+  --code-blue: #02699a;
+  --code-green: #547500;
   --code-magenta: #ae166b;
-  --code-comment: #6f7d8d;
+  --code-comment: #5c6978;
   --code-namespace: #6b1e3c;
   --code-yellow: #a47d00;
   --code-aqua: #1b8ea6;
@@ -109,11 +191,11 @@
   --hl-number: var(--code-blue);
   --hl-type: var(--code-namespace);
 
-  --amber: var(--yellow);
+  --amber: #8a5700;
   --amber-soft: rgba(181, 118, 20, 0.12);
-  --th-amber: var(--yellow);
+  --th-amber: var(--amber);
   --th-amber-soft: rgba(181, 118, 20, 0.12);
-  --good: var(--brand-emerald);
+  --good: #087353;
   --good-soft: rgba(14, 153, 114, 0.11);
   --bad: var(--red);
   --bad-soft: rgba(173, 33, 17, 0.10);
@@ -129,11 +211,19 @@
 @media (min-width: 1200px) {
   :root { --sidenote-width: 240px; }
 }
+/* Wide figures reach 80px past the column, or 110px in a few posts, so the
+   contents rail starts beyond them. */
+@media (min-width: 1280px) {
+  :root { --toc-gap: 124px; }
+}
+@media (min-width: 1280px) and (max-width: 1359px) {
+  :root { --toc-width: 163px; }
+}
+@media (min-width: 1360px) and (max-width: 1439px) {
+  :root { --toc-width: 200px; }
+}
 @media (min-width: 1400px) {
   :root { --sidenote-width: 250px; }
-}
-@media (min-width: 1520px) {
-  :root { --toc-gap: 96px; }
 }
 @media (min-width: 1600px) {
   :root { --sidenote-width: 275px; }
@@ -500,6 +590,9 @@ img, svg { max-width: 100%; }
   padding-top: 0.5rem;
 }
 
+.blog-intro p + p { padding-top: 0.35rem; }
+.blog-intro a { text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--fg4) 35%, transparent); }
+.blog-intro a:hover { color: var(--fg); }
 .blog-intro p {
   margin: 0;
   font-family: var(--font-sans);
@@ -508,15 +601,14 @@ img, svg { max-width: 100%; }
   color: var(--fg4);
 }
 
-/* Keep the field visible and expand series filters on focus. */
+/* The Close button appears once the field is in use. */
 .search-drawer {
   max-width: var(--col);
   margin-top: 1.4rem;
   font-family: var(--font-sans);
 }
 .search-drawer[hidden],
-.search-drawer:not(.is-open) :is(.post-filters, .search-close) { display: none; }
-.search-drawer:not(.is-open) .post-search { margin-bottom: 0; }
+.search-drawer:not(.is-open) .search-close { display: none; }
 .search-drawer .post-search input { font-size: 16px; }
 
 .post-search { margin: 0 0 0.85rem; }
@@ -558,6 +650,7 @@ img, svg { max-width: 100%; }
 
 .search-clear, .search-close {
   flex: none;
+  min-height: 32px;
   padding: 4px 6px;
   border: 0;
   background: none;
@@ -566,13 +659,6 @@ img, svg { max-width: 100%; }
   cursor: pointer;
 }
 .search-clear:hover, .search-close:hover { color: var(--fg); }
-.search-close {
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 1px 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
 
 .post-filters {
   display: flex;
@@ -593,6 +679,19 @@ img, svg { max-width: 100%; }
 }
 .post-filters button[aria-pressed="true"] .tab-count { color: var(--fg2); }
 
+@media (max-width: 640px) {
+  .search-drawer .post-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .post-filters::-webkit-scrollbar { display: none; }
+  .post-filters button { flex: none; }
+}
+
 .search-status {
   margin: 0 0 0.5rem;
   font-size: 13px;
@@ -603,6 +702,17 @@ img, svg { max-width: 100%; }
   margin: 0.75rem 0 1.25rem;
   font-size: 15px;
   color: var(--fg4);
+}
+
+.search-empty button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 /* Post group list (exact Thinking Machines /blog/ rows) */
@@ -678,6 +788,14 @@ img, svg { max-width: 100%; }
   transition: color 0.15s ease;
 }
 
+.post-index-summary {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--fg4);
+}
+
 .post-index-excerpt {
   margin: 0.25rem 0 0;
   font-family: var(--font-sans);
@@ -692,7 +810,8 @@ img, svg { max-width: 100%; }
 }
 
 .post-item-link:hover time,
-.post-item-link:hover .author-date {
+.post-item-link:hover .author-date,
+.post-item-link:hover .post-index-summary {
   color: var(--fg3);
 }
 
@@ -828,6 +947,8 @@ img, svg { max-width: 100%; }
 }
 
 .post-header-links a {
+  display: inline-block;
+  padding: 2px 0;
   color: var(--fg3);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--fg4) 30%, transparent);
@@ -838,6 +959,14 @@ img, svg { max-width: 100%; }
 .post-header-links a:hover {
   color: var(--fg);
   text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
+}
+
+.no-script {
+  max-width: var(--col);
+  margin: 0 auto 1.75rem;
+  font: 14px/1.5 var(--font-sans);
+  color: var(--fg4);
+  text-align: center;
 }
 
 /* ----------------------------------------------------- 3-col post shell */
@@ -893,11 +1022,12 @@ img, svg { max-width: 100%; }
     font-size: 13px;
     line-height: 1.4;
     color: var(--fg2);
-    transition: opacity 0.2s ease;
+    transition: opacity 0.2s ease, visibility 0.2s;
   }
 
   .left-toc.is-collision-hidden {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
   }
 
@@ -1459,6 +1589,13 @@ div.highlight:hover .copy-code,
 .post-content figure.fig[data-src]:not(.ready) { min-height: var(--reserve, 0); }
 .post-content figure > svg { display: block; width: 100%; height: auto; }
 
+/* Wide opening diagrams keep a readable size on phones and scroll sideways. */
+.arch-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.arch-scroll > svg { display: block; width: 100%; height: auto; }
+@media screen and (max-width: 640px) {
+  .arch-scroll > svg { width: 720px; max-width: none; }
+}
+
 .fig-controls {
   display: flex;
   flex-wrap: wrap;
@@ -1648,6 +1785,22 @@ div.highlight:hover .copy-code,
 .tabs button:hover { color: var(--fg2); }
 .tabs button[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--fg); }
 
+/* Filters and presets. Use .tabs to switch views. */
+.pills { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.pills button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg4);
+  font: 12.5px/1.4 var(--font-sans);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.pills button:hover { color: var(--fg); }
+.pills button[aria-pressed="true"] { background: var(--bg_code); color: var(--fg); }
+
 .btn {
   display: inline-grid;
   place-items: center;
@@ -1668,16 +1821,6 @@ div.highlight:hover .copy-code,
 
 .check { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--fg2); cursor: pointer; user-select: none; }
 .check input { margin: 0; accent-color: var(--fg); }
-
-@media (pointer: coarse) {
-  .btn { min-height: 40px; padding: 0 14px; }
-  .btn.icon { width: 40px; }
-  .tabs button { padding: 8px 0; }
-  .check { min-height: 40px; }
-  input[type="range"] { height: 40px; }
-  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -11px; }
-  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
-}
 
 input[type="range"] {
   -webkit-appearance: none;
@@ -1702,6 +1845,34 @@ input[type="range"]::-webkit-slider-thumb {
 }
 input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--fg); }
 
+@media (pointer: coarse) {
+  .btn { min-height: 40px; padding: 0 14px; }
+  .btn.icon { width: 40px; }
+  .tabs button { padding: 8px 0; }
+  .pills button { min-height: 36px; }
+  .check { min-height: 40px; }
+  input[type="range"] { height: 40px; }
+  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -11px; }
+  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+
+  /* iPhone Safari zooms the page when a field under 16px takes focus. */
+  .post-content :is(input[type="search"], input[type="text"], input:not([type]), select) { font-size: 16px !important; }
+
+  .toc-inline > summary { padding: 11px 0; }
+  .toc-inline ol { gap: 0; }
+  .toc-inline a { display: block; padding: 9px 0; }
+}
+
+/* Shown by site.js after an in-text link jumps to a figure. */
+.jump-back {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  white-space: nowrap;
+}
+
 /* ----------------------------------------------------------- responsive */
 @media (max-width: 768px) {
   #wrapper { padding: var(--site-header-height) 0.33rem 0; }
@@ -1723,8 +1894,10 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bo
 }
 
 @media print {
-  .site-header, .mobile-menu-overlay, .site-footer, .left-toc, .toc-inline, .copy-code, .search-drawer { display: none !important; }
+  .skip, .site-header, .mobile-menu-overlay, .site-footer, .left-toc, .toc-inline, .heading-anchor, .copy-code, .search-drawer, .post-nav, .jump-back { display: none !important; }
   #wrapper { padding-top: 0; }
+  h2, h3, .fig-controls { break-after: avoid; }
+  figcaption { break-before: avoid; }
 }
 
 .visually-hidden {

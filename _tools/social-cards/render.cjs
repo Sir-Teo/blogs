@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 /*
- * Renders a 1200x630 social preview card for every post into assets/social/.
+ * Renders 1200x630 social preview cards into assets/social/: one for each post
+ * and home.png for the home and About pages.
  *
  * Reads the built site (default _site/, or pass a directory), so build first:
  *   bundle exec jekyll build && node _tools/social-cards/render.cjs
+ * Name slugs (or "home") to render only those:
+ *   node _tools/social-cards/render.cjs reading-my-own-duolingo-export home
  *
- * Each card reuses the post's schematic thumbnail from the home page, its
- * title and its series name, styled by the site's own main.css.
+ * Titles, dates and reading times come from the home page, and thumbnails from
+ * _includes/post-thumb.html. A post without a thumbnail keeps the card it has;
+ * the script fails if such a post has no card, or was named explicitly.
  */
 const http = require('http');
 const fs = require('fs');
@@ -14,7 +18,9 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..', '..');
-const site = path.resolve(process.argv[2] || path.join(root, '_site'));
+const args = process.argv.slice(2);
+const site = path.resolve(args[0] && fs.existsSync(path.join(args[0], 'index.html')) ? args.shift() : path.join(root, '_site'));
+const only = new Set(args);
 const out = path.join(root, 'assets', 'social');
 const BASE = '/blogs';
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
@@ -34,12 +40,20 @@ function serve() {
   });
 }
 
+const thumbs = fs.readFileSync(path.join(root, '_includes', 'post-thumb.html'), 'utf8');
+const thumbCss = fs.readFileSync(path.join(__dirname, 'thumbs.css'), 'utf8');
+function thumb(tag) {
+  const start = thumbs.indexOf(tag);
+  return start < 0 ? '' : thumbs.slice(thumbs.indexOf('<svg', start), thumbs.indexOf('</svg>', start) + 6);
+}
+
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function card(origin, post) {
-  return `<!doctype html><html data-theme="light"><head><meta charset="utf-8">
+  return `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="${origin}${BASE}/assets/css/main.css">
 <style>
+${thumbCss}
   html, body { margin: 0; width: 1200px; height: 630px; background: var(--bg); }
   .card { box-sizing: border-box; width: 1200px; height: 630px; padding: 72px 80px 64px;
     display: grid; grid-template-columns: 1fr 380px; grid-template-rows: auto 1fr auto; column-gap: 64px; }
@@ -48,14 +62,7 @@ function card(origin, post) {
   h1 { align-self: center; margin: 0; font: 500 66px/1.1 var(--serif); letter-spacing: -0.025em; color: var(--fg);
     text-wrap: balance; }
   .thumb { align-self: center; justify-self: end; width: 380px; }
-  .thumb .post-thumb-wrap, .thumb svg { width: 380px !important; height: auto !important; display: block; }
-  .thumb svg :is(rect, line, path, circle, polygon) { vector-effect: non-scaling-stroke; }
-  .thumb svg .thumb-bg { stroke-width: 2px; }
-  .thumb svg .thumb-grid, .thumb svg .thumb-wire, .thumb svg .thumb-wire-dash { stroke-width: 2px; }
-  .thumb svg .thumb-ink, .thumb svg .thumb-ink-box, .thumb svg .thumb-stone-w { stroke-width: 2.5px; }
-  .thumb svg .thumb-flow { stroke-width: 3.5px; }
-  .thumb svg .thumb-flow-thin { stroke-width: 2.5px; }
-  .thumb svg .thumb-node-ring { stroke-width: 3px; }
+  .thumb svg { width: 380px !important; height: auto !important; display: block; }
   .foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: end;
     font: 24px/1 var(--sans); color: var(--fg-3); border-top: 2px solid var(--line); padding-top: 26px; }
   .foot b { font-weight: 500; color: var(--accent); }
@@ -80,30 +87,53 @@ function card(origin, post) {
 
   await page.goto(`${origin}${BASE}/`, { waitUntil: 'networkidle' });
   const posts = await page.evaluate(() => [...document.querySelectorAll('.post-index > li')].map(li => {
-    const a = li.querySelector('.post-index-link');
-    const meta = [...li.querySelectorAll('.post-index-meta > time, .post-index-meta > span:not(.meta-links)')]
-      .map(n => n.textContent.trim()).join(' · ');
-    return { url: a.getAttribute('href'), title: a.textContent.trim(), thumb: li.querySelector('.post-thumb-wrap')?.outerHTML || '', meta };
+    const text = selector => li.querySelector(selector).textContent.trim();
+    const meta = text('.post-index-meta').split(' · ').slice(-2).filter(part => /figure|min read/.test(part));
+    return { url: li.querySelector('.post-index-link').getAttribute('href'), title: text('.post-index-title'),
+      meta: [text('time'), ...meta].join(' · ') };
   }));
+  for (const post of posts) post.slug = path.basename(post.url, '.html');
+  const unknown = [...only].filter(name => name !== 'home' && !posts.some(post => post.slug === name));
+  if (unknown.length) { console.error(`No such post: ${unknown.join(', ')}`); process.exit(1); }
 
   let made = 0;
+  const missing = [];
+  async function write(name, data) {
+    await page.setContent(card(origin, data), { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: path.join(out, `${name}.png`) });
+    made++;
+    console.log(`wrote assets/social/${name}.png`);
+  }
+
+  if (!only.size || only.has('home')) {
+    const title = await page.evaluate(() => document.querySelector('.blog-intro p').textContent.trim().replace(/\.$/, ''));
+    await write('home', { title, meta: 'Writing', thumb: thumb('{%- else -%}') });
+  }
   for (const post of posts) {
-    const slug = post.url.replace(/\/$/, '').split('/').pop().replace(/\.html$/, '');
+    if (only.size && !only.has(post.slug)) continue;
     // Read the series name and whether the post opts out of site branding from the post itself.
     await page.goto(origin + post.url, { waitUntil: 'domcontentloaded' });
     const info = await page.evaluate(() => ({
       neutral: !document.querySelector('meta[property="og:title"]'),
       series: document.querySelector('.series-title')?.textContent.trim() || ''
     }));
-    if (info.neutral) { console.log(`skip ${slug} (neutral post)`); continue; }
+    if (info.neutral) { console.log(`skip ${post.slug} (neutral post)`); continue; }
+    post.thumb = thumb(`when '${post.slug}'`);
+    if (!post.thumb) {
+      const hasCard = ['png', 'jpg'].some(ext => fs.existsSync(path.join(out, `${post.slug}.${ext}`)));
+      if (hasCard && !only.has(post.slug)) console.log(`keep ${post.slug} (no thumbnail to render)`);
+      else missing.push(post.slug);
+      continue;
+    }
     post.series = info.series;
-    await page.setContent(card(origin, post), { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: path.join(out, `${slug}.png`) });
-    made++;
-    console.log(`wrote assets/social/${slug}.png`);
+    await write(post.slug, post);
   }
   await browser.close();
   server.close();
   console.log(`${made} cards`);
+  if (missing.length) {
+    console.error(`No thumbnail in _includes/post-thumb.html for: ${missing.join(', ')}`);
+    process.exit(1);
+  }
 })();

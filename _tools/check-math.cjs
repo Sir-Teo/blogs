@@ -9,13 +9,20 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
 function files(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(item=>item.isDirectory()?files(path.join(dir,item.name)):[path.join(dir,item.name)]);}
 (async()=>{
   const browser=await chromium.launch({headless:true,executablePath:chrome});
-  let checked=0,totalMath=0;
+  let checked=0,plain=0,totalMath=0;
   for(const file of files(path.join(site,'2026')).filter(p=>p.endsWith('.html'))){
     const page=await browser.newPage({viewport:{width:390,height:900}});
     const externalMath=[],mathFailures=[];
     page.on('request',r=>{if(/katex|mathjax/i.test(r.url())&&!r.url().startsWith(origin))externalMath.push(r.url());});
     page.on('response',r=>{if(/assets\/(vendor\/katex|css\/math|js\/math)/.test(r.url())&&r.status()>=400)mathFailures.push([r.url(),r.status()]);});
     await page.goto(origin+'/blogs/'+path.relative(site,file),{waitUntil:'domcontentloaded'});
+    // The layout loads KaTeX only where a post contains math. Elsewhere, make
+    // sure no TeX was left behind unrendered.
+    if(await page.locator('#site-math-core').count()===0){
+      const text=await page.locator('.post-content').innerText();
+      assert.ok(!/\$\$|\\\(|\\\[/.test(text),file+' has math but no math runtime');
+      plain++;await page.close();continue;
+    }
     await page.waitForFunction(()=>document.documentElement.dataset.math==='ready');
     await page.evaluate(()=>document.fonts.ready);
     assert.equal(await page.locator('.post-content .katex-error').count(),0,file);
@@ -40,5 +47,5 @@ function files(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(item
     checked++;await page.close();
   }
   await browser.close();
-  console.log(`${checked} posts passed: one local math runtime, matching assets, accessible MathML, idempotent rendering, preserved currency/code, and zero equation errors (${totalMath} existing expressions).`);
+  console.log(`${checked} posts passed: one local math runtime, matching assets, accessible MathML, idempotent rendering, preserved currency/code, and zero equation errors (${totalMath} existing expressions). ${plain} posts have no math and load no math runtime.`);
 })().catch(error=>{console.error(error);process.exit(1);});

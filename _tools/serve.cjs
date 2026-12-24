@@ -160,10 +160,6 @@ function renderShell({ title, desc, mainClass, headExtra = '', bodyHtml, recentP
   <title>${escHtml(title)}</title>
   <meta name="description" content="${escHtml(desc)}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='3.5' fill='%23282828'/%3E%3Cpath d='M4.2 4.6h7.6v1.45H8.85V12H7.15V6.05H4.2z' fill='%23ffffff'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap">
-  <link rel="preload" as="font" type="font/woff2" href="${BASEURL}/assets/fonts/newsreader-latin.woff2" crossorigin>
   <link rel="stylesheet" href="${BASEURL}/assets/css/main.css">
   ${headExtra}
   <script defer src="${BASEURL}/assets/js/site.js"></script>
@@ -177,6 +173,7 @@ function renderShell({ title, desc, mainClass, headExtra = '', bodyHtml, recentP
     <a class="site-name" href="${BASEURL}/">Teo's blog</a>
     <nav class="top-nav" aria-label="Site">
       <a href="${BASEURL}/"${isAbout ? '' : ' aria-current="page"'}>Writing</a>
+      <a href="${BASEURL}/#post-search">Search</a>
       <a href="${BASEURL}/about/"${isAbout ? ' aria-current="page"' : ''}>About</a>
       <a href="https://github.com/Sir-Teo">GitHub</a>
       <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
@@ -192,6 +189,7 @@ function renderShell({ title, desc, mainClass, headExtra = '', bodyHtml, recentP
   <div class="mobile-menu-overlay" id="mobile-menu" hidden>
     <nav class="mobile-nav" aria-label="Mobile">
       <a href="${BASEURL}/"${isAbout ? '' : ' aria-current="page"'}>Writing</a>
+      <a href="${BASEURL}/#post-search">Search</a>
       <a href="${BASEURL}/about/"${isAbout ? ' aria-current="page"' : ''}>About</a>
       <a href="https://github.com/Sir-Teo">GitHub</a>
       <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
@@ -270,12 +268,14 @@ function renderPost(postPath) {
   const prevPost = idx >= 0 && idx < posts.length - 1 ? posts[idx + 1] : null;
   const nextPost = idx > 0 ? posts[idx - 1] : null;
 
+  // Same test as _layouts/default.html: KaTeX loads only on pages with math.
+  const needsMath = data.math || ['$$', '\\(', '\\[', 'data-tex', 'math/tex'].some(t => resolvedBody.includes(t));
   const headExtra = `
-  <link rel="stylesheet" href="${BASEURL}/assets/vendor/katex/katex.min.css">
+${needsMath ? `  <link rel="stylesheet" href="${BASEURL}/assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="${BASEURL}/assets/css/math.css">
   <script defer id="site-math-core" src="${BASEURL}/assets/vendor/katex/katex.min.js"></script>
   <script defer src="${BASEURL}/assets/vendor/katex/auto-render.min.js"></script>
-  <script defer src="${BASEURL}/assets/js/math.js"></script>
+  <script defer src="${BASEURL}/assets/js/math.js"></script>` : ''}
   ${styles}
   ${scripts}`;
 
@@ -346,16 +346,16 @@ function renderSearch(posts) {
   const layout = fs.readFileSync(path.join(ROOT, '_layouts', 'home.html'), 'utf8');
   const form = resolveLiquid(layout.match(/<form class="post-search"[\s\S]*?<\/form>/)[0])
     .replace('{{ site.posts.size }}', posts.length);
-  const groups = { all: { title: 'All' }, ...parseSeries(), standalone: { title: 'Standalone' } };
+  const groups = { all: { title: 'All' }, ...parseSeries(), standalone: { title: 'Everything else', label: 'Other' } };
   const buttons = Object.entries(groups).map(([key, group]) => {
     const count = posts.filter(p => key === 'all' || (p.series || 'standalone') === key).length;
-    return count ? `<button type="button" data-series="${escHtml(key)}" aria-pressed="${key === 'all'}">${escHtml(group.title)} <span class="tab-count">${count}</span></button>` : '';
+    return count ? `<button type="button" data-series="${escHtml(key)}" title="${escHtml(key === 'all' ? 'All posts' : group.title)}" aria-pressed="${key === 'all'}">${escHtml(group.label || group.title)} <span class="tab-count">${count}</span></button>` : '';
   }).join('');
   return `<div class="search-drawer" id="search-drawer" hidden>
     ${form}
     <div class="post-filters tabs" role="group" aria-label="Filter posts by series">${buttons}</div>
-    <p class="search-status" id="search-status" role="status"></p>
-    <p class="search-empty" hidden>No matching posts. Try another keyword or clear the filter.</p>
+    <p class="search-status" id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p class="search-empty" hidden><span>Check the spelling or try another word.</span><button type="button" hidden></button></p>
   </div>
   <script defer src="${BASEURL}/assets/js/search.js"></script>`;
 }
@@ -374,6 +374,7 @@ function renderIndex() {
           <time datetime="${p.dateStr}">${dateFormatted}</time>
           <div class="post-info post-index-body">
             <h2 class="post-title post-index-title">${escHtml(p.title)}</h2>
+            ${p.data.summary ? `<p class="post-index-summary">${escHtml(p.data.summary)}</p>` : ''}
             <p class="post-index-excerpt" data-excerpt="${escHtml(p.desc)}" hidden></p>
             <p class="author-date post-index-meta">${figs > 0 ? `${figs} ${figs === 1 ? 'figure' : 'figures'} · ` : ''}${minutes} min read</p>
           </div>
@@ -383,12 +384,7 @@ function renderIndex() {
 
   const bodyHtml = `
     <div class="home">
-      <header class="blog-header home-head">
-        <h1 class="blog-page-title">Writing</h1>
-        <div class="content blog-intro">
-          <p>Things I build, explained with figures you can play with.</p>
-        </div>
-      </header>
+      ${resolveLiquid(parseFrontMatter(fs.readFileSync(path.join(ROOT, 'index.markdown'), 'utf8')).content)}
       ${renderSearch(posts)}
       <ol class="post-group post-index" id="posts" reversed>
         ${items}
@@ -422,9 +418,10 @@ function handleRequest(req, res) {
   }
 
   if (cleanPath === '/search.json') {
+    const series = parseSeries();
     const entries = listAllPosts().map(post => ({
       url: post.url,
-      keywords: [post.data.tags, post.data.categories].flat().join(' '),
+      keywords: [post.data.tags, post.data.categories, post.data.description, series[post.series]?.title].flat().filter(Boolean).join(' '),
       content: marked.parse(resolveLiquid(post.content)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '),
     }));
     res.writeHead(200, { 'Content-Type': MIME['.json'] });

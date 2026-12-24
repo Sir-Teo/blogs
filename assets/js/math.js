@@ -24,14 +24,22 @@
       window.katex.render(script.textContent,node,{...options,displayMode:block});
       script.replaceWith(node);
     }
-    if(/\\\(|\\\[|\$\$/.test(root.textContent))window.renderMathInElement(root,{
-      ...options,
-      delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],
-      ignoredTags:['script','noscript','style','textarea','pre','code','option','svg'],
-      ignoredClasses:['katex','no-math']
-    });
+    if(/\\\(|\\\[|\$\$/.test(root.textContent)) {
+      const auto={
+        ...options,
+        ignoredTags:['script','noscript','style','textarea','pre','code','option','svg'],
+        ignoredClasses:['katex','no-math']
+      };
+      // Markdown leaves $$...$$ alone inside a raw HTML caption, where it means inline math.
+      const captions=root.closest('figcaption')?[root]:root.querySelectorAll('figcaption');
+      for(const caption of captions)window.renderMathInElement(caption,{...auto,delimiters:[{left:'$$',right:'$$',display:false}]});
+      window.renderMathInElement(root,{
+        ...auto,
+        delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]
+      });
+    }
     for(const block of root.querySelectorAll('.katex-display')) {
-      if(block.scrollWidth>block.clientWidth+1){block.tabIndex=0;block.setAttribute('aria-label','Equation; scroll horizontally to read');}
+      if(block.scrollWidth>block.clientWidth+1){block.tabIndex=0;block.setAttribute('role','group');block.setAttribute('aria-label','Equation; scroll horizontally to read');}
     }
   }
   window.BlogMath={render};

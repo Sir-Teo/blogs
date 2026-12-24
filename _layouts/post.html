@@ -46,6 +46,13 @@ layout: default
     </div>
   </header>
 
+  {%- if page.scripts %}
+  <noscript>
+    <p class="no-script">The figures in this post are interactive and need JavaScript.</p>
+    <style>.post-content figure.fig, .post-content figure.fig > div { min-height: 0 !important; } .mt-loading, .ty-loading { display: none !important; }</style>
+  </noscript>
+  {%- endif %}
+
   <div class="post-content-shell">
     <div class="post-content content">
       {{ content }}
