@@ -276,6 +276,7 @@
   cursor: pointer;
   transition: background 0.08s, color 0.08s;
 }
+html[lang^=zh] .score-karaoke .w { padding-inline: 0; }
 .score-karaoke .w.past { color: var(--fg); }
 .score-karaoke .w.now { background: var(--accent); color: #fff; font-weight: 600; }
 .score-karaoke .bm {

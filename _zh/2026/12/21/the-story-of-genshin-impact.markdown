@@ -1,0 +1,104 @@
+---
+layout: post
+title: "一张图看懂《原神》的故事"
+description: >-
+  从头讲到 7.3 版本的《原神》全部剧情，没玩过也能看懂。
+  附 699 个事件的时间线、525 页的百科，还有一本任务图谱。
+date: 2026-12-21 00:30:00 -0500
+image: /assets/social/the-story-of-genshin-impact.jpg
+kicker: "互动百科"
+excerpt: >-
+  十五个短章，从第一条龙讲到射向天空的最后一击。
+  每个名字都能点开一页，每个事件都写着它的起因和后果。
+styles:
+  - /assets/css/teyvat.css
+  - /assets/css/teyvat-wiki.css
+scripts:
+  - /assets/js/teyvat-wiki.js
+  - /assets/js/teyvat.js
+words: [teyvat]
+---
+
+《原神》一开始，你一直在找自己的双胞胎亲人。后来找到了，对方却不肯跟你回家，反而要你把同一条路也走一遍，等到了终点，再看自己的想法变了没有。
+
+这个故事已经讲了六年，有一半还不是按顺序讲的。你到的第一座城市就遭到巨龙袭击，原因要追溯到五百年前，而游戏花了好几年才把它讲清楚。所以我动手做了自己一直想要的那种百科。它分三个部分，每一部分都能通向另外两个。
+
+* **故事**：从头讲起，十五个短章，写给从没玩过的人，读完大约 20 分钟。<a href="#story">从这里开始</a>。
+* **时间线**：699 个事件按先后排好，每个国家占一行。随便点一个，比如<a href="#event-t05-durin">中毒的龙</a>，就能看到它因何而起，又引出了什么。
+* **百科**：525 页，写人物、神明、地点和概念。可以先看<a href="#wiki-gnosis">神之心</a>和<a href="#wiki-khaenriah">坎瑞亚</a>。
+
+**含 7.3 版本及之前的全部剧透**，包括至冬篇的结局。
+
+<figure class="fig" id="teyvat-wiki" data-src="{{ '/assets/data/zh/teyvat-wiki.json' | relative_url }}" data-words="{{ '/assets/data/zh/teyvat-wiki-text.json' | relative_url }}" data-quests="{{ '/assets/data/zh/teyvat.json' | relative_url }}" style="--reserve: 860px">
+  <div class="tw"><div class="tw-loading">正在打开百科…</div></div>
+  <figcaption>章节里带编号的词句是时间线上的事件，带点线的名字是百科页面。在时间线上，虚线连着事件和它的起因，实线连着它的后果。带圆点的细线表示这件事还牵涉到另一个国家。早期的年代都是估算，因为游戏很少给出具体时间。</figcaption>
+</figure>
+
+## 把每个任务画成星图 {#every-quest-as-a-star-map}
+
+第二张图是给玩家准备的。里面有 492 篇剧情回顾，大到主线，小到一次委托，连已经玩不到的限时活动也有。你可以从<a class="act" href="#teyvat" data-story="1001">两颗坠落的星星</a>开始，也可以在角色图鉴里跟着一个人走，或者选一条故事线，看看哪些故事本来就该连着读。
+
+<figure class="fig" id="teyvat" data-src="{{ '/assets/data/zh/teyvat.json' | relative_url }}" data-quests="{{ '/assets/data/zh/teyvat-quests.json' | relative_url }}" style="--reserve: 990px">
+  <div class="ty-atlas"><div class="ty-loading">正在加载图谱…</div></div>
+  <figcaption>点一枚徽记，只看一个地区。从中心往外的三圈，依次是主线、支线和更短的记述。点一张头像，可以跟着这个角色看下去。在“故事线”里，每个点是一个故事，颜色代表地区，从左往右读。</figcaption>
+</figure>
+
+## 一个人的七块碎片 {#seven-pieces-of-one-person}
+
+在黄金屋，“公子”达达利亚把手伸进他以为的神明遗体，却什么也没摸到。他转头就向旅行者动手，觉得一定是有人抢先拿走了神之心。
+
+到了稻妻，另一名执行官拿到雷神之心，转眼就带着它失踪了。这次轮到达达利亚去找自己的同事。如果你错过了<a class="act" href="#teyvat" data-story="10038">他解释稻妻之行的那次活动</a>，到须弥时很可能一头雾水：愚人众怎么会弄丢一枚神之心？
+
+<figure class="fig wide" id="gnoses">
+  <div class="gn-board"></div>
+  <figcaption>依次查看十个转折点，或者选一种元素，跟着一枚神之心走。实线表示故事讲到这里时，至冬已经把它拿到手。计数里包含至冬自己的冰神之心。</figcaption>
+</figure>
+
+在枫丹，丝柯克告诉那维莱特这七枚神之心的共同点：它们都是第三降临者的遗骸。回头再看黄金屋里那次搜寻，意思就全变了。达达利亚在一位神的身体里找的，是另一个人的碎片。
+
+还有一个理由值得重回璃月。钟离交出岩神之心，换来了什么？他当时不肯说。几年后，<a class="act" href="#teyvat" data-story="1706">安娜丝塔夏说出了她的承诺</a>：如果她在对抗天理时战死，至冬会把七枚神之心全部交到他手上。他虽然退休了，却答应过，万一她的计划失败，这个世界还可以来找他。最后没有走到这一步。她回来了，七枚碎片全部化作射向天空的一击。
+
+## 一只碎花瓶的两种读法 {#two-ways-to-read-a-broken-vase}
+
+在须弥，派蒙把桌上的花瓶碰倒了。后来，有人改写了全世界的记忆。惹她生气的那个人从记录里消失了，花瓶却还碎在地上。
+
+这个小实验给出了一条好用的规则，后面的剧情都可以这样读：有人告诉你过去变了，就去看看他们还得收拾什么。跟着<a class="act" href="#teyvat" data-story="1307">那个想抹掉自己的人偶</a>一路走到挪德卡莱，世界认不出他的脸，就成了一个非常实际的优势。
+
+双子的难题正好相反。他们装着一整个国家的记忆。国家没了，这些记忆该放在哪里？<a class="act" href="#teyvat" data-path="0">跟着命运的织机</a>，从海滩出发，穿过森林里的一间小屋，一直走到天空的另一边。
+
+## 第一颗星之前 {#before-the-first-star}
+
+<a class="act" href="#teyvat" data-path="24">从海滩往前倒十七个故事</a>，那里有一位龙王，正把三个月亮挂上天空。这里的顺序只是大概。古国的历史互相重叠，有些文明整个消失，只留下一首歌或一段铭文。
+
+你能读到的最古老的记述之一，是一本书，藏在一个靠人造太阳照明的地方。在[《日月前事》](https://teyvatica.com/lore/book-before-sun-and-moon)里，一股来自世界之外的力量造出自己的四个影子，与统治这个世界的七位龙王开战。作者猜那股力量名叫法涅斯。故事才讲到这么早的地方，我们读的就已经是别人的推测了。
+
+胜利者为人类建起家园。又一场战争过后，渊下宫的先民沉入地底。那里没有阳光，他们就自己造了一个。直到今天，你还能<a class="act" href="#teyvat" data-story="10031">亲手拨动它的开关</a>。几千年后，在枫丹的法庭上，<a class="act" href="#teyvat" data-path="4">其中一条龙</a>拿回了族人被夺走的力量。
+
+在这两件事之间，战争留下了七位神，各掌管一个国家。再往后，旅行者遇见派蒙的五百年前，坎瑞亚覆灭了。这场坎瑞亚灾变太大，没有哪一段回忆装得下。想从内部看，可以先读<a class="act" href="#teyvat" data-path="3">那些从未停止守卫的卫兵</a>。想从外面看，可以读<a class="act" href="#teyvat" data-story="1207">留在层岩巨渊底下的两个人</a>，或者<a class="act" href="#teyvat" data-story="2027">那棵一直都在的树</a>。
+
+## 那些容易错过的故事 {#the-stories-you-can-walk-past}
+
+**一位父亲和一个女儿。**<a class="act" href="#teyvat" data-path="16">婕德的故事</a>开头只是一份有报酬的差事，护送一位学者。等你离开沙漠时，你已经知道她把父母的遗物安放在哪里，也知道为什么再也见不到她的新家人。
+
+**三个孩子和一条狗。**在枫丹，你可以帮一位水精灵救公主，帮一位画家修好机械狗，再把一个小女孩从监狱里带出来。三件事都做完了，你也可能没发现，自己<a class="act" href="#teyvat" data-path="13">查的是同一家孤儿院</a>。
+
+**一条书里的龙。**<a class="act" href="#teyvat" data-path="7">阿贝多到底在龙脊雪山做什么</a>？最好的两条线索，一条来自冬天的活动，一条来自夏天的度假，前后隔了将近三年。两个活动都结束了，那条龙留了下来。
+
+**一位台上的王子。**在<a class="act" href="#teyvat" data-story="101501">凯亚的邀约事件</a>里，你可以看他演一位王子，在父亲的愿望和自己的愿望之间左右为难。如果离开剧场，你也许会看到他在从小长大的那座宅子里摘葡萄。两个结局都打开看看，同一个问题，有两种问法。
+
+**一张还能多坐一个人的桌子。**知道了孤儿院那些孩子的遭遇之后，就<a class="act" href="#teyvat" data-path="26">陪桑多涅出门喝茶</a>吧。她在枫丹、纳塔和挪德卡莱请来的客人，对“怎样才算一家人”给出了很不一样的回答。
+
+**女皇的差事。**薇斯纳的一封信，开启了<a class="act" href="#teyvat" data-path="25">你和安娜丝塔夏的一局局棋</a>。落子之间，你会知道士兵们吃什么，铁路怎么运行，至冬的孩子们又怎么看你参与设计的玩偶。然后，这个国家要投票决定她的生死。
+
+<details class="methods">
+  <summary>收录范围、来源与缺漏</summary>
+  <p>故事、时间线和百科页面，是根据 <a href="https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki">Genshin Impact Wiki</a> 的约 2,500 个页面写成的。阅读和写作大多由 AI 智能体完成，再由第二批智能体对照来源逐部分检查，改掉发现的问题。错误肯定还有。每个页面和事件都列出了它依据的 Wiki 页面，你可以自己核对。文字是重新写的，Wiki 原文采用 <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a> 许可。</p>
+  <p>游戏很少给出日期。时间线的顺序，游戏里明说的就照搬，没明说的就从线索里推断。推断出来的事件会标明，游戏里有两种说法的事件也会标明。从起因连到后果的线，是我自己对故事的理解。做这个百科时，我还把以前写的任务回顾重新检查了一遍，改了约 725 处。</p>
+  <p>主线包括序章、第七章第八幕及之前的各章、间章、戴因斯雷布的前奏篇和《空月之歌》。花神诞祭的收尾一幕和它所属的那一幕合在一条里。内容截止到 2026 年 12 月 16 日的 <a href="https://genshin.hoyoverse.com/en/news/detail/168359">7.3 版本更新</a>。双子前面还有路要走。</p>
+  <p>图谱里有 17 篇历史、300 篇任务回顾和 175 篇简短记述。英文任务索引里的 1,813 条记录，每条都能连到一篇记述。有些星星包含好几幕相关的剧情、同一委托的不同版本，或者一组节日活动。19 幕邀约事件各有一组不同的结局，共 102 个。结局的标签写的是一个选择，具体的对话选项在链接的攻略里。这份记录没有逐一复述每件跑腿小事、每段装备故事、每本书、每支宣传短片和每句可选对话。</p>
+  <p>任务标题、章节名、部分说话者的名字和子任务名来自 <a href="https://teyvatica.com/dialogue">Teyvatica</a> 和 <a href="https://gi.yatta.moe/api/v2/en/quest">Project Amber 的任务目录</a>。展开故事下方的来源，可以看到 Teyvatica 或 <a href="https://genshin.aza.gg/">AZA</a> 上的对话（有的话）。另外 87 个任务只列出名字，没有对话文本的链接。历史条目链接到 Teyvatica 的背景资料页，那里汇集了游戏内的出处。角色图鉴用了 123 张角色头像，来自 HoYoverse，经 <a href="https://gi.yatta.moe/">Project Amber</a> 取得。头像按说话者的名字和部分别名来匹配，所以没有署名的说话者和没有台词的出场可能会漏掉。想找只被提到的人或其他角色，请用文字搜索。有些场景只在过场动画里出现，对话文本里没有。</p>
+  <p>我按故事能帮你理解的地区或章节来分组，挪德卡莱单独算一站。支线的顺序和它们之间的连线只是阅读建议，很多任务完全可以换个顺序玩。天空和八幅地区风景是 AI 生成的插画。星星的位置不代表游戏里的地点。</p>
+  <p>下载 JSON：<a href="{{ '/assets/data/zh/teyvat-wiki-text.json' | relative_url }}">百科、时间线和章节</a>，<a href="{{ '/assets/data/zh/teyvat.json' | relative_url }}">故事和故事线</a>，<a href="{{ '/assets/data/zh/teyvat-quests.json' | relative_url }}">任务索引</a>。</p>
+</details>
+
+<p class="credit">非官方的爱好者作品。《原神》及其角色归 HoYoverse 所有。</p>

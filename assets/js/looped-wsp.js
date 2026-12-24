@@ -4087,7 +4087,7 @@
       `;
       statusEl.innerHTML = `gen <b>${state.gen}</b> · alive <b>${alive}</b> · <span class="${okAll ? 'good' : 'bad'}">${exact}/${N} ${okAll ? 'EXACT' : 'DRIFT'}</span>`;
       voiceEl.innerHTML = okAll
-        ? `<b>Live 338-core-weight transformer (${state.prec.toUpperCase()}):</b> Every cell on the 3D torus matches exact Conway’s Game of Life (<b>256/256</b>). Try <code>BF16 (8b)</code> (stays exact!) vs <code>10-bit clip</code> or <code>Zero leak</code> to watch errors bloom in red.`
+        ? `<b>Live 338-core-weight transformer (${state.prec.toUpperCase()}):</b> Every cell on the 3D torus matches exact Conway’s Game of Life (<b>256/256</b>). Try <code>BF16 (8b)</code> (stays exact!) vs <code>${(window.zhT || String)('10-bit clip')}</code> or <code>${(window.zhT || String)('Zero leak')}</code> to watch errors bloom in red.`
         : `<b>Circuit drift detected (${exact}/256 exact):</b> Crimson tiles disagree with exact Conway’s Game of Life under <code>${state.prec}</code>. Reset or switch back to <code>BF16</code> / <code>FP16</code> / <code>FP32</code> to restore exact execution.`;
     }
 

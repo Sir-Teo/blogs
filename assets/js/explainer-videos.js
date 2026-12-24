@@ -522,7 +522,7 @@
     var announce = announcer(fig);
     var segs = score.segments; // [en_start, en_dur, zh_start, zh_dur, kind, beat_idx]
     var mdata = score.math;
-    var langMode = 'en';
+    var langMode = window.zhT ? 'zh' : 'en'; // A Chinese page opens on the Chinese narration
     // English time of a beat's bookmark, as shipped in the narration
     function markEn(beat, name) { return score.en_lines[beat].marks[name][1] - 0.03; }
     // Each beat opens after its last bookmark, when its drawing is complete
@@ -530,7 +530,7 @@
       1: markEn(1, 'd') + 1.5, 2: markEn(2, 'e') + 2.8, 3: markEn(3, 'c') + 2.5, 4: markEn(4, 'c') + 5.2
     };
     function beatStart(beat) { return segs[score.beats[beat].seg_range[0]][0] + 0.05; }
-    var tCur = BEAT_SHOWCASE_EN[1];
+    var tCur = langMode === 'en' ? BEAT_SHOWCASE_EN[1] : mapTimeEnToZh(BEAT_SHOWCASE_EN[1]);
     var playing = false;
     var rafId = null, lastTs = 0;
 
@@ -1335,7 +1335,7 @@
 
         var meta2 = h('div', { class: 'pal-insp-meta' }, [
           h('div', { class: 'pal-insp-head' }, [
-            h('span', { class: 'pal-insp-title', text: r.label }),
+            h('span', { class: 'pal-insp-title', 'data-no-zh': '', text: r.label }),
             h('span', { class: 'pal-insp-badge', text: 'regex: ' + r.pattern }),
             h('span', { class: 'pal-insp-badge', text: r.hits + (r.hits === 1 ? ' match' : ' matches') }),
           ]),
@@ -1412,7 +1412,7 @@
             }
           }, [
             h('div', { class: 'lex-head' }, [
-              h('span', { class: 'lex-term', text: r.label }),
+              h('span', { class: 'lex-term', 'data-no-zh': '', text: r.label }),
               h('span', { class: 'lex-hits', text: r.hits + (r.hits === 1 ? ' match' : ' matches') }),
             ]),
             h('div', { class: 'lex-pair' }, [

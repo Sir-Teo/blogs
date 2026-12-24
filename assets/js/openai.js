@@ -34,6 +34,8 @@
   const f = v => (Math.round(v * 10) / 10).toString();
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const text = (x, y, s, cls = '', anchor = 'start') => `<text x="${f(x)}" y="${f(y)}" class="${cls}" text-anchor="${anchor}">${esc(s)}</text>`;
+  // Chinese pages use full-width marks between the parts of a readout.
+  const marks = s => window.zhT ? s.replace(/: /g, '：').replace(/ \(/g, '（').replace(/\)/g, '）').replace(/, /g, '，') : s;
   const line = (x1, y1, x2, y2, cls = 'grid') => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="${cls}"/>`;
   const rect = (x, y, w, h, cls = '', extra = '') => `<rect x="${f(x)}" y="${f(y)}" width="${f(Math.max(0, w))}" height="${f(Math.max(0, h))}" class="${cls}" ${extra}/>`;
   const circle = (x, y, r, cls = '', extra = '') => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" class="${cls}" ${extra}/>`;
@@ -368,7 +370,7 @@
 
         ui.view.innerHTML = svg(w, H, 'Quarterly conversation volume across nine keyword topics, each row scaled to its own peak', s);
         const cur = clusters[selCluster];
-        ui.summary.innerHTML = `<b>${esc(cur.name)}</b>: <span class="blue">${num(cur.total)} chats</span> (${pct(cur.total / D.totals.conversations, 1)})`;
+        ui.summary.innerHTML = `<b>${esc(cur.name)}</b>` + marks(`: <span class="blue">${num(cur.total)} chats</span> (${pct(cur.total / D.totals.conversations, 1)})`);
         ui.out.innerHTML = `<span><strong>${esc(cur.name)}</strong> (${esc(cur.sub)})</span><span>By year: ’23: <strong>${num(cur.byYear[0])}</strong> · ’24: <strong>${num(cur.byYear[1])}</strong> · ’25: <strong>${num(cur.byYear[2])}</strong> · ’26: <strong>${num(cur.byYear[3])}</strong></span>`;
         all('[data-topic]', ui.view).forEach(g => g.addEventListener('click', () => { selCluster = Number(g.dataset.topic); draw(); }));
         all('[data-cl]', ui.leg).forEach(b => b.addEventListener('click', () => { selCluster = Number(b.dataset.cl); draw(); }));
@@ -769,7 +771,7 @@
 
         ui.view.innerHTML = svg(w, H, 'Node-by-node X-ray barcode of six marathon reasoning turns', s);
         ui.summary.innerHTML = `<b>${esc(cleanCur)}</b> · <span class="amber">${fmtDur(cur.sec)}</span> (${m} nodes)`;
-        ui.out.innerHTML = `<span><strong>${esc(cleanCur)}</strong> (${cur.date}, <code>${esc(cur.model)}</code>): <strong>${m} assistant nodes</strong></span><span>Thoughts: <span class="blue">${cur.tBlocks} blocks</span> (${cur.tSteps} steps, <strong>${num(cur.tWords)} words</strong>) · Commentary: <span class="amber">${cur.cBlocks} updates</span> (${num(cur.cWords)} words)${cur.searches ? ` · Web searches: <strong>${cur.searches}</strong>` : ''} · Final reply: <strong>${num(cur.fWords)} words</strong></span>`;
+        ui.out.innerHTML = `<span><strong>${esc(cleanCur)}</strong>${marks(` (${cur.date}, <code>${esc(cur.model)}</code>): `)}<strong>${m} assistant nodes</strong></span><span>Thoughts: <span class="blue">${cur.tBlocks} blocks</span> (${cur.tSteps} steps, <strong>${num(cur.tWords)} words</strong>) · Commentary: <span class="amber">${cur.cBlocks} updates</span> (${num(cur.cWords)} words)${cur.searches ? ` · Web searches: <strong>${cur.searches}</strong>` : ''} · Final reply: <strong>${num(cur.fWords)} words</strong></span>`;
         all('[data-i]', ui.view).forEach(g => g.addEventListener('click', () => { selXray = Number(g.dataset.i); draw(); }));
         return;
       }
@@ -810,7 +812,7 @@
         s += rect(bx0, cy - 5, bx1 - bx0, 10, isSel ? 'iqr amber' : 'iqr', 'rx="2"');
         s += line(lx(m.med), cy - 6, lx(m.med), cy + 6, isSel ? 'med-line amber' : 'med-line');
         s += circle(lx(m.max), cy, 2.8, isSel ? 'dot amber' : 'dot blue');
-        s += text(w - 4, cy + 3.5, narrow ? `${num(m.hours, 1)}h` : `${num(m.hours, 1)}h · ${fmtDur(m.med)}`, isSel ? 'strong' : '', 'end');
+        s += text(w - 4, cy + 3.5, narrow ? num(m.hours, 1) + (window.zhT ? '' : 'h') : `${num(m.hours, 1)}h · ${fmtDur(m.med)}`, isSel ? 'strong' : '', 'end');
         s += rect(0, y, w, rowH, 'hit');
         s += `</g>`;
       });
@@ -1395,7 +1397,7 @@
 
         ui.view.innerHTML = svg(w, H, '24-hour radial distribution of ChatGPT prompts and weekday-by-hour activity matrix compared with Duolingo', s);
         ui.summary.innerHTML = `<b>${hourLabel(selHour)}</b>: <span class="blue">${num(hrs[selHour])} prompts</span> (${pct(hrs[selHour] / tot, 1)}) · 8p–5a: ${pct(nightShare(hrs), 0)}${C.duolingo ? ` vs. ${pct(nightShare(C.duolingo), 0)} on Duolingo` : ''}`;
-        ui.out.innerHTML = `<span><strong>${hourLabel(selHour)} ET</strong>: <strong>${num(hrs[selHour])} prompts</strong> (${pct(hrs[selHour] / tot, 1)})</span><span>Afternoon peak (3 pm): <span class="blue">1,762</span> · Night peak (11 pm): <span class="blue">1,943</span> · Sleep trough (4–7 am): <strong>367</strong> (1.5%)</span>`;
+        ui.out.innerHTML = `<span><strong>${hourLabel(selHour)} ET</strong>${marks(`: <strong>${num(hrs[selHour])} prompts</strong> (${pct(hrs[selHour] / tot, 1)})`)}</span><span>Afternoon peak (3 pm): <span class="blue">1,762</span> · Night peak (11 pm): <span class="blue">1,943</span> · Sleep trough (4–7 am): <strong>367</strong> (1.5%)</span>`;
         all('[data-i]', ui.view).forEach(el => {
           el.addEventListener('click', () => { selHour = Number(el.dataset.i); draw(); });
           el.addEventListener('pointerenter', () => { selHour = Number(el.dataset.i); draw(); });

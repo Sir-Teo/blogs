@@ -20,7 +20,7 @@
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const EN = Object.fromEntries(D.entries.map(e => [e.id, e])), EV = D.events, E = Object.fromEntries(EV.map((e, i) => (e.n = i, e.from = [], [e.id, e]))), CH = D.chapters, C = Object.fromEntries(CH.map((c, i) => (c.n = i, [c.id, c])));
     for (const e of EV) for (const t of e.to) E[t].from.push(e.id);
-    for (const e of D.entries) { e.back = new Set(); e.ev = []; e.key = plain([e.name, ...(e.aka || [])].join(' ')); }
+    for (const e of D.entries) { e.back = new Set(); e.ev = []; e.key = plain([e.name, ...(e.aka || []), ...(e.en ? [e.en] : [])].join(' ')); }
     for (const e of EV) for (const w of e.who) EN[w].ev.push(e.id);
     for (const e of D.entries) for (const m of (W.entries[e.id].body + JSON.stringify(W.entries[e.id].facts)).matchAll(/\[\[([\w-]+)/g)) if (EN[m[1]] && m[1] !== e.id) EN[m[1]].back.add(e.id);
     let Q = null;                                                             // the quest recaps come from the atlas below and load when needed
@@ -160,7 +160,7 @@
       g.innerHTML = out.join('');
     }
     function drawMini() {
-      const k = 100 / total, wide = (n, i) => ((eraX[i + 1] ? eraX[i + 1][1] : total) - eraX[i][1]) / total * mini.clientWidth > D.eras[n].short.length * 6.2 + 8;
+      const k = 100 / total, wide = (n, i) => ((eraX[i + 1] ? eraX[i + 1][1] : total) - eraX[i][1]) / total * mini.clientWidth > D.eras[n].short.replace(/[\u3400-\u9fff]/g, 'xx').length * 6.2 + 8;
       mini.innerHTML = eraX.map(([n, a], i) => `<button type="button" tabindex="-1" data-x="${a}" title="${esc(D.eras[n].name)}" class="${i % 2 ? 'odd' : ''}" style="left:${a * k}%;width:${((eraX[i + 1] ? eraX[i + 1][1] : total) - a) * k}%"><span>${wide(n, i) ? esc(D.eras[n].short) : ''}</span></button>`).join('') + shown.map(e => `<i style="left:${X[e.id] * k}%;top:${22 + ORDER.indexOf(e.lanes[0]) * 2.6}px;background:${LANES[e.lanes[0]][1]}"></i>`).join('') + '<u></u>';
       markMini();
     }
@@ -240,7 +240,7 @@
       const d = b.dataset, key = ev.detail === 0; 
       if (b.tagName === 'A') ev.preventDefault();
       if (d.go !== undefined) { const [k, id] = d.go.split(':'); shut(); if (b.closest('.tw-hits')) { input.value = ''; go(k, id, { fresh: 1, view: k === 'entry' || k === 'quest' ? 'wiki' : k === 'event' ? 'time' : 'story', focus: 1 }); } else if (k === 'chapter') { go(k, id, { fresh: 1, focus: key || !!b.closest('.tw-page') }); } else if (b.closest('.tw-dir')) go(k, id, { fresh: 1, focus: key || narrow() }); else go(k, id, { focus: key || !!b.closest('.tw-page'), q: b.tagName === 'A' && d.go }); }
-      else if (d.step) { const [k, id] = d.step.split(':'); go(k, id, { back: 1 }); const again = nav.querySelector(`[aria-label="${b.getAttribute('aria-label')}"]`); (again && !again.disabled ? again : page).focus({ preventScroll: true }); }
+      else if (d.step) { const [k, id] = d.step.split(':'); const at = [...nav.querySelectorAll('[data-step]')].indexOf(b); go(k, id, { back: 1 }); const again = nav.querySelectorAll('[data-step]')[at]; (again && !again.disabled ? again : page).focus({ preventScroll: true }); }
       else if (d.view) view(d.view);
       else if (d.lane) { const side = b.closest('.tw-names'); lane(st.lane === d.lane ? '' : d.lane); if (side && !b.isConnected) chart.querySelector(`.tw-names [data-lane="${d.lane}"]`).focus({ preventScroll: true }); }
       else if (d.lvl) { st.lane = ''; const mid = shown.find(e => X[e.id] >= scroll.scrollLeft + LEFT); st.lvl = +d.lvl; drawChart(); if (mid && !narrow()) { const m = shown.find(e => e.n >= mid.n); if (m) scroll.scrollLeft = X[m.id] - LEFT - 20; } }

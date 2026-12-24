@@ -37,7 +37,8 @@
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function text(parent, x, y, s, cls, anchor) {
     var t = svg('text', { x: x, y: y, class: cls, 'text-anchor': anchor }, parent);
-    t.textContent = s;
+    // Chinese pages swap the words here, so widths measured below are the ones shown.
+    t.textContent = (window.zhT || String)(s);
     return t;
   }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }

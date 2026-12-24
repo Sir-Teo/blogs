@@ -723,7 +723,7 @@
       } else {
         subStrip.innerHTML = `<span class="pl-sublbl">Subject</span>` +
           Array.from({ length: 8 }, (_, k) => {
-            const sc = subjects[famIdx * 8 + k].scene.replace(/^an?\s+/i, '');
+            const sc = (window.zhT || String)(subjects[famIdx * 8 + k].scene).replace(/^an?\s+/i, '');
             const short = sc.length > 26 ? sc.slice(0, 24) + '…' : sc;
             return `<button type="button" data-k="${k}" aria-pressed="${k === subjLocal}">${esc(short)}</button>`;
           }).join('');

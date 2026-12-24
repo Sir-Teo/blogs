@@ -776,7 +776,7 @@
       const bestAcc = Math.max(...sumRows.map(r => r.acc));
 
       const colX = narrow ? [0, mw - 176, mw - 134, mw - 88, mw - 44, mw] : [0, mw * 0.44, mw * 0.56, mw * 0.68, mw * 0.83, mw];
-      const hdrs = narrow ? ['ATS on 2+ pt edges', 'MAE', 'Brier', 'Win', 'Open', 'Close'] : ['ATS on edges of 2+ points', 'MAE', 'Brier', 'Win', 'ATS open', 'ATS close'];
+      const hdrs = narrow ? ['ATS on 2+ pt edges', 'MAE', 'Brier', 'Win', window.zhT ? window.zhT('ATS open') : 'Open', window.zhT ? window.zhT('ATS close') : 'Close'] : ['ATS on edges of 2+ points', 'MAE', 'Brier', 'Win', 'ATS open', 'ATS close'];
       ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textBaseline = 'top';
       hdrs.forEach((hd, ci) => { ctx.textAlign = ci === 0 ? 'left' : 'right'; ctx.fillText(hd, mx0 + colX[ci], lowTop - 1); });
       ctx.beginPath(); ctx.moveTo(mx0, lowTop + 11); ctx.lineTo(mx0 + mw, lowTop + 11);

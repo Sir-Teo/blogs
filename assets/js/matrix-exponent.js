@@ -29,6 +29,9 @@
     return s - Math.floor(s);
   };
 
+  // On a Chinese page this returns the Chinese text; everywhere else it returns the text itself.
+  const zh = window.zhT || String;
+
   function fmtInt(n) { return Math.round(n).toLocaleString('en-US'); }
   function fmtCompact(n) {
     if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
@@ -3122,7 +3125,7 @@
       <div class="mm-inspector" data-inspector></div>
     `);
 
-    announceOnClick(shell, () => { const st = starById.get(state.selected); return `${st.title}. ${st.summary}`; });
+    announceOnClick(shell, () => { const st = starById.get(state.selected); return `${zh(st.title)}. ${zh(st.summary)}`; });
     const canvas = shell.querySelector('canvas');
     const inspEl = shell.querySelector('[data-inspector]');
     const hudEl = shell.querySelector('[data-hud]');
@@ -3210,7 +3213,7 @@
         id: sid, rawLabel: d.id, tier: 'decl', ring: 5,
         x: Math.cos(ang) * rad * EX, y: Math.sin(ang) * rad * EY,
         r: d.kind === 'theorem' ? 4.4 : (d.kind === 'proposition' ? 3.8 : 3.0),
-        label: d.name.length > 26 ? d.name.slice(0, 24) + '…' : d.name,
+        label: zh(d.name).length > 26 ? zh(d.name).slice(0, 24) + '…' : zh(d.name),
         title: `${d.kind[0].toUpperCase() + d.kind.slice(1)} · ${d.name}`,
         part: d.part, file: d.file, line: d.line, lines: null,
         summary: `Formal ${d.kind} declared at line ${d.line} of build/${d.file} (label \\label{${d.id}}).`,
@@ -3610,10 +3613,10 @@
             <button type="button" class="mm-btn" data-ltab="challenge" aria-pressed="${state.leanTab === 'challenge'}">ComparatorChallenges/MatrixExponent.lean</button>
             <span style="font:500 10.5px var(--font-mono);color:var(--fg3)">Axioms: propext, Quot.sound, Classical.choice · enable_nanoda: false</span>
           </div>
-          <div class="mm-code-box no-math">${highlightLean(code)}</div>
+          <div class="mm-code-box no-math" data-no-zh>${highlightLean(code)}</div>
         `;
       } else if (st.tex) {
-        codeBlock = `<div class="mm-code-box no-math" style="white-space:pre-wrap">${esc(st.tex)}</div>`;
+        codeBlock = `<div class="mm-code-box no-math" data-no-zh style="white-space:pre-wrap">${esc(st.tex)}</div>`;
       }
 
       const locTag = st.line ? `${st.file}:${st.line}` : (st.lines ? `${st.file} (${st.lines} lines)` : st.file);
@@ -3622,7 +3625,7 @@
           <div class="mm-insp-title" role="heading" aria-level="3">${esc(st.title)}</div>
           <span class="mm-insp-badge">${esc(st.part)} · ${esc(locTag)}</span>
         </div>
-        ${st.math ? `<div class="mm-insp-math"><span class="math-display" data-tex="${esc(st.math)}">${esc(st.math)}</span></div>` : ''}
+        ${st.math ? `<div class="mm-insp-math"><span class="math-display" data-tex="${esc(zh(st.math))}">${esc(zh(st.math))}</span></div>` : ''}
         <p class="mm-insp-summary">${esc(st.summary)}</p>
         ${(upHtml || dnHtml) ? `<div class="mm-insp-links">${upHtml}${dnHtml}</div>` : ''}
         ${codeBlock}
@@ -3710,7 +3713,7 @@
       const q = searchEl.value.trim().toLowerCase();
       if (!q) { popEl.hidden = true; return; }
       const hits = stars.filter(s =>
-        s.title.toLowerCase().includes(q) || s.label.toLowerCase().includes(q) ||
+        s.title.toLowerCase().includes(q) || zh(s.title).toLowerCase().includes(q) || zh(s.label).toLowerCase().includes(q) || s.label.toLowerCase().includes(q) ||
         (s.file && s.file.toLowerCase().includes(q)) || (s.rawLabel && s.rawLabel.toLowerCase().includes(q))
       ).slice(0, 12);
       popEl.hidden = false;

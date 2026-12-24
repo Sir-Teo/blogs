@@ -7,6 +7,7 @@
   'use strict';
 
   const NS = 'http://www.w3.org/2000/svg';
+  const zhT = window.zhT || String; // Chinese pages set window.zhT
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const GEAR_NAMES = ['iPhone', 'Sony Mirrorless', 'Canon / Nikon DSLR', 'DJI / Hasselblad Drone', 'Screenshot', 'Saved / Other'];
   const CLUSTER_PAL = [
@@ -252,7 +253,7 @@
       clearTimeout(liveTimer);
       liveTimer = setTimeout(() => {
         const card = [...stage.querySelectorAll('.oc-info, .mc-info')].find(n => n.offsetParent);
-        const txt = [card, readout].filter(Boolean).map(n => n.innerText.replace(/\s+/g, ' ').trim()).join('. ');
+        const txt = [card, readout].filter(Boolean).map(n => n.innerText.replace(/\s+/g, ' ').trim()).join(window.zhT ? '。' : '. ');
         if (txt !== live.textContent) live.textContent = txt;
       }, 600);
     };
@@ -929,7 +930,7 @@
           ctx.fillStyle = '#f5f8ff';
           ctx.font = `600 ${inW > 118 ? 11.2 : 9.8}px ${T.sans}`;
           ctx.textAlign = 'left';
-          let titleStr = r.short;
+          let titleStr = zhT(r.short);
           while (titleStr.length > 4 && ctx.measureText(titleStr).width > inW) titleStr = titleStr.replace(/.…?$/, '…');
           ctx.fillText(titleStr, rx + 7, ry + 18);
           ctx.fillStyle = st.accent;
@@ -2629,7 +2630,7 @@
         ui.readout.innerHTML = `<span><strong>CLIP Query:</strong> “${esc(pr.prompt)}”</span><span><span class="teal">${fmtInt(hits)} matching photos</span> surging forward across 512-d space</span>`;
       } else if (focusCluster >= 0) {
         const cl = clusters[focusCluster];
-        ui.readout.innerHTML = `<span><strong>${esc(cl.name)}</strong> · ${fmtInt(cl.count)} photos · <span class="amber">${cl.ded_pct}% dedicated</span> · aesthetic ${cl.avg_aes.toFixed(2)}${swatchesHtml(cl.pal)}</span><span>Top Vision tags: ${esc(cl.top_tags.join(', '))}</span>`;
+        ui.readout.innerHTML = `<span><strong>${esc(cl.name)}</strong> · ${fmtInt(cl.count)} photos · <span class="amber">${cl.ded_pct}% dedicated</span> · aesthetic ${cl.avg_aes.toFixed(2)}${swatchesHtml(cl.pal)}</span><span>Top Vision tags: ${esc(cl.top_tags.map(t => zhT(t)).join(window.zhT ? '、' : ', '))}</span>`;
       } else if (pinnedIdx >= 0 && nnArr) {
         const cl = clusters[BIN.cluster[pinnedIdx]] || clusters[0];
         ui.readout.innerHTML = `<span><strong>512-d Visual Twin Web</strong> · ${esc(cl.name)} (${BIN.year[pinnedIdx]}) linked to 4 cross-day visual soulmates</span><span>${TAP} any twin thumbnail to fly across latent space</span>`;
@@ -4258,7 +4259,7 @@
           const ld = legs[i].day !== undefined ? legs[i].day : 0;
           if (ld <= cDay) cumMi = legs[i].cum_mi;
         }
-        scrubLbl.textContent = `${fmtMonth2018(cDay)} · ${fmtInt(cumMi)} mi (${(cumMi / 238855 * 100).toFixed(1)}% to Moon)`;
+        scrubLbl.textContent = `${fmtMonth2018(Math.min(cDay, TIME_DAY_MAX))} · ${fmtInt(cumMi)} mi (${(cumMi / 238855 * 100).toFixed(1)}% to Moon)`;
       } else {
         scrubLbl.textContent = `2019–2026 · ${fmtInt(A.stats.total_miles)} mi (96.7% to Moon)`;
       }
@@ -5415,13 +5416,13 @@
             ctx.lineWidth = isSel ? 2.4 : 1.5; ctx.stroke();
 
             const mag = Math.max(n.d.ratio, 1 / n.d.ratio);
-            const shortTag = n.d.label
+            const shortTag = zhT(n.d.label
               .replace('Aeolian Landform', 'Aeolian')
               .replace('Medieval Architecture', 'Medieval')
               .replace('Consumer Electronics', 'Electronics')
               .replace('Basketball Player', 'Bball Player')
               .replace('Personal Computer', 'Computer')
-              .replace('Historic Site', 'Historic');
+              .replace('Historic Site', 'Historic'));
             const lbl = `${shortTag.length > 13 ? shortTag.slice(0, 12) + '…' : shortTag} ${mag >= 10 ? Math.round(mag) : mag.toFixed(1)}×`;
             ctx.font = `${isSel ? '600 10.2px' : '500 9px'} ${T.sans}`;
             const tw = ctx.measureText(lbl).width;
@@ -6136,7 +6137,7 @@
 
       const renderRows = q => {
         const ql = (q || '').trim().toLowerCase();
-        const rows = ql ? A.hubs.filter(hb => hb.name.toLowerCase().includes(ql) || hb.country.toLowerCase().includes(ql)) : A.hubs;
+        const rows = ql ? A.hubs.filter(hb => [hb.name, hb.country, zhT(hb.name), zhT(hb.country)].some(t => t.toLowerCase().includes(ql))) : A.hubs;
         cntLbl.textContent = `${rows.length} of ${A.hubs.length} destinations`;
         tbody.innerHTML = '';
         rows.forEach(hb => {
@@ -6222,7 +6223,7 @@
 
       const renderRows = q => {
         const ql = (q || '').trim().toLowerCase();
-        const rows = ql ? APP.vision_top.filter(v => v.label.toLowerCase().includes(ql)) : APP.vision_top;
+        const rows = ql ? APP.vision_top.filter(v => (v.label.toLowerCase().includes(ql) || zhT(v.label).toLowerCase().includes(ql))) : APP.vision_top;
         cntLbl.textContent = `${rows.length} of ${APP.vision_top.length} top tags`;
         tbody.innerHTML = '';
         rows.forEach(v => {
@@ -6262,7 +6263,7 @@
           `<td class="num">${cl.ded_pct.toFixed(1)}%</td>` +
           `<td class="num">${cl.avg_aes.toFixed(3)}</td>` +
           `<td class="num">${(cl.avg_clip_aes || 0) >= 0 ? '+' : ''}${(cl.avg_clip_aes || 0).toFixed(3)}</td>` +
-          `<td>${esc(cl.top_tags.join(', '))}</td>` +
+          `<td>${esc(cl.top_tags.map(t => zhT(t)).join(window.zhT ? '、' : ', '))}</td>` +
           `<td>${swatchesHtml(cl.pal)}</td>`);
         tbody.appendChild(tr);
       });

@@ -969,7 +969,7 @@
       const X = t => x0 + (clamp(t, 0, maxT) / maxT) * pw;
       let s = '';
 
-      s += text(x0, 15, w < 440 ? trunc(`${xr.label} · ${fmtDate(xr.date)}`, pw / 5.6) : trunc(`${xr.label} (${fmtDate(xr.date)}, ${xr.start})`, 58), 'strong');
+      s += text(x0, 15, w < 440 ? trunc((window.zhT || String)(`${xr.label} · ${fmtDate(xr.date)}`), pw / 5.6) : trunc((window.zhT || String)(`${xr.label} (${fmtDate(xr.date)}, ${xr.start})`), 58), 'strong');
       if (w >= 540) s += text(x0 + pw, 15, xr.sub, 'small', 'end');
 
       for (let i = 1; i < xr.items.length; i++) {
@@ -1435,7 +1435,7 @@
         }
         const barCls = isLast || isSel ? 'panel-box active' : 'panel-box';
         s += rect(x0, y, pw, layerH, barCls, `rx="4"${isLast ? ' style="stroke:var(--g-amber);fill:var(--g-amber-soft)"' : ''}`);
-        const leftLbl = w < 440 ? trunc(h.name, 24) : `${h.name} · ${h.span}`;
+        const leftLbl = w < 440 ? trunc((window.zhT || String)(h.name), 24) : `${h.name} · ${h.span}`;
         const rightLbl = `${num(h.days)}d · ${num(h.rows)} rows`;
         s += text(x0 + 9, y + 18, leftLbl, isLast ? 'amber small' : isSel ? 'blue small' : 'strong small');
         s += text(x0 + pw - 9, y + 18, rightLbl, isLast ? 'amber small' : 'small ink', 'end');

@@ -86,6 +86,9 @@
     return { p, u };
   }
 
+  // On the Chinese page the texts come translated. Only the marks between two of them, and line breaks, are set here.
+  const tr = window.zhT || String, cn = /^zh/.test(document.documentElement.lang), comma = cn ? '，' : ', ', stop = cn ? '。' : '. ', gap = cn ? '' : ' ';
+
   // The map comes first; the descriptions are a second, larger file, fetched once the reader turns to the map or the list.
   const load = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   load(fig.dataset.src).then(start)
@@ -300,8 +303,8 @@
       return imgs[k];
     }
     function wrap(ctx, text, w, max) {
-      const out = []; let l = '';
-      for (const word of text.split(' ')) { const t = l ? l + ' ' + word : word; if (ctx.measureText(t).width > w && l) { out.push(l); l = word; } else l = t; }
+      const out = [], words = cn && /[\u3400-\u9fff]/.test(text = tr(text)) ? text.match(/ |[\x21-\x7e]+|[（《“‘]*[^ -~][，。、：；？！）》”’…·]*/g) : 0; let l = '';
+      for (const word of words || text.split(' ')) { const t = words ? (l + word).trimStart() : l ? l + ' ' + word : word; if (ctx.measureText(t).width > w && l) { out.push(l); l = word; } else l = t; }
       out.push(l);
       if (out.length > max) { out.length = max; let s = out[max - 1]; while (s && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); out[max - 1] = s.trim() + '…'; }
       return out;
@@ -328,7 +331,7 @@
       k.save(); k.clip();
       if (im.ok) { const [z, ax, ay] = crop(e.pic), iw = im.naturalWidth, ih = im.naturalHeight; k.imageSmoothingQuality = 'high'; k.drawImage(im, iw * (1 - 1 / z) * ax, ih * (1 - 1 / z) * ay, iw / z, ih / z, 0, 0, d.w, d.ih); }
       else { k.fillStyle = css(s.rgb, .16); k.fillRect(0, 0, d.w, d.ih); }
-      k.font = `600 ${d.sf}px ${SANS}`; let dt = e.d; while (k.measureText(dt).width > d.w - 22 && dt.includes(',')) dt = dt.slice(0, dt.lastIndexOf(',')); dt = wrap(k, dt, d.w - 22, 1)[0]; const dw = k.measureText(dt).width;       // the date sits on the picture
+      k.font = `600 ${d.sf}px ${SANS}`; let dt = e.d; while (k.measureText(dt).width > d.w - 22 && dt.includes(comma[0])) dt = dt.slice(0, dt.lastIndexOf(comma[0])); dt = wrap(k, dt, d.w - 22, 1)[0]; const dw = k.measureText(dt).width;       // the date sits on the picture
       k.fillStyle = 'rgba(8,9,12,.82)'; k.beginPath(); k.roundRect(5, d.ih - d.sf - 12, dw + 12, d.sf + 7, 4); k.fill();
       k.textBaseline = 'alphabetic'; k.fillStyle = '#f3efe6'; k.fillText(dt, 11, d.ih - 9.5); k.restore(); }
       k.beginPath(); k.roundRect(.5, .5, d.w - 1, d.h - 1, 7); k.strokeStyle = 'rgba(255,244,220,.2)'; k.lineWidth = 1; k.stroke();
@@ -352,7 +355,7 @@
       const put = b => { for (let c = Math.floor(b[0] / cell); c <= Math.floor(b[2] / cell); c++) { if (!grid.has(c)) grid.set(c, []); grid.get(c).push(b); } };
       const z = st.tz, rows = st.fol ? 5 : mini ? 2 : 3, band = 15, wallX = shield ? D.wall * z : 1e9;
       if (!mini && !st.fol) for (const s of D.strands) if (s.tg && s.id !== '616') { const X = (s.a + s.split) * z, y = layY(s.lane); put([X, y - 17, X + 80, y]); }   // leave room for names
-      for (const b of B) if (b.rel <= lim() && isTold(b.e)) { const X = b.x * z, y = layY(b.L), w = mini ? 13 : 20 + b.label.length * 5.6, lf = X + w > wallX; put([X - (lf ? w : 13), y - 13, X + (lf ? 13 : w), y + 13]); }
+      for (const b of B) if (b.rel <= lim() && isTold(b.e)) { const X = b.x * z, y = layY(b.L), w = mini ? 13 : 20 + b.label.length * (cn ? 11 : 5.6), lf = X + w > wallX; put([X - (lf ? w : 13), y - 13, X + (lf ? 13 : w), y + 13]); }
       const maxI = st.fol ? 3 : z < 11 ? 1 : z < 26 ? 2 : 3;
       const list = EV.filter(isTold).sort((a, b) => (b.id === st.sel) - (a.id === st.sel) || (st.fol ? inFol(b) - inFol(a) : 0) || a.i - b.i || (a.o || 99) - (b.o || 99) || a.hue - b.hue);
       for (const e of EV) e.card = false; const used = {};
@@ -737,7 +740,7 @@
     const pic = (p, big, lazy) => !p ? '' : `<img src="${frame(p, big && D.frames[p] && D.frames[p][1])}" alt="" referrerpolicy="no-referrer"${lazy ? ' loading="lazy"' : ''} style="${(([z, x, y]) => `--z:${z};transform-origin:${x * 100}% ${y * 100}%`)(crop(p))}">`;
     const watch = p => { if (!p) return ''; const v = p.split('/')[0]; return `<div class="mt-pic"><button type="button" data-watch="${v}" aria-label="Watch ${esc(D.videos[v][0])}">${pic(p, 1)}<span>${svg('play')}Watch</span></button></div>`; };
     const credit = p => { if (!p) return ''; const v = p.split('/')[0]; return `<p class="mt-cr">Picture: <a href="https://www.youtube.com/watch?v=${v}" rel="noopener" target="_blank">${esc(D.videos[v][0])}</a>, ${esc(D.videos[v][1])}</p>`; };
-    const row = (o, src) => `<li><button type="button" data-e="${o.id}"${o.pic ? '' : ' class="np"'}>${o.pic ? `<span class="mt-th">${pic(o.pic, 0, 1)}</span>` : ''}<span><b>${esc(o.title)}</b><em>${src ? esc(name(o)) + ', ' : ''}${esc(o.d)}</em></span></button></li>`;
+    const row = (o, src) => `<li><button type="button" data-e="${o.id}"${o.pic ? '' : ' class="np"'}>${o.pic ? `<span class="mt-th">${pic(o.pic, 0, 1)}</span>` : ''}<span><b>${esc(o.title)}</b><em>${src ? esc(name(o)) + comma : ''}${esc(o.d)}</em></span></button></li>`;
     const bar = (t, nav) => `<div class="mt-bar">${nav ? `<button type="button" class="mt-b" data-step="-1" aria-label="Previous moment">${svg('l')}</button><button type="button" class="mt-b" data-step="1" aria-label="Next moment">${svg('r')}</button>` : ''}<span>${t}</span><button type="button" class="mt-b" data-close aria-label="Close">${svg('x')}</button></div>`;
     let ret = 0;                                                                  // 1 while a page is open that was reached from the story
     let again = null, texts = 0, asked = 0;                                       // what the open panel shows, and whether the texts are in or on their way
@@ -778,7 +781,7 @@
       again = () => paintTale(k);
       const q = TALE[k], l = shown(q);
       show(bar('Storyline') + `<div class="mt-scroll"><h3>${esc(q.n)}</h3><p class="mt-in">${span(q)}</p><p>${esc(q.text)}</p>
-        <ol class="mt-story mt-steps" style="--c:${q.c}">${l.map((i, n) => `<li><button type="button" data-e="${i}">${esc(E[i].title)}</button><em>${esc(name(E[i]))}, ${esc(E[i].d)}</em><p>${esc(q.why[n] || WAIT)}</p></li>`).join('')}</ol>${hush(q)}</div><button type="button" class="mt-next" data-e="${l[0]}" style="--c:${q.c}"><span>Start with step 1</span><b>${esc(E[l[0]].title)}</b></button>`);
+        <ol class="mt-story mt-steps" style="--c:${q.c}">${l.map((i, n) => `<li><button type="button" data-e="${i}">${esc(E[i].title)}</button><em>${esc(name(E[i]))}${comma}${esc(E[i].d)}</em><p>${esc(q.why[n] || WAIT)}</p></li>`).join('')}</ol>${hush(q)}</div><button type="button" class="mt-next" data-e="${l[0]}" style="--c:${q.c}"><span>Start with step 1</span><b>${esc(E[l[0]].title)}</b></button>`);
       st.sel = null;
     }
     const chapText = (c, t) => esc(t).replace(/\[([\w-]+)(?::([\w-]+))?\|([^\]]+)\]/g, (q, a, b, w) => b ? (shield && a === 'title' && b === 'dd' ? w : `<a role="button" tabindex="0" class="mt-w" data-${a === 'title' ? 'src' : a}="${b}">${w}</a>`) : E[a] && isTold(E[a]) ? `<a role="button" tabindex="0" class="mt-w" data-look="${a}">${w}<sup>${c.ev.indexOf(a) + 1}</sup></a>` : w);
@@ -820,7 +823,7 @@
     function paintStrand(id) {
       again = () => paintStrand(id);
       shutGroup(); const s = S[id], ev = s.ev.filter(isTold);
-      show(bar('Reality') + `<div class="mt-scroll"><h3 style="color:${s.c}">${esc(s.name)}</h3><p>${esc(s.text || WAIT)}</p>${s.why ? `<h4>How it starts</h4><p>${esc(s.why)}</p>` : ''}${s.how ? `<h4>How it ends</h4><p>${esc(s.how)}${shield ? '' : ' ' + (s.fate === 'merged' ? 'What is left of it becomes part of Battleworld.' : '')}</p>` : ''}${s.p ? `<h4>Splits off from</h4><p class="mt-when">${realBtn(S[s.p])}</p>` : ''}${groupsOf(b => b.e.s === id)}<h4>${ev.length === 1 ? 'The one moment' : `All ${ev.length} moments`} here</h4><ul>${ev.map(o => row(o, 1)).join('')}</ul><p class="mt-cr">${esc(s.note)}.</p></div>`);
+      show(bar('Reality') + `<div class="mt-scroll"><h3 style="color:${s.c}">${esc(s.name)}</h3><p>${esc(s.text || WAIT)}</p>${s.why ? `<h4>How it starts</h4><p>${esc(s.why)}</p>` : ''}${s.how ? `<h4>How it ends</h4><p>${esc(s.how)}${shield ? '' : ' ' + (s.fate === 'merged' ? 'What is left of it becomes part of Battleworld.' : '')}</p>` : ''}${s.p ? `<h4>Splits off from</h4><p class="mt-when">${realBtn(S[s.p])}</p>` : ''}${groupsOf(b => b.e.s === id)}<h4>${ev.length === 1 ? 'The one moment' : `All ${ev.length} moments`} here</h4><ul>${ev.map(o => row(o, 1)).join('')}</ul><p class="mt-cr">${esc(s.note)}${stop.trim()}</p></div>`);
       st.sel = null; relayout = true; kick();
     }
     const lead = k => { const l = EV.filter(e => e.src === k), p = l.filter(e => e.pic); return p.find(e => e.i === 1) || p[0] || l[0]; };
@@ -830,10 +833,10 @@
       const s = D.sources[k], f = D.facts[k] || ['', '', '', []], ev = EV.filter(e => e.src === k && isTold(e)).sort((a, b) => a.k - b.k); if (!ev.length) return;
       const nx = SRC[srcIdx[k] + 1], pv = SRC[srcIdx[k] - 1], nav = (q, t) => q && srcIdx[q] <= lim() ? `<li><button type="button" class="np" data-src="${q}"><span><b>${esc(D.sources[q][0])}</b><em>${t}, ${when(q)}</em></span></button></li>` : '';
       show(bar(esc(s[3])) + `<div class="mt-scroll">${head(lead(k).pic, `<span>${KINDS[s[2]]}, ${when(k)}</span>`)}<h3>${esc(s[0])}</h3>
-        ${f[2] ? `<p>${esc(f[2])}</p>` : ''}${f[0] || f[1] ? `<p class="mt-in">${[f[0], f[1]].filter(Boolean).map(esc).join('. ')}</p>` : ''}
+        ${f[2] ? `<p>${esc(f[2])}</p>` : ''}${f[0] || f[1] ? `<p class="mt-in">${[f[0], f[1]].filter(Boolean).map(esc).join(cn ? comma : stop)}</p>` : ''}
         ${f[3].length ? `<h4>Who is in it</h4><ul class="mt-cast">${f[3].map(([w, a]) => `<li>${P[w] ? `<button type="button" data-who="${w}">${esc(P[w][0])}</button>` : `<b>${esc(w)}</b>`}<span>${esc(a)}</span></li>`).join('')}</ul>` : ''}
         ${near(k, 'in', 'Picks up from')}${near(k, 'out', 'Carries on in')}
-        <h4>The whole story</h4><ol class="mt-story">${ev.map(o => `<li><button type="button" data-e="${o.id}">${esc(o.title)}</button><em>${esc(o.d)}${o.s === '616' ? '' : ', ' + esc(S[o.s].short)}</em><p>${esc(o.text)}</p></li>`).join('')}</ol>
+        <h4>The whole story</h4><ol class="mt-story">${ev.map(o => `<li><button type="button" data-e="${o.id}">${esc(o.title)}</button><em>${esc(o.d)}${o.s === '616' ? '' : comma + esc(S[o.s].short)}</em><p>${esc(o.text)}</p></li>`).join('')}</ol>
         ${groupsOf(b => b.src === k)}<h4>Other releases</h4><ul>${nav(nx, 'Next')}${nav(pv, 'Before')}</ul>${credit(lead(k).pic)}</div>`);
       st.sel = null;
     }
@@ -856,7 +859,7 @@
         again = () => { const n = st.hw; st.open = null; openGroup(id, n); };
         if (st.fol) follow(null);
         show(bar('Branches') + `<div class="mt-scroll"><h3>${esc(b.label)}</h3><p class="mt-from"><button type="button" data-src="${b.src}">${esc(D.sources[b.src][0])}</button><span>${D.sources[b.src][1].slice(0, 4)}</span></p><p>${esc(b.text || WAIT)}</p>
-          <h4>${b.rows.length === 1 ? 'The world' : `All ${b.rows.length} worlds`}</h4><ul class="mt-ws">${b.rows.map((w, n) => `<li data-w="${n}"><b>${esc(w[0])}</b><em>${[w[1] && w[1] !== w[0] && !w[0].includes(w[1]) ? w[1] : '', RKIND[w[2]]].filter(Boolean).map(esc).join(', ')}</em><p>${esc(w[3])}</p></li>`).join('')}</ul>
+          <h4>${b.rows.length === 1 ? 'The world' : `All ${b.rows.length} worlds`}</h4><ul class="mt-ws">${b.rows.map((w, n) => `<li data-w="${n}"><b>${esc(w[0])}</b><em>${[w[1] && w[1] !== w[0] && !w[0].includes(w[1]) ? w[1] : '', tr(RKIND[w[2]])].filter(Boolean).map(esc).join(comma)}</em><p>${esc(w[3])}</p></li>`).join('')}</ul>
           <h4>The moment they appear</h4><ul>${row(b.e, 1)}</ul></div>`);
         st.tz = clamp(st.tz, small ? 12 : 16, 40); const free = W - side(), room = shield ? (D.wall - b.x) * st.tz : 1e9;
         // Close to the wall there is no space on the right, so the disc moves over there and its worlds open to the left.
@@ -898,10 +901,10 @@
         const sec = (h, n, l) => l.length ? `<h4>${h} <span>${n}</span></h4><div class="mt-shelf mt-wl">${l.join('')}</div>` : '';
         lib.innerHTML = top([['', 'Everything'], ['open', 'Still there'], ['gone', 'Pruned or destroyed'], ['void', 'In the Void'], ['once', 'Not seen again']]) + `<div class="mt-shelves">${sec('Realities with their own line', main.filter(s => on(fateOf(s))).length, main.filter(s => on(fateOf(s))).map(s => card(`data-line="${s.id}"`, s.name, ENDS[fateOf(s)], fateOf(s), s.text || '', s.c)))}
           ${off ? `<p class="mt-note">${off} more belong to <i>Avengers: Doomsday</i> and stay hidden until you ask for them.</p>` : ''}
-          ${B.filter(b => b.rel <= lim() || shield && b.rel < srcIdx.dd).map(b => { const l = b.rows.map((w, i) => [w, i]).filter(([w]) => on(w[2])); return sec(esc(b.label) + ', ' + esc(D.sources[b.src][0]), l.length, l.map(([w, i]) => card(`data-g="${b.id}" data-wi="${i}"`, w[0], [w[1] && !w[0].includes(w[1]) ? w[1] : '', RKIND[w[2]]].filter(Boolean).join(', '), w[2], w[3]))); }).join('')}</div>`;
+          ${B.filter(b => b.rel <= lim() || shield && b.rel < srcIdx.dd).map(b => { const l = b.rows.map((w, i) => [w, i]).filter(([w]) => on(w[2])); return sec(esc(b.label) + comma + esc(D.sources[b.src][0]), l.length, l.map(([w, i]) => card(`data-g="${b.id}" data-wi="${i}"`, w[0], [w[1] && !w[0].includes(w[1]) ? w[1] : '', tr(RKIND[w[2]])].filter(Boolean).join(comma), w[2], w[3]))); }).join('')}</div>`;
         return;
       }
-      const groups = [...new Set(SHELF.concat(SRC.map(k => D.sources[k][3])))];
+      const groups = [...new Set(SHELF.concat(SHELF.map(tr), SRC.map(k => D.sources[k][3])))];
       const on = k => !shelf || D.sources[k][2] === shelf || (shelf === 'short' && D.sources[k][2] === 'special');
       lib.innerHTML = top([['', 'Everything'], ['film', 'Films'], ['series', 'Series'], ['animation', 'Animation'], ['short', 'Shorts and specials']]) + `
         <div class="mt-shelves">${groups.map(gr => { const l = SRC.filter(k => D.sources[k][3] === gr && on(k)); return l.length ? `<h4>${esc(gr)} <span>${l.length}</span></h4><div class="mt-shelf">${l.map(k => { const s = D.sources[k], n = EV.filter(e => e.src === k).length, hide = shield && k === 'dd'; return `<button type="button" data-title="${k}"><span class="mt-th">${pic(lead(k).pic, 0, 1)}</span><b>${esc(s[0])}</b><em>${s[1].slice(0, 4)}, ${hide ? 'hidden until you ask' : n + (n === 1 ? ' moment' : ' moments')}</em></button>`; }).join('')}</div>` : ''; }).join('')}</div>`;
@@ -945,15 +948,21 @@
     Object.keys(P).forEach(k => { const n = EV.filter(e => e.who.includes(k)).length; if (P[k][2] === '1') ITEMS.push({ t: 'who', k, n: P[k][0], g: P[k][1] === 'person' ? 'Characters' : 'Objects and places', c: n }); });
     SRC.forEach(k => ITEMS.push({ t: 'src', k, n: D.sources[k][0], g: 'Films and series', c: EV.filter(e => e.src === k).length, y: D.sources[k][1].slice(0, 4) }));
     D.strands.forEach(s => ITEMS.push({ t: 'strand', k: s.id, n: s.name, g: 'Realities', c: s.ev.length }));
-    B.forEach(b => b.rows.forEach((w, i) => ITEMS.push({ t: 'world', k: b.id, w: i, n: w[0] + (w[1] && !w[0].includes(w[1]) ? ' (' + w[1] + ')' : ''), g: 'Branches', c: 0, y: D.sources[b.src][0], b })));
+    B.forEach(b => b.rows.forEach((w, i) => ITEMS.push({ t: 'world', k: b.id, w: i, n: w[0] + (w[1] && !w[0].includes(w[1]) ? (cn ? `（${w[1]}）` : ' (' + w[1] + ')') : ''), g: 'Branches', c: 0, y: D.sources[b.src][0], b })));
     TALES.forEach(q => ITEMS.push({ t: 'tale', k: q.id, n: q.n, g: 'Storylines', c: q.s.length }));
     ITEMS.sort((a, b) => b.c - a.c);
+    // The Chinese page can be searched in English too: the English names come with the first Latin letters typed.
+    let latin = null; const english = q => {
+      const src = fig.dataset.src.replace('/data/zh/', '/data/'); if (latin || !/[a-z]{2}/.test(q) || src === fig.dataset.src) return; latin = {};
+      load(src).then(T => { const l = {}, put = (t, k, n) => { l[t + ':' + k] = n; }; for (const k in T.people) put('who', k, T.people[k][0]); for (const k in T.sources) put('src', k, T.sources[k][0]); T.strands.forEach(o => put('strand', o.id, o.name)); T.tales.forEach(o => put('tale', o.id, o.n)); T.events.forEach(o => put('ev', o.id, o.title)); T.groups.forEach(b => b.rows.forEach((w, i) => put('world', b.id + ':' + i, w[0] + ' (' + w[1] + ')'))); latin = l; if (!opts.hidden) search(); }).catch(() => { latin = null; });
+    }, names = o => { const e = latin && latin[o.t + ':' + o.k + (o.t === 'world' ? ':' + o.w : '')]; return e ? [o.n, e] : [o.n]; };
     let found = [], cur = -1, best = 0; const told1 = k => EV.filter(e => isTold(e) && e.who.includes(k)).length;
     function search() {
       const q = input.value.trim().toLowerCase(), G = ['Characters', 'Objects and places', 'Films and series', 'Storylines', 'Realities', 'Branches', 'Moments']; found = [];
-      const rank = o => { const n = o.n.toLowerCase(); return n.startsWith(q) ? 0 : /[\s\-('"]/.test(n[n.indexOf(q) - 1] || '') || (' ' + n).includes(' ' + q) ? 1 : 2; };
+      if (cn) english(q);
+      const rank = o => Math.min(...names(o).map(n => { n = n.toLowerCase(); return n.startsWith(q) ? 0 : n.includes(q) && /[\s\-('"·]/.test(n[n.indexOf(q) - 1] || '') || (' ' + n).includes(' ' + q) ? 1 : 2; }));
       const pool = q ? ITEMS.concat(EV.filter(isTold).map(e => ({ t: 'ev', k: e.id, n: e.title, g: 'Moments', y: e.d, c: 0 }))) : ITEMS;
-      for (const gr of G) found.push(...pool.filter(o => o.g === gr && (!q || o.n.toLowerCase().includes(q)) && (o.t !== 'strand' || S[o.k].ev.some(isTold)) && (o.t !== 'src' || srcIdx[o.k] <= lim()) && (o.t !== 'world' || (q && o.b.rel <= lim() && isTold(o.b.e))) && (o.t !== 'who' || told1(o.k))).sort((a, b) => q ? rank(a) - rank(b) : 0).slice(0, q ? (gr === 'Films and series' ? 12 : 8) : gr === 'Characters' ? 10 : 6));
+      for (const gr of G) found.push(...pool.filter(o => o.g === gr && (!q || names(o).some(n => n.toLowerCase().includes(q))) && (o.t !== 'strand' || S[o.k].ev.some(isTold)) && (o.t !== 'src' || srcIdx[o.k] <= lim()) && (o.t !== 'world' || (q && o.b.rel <= lim() && isTold(o.b.e))) && (o.t !== 'who' || told1(o.k))).sort((a, b) => q ? rank(a) - rank(b) : 0).slice(0, q ? (gr === 'Films and series' ? 12 : 8) : gr === 'Characters' ? 10 : 6));
       let last = ''; opts.innerHTML = found.length ? found.map((o, i) => `${o.g !== last ? (last = o.g, `<li role="presentation" class="g">${o.g}</li>`) : ''}<li role="option" id="mt-o${i}" data-i="${i}" aria-selected="false"><span>${esc(o.n)}</span><em>${o.y || (o.t === 'who' ? told1(o.k) : o.t === 'strand' ? S[o.k].ev.filter(isTold).length : o.t === 'tale' ? shown(TALE[o.k]).length : o.c)}</em></li>`).join('') : '<li role="presentation" class="g">Nothing by that name</li>';
       best = q ? found.reduce((a, o, i) => rank(o) < rank(found[a]) ? i : a, 0) : 0; cur = -1; opts.hidden = false; input.setAttribute('aria-expanded', 'true');
     }
@@ -1020,7 +1029,7 @@
       else if (d.tab) { tab = d.tab; shelf = ''; drawLib(); lib.querySelector(`[data-tab="${tab}"]`).focus({ preventScroll: true }); } else if (d.g) { if (!lib.hidden) ready(); openGroup(d.g, d.wi == null ? null : +d.wi); } else if (d.line) { ready(); follow('strand', d.line); } else if (d.kind != null) { shelf = d.kind; drawLib(); lib.querySelector(`[data-kind="${shelf}"]`).focus({ preventScroll: true }); } else if (d.title) openTitle(d.title); else if ('shut' in d) library(false); else if (d.lib) library(true, d.lib); else if (d.look) look(d.look, b, e.detail); else if ('back' in d) openStory(mem.k || '', 1); else if (b.classList.contains('mt-go') && d.chap === '' && !(stage.classList.contains('read') && st.fol) && saved()) openStory(mem.k, mem.y > 0); else if ('hide' in d) { try { localStorage.removeItem('mt-doomsday'); } catch (e) { /* private mode */ } location.reload(); } else if (d.chap != null) openStory(d.chap); else if (d.cstep) { const l = chaps(), i = st.fol && st.fol.t === 'chap' ? CHI[st.fol.k].n - 1 : -1, c = l[i + +d.cstep]; openStory(c ? c.id : ''); } else if ('doom' in d) { reveal(); openStory(CH[CH.length - 1].id); } else if (d.tale) openTale(d.tale, null);
       else if (b.classList.contains('mt-web')) { st.web = st.web ? 0 : 1; b.setAttribute('aria-pressed', String(!!st.web)); if (st.web) { if (st.tm) view(0); select(null); follow(null); fit(); } relayout = true; kick(); }
       else if (d.m != null) view(+d.m); else if (b === playB) play(!st.play); else if (d.step) { play(false); step(+d.step); } else if ('close' in d) { const rd = stage.classList.contains('read') || (st.fol && st.fol.t === 'chap'); if (rd) { select(null); follow(null); if (st.tm < .5) fit(); } else select(null); stage.focus({ preventScroll: true }); } else if (d.e) { play(false); select(d.e); } else if (d.who) follow('who', d.who); else if (d.src) follow('src', d.src); else if (d.strand) follow('strand', d.strand);
-      else if (b.closest('.mt-follow')) { follow(null); stage.focus({ preventScroll: true }); } else if (b.closest('.mt-wall')) reveal(); else if (b.classList.contains('mt-full')) full(); else if (b.classList.contains('mt-replay')) replay(); else if (b.closest('.mt-zoom')) zoom(b.getAttribute('aria-label') === 'Zoom in' ? 1.7 : 1 / 1.7);
+      else if (b.closest('.mt-follow')) { follow(null); stage.focus({ preventScroll: true }); } else if (b.closest('.mt-wall')) reveal(); else if (b.classList.contains('mt-full')) full(); else if (b.classList.contains('mt-replay')) replay(); else if (b.closest('.mt-zoom')) zoom(b === zoomB[0] ? 1.7 : 1 / 1.7);
     });
     told.addEventListener('input', () => { if (rp) replay(); if (ret || stage.classList.contains('read')) { select(null); follow(null); fit(); } if (+told.value >= srcIdx.dd && shield) { setTold(PRE); st.tx = maxX(); kick(); return; } setTold(told.value); });
     function full() {
@@ -1043,16 +1052,16 @@
     const listEl = document.querySelector('.mt-list'); let listBuilt = false;
     function buildList() {
       if (!listEl || listBuilt || !listEl.open) return; fetchWords(); if (!texts) { listEl.querySelector('div').textContent = 'Loading the text…'; return; } listBuilt = true;
-      let out = chaps().map(c => `<h4>Chapter ${c.n}: ${esc(c.title)}</h4>${c.p.map(t => `<p>${esc(t).replace(/\[[^|\]]+\|([^\]]+)\]/g, '$1')}</p>`).join('')}`).join('') + TALES.map(q => `<h4>Storyline: ${esc(q.n)}</h4><p>${esc(q.text)}</p><ol>${q.s.map((i, n) => [E[i], q.why[n]]).filter(([e]) => !shield || e.rel < srcIdx.dd).map(([e, w]) => `<li><b>${esc(e.title)}</b> <span><i>${esc(name(e))}</i>. ${esc(e.d)}.</span> ${esc(w)}</li>`).join('')}</ol>`).join(''), era = -1; const bound = ERAS.map(e => e[1]);
-      for (const e of EV) { if (shield && e.rel >= srcIdx.dd) continue; const i = bound.filter(b => b <= e.x + .001).length - 1; if (i !== era) { out += `${era >= 0 ? '</ol>' : ''}<h4>${ERAS[i][0]}</h4><ol>`; era = i; } out += `<li><b>${esc(e.title)}</b> <span><i>${esc(name(e))}</i>. ${esc(e.d)}. ${esc(S[e.s].short)}.</span> ${esc(e.text)}</li>`; }
-      out += '</ol>' + B.filter(b => !shield || b.rel < srcIdx.dd).map(b => `<h4>Branches: ${esc(b.label)}, <i>${esc(D.sources[b.src][0])}</i></h4><p>${esc(b.text)}</p><ol>${b.rows.map(w => `<li><b>${esc(w[0])}</b> <span>${w[1] && !w[0].includes(w[1]) ? esc(w[1]) + '. ' : ''}${RKIND[w[2]]}.</span> ${esc(w[3])}</li>`).join('')}</ol>`).join('');
+      let out = chaps().map(c => `<h4>Chapter ${c.n}: ${esc(c.title)}</h4>${c.p.map(t => `<p>${esc(t).replace(/\[[^|\]]+\|([^\]]+)\]/g, '$1')}</p>`).join('')}`).join('') + TALES.map(q => `<h4>Storyline: ${esc(q.n)}</h4><p>${esc(q.text)}</p><ol>${q.s.map((i, n) => [E[i], q.why[n]]).filter(([e]) => !shield || e.rel < srcIdx.dd).map(([e, w]) => `<li><b>${esc(e.title)}</b> <span><i>${esc(name(e))}</i>${stop}${esc(e.d)}${stop.trim()}</span>${gap}${esc(w)}</li>`).join('')}</ol>`).join(''), era = -1; const bound = ERAS.map(e => e[1]);
+      for (const e of EV) { if (shield && e.rel >= srcIdx.dd) continue; const i = bound.filter(b => b <= e.x + .001).length - 1; if (i !== era) { out += `${era >= 0 ? '</ol>' : ''}<h4>${ERAS[i][0]}</h4><ol>`; era = i; } out += `<li><b>${esc(e.title)}</b> <span><i>${esc(name(e))}</i>${stop}${esc(e.d)}${stop}${esc(S[e.s].short)}${stop.trim()}</span>${gap}${esc(e.text)}</li>`; }
+      out += '</ol>' + B.filter(b => !shield || b.rel < srcIdx.dd).map(b => `<h4>Branches: ${esc(b.label)}, <i>${esc(D.sources[b.src][0])}</i></h4><p>${esc(b.text)}</p><ol>${b.rows.map(w => `<li><b>${esc(w[0])}</b> <span>${w[1] && !w[0].includes(w[1]) ? esc(w[1]) + stop : ''}${tr(RKIND[w[2]])}${stop.trim()}</span>${gap}${esc(w[3])}</li>`).join('')}</ol>`).join('');
       listEl.querySelector('div').innerHTML = out + (shield ? '<p>The events of <i>Avengers: Doomsday</i> are left out until you reveal them in the timeline.</p>' : '');
     }
     if (listEl) listEl.addEventListener('toggle', buildList);
     const credEl = document.querySelector('.mt-credits > div');
     if (credEl) {
       const by = {}; for (const [v, o] of Object.entries(D.videos)) (by[o[2]] = by[o[2]] || []).push([v, o]);
-      credEl.innerHTML = '<ul>' + SRC.filter(k => by[k]).map(k => `<li><b>${esc(D.sources[k][0])}</b>. ${by[k].map(([v, o]) => `<a href="https://www.youtube.com/watch?v=${v}" rel="noopener">${esc(o[0])}</a> (${esc(o[1])})`).join('; ')}.</li>`).join('') + '</ul>';
+      credEl.innerHTML = '<ul>' + SRC.filter(k => by[k]).map(k => `<li><b>${esc(D.sources[k][0])}</b>${stop}${by[k].map(([v, o]) => `<a href="https://www.youtube.com/watch?v=${v}" rel="noopener">${esc(o[0])}</a>${cn ? `（${esc(o[1])}）` : ` (${esc(o[1])})`}`).join(cn ? '；' : '; ')}${stop.trim()}</li>`).join('') + '</ul>';
     }
 
     function fetchWords() { if (asked) return; asked = 1; load(fig.dataset.text).then(T => {

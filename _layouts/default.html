@@ -1,3 +1,15 @@
+{%- assign zh = false -%}{%- assign home = '/' -%}{%- assign t = site.data.ui.en -%}{%- assign posts = site.posts -%}{%- assign other = nil -%}
+{%- if page.lang == 'zh-CN' -%}
+  {%- assign zh = true -%}{%- assign home = '/zh/' -%}{%- assign t = site.data.ui.zh -%}
+  {%- assign posts = site.zh | sort: 'date' | reverse -%}
+  {%- assign other = page.url | replace_first: '/zh/', '/' -%}
+{%- elsif page.url == '/' or page.url == '/index.html' -%}{%- assign other = '/zh/' -%}
+{%- elsif page.url == '/about/' -%}{%- assign other = '/zh/about/' -%}
+{%- elsif page.layout == 'post' -%}
+  {%- assign zh_url = page.url | prepend: '/zh' -%}
+  {%- assign twin = site.zh | where: 'url', zh_url | first -%}
+  {%- if twin %}{% assign other = zh_url %}{% endif -%}
+{%- endif -%}
 <!doctype html>
 <html lang="{{ page.lang | default: site.lang | default: 'en' }}">
 <head>
@@ -10,6 +22,10 @@
   {%- else %}
   {%- seo -%}
   {%- feed_meta %}
+  {%- endif %}
+  {%- if other and page.neutral != true %}
+  <link rel="alternate" hreflang="{% if zh %}en{% else %}zh-CN{% endif %}" href="{{ other | absolute_url }}">
+  <link rel="alternate" hreflang="{% if zh %}zh-CN{% else %}en{% endif %}" href="{{ page.url | absolute_url }}">
   {%- endif %}
   <link rel="icon" href="{% if page.neutral %}data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%23282828'/%3E%3C/svg%3E{% else %}data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='3.5' fill='%23282828'/%3E%3Cpath d='M4.2 4.6h7.6v1.45H8.85V12H7.15V6.05H4.2z' fill='%23ffffff'/%3E%3C/svg%3E{% endif %}">
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
@@ -25,6 +41,14 @@
   {%- for href in page.styles %}
   <link rel="stylesheet" href="{{ href | relative_url }}">
   {%- endfor %}
+  {%- if zh %}
+  <link rel="stylesheet" href="{{ '/assets/css/zh.css' | relative_url }}">
+  <script defer src="{{ '/assets/js/zh.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/zh/common.js' | relative_url }}"></script>
+  {%- for file in page.words %}
+  <script defer src="{{ '/assets/js/zh/' | append: file | append: '.js' | relative_url }}"></script>
+  {%- endfor %}
+  {%- endif %}
   <script defer src="{{ '/assets/js/site.js' | relative_url }}"></script>
   {%- if page.layout == 'home' or page.layout == 'post' %}
   <link rel="stylesheet" href="{{ '/assets/css/hunt.css' | relative_url }}">
@@ -35,20 +59,23 @@
   {%- endfor %}
 </head>
 <body id="top">
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">{{ t.skip }}</a>
 
   <header class="site-header" id="site-header">
-    <a class="site-name" href="{{ '/' | relative_url }}">{% if page.neutral %}Research notes{% else %}{{ site.title | escape }}{% endif %}</a>
+    <a class="site-name" href="{{ home | relative_url }}">{% if page.neutral %}{{ t.notes }}{% else %}{{ site.title | escape }}{% endif %}</a>
     {%- unless page.neutral %}
-    <nav class="top-nav" aria-label="Site">
-      <a href="{{ '/' | relative_url }}"{% if page.layout == 'home' or page.layout == 'post' %} aria-current="page"{% endif %}>Writing</a>
-      <a href="{{ '/' | relative_url }}#post-search">Search</a>
-      <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
+    <nav class="top-nav" aria-label="{{ t.site_nav }}">
+      <a href="{{ home | relative_url }}"{% if page.layout == 'home' or page.layout == 'post' %} aria-current="page"{% endif %}>{{ t.writing }}</a>
+      <a href="{{ home | relative_url }}#post-search">{{ t.search }}</a>
+      <a href="{{ home | append: 'about/' | relative_url }}"{% if page.permalink contains 'about/' %} aria-current="page"{% endif %}>{{ t.about }}</a>
       <a href="https://github.com/{{ site.github_username }}">GitHub</a>
       <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
       <a href="https://teozeng.dev">teozeng.dev</a>
+      {%- if other %}
+      <a class="lang-switch" href="{{ other | relative_url }}" hreflang="{% if zh %}en{% else %}zh-CN{% endif %}" lang="{% if zh %}en{% else %}zh-CN{% endif %}" aria-label="{{ t.switch_label }}">{{ t.switch }}</a>
+      {%- endif %}
     </nav>
-    <button class="hamburger" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu">
+    <button class="hamburger" type="button" aria-label="{{ t.open_menu }}" aria-expanded="false" aria-controls="mobile-menu">
       <span></span>
       <span></span>
       <span></span>
@@ -58,13 +85,16 @@
 
   {%- unless page.neutral %}
   <div class="mobile-menu-overlay" id="mobile-menu" hidden>
-    <nav class="mobile-nav" aria-label="Mobile">
-      <a href="{{ '/' | relative_url }}"{% if page.layout == 'home' or page.layout == 'post' %} aria-current="page"{% endif %}>Writing</a>
-      <a href="{{ '/' | relative_url }}#post-search">Search</a>
-      <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
+    <nav class="mobile-nav" aria-label="{{ t.mobile_nav }}">
+      <a href="{{ home | relative_url }}"{% if page.layout == 'home' or page.layout == 'post' %} aria-current="page"{% endif %}>{{ t.writing }}</a>
+      <a href="{{ home | relative_url }}#post-search">{{ t.search }}</a>
+      <a href="{{ home | append: 'about/' | relative_url }}"{% if page.permalink contains 'about/' %} aria-current="page"{% endif %}>{{ t.about }}</a>
       <a href="https://github.com/{{ site.github_username }}">GitHub</a>
       <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
       <a href="https://teozeng.dev">teozeng.dev</a>
+      {%- if other %}
+      <a class="lang-switch" href="{{ other | relative_url }}" hreflang="{% if zh %}en{% else %}zh-CN{% endif %}" lang="{% if zh %}en{% else %}zh-CN{% endif %}" aria-label="{{ t.switch_label }}">{{ t.switch }}</a>
+      {%- endif %}
     </nav>
   </div>
   {%- endunless %}
@@ -77,44 +107,47 @@
     <footer id="footer" class="site-footer{% if page.neutral %} site-footer-neutral{% endif %}">
       {%- if page.neutral %}
       <div class="footer-neutral-bar">
-        <a href="{{ '/' | relative_url }}">All notes</a>
+        <a href="{{ home | relative_url }}">{{ t.all_notes }}</a>
+        {%- if other %}
+        <a class="lang-switch" href="{{ other | relative_url }}" hreflang="{% if zh %}en{% else %}zh-CN{% endif %}" lang="{% if zh %}en{% else %}zh-CN{% endif %}" aria-label="{{ t.switch_label }}">{{ t.switch }}</a>
+        {%- endif %}
       </div>
       {%- else %}
       <div class="footer-columns">
         <div class="footer-col">
-          <h2>Writing</h2>
+          <h2>{{ t.writing }}</h2>
           <ul>
-            <li><a href="{{ '/' | relative_url }}">All posts</a></li>
-            <li><a href="{{ '/about/' | relative_url }}">About</a></li>
-            <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
+            <li><a href="{{ home | relative_url }}">{{ t.all_posts }}</a></li>
+            <li><a href="{{ home | append: 'about/' | relative_url }}">{{ t.about }}</a></li>
+            <li><a href="{{ home | append: 'feed.xml' | relative_url }}">{{ t.rss }}</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h2>Series</h2>
+          <h2>{{ t.series }}</h2>
           <ul>
             {%- for pair in site.data.series %}
-            {%- assign sparts = site.posts | where: "series", pair[0] -%}
+            {%- assign sparts = posts | where: "series", pair[0] -%}
             {%- if sparts.size == 0 %}{% continue %}{% endif %}
-            <li><a href="{{ '/' | relative_url }}?series={{ pair[0] | uri_escape }}">{{ pair[1].title | escape }}</a></li>
+            <li><a href="{{ home | relative_url }}?series={{ pair[0] | uri_escape }}">{% if zh %}{{ pair[1].title_zh }}{% else %}{{ pair[1].title | escape }}{% endif %}</a></li>
             {%- endfor %}
           </ul>
         </div>
         <div class="footer-col">
-          <h2>Recent</h2>
+          <h2>{{ t.recent }}</h2>
           <ul>
-            {%- for post in site.posts limit: 4 %}
+            {%- for post in posts limit: 4 %}
             <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
             {%- endfor %}
           </ul>
         </div>
         <div class="footer-col">
-          <h2>Connect</h2>
+          <h2>{{ t.connect }}</h2>
           <ul>
             <li><a href="https://teozeng.dev">teozeng.dev</a></li>
             <li><a href="https://github.com/{{ site.github_username }}">GitHub</a></li>
             <li><a href="https://www.youtube.com/@teozeng3999">YouTube</a></li>
             {%- if site.email %}
-            <li><a href="mailto:{{ site.email }}">Email</a></li>
+            <li><a href="mailto:{{ site.email }}">{{ t.email }}</a></li>
             {%- endif %}
           </ul>
         </div>

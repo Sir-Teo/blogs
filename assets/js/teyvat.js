@@ -68,7 +68,7 @@
         return i<0 ? names.length : i;
       }
       s.people=[...new Set(s.items.flatMap(q=>q.people||[]))].sort((a,b)=>order(a)-order(b));
-      s.keywords = normalize([...(s.routes||[]).flat(), ...s.people.map(p=>p.name), s.title, s.body, regions[s.r], s.kind, ...s.ids, ...s.items.flatMap(q =>
+      s.keywords = normalize([...(s.routes||[]).flat(), ...s.people.flatMap(p=>p.en?[p.name,p.en]:[p.name]), s.title, s.body, regions[s.r], s.kind, ...s.ids, ...s.items.flatMap(q =>
         [q.title,q.label,...(q.cast||[]),...(q.parts||[])])].join(' '));
       const words = ' '+s.keywords.replace(/[^a-z0-9]+/g,' ')+' ';
       for(const names of aliases) {
@@ -78,7 +78,9 @@
     }
     people.forEach(p=>{
       p.count=new Set(p.ids.map(id=>recap.get(id))).size;
-      p.terms=normalize(p.name)+' '+(aliases.find(set=>set.includes(normalize(p.name)))||[]).join(' ');
+      // Translated data keeps the English name in "en", so either name finds a person.
+      const name=normalize(p.en||p.name);
+      p.terms=(p.en ? normalize(p.name)+' ' : '')+name+' '+(aliases.find(set=>set.includes(name))||[]).join(' ');
     });
     atlas.innerHTML = `
       <div class="ty-mast"><span><b>✧</b> Teyvat <i>/</i> Story atlas</span>
@@ -230,7 +232,7 @@
       if(!preserveTrail) trail.length=0;
       const query=normalize(input.value.trim()).split(/\s+/).filter(Boolean);
       // Short names like Ei would otherwise match words like “their”.
-      const matches = s => query.every(q => quests[q] ? s.ids.includes(q) : q.length===2
+      const matches = s => query.every(q => quests[q] ? s.ids.includes(q) : /^[a-z0-9]{2}$/.test(q)
         ? s.keywords.split(/[^a-z0-9]+/).includes(q)
         : s.keywords.includes(q));
       const pool=path>=0 ? paths[path].ids.map(i=>byId.get(i)) : kind==='Index' ? index : stories;
@@ -522,7 +524,7 @@
         ['Cryo','Anastasya',0,'Anastasya','1706','The piece that stayed home','The Tsaritsa can channel the other Gnoses through her own element. She has already tested the limits of this power against Life and Death. It can buy Snezhnaya a little more time.']
       ];
       const tone=i=>colors[i===6?7:i];
-      const positions=pieces.map(([,name])=>people.find(p=>p.name===name));
+      const positions=pieces.map(([,name])=>people.find(p=>(p.en||p.name)===name||p.name===(window.zhT||String)(name)));
       let turn=8, selected=-1;
       board.innerHTML=`
         <div class="gn-head"><span>Seven Gnoses</span><strong></strong></div>

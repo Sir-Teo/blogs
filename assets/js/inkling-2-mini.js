@@ -312,7 +312,7 @@
     const viewBtns = all('[data-view]', shell);
     const sheetEl = $('[data-role="sheet"]', shell);
     const statusEl = $('[data-role="status"]', shell);
-    const announce = html => { statusEl.textContent = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<'); };
+    const announce = html => { statusEl.textContent = html.replace(/<\/?[a-z][^>]*>/gi, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<'); };
 
     let T = readTokens();
     let CW = WW, CH = WH, DPR = 2;

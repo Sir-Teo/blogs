@@ -43,7 +43,7 @@
   const pct = n => (n == null ? '—' : (n * 100).toFixed(1) + '%');
   const signedPct = n => (n == null ? '—' : (n >= 0 ? '+' : '−') + Math.abs(n * 100).toFixed(1) + '%');
   const season = y => (y - 1) + '–' + String(y).slice(2);
-  const shortName = name => SHORT_NAMES[name] || name.split(' ').at(-1);
+  const shortName = name => SHORT_NAMES[name] || (window.zhT || String)(name).split(/ |·/).at(-1);
   const total = (arr, k) => arr.reduce((s, r) => s + (r[k] || 0), 0);
   const eraForYear = y => ERAS.find(e => y >= e.start && y <= e.end) || ERAS[0];
 

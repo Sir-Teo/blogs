@@ -1,0 +1,67 @@
+# Words the layouts use, in each language.
+en:
+  writing: Writing
+  search: Search
+  about: About
+  skip: Skip to content
+  open_menu: Open navigation menu
+  all_posts: All posts
+  rss: RSS feed
+  series: Series
+  recent: Recent
+  connect: Connect
+  email: Email
+  search_posts: Search posts
+  clear: Clear
+  close: Close
+  filter: Filter posts by series
+  all: All
+  other: Other
+  other_title: Everything else
+  check: Check the spelling or try another word.
+  here: You are here
+  prev: "&larr; Previous"
+  next: "Next &rarr;"
+  top: Back to top
+  more: More posts
+  noscript: The figures in this post are interactive and need JavaScript.
+  site_nav: Site
+  mobile_nav: Mobile
+  notes: Research notes
+  all_notes: All notes
+  switch: 中文
+  switch_label: 阅读中文版
+  description: Things I build, explained with figures you can play with.
+zh:
+  writing: 文章
+  search: 搜索
+  about: 关于
+  skip: 跳到正文
+  open_menu: 打开导航菜单
+  all_posts: 全部文章
+  rss: RSS 订阅
+  series: 系列
+  recent: 最新文章
+  connect: 联系
+  email: 邮箱
+  search_posts: 搜索文章
+  clear: 清除
+  close: 关闭
+  filter: 按系列筛选文章
+  all: 全部
+  other: 其他
+  other_title: 不属于任何系列
+  check: 换个写法或换个词试试。
+  here: 当前文章
+  prev: "&larr; 上一篇"
+  next: "下一篇 &rarr;"
+  top: 回到顶部
+  more: 更多文章
+  noscript: 本文的图表可以互动，需要启用 JavaScript。
+  site_nav: 网站导航
+  mobile_nav: 手机导航
+  notes: 研究笔记
+  all_notes: 全部笔记
+  switch: English
+  switch_label: Read this page in English
+  description: 我做的东西，配上可以动手玩的图来讲。

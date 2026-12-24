@@ -15,6 +15,7 @@
 
   const $ = (s, e = document) => e.querySelector(s);
   const all = (s, e = document) => [...e.querySelectorAll(s)];
+  const zh = window.zhT || String;
   const TWO_PI = Math.PI * 2;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -125,8 +126,17 @@
 
   // Break text into lines that fit maxW in the context's current font.
   function wrapLines(ctx, text, maxW) {
+    text = zh(text);
     const lines = [];
     let line = "";
+    // Chinese has no spaces between words, so it may break after any character.
+    if (/[\u3400-\u9fff]/.test(text)) {
+      for (const piece of text.match(/(?:[\u3400-\u9fff]|[^\s\u3000-\u9fff\uff00-\uffef]+)[、。，：；]*\s*/g)) {
+        if (line && ctx.measureText(line + piece.trimEnd()).width > maxW) { lines.push(line.trimEnd()); line = piece; }
+        else line += piece;
+      }
+      return line ? [...lines, line.trimEnd()] : lines;
+    }
     for (const word of text.split(" ")) {
       const next = line ? `${line} ${word}` : word;
       if (line && ctx.measureText(next).width > maxW) { lines.push(line); line = word; }
@@ -3423,7 +3433,7 @@
       footEl.innerHTML =
         `<div class="rm-obs-foot-main">` +
           `<strong>${esc(isLm ? lm.t : f[0])}</strong>` +
-          `<code>${esc(fpath)} · cols ${fmtInt(f[10])}–${fmtInt(f[11])} · ${f[4]} lines (${f[5]} code) · ${nImps}↑ / ${nRev}↓</code>` +
+          `<code>${esc(fpath)} · ${zh(`cols ${fmtInt(f[10])}–${fmtInt(f[11])} · ${f[4]} lines (${f[5]} code)`)} · ${nImps}↑ / ${nRev}↓</code>` +
           `<div style="margin-top:2px;font-size:11.5px;color:var(--fg3)">${esc(isLm ? lm.desc : f[13] || "Lean 4 proof module inside grh-compact.")}</div>` +
         `</div>` +
         `<button type="button" class="rm-btn primary" data-open-code>${S.drawerOpen ? "Hide { } Code" : "Inspect { } Code"}</button>`;
@@ -3443,7 +3453,7 @@
       const cached = sourceCache.get(fi);
       let codeHtml;
       if (S.codeTab === "raw") {
-        const rawSrc = cached || (isLm ? lm.code : `-- ${fpath}\n-- cols ${f[10]}–${f[11]} on line 1 of OneLineRH.lean`);
+        const rawSrc = cached || (isLm ? lm.code : `-- ${fpath}\n-- ${zh(`cols ${f[10]}–${f[11]} on line 1 of OneLineRH.lean`)}`);
         const tup = escapeForLine1(fpath, rawSrc.slice(0, 2400));
         codeHtml = highlightRawEscapes(tup + (rawSrc.length > 2400 ? " …" : ""));
       } else {
@@ -3451,7 +3461,7 @@
           ? cached.split("\n").slice(Math.max(0, (isLm ? lm.ln : 1) - 3), (isLm ? lm.ln : 1) + 42).join("\n")
           : isLm
           ? lm.code
-          : `-- Loading verbatim ${fpath} from GitHub…`;
+          : `-- ${zh(`Loading verbatim ${fpath} from GitHub…`)}`;
         codeHtml = highlightLean(showSrc);
       }
 
@@ -4179,7 +4189,7 @@
       const hits = [];
       for (let i = 0; i < NL; i++) {
         const lm = landmarks[i];
-        if ((lm.t + " " + lm.decl + " " + lm.mod).toLowerCase().includes(q)) {
+        if ((lm.t + " " + (window.zhT ? zh(lm.t) + " " : "") + lm.decl + " " + lm.mod).toLowerCase().includes(q)) {
           hits.push({ kind: "lm", idx: i, title: lm.t, sub: `${lm.mod} · ${lm.decl}` });
         }
       }

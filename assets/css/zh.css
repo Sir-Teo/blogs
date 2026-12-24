@@ -1,0 +1,16 @@
+/* Chinese pages: the Latin fonts stay first, and Chinese falls to the system's own faces. */
+:root {
+  --cjk-serif: "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun;
+  --cjk-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC";
+  --font-serif: "Iowan Old Style", "Iowan Old Style BT", "Newsreader", Charter, Georgia, var(--cjk-serif), serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, var(--cjk-sans), sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, var(--cjk-sans), monospace;
+}
+:lang(zh-CN) { line-break: strict; hanging-punctuation: allow-end; }
+.post-content :is(p, li, figcaption) { text-wrap: pretty; line-height: 1.8; }
+/* Chinese has no italics: a slanted glyph is only a distorted one. */
+:is(em, i, cite):lang(zh-CN) { font-style: normal; }
+.zh-glue { white-space: nowrap; }
+.post-content figure.fig > figcaption:lang(zh-CN)::before { content: "图 " counter(figure) "："; }
+/* Break a title between words where the browser knows them. */
+h1:lang(zh-CN), h2:lang(zh-CN) { word-break: auto-phrase; }

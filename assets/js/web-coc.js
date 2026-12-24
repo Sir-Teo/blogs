@@ -247,7 +247,7 @@
     var raf = 0;
     function tick(now) {
       if (!state.playing) return;
-      var dt = Math.min(0.1, (now - state.last) / 1000);
+      var dt = Math.max(0, Math.min(0.1, (now - state.last) / 1000));
       state.last = now;
       state.t = Math.min(getEnd(), state.t + dt * state.speed);
       onTime(state.t);
@@ -547,10 +547,10 @@
       counter.textContent = t.toFixed(1) + ' s';
       capA.innerHTML = '';
       capA.appendChild(h('b', { text: 'Every 0.05 s' }));
-      capA.appendChild(document.createTextNode(': ' + sa.destruction + '%' + (t >= fine.seconds ? ', done at ' + T.fine.seconds + ' s' : '')));
+      capA.appendChild(document.createTextNode((window.zhT ? '：' : ': ') + sa.destruction + '%' + (t >= fine.seconds ? ', done at ' + T.fine.seconds + ' s' : '')));
       capB.innerHTML = '';
       capB.appendChild(h('b', { text: 'Every 0.1 s' }));
-      capB.appendChild(document.createTextNode(': ' + sb.destruction + '%' + (t >= coarse.seconds ? ', done at ' + T.coarse.seconds + ' s' : '')));
+      capB.appendChild(document.createTextNode((window.zhT ? '：' : ': ') + sb.destruction + '%' + (t >= coarse.seconds ? ', done at ' + T.coarse.seconds + ' s' : '')));
     }
     var facts = h('dl', { class: 'facts' });
     [

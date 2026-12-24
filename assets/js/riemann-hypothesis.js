@@ -129,7 +129,7 @@
     for (let i = startIdx; i < endIdx; i++) {
       const lno = i + 1;
       const cls = lno === hiLine ? 'rh-ln hi' : 'rh-ln';
-      parts.push(`<div class="${cls}" data-ln="${lno}"><span class="rh-lno">${lno}</span><span class="rh-ltxt">${highlightLeanLine(lines[i])}</span></div>`);
+      parts.push(`<div class="${cls}" data-ln="${lno}"><span class="rh-lno">${lno}</span><span class="rh-ltxt" data-no-zh>${highlightLeanLine(lines[i])}</span></div>`);
     }
     return parts.join('');
   }
@@ -416,21 +416,24 @@
       if (!relPath) return;
       const hit = leanCache.get(relPath);
       if (hit) {
-        if (hit.status === 'ok' && onDone) onDone(hit);
+        if (!onDone) return;
+        if (hit.status === 'loading') hit.waiting.push(onDone);
+        else if (hit.status === 'ok') onDone(hit);
         return;
       }
-      leanCache.set(relPath, { status: 'loading' });
+      const waiting = onDone ? [onDone] : [];
+      leanCache.set(relPath, { status: 'loading', waiting });
       fetch(`${GH_RAW}/${relPath}.lean`)
         .then(r => { if (!r.ok) throw Error(`HTTP ${r.status}`); return r.text(); })
         .then(txt => {
           const parsed = parseLeanSource(txt);
           leanCache.set(relPath, parsed);
-          if (onDone) onDone(parsed);
+          if (waiting.length) waiting.forEach(fn => fn(parsed));
           else if (S.hovType === 'file' && typeof requestDraw === 'function') requestDraw();
         })
         .catch(err => {
           leanCache.set(relPath, { status: 'err', err: String(err.message || err) });
-          if (onDone) onDone(leanCache.get(relPath));
+          waiting.forEach(fn => fn(leanCache.get(relPath)));
         });
     }
 
@@ -2606,7 +2609,7 @@
 
       for (let i = 0; i < NT && hits.length < 4; i++) {
         const t = thms[i];
-        if (t.id.toLowerCase().includes(ql) || t.d.toLowerCase().includes(ql) || t.t.toLowerCase().includes(ql)) {
+        if (t.id.toLowerCase().includes(ql) || t.d.toLowerCase().includes(ql) || t.t.toLowerCase().includes(ql) || (window.zhT || String)(t.t).toLowerCase().includes(ql)) {
           hits.push({ kind: 'thm', idx: i, title: t.t, sub: t.d });
         }
       }

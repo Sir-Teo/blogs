@@ -1684,7 +1684,9 @@
         ctx.font = `${isH ? '600' : '400'} 11px ${C.mono}`;
         ctx.fillStyle = isH ? C.fg : C.fg3;
         ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(MONTHS[i], padL + i * colW + colW / 2, lane2Top + lane2H + 5);
+        // Chinese months (10月) touch each other on a phone, so only the number is shown there.
+        const mon = (window.zhT || String)(MONTHS[i]);
+        ctx.fillText(narrow ? mon.replace('月', '') : mon, padL + i * colW + colW / 2, lane2Top + lane2H + 5);
       });
 
       // Bottom compact net-cost strip across all 6 high-tier plans

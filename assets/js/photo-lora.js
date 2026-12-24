@@ -2605,7 +2605,7 @@
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'pl-mini-card';
-        card.innerHTML = `<div class="mc-img"></div><span class="mc-lbl" title="${esc(row.scene)}">${esc(row.scene.replace(/^an?\s+/i, ''))}</span><span class="mc-val bad">→ ${esc(subjects[pt[3]].replace(/^an?\s+/i, '').split(' ').slice(0, 2).join(' '))}</span>`;
+        card.innerHTML = `<div class="mc-img"></div><span class="mc-lbl" title="${esc(row.scene)}">${esc(row.scene.replace(/^an?\s+/i, ''))}</span><span class="mc-val bad">→ ${esc((window.zhT || String)(subjects[pt[3]]).replace(/^an?\s+/i, '').split(' ').slice(0, 2).join(' '))}</span>`;
         setTile($('.mc-img', card), idx);
         card.onclick = () => hub.openSample(idx, { scroll: true });
         g.appendChild(card);

@@ -120,7 +120,7 @@
     for (let i = startIdx; i < endIdx; i++) {
       const lno = i + 1;
       const cls = lno === hiLine ? 'ns-ln hi' : 'ns-ln';
-      parts.push(`<div class="${cls}" data-ln="${lno}"><span class="ns-lno">${lno}</span><span class="ns-ltxt">${highlightLeanLine(lines[i])}</span></div>`);
+      parts.push(`<div class="${cls}" data-no-zh data-ln="${lno}"><span class="ns-lno">${lno}</span><span class="ns-ltxt">${highlightLeanLine(lines[i])}</span></div>`);
     }
     return parts.join('');
   }
@@ -2258,13 +2258,13 @@
       const hits = [];
       for (let i = 0; i < NT && hits.length < 4; i++) {
         const t = thms[i];
-        if (t.id.toLowerCase().includes(ql) || t.d.toLowerCase().includes(ql) || t.t.toLowerCase().includes(ql)) {
+        if (t.id.toLowerCase().includes(ql) || t.d.toLowerCase().includes(ql) || t.t.toLowerCase().includes(ql) || (window.zhT && window.zhT(t.t).toLowerCase().includes(ql))) {
           hits.push({ kind: 'thm', idx: i, title: t.t, sub: t.d });
         }
       }
       for (let j = 0; j < NC && hits.length < 6; j++) {
         const i = clBySize[j], c = clusters[i];
-        if (c[7].toLowerCase().includes(ql) || c[8].toLowerCase().includes(ql)) {
+        if (c[7].toLowerCase().includes(ql) || c[8].toLowerCase().includes(ql) || (window.zhT && window.zhT(c[7]).toLowerCase().includes(ql))) {
           hits.push({ kind: 'dir', idx: i, title: c[7], sub: `${c[8] || 'lean/'} · ${num(c[2])} files` });
         }
       }

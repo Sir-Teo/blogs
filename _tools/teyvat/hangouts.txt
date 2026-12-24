@@ -58,8 +58,8 @@ Start penniless|Leave business connections behind and earn dinner from scratch. 
 Follow the tail|A man follows Ningguang on her day off. The Northland Bank, which belongs to the Fatui, set him to watch her because the manager panicked after a harmless visit. That panic gives Ningguang a good reason to have the bank investigated.
 # 106401 30587
 Try stage combat|Learn which motions tell an audience who the hero is fighting. The Traveler’s first test on Yun Jin’s stage involves a line of scarecrows.
-Confront the reporters|Interrupt a suspicious conversation. The editor of the scandal paper runs off. Shiyun, his young reporter, really did want to write a fair story, but he is too ashamed to face Yun Jin, and the talk about opera never happens.
-Wait and listen|Give Shiyun, the younger journalist, a chance to act. Her editor has lied about which newspaper he works for. Yun Jin scares him into leading the guards to the proof, and Shiyun gets a real interview.
+Confront the reporters|Interrupt a suspicious conversation. The editor of the scandal paper runs off. Shiyun, a young reporter, really did want to write a fair story, but she is too ashamed to face Yun Jin, and the talk about opera never happens.
+Wait and listen|Give Shiyun, the younger journalist, a chance to act. Her editor has lied about which newspaper he works for. Yun Jin scares the editor into leading the guards to the proof, and Shiyun gets a real interview.
 Spend time as friends|Tell Yun Jin what you like about her offstage. A shared photograph catches a side the audience rarely gets to see.
 Ask for a souvenir|Focus on the celebrated singer. The Traveler comes away with a fan’s keepsake and misses a chance to grow closer to the person behind it.
 # 105301 29906

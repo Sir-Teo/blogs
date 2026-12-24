@@ -136,6 +136,7 @@
   const hoverHeld = () => heldPt !== null;
 
   function setReadout(elOut, leftHtml, rightHtml) {
+    if (window.zhT) leftHtml = leftHtml.replace(/ \((<span class="blue">[^<]*<\/span>), (<span class="amber">[^<]*<\/span>)\)/, '（$1，$2）');
     elOut.innerHTML = `<span>${leftHtml}</span>${rightHtml ? `<span>${rightHtml}</span>` : ''}`;
   }
   function makeShell(fig, name, legendItems, buttons) {
@@ -181,7 +182,8 @@
     const status = h('div', 'visually-hidden');
     status.setAttribute('role', 'status');
     body.appendChild(status);
-    const announce = () => { status.textContent = [...readout.children].map(n => n.textContent).join('. '); };
+    const say = () => { status.textContent = [...readout.children].map(n => n.textContent).join(window.zhT ? ' · ' : '. '); };
+    const announce = () => { if (window.zhT) queueMicrotask(say); else say(); }; // On a Chinese page, after the readout is translated.
     body.addEventListener('click', e => { if (e.target.closest('button')) announce(); });
 
     fig.classList.add('ready');

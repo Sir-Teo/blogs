@@ -5,23 +5,41 @@ engines:
   title: Game engines in a browser tab
   label: Engines
   blurb: Strong game engines compiled or ported to run in a web page, with no server behind them.
+  title_zh: 浏览器标签页里的棋类引擎
+  label_zh: 引擎
+  blurb_zh: 把强力棋类引擎编译或移植到网页里运行，背后没有任何服务器。
 games:
   title: Games rebuilt for the browser
   label: Games
   blurb: Whole games running in a tab, and the simulations underneath them.
+  title_zh: 在浏览器里重建的游戏
+  label_zh: 游戏
+  blurb_zh: 在一个标签页里运行的完整游戏，以及它们底层的模拟。
 minecraft:
   title: How Minecraft works
   label: Minecraft
   blurb: Following Minecraft through its own code, then rebuilding each system in a browser.
+  title_zh: Minecraft 的工作原理
+  label_zh: Minecraft
+  blurb_zh: 顺着 Minecraft 自己的代码往下读，再把每个系统在浏览器里重建一遍。
 exports:
   title: Reading my own data
   label: My data
   blurb: What five services and devices kept about me, read back from their exports and local databases.
+  title_zh: 读我自己的数据
+  label_zh: 我的数据
+  blurb_zh: 五个服务和设备留下了我的哪些记录？从它们的导出文件和本地数据库里读回来。
 basketball:
   title: Basketball by the numbers
   label: Basketball
   blurb: One career, one league and one forecasting model, built from public NBA data.
+  title_zh: 用数字看篮球
+  label_zh: 篮球
+  blurb_zh: 一段生涯、一个联盟和一个预测模型，都来自公开的 NBA 数据。
 lean:
   title: Reading Lean proofs
   label: Lean
   blurb: Machine-checked proofs, read from the top theorem down.
+  title_zh: 阅读 Lean 证明
+  label_zh: Lean
+  blurb_zh: 由机器检查过的证明，从最顶层的定理往下读。
