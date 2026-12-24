@@ -824,6 +824,22 @@
     </g>
   </svg>
 
+  {%- when 'finding-the-shortest-road-between-towns' -%}
+  <!-- Shortest roads: three towns, the two dashed links between them, and the shorter road through an empty crossroads -->
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
+    <path class="thumb-ink" d="M26 55 L52 10 M26 55 H78" fill="none" stroke-dasharray="3 3"/>
+    <g class="thumb-accent">
+      <path class="thumb-flow" d="M52 40 V10 M52 40 L26 55 M52 40 L78 55" fill="none"/>
+      <circle class="thumb-nodes" cx="52" cy="10" r="2.6"/>
+      <circle class="thumb-nodes" cx="26" cy="55" r="2.6"/>
+      <circle class="thumb-nodes" cx="78" cy="55" r="2.6"/>
+      <circle class="thumb-halo" cx="52" cy="40" r="7"/>
+      <circle class="thumb-node-ring" cx="52" cy="40" r="4.4"/>
+      <circle class="thumb-node-act" cx="52" cy="40" r="2"/>
+    </g>
+  </svg>
+
   {%- else -%}
   <svg class="post-thumb" viewBox="0 0 104 68">
     <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>

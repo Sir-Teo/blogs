@@ -1,0 +1,35 @@
+/* "The most a crossroads in an empty field can save". Colours and controls come from quiet.css; this is the layout. */
+.st-top:empty, .st-head:empty, .st-more:empty { display: none; }
+.st-top { margin-bottom: 8px; }
+.st-head { display: flex; align-items: baseline; gap: 10px; }
+.st-show { display: grid; gap: 4px 28px; margin-bottom: 10px; }
+.st-show > *, .st-side > * { min-width: 0; }
+.st-stage { position: relative; overflow: hidden; }
+.st-stage canvas { touch-action: pan-y; } .st-stage canvas.turns { cursor: grab; } .st-stage canvas.turns:active { cursor: grabbing; }
+.quiet .st-hand { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; }
+.quiet .st-hand:active { cursor: grabbing; } .quiet .st-hand.tap { cursor: help; touch-action: pan-y; } .quiet .st-hand:focus-visible { border-radius: 50%; outline-offset: -8px; }
+
+.post-content .st .q-say { max-width: none; text-wrap: pretty; }
+.st-side .q-label { margin-bottom: 4px; }
+@media (min-width: 700px) { .st-show.two { grid-template-columns: minmax(0, 1fr) 250px; align-items: center; } }
+
+.quiet .st-plain { min-height: 40px; padding: 0; border: 0; background: none; color: var(--faint); } .quiet .st-plain:hover { color: var(--ink); }
+@media (max-width: 619px) { .post-content .st .q-say { min-height: 3em; } }
+
+/* figure 5: where the length sits, on the roads or between towns */
+.st-ledger { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; white-space: nowrap; color: var(--soft); font-size: 13px; }
+.st-ledger b { font-size: 15px; font-weight: 500; } .st-ledger span:first-child, .st-ledger span:first-child b { color: var(--one); }
+.st-sum { display: flex; gap: 2px; height: 8px; margin: 4px 0 8px; } .st-sum i { flex: 0 1 0; min-width: 0; background: #8f8b87; } .st-sum i.r { background: var(--one); } .st-sum i.n { background: var(--hair); }
+
+.st-years button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--one); text-align: left; } .st-years tr.on td { background: var(--wash); }
+.st-more .q-table { margin-bottom: 10px; } .st-more .q-table td:not(:first-child), .st-more .q-table th:not(:first-child) { white-space: nowrap; }
+.st-pair { display: grid; gap: 0 28px; } @media (min-width: 700px) { .st-pair { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+/* the four days, as a plain list */
+.post-content ol.st-days { list-style: none; margin: 1.8rem 0; padding: 0; border-top: 1px solid #dedcd8; font: 400 15px/1.5 var(--font-sans); }
+.post-content ol.st-days li { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; margin: 0; padding: 12px 0; border-bottom: 1px solid #dedcd8; }
+.post-content ol.st-days li::before, .post-content ol.st-days li::marker { content: none; }
+.st-days b { grid-column: 1 / -1; color: #757270; font-size: 13px; font-weight: 400; } .st-days strong { font-weight: 500; } .st-days span { color: #757270; font-size: 13px; }
+.post-content .st-days p { grid-column: 1 / -1; margin: 2px 0 0; font: inherit; }
+@media (min-width: 700px) { .post-content ol.st-days li { grid-template-columns: 110px 1fr auto; } .st-days b { grid-column: 1; grid-row: 1 / 3; padding-top: 2px; } .post-content .st-days p { grid-column: 2 / -1; } }
+.st-formula { overflow-x: auto; overflow-y: hidden; }

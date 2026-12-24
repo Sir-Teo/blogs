@@ -66,3 +66,4 @@ If a script splits a text into lines or words before it draws them, change the s
 ## The two databases
 
 The MCU timeline and the Teyvat wiki carry about 700,000 English words in `assets/data/`. `_tools/zh/data/mcu.json` and `teyvat.json` map every one of those texts to its Chinese; `python3 _tools/zh/data.py build` writes the Chinese copies to `assets/data/zh/`. After the English data changes, `split`, translate the chunks, `join` and `build` again.
+| finding-the-shortest-road-between-towns | 在空地上加一个路口，最多能省多少路 |
