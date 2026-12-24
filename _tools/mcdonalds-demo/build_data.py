@@ -13,8 +13,7 @@ Output:
 Privacy firewall:
   - Strips name, email, DOB, all customer/account/DCS/household/device IDs,
     IDFV/IFA/push tokens, request reference IDs, and street addresses.
-  - Folds all Greater Boston residential suburbs (Everett, Malden, Somerville,
-    Cambridge, Allston, Dorchester, Jamaica Plain, etc.) into "Greater Boston, MA".
+  - Folds every named Massachusetts city into "Greater Boston, MA".
 """
 from __future__ import annotations
 
@@ -107,11 +106,6 @@ IP_COORDS: dict[tuple[str, str], tuple[str, float, float]] = {
     ("Minneapolis", "Minnesota"): ("Minneapolis, MN", 44.9778, -93.2650),
     ("Los Angeles", "California"): ("Los Angeles, CA", 34.0522, -118.2437),
     ("Santa Ana", "California"): ("Southern California, CA", 33.7455, -117.8677),
-    # Fold Boston-area IP suburbs to Greater Boston
-    ("Cambridge", "Massachusetts"): ("Greater Boston, MA", 42.3601, -71.0589),
-    ("Dorchester", "Massachusetts"): ("Greater Boston, MA", 42.3601, -71.0589),
-    ("Jamaica Plain", "Massachusetts"): ("Greater Boston, MA", 42.3601, -71.0589),
-    ("Boston", "Massachusetts"): ("Greater Boston, MA", 42.3601, -71.0589),
     ("", "Massachusetts"): ("Massachusetts (state IP)", 42.3601, -71.0589),
 }
 
@@ -488,7 +482,11 @@ def build_overview(scratch_dir: Path) -> dict:
         app_s = (t - int(nearby[0]["time"])) if nearby else None
         sdk = "new" if any(x["event_name"] == "Viewed QR Code Screen View" for x in nearby) else "legacy"
 
-        ip_label, ip_lat, ip_lon = IP_COORDS.get((ip_city, ip_reg), (f"{ip_reg} (IP)", 39.8, -98.5))
+        # Fold every named Massachusetts city into the metro, without listing any.
+        if ip_reg == "Massachusetts" and ip_city:
+            ip_label, ip_lat, ip_lon = "Greater Boston, MA", 42.3601, -71.0589
+        else:
+            ip_label, ip_lat, ip_lon = IP_COORDS.get((ip_city, ip_reg), (f"{ip_reg} (IP)", 39.8, -98.5))
         if best:
             used_orders.add(best["idx"])
             best["tax"] = tax

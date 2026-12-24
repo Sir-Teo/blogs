@@ -23,3 +23,6 @@ _tools/photos-demo/cache/
 _tools/nba-analytics/.venv/
 _tools/nba-analytics/data/
 _tools/nba-analytics/charts/
+
+# Personal values the privacy checks look for. Never commit: this repo is public.
+_tools/private/

@@ -4,6 +4,10 @@ import re
 from collections import Counter
 from datetime import date
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from privacy import private_tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "assets" / "data" / "duolingo" / "overview.json"
@@ -14,10 +18,8 @@ raw = DATA.read_text()
 post = POST.read_text()
 
 # 1. Privacy: no identifiers or sensitive attributes in the published JSON.
-FORBIDDEN = [
-    "@", "outlook", "sirteo", "101241880055447543995", "625409208",
-    "24.218.", "174.242.", "174.196.", "2001-10-12", "masculine", "feminine",
-]
+# Generic patterns are listed here; personal values live in a git-ignored local file.
+FORBIDDEN = ["@", "masculine", "feminine"] + private_tokens("duolingo")
 for token in FORBIDDEN:
     assert token not in raw.lower(), f"Privacy check failed on token: {token}"
 

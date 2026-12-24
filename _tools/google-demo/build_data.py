@@ -301,17 +301,18 @@ def match_ad_brand(title: str) -> tuple[str, str, bool] | None:
     return None
 
 
-# Metro grouping for privacy: exact home suburbs never appear; grouped cleanly by metro.
+# Metro grouping for privacy: exact home suburbs never appear, here or in the output.
+# metro_for() folds every Massachusetts city into the metro without naming it.
+BOSTON_METRO = ("Greater Boston, MA", 42.360, -71.059, True)
+
+
+def metro_for(geo):
+    if geo.startswith("US,Massachusetts"):
+        return BOSTON_METRO
+    return METRO_MAP.get(geo)
+
+
 METRO_MAP = {
-    "US,Massachusetts,Medford": ("Greater Boston, MA", 42.360, -71.059, True),
-    "US,Massachusetts,Boston": ("Greater Boston, MA", 42.360, -71.059, True),
-    "US,Massachusetts": ("Greater Boston, MA", 42.360, -71.059, True),
-    "US,Massachusetts,Malden": ("Greater Boston, MA", 42.360, -71.059, True),
-    "US,Massachusetts,Somerville": ("Greater Boston, MA", 42.360, -71.059, True),
-    "US,Massachusetts,Cambridge": ("Greater Boston, MA", 42.360, -71.059, True),
-    "US,Massachusetts,Melrose": ("Greater Boston, MA", 42.360, -71.059, True),
-    "US,Massachusetts,Plymouth": ("Greater Boston, MA", 42.360, -71.059, True),
-    "US,Massachusetts,Watertown": ("Greater Boston, MA", 42.360, -71.059, True),
     "US,California,Los Angeles": ("Los Angeles, CA", 34.052, -118.244, False),
     "US,California,Inglewood": ("Los Angeles, CA", 34.052, -118.244, False),
     "US,California,San Francisco": ("SF Bay Area, CA", 37.775, -122.419, False),
@@ -744,7 +745,7 @@ def build(src: Path) -> dict:
             dt_utc = datetime.strptime(cells[0], "%Y-%m-%d %H:%M:%S Z").replace(tzinfo=timezone.utc)
             dt_ny = dt_utc.astimezone(NY)
             geo = cells[5]
-            metro_info = METRO_MAP.get(geo)
+            metro_info = metro_for(geo)
             metro = metro_info[0] if metro_info else ("United States (coarse)" if geo == "US" else "Other")
             lat = metro_info[1] if metro_info else None
             lon = metro_info[2] if metro_info else None

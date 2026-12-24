@@ -3,6 +3,10 @@
 import json
 import re
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from privacy import private_tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "assets" / "data" / "google" / "overview.json"
@@ -13,13 +17,8 @@ raw = DATA.read_text()
 post = POST.read_text()
 
 # 1. Privacy firewall + self-containment (no cross-post comparisons!)
-FORBIDDEN = [
-    "@", "outlook", "nyu.edu", "zengwc", "175528786068", "8058002486", "805-800",
-    "december 5", "medford", "malden", "somerville", "cambridge", "melrose",
-    "watertown", "inglewood", "richmond hill", "second middlesex", "utm_",
-    "gad_source", "doubleclick.net", "io_umov", "imbn6kn", "103.219.", "2601:188",
-    "duolingo", "openai", "chatgpt",
-]
+# Generic patterns are listed here; personal values live in a git-ignored local file.
+FORBIDDEN = ["@", "utm_", "gad_source", "doubleclick.net", "duolingo", "openai", "chatgpt"] + private_tokens("google")
 for label, blob in [("overview.json", raw), ("post.markdown", post)]:
     low = blob.lower()
     for token in FORBIDDEN:

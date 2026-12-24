@@ -3,6 +3,10 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from privacy import private_tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "assets" / "data" / "openai" / "overview.json"
@@ -13,9 +17,8 @@ raw = DATA.read_text()
 post = POST.read_text()
 
 # 1. Privacy: no identifiers, emails, addresses, or IPs in the published JSON.
-FORBIDDEN = [
-    "@", "outlook", "cus_", "user-", "ch_3", "in_1", "sub_1", "173.75.", "2601:188",
-]
+# Generic patterns are listed here; personal values live in a git-ignored local file.
+FORBIDDEN = ["@", "cus_", "user-", "ch_3", "in_1", "sub_1"] + private_tokens("openai")
 for token in FORBIDDEN:
     assert token not in raw.lower(), f"Privacy check failed on token: {token}"
 

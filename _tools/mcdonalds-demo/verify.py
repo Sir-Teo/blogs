@@ -6,6 +6,11 @@ Audit assets/data/mcdonalds/overview.json and the McDonald's export blog post:
   3. House style rules (succinctness, no intensifiers, self-containment, action links wired)
 """
 from __future__ import annotations
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from privacy import private_tokens  # noqa: E402
 
 import json
 import re
@@ -18,18 +23,8 @@ POST_PATH = ROOT / "_posts" / "2026-11-25-reading-my-own-mcdonalds-export.markdo
 JS_PATH = ROOT / "assets" / "js" / "mcdonalds.js"
 
 # Strict PII + residential suburb firewall (checked case-insensitively on both JSON and post)
-FORBIDDEN_PRIVACY = [
-    "zengwc", "outlook.com", "december 5", "slez5rjtz6",
-    "579086730", "157624354", "22840000059534696", "1000186226369",
-    "2000200004749", "7131580589050672702", "1a1e2c06", "c7808f8f",
-    "f1c5549e", "3a541663", "097609af", "ea8650", "4e2f1d",
-    # Greater Boston residential suburbs & zip codes
-    "medford", "malden", "somerville", "cambridge", "everett", "melrose",
-    "watertown", "brookline", "needham", "dorchester", "milton",
-    "jamaica plain", "allston", "02149", "02143", "02139", "02134",
-    "128 broadway", "14 mcgrath", "463 massachusetts", "1223 commonwealth",
-    "santa ana",
-]
+# Generic patterns are listed here; personal values live in a git-ignored local file.
+FORBIDDEN_PRIVACY = [] + private_tokens("mcdonalds")
 
 # House-style forbidden intensifiers & cross-post bleed (checked on post body)
 FORBIDDEN_PROSE = [

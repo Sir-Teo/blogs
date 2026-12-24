@@ -5,6 +5,11 @@ Verification suite for assets/data/photos/overview.json, atlas25k.bin, and post 
 import json
 import os
 import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from privacy import private_tokens  # noqa: E402
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA_PATH = os.path.join(REPO_ROOT, "assets", "data", "photos", "overview.json")
@@ -18,11 +23,8 @@ def main():
         D = json.load(f)
     raw = json.dumps(D, ensure_ascii=False)
 
-    forbidden = [
-        "Medford", "Somerville", "Nahant", "Cambridge", "Brookline", "Malden",
-        "Quincy", "Waltham", "Newton", "Isla Vista", "Goleta", "caffrey",
-        "IMG_", "DSC0", ".jpeg", ".heic", ".mov", "@gmail", "@", "/Users/",
-    ]
+    # Generic patterns are listed here; personal values live in a git-ignored local file.
+    forbidden = ["IMG_", "DSC0", ".jpeg", ".heic", ".mov", "@gmail", "@", "/Users/"] + private_tokens("photos")
     for tok in forbidden:
         assert tok.lower() not in raw.lower(), f"PRIVACY VIOLATION: found {tok!r} in overview.json"
 
