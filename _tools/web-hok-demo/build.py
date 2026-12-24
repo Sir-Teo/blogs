@@ -42,8 +42,7 @@ heat = traffic.reshape(5, 5, 2, 64, 2, 64, 2).sum((4, 6)); heat = blur(heat, [(-
 heat = heat / heat.sum((2, 3, 4), keepdims=True); peak = heat.sum(2).max(); print('busiest cell holds', peak, 'of the time'); heat = np.sqrt(heat / peak)
 (OUT / 'traffic.bin').write_bytes(np.round(heat * 255).astype(np.uint8).tobytes())
 dodge = json.load(open(W / 'dodge.json'))
-data = dict(games=len(std), drafts=len({r['d'] for r in std}), heroes=heroes, towers=meet['towers'], react=[.33, .15, .08], open=0,
-            ground=dict(n=256, lo=-4, span=108), traffic=dict(n=64),
+data = dict(heroes=heroes, react=[.33, .15, .08],
             acts=[[[int(x) for x in acts[r, a:b].sum(0)] for a, b in spans] for r in range(5)],
             dodge=[dict(hit=[dodge[k][lv] for lv in ('Easy', 'Standard', 'Hard')]) for k in ('Angela', 'Cai Yan', 'Hou Yi', 'Daji')])
 (OUT / 'data.json').write_text(json.dumps(data, separators=(',', ':'))); [shutil.copy(W / f'match.{e}', OUT / f'match.{e}') for e in ('json', 'bin')]
