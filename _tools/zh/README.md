@@ -54,6 +54,7 @@ If a script splits a text into lines or words before it draws them, change the s
 | inside-inkling-2-mini | 走进 Inkling 2 Mini：24 层怎样想出 48 层的深度 |
 | programming-in-weight-space | 走进循环权重空间程序 |
 | reading-the-whole-nba-in-2-76-million-rows | 用 276 万行数据读懂整个 NBA |
+| forecasting-five-games-on-christmas-day | 预测圣诞节的五场 NBA 比赛 |
 | predicting-every-nba-game-before-vegas-closes | 赶在拉斯维加斯封盘前预测每一场 NBA 比赛 |
 | every-ai-product-should-ship-an-mcp-server | 每个 AI 产品都该带一个 MCP 服务器 |
 | training-a-diffusion-model-on-my-photo-library | 我的相册教会了扩散模型什么 |

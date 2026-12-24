@@ -32,10 +32,10 @@ exports:
 basketball:
   title: Basketball by the numbers
   label: Basketball
-  blurb: One career, one league and one forecasting model, built from public NBA data.
+  blurb: One career, one league, one forecasting model and one Christmas Day, built from public NBA data.
   title_zh: 用数字看篮球
   label_zh: 篮球
-  blurb_zh: 一段生涯、一个联盟和一个预测模型，都来自公开的 NBA 数据。
+  blurb_zh: 一段生涯、一个联盟、一个预测模型和一个圣诞节，都来自公开的 NBA 数据。
 lean:
   title: Reading Lean proofs
   label: Lean
