@@ -1601,7 +1601,7 @@ div.highlight:hover .copy-code,
 .post-content figure :is(h2, h3) { font-family: var(--font-sans); font-style: normal; }
 .post-content figure.fig[data-src]:not(.ready) { min-height: var(--reserve, 0); }
 /* Until something is drawn the caption waits at the bottom, where it will end up. */
-.post-content figure.fig[data-src]:not(.ready):not(:has(> :not(figcaption, :empty, .ms-figure-head))) { display: flex; flex-direction: column; justify-content: flex-end; }
+.post-content figure.fig[data-src]:not(.ready):not(:has(> :not(figcaption, :empty, .ms-figure-head, .lbj-loading))) { display: flex; flex-direction: column; justify-content: flex-end; }
 .post-content figure > svg { display: block; width: 100%; height: auto; }
 
 /* Wide opening diagrams keep a readable size on phones and scroll sideways. */

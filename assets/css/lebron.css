@@ -233,7 +233,7 @@
   font-variant-numeric: tabular-nums;
 }
 .lbj-readout strong { color: var(--fg); font-weight: 600; }
-.lbj-loading { font-size: 13.5px; color: var(--fg-3); }
+.lbj-loading { margin: 0 0 auto; font-size: 13.5px; color: var(--fg-3); }
 .lbj-empty { padding: 24px 0; color: var(--fg-3); font-size: 13.5px; }
 
 /* ----------------------------------------------------------- SVG typography */

@@ -27,7 +27,7 @@ layout: default
 {%- assign slug = page.url | split: '/' | last | remove: '.html' -%}{%- assign heights = site.data.figure_heights[slug] -%}
 {%- if heights %}
 <style>
-  .post-content figure[id][id][id]:not(:has(> :not(figcaption, :empty, .ms-figure-head))), .post-content figure:is([data-photo-lora], #teyvat):not(.ready) { box-sizing: border-box; min-height: var(--tall); }
+  .post-content figure[id][id][id]:not(:has(> :not(figcaption, :empty, .ms-figure-head, .lbj-loading))), .post-content figure:is([data-photo-lora], #teyvat):not(.ready) { box-sizing: border-box; min-height: var(--tall); }
   {% for f in heights %}#{{ f[0] }}{--tall:{{ f[1][1] }}px}{% endfor %}
   @media (max-width: 700px) { {% for f in heights %}#{{ f[0] }}{--tall:{{ f[1][0] }}px}{% endfor %} }
 </style>
