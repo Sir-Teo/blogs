@@ -1,0 +1,42 @@
+/* How long can you avoid a sunflower? The shared look is in quiet.css; blue is the subject, orange a thing in exactly two sets. */
+.post-content .sf p { margin: 0; } .sf b { font-weight: 500; } .sf .sf-one, .sf .sf-one b { color: var(--one); } .sf .sf-two, .sf .sf-two b { color: var(--two); }
+.sf [hidden] { display: none !important; } .sf canvas { width: 100%; touch-action: pan-y; } .sf svg { max-width: 100%; } .sf text { font-family: var(--font-sans); }
+.sf .q-more .q-label { max-width: 66ch; margin: 4px 0 12px; } .sf .q-more .q-table { margin-bottom: 12px; } .sf-gap { margin-top: 14px; } .sf .q-slide span { white-space: nowrap; }
+.sf-circles { display: flex; justify-content: center; } .sf-plot { position: relative; touch-action: pan-y; }
+.post-content .sf .sf-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; color: var(--soft); } .sf-count .q-num { color: var(--ink); }
+.sf .sf-grip { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; } .sf .sf-grip:active { cursor: grabbing; } .sf .sf-grip.side { border-radius: 6px; cursor: ew-resize; } .sf .sf-grip.tall { cursor: ns-resize; }
+
+/* the game, and the machine of 1960 */
+.sf-grid { display: grid; grid-template-columns: repeat(9, 1fr); margin: 8px 0 10px; }
+.sf-grid button { min-height: 44px; padding: 0; border: 1.25px solid transparent; border-radius: 22px; background: none; font-size: 16px; transition: background-color .2s, color .2s; } .sf-grid button:hover { background: var(--wash); }
+.sf-grid button[aria-pressed="true"] { background: var(--one-wash); color: var(--one); font-weight: 500; } .sf-grid .look { border-color: #a5a29e; } .sf-grid .no { color: var(--faint); text-decoration: line-through; }
+.post-content #sf-words .q-say { min-height: 4.5em; }
+.sf-sets { display: grid; grid-template-columns: repeat(8, 1fr); align-content: start; gap: 2px; margin-top: 12px; } .sf-sets span { border-radius: 16px; font-size: 16px; line-height: 32px; text-align: center; transition: opacity .3s, background-color .3s; } .sf-sets i { color: var(--soft); font-style: normal; transition: color .3s; }
+.sf-sets .hit { color: var(--one); font-weight: 500; } .sf-sets .core { color: #a5a29e; } .sf-sets .pick { background: var(--one-wash); } .sf-sets .out { opacity: .4; } .sf-sets .gone { opacity: 0; }
+.sf-letters { display: flex; gap: 4px; margin-top: 14px; } .sf-letters button { display: grid; flex: 1; grid-template-rows: 1fr auto 24px; justify-items: center; height: 122px; padding: 0; border: 0; background: none; color: var(--soft); font-size: 13px; } .sf-letters span { align-self: end; } .sf-letters u { width: 60%; background: #c9c6c2; transition: height .3s, background-color .3s; } .sf-letters b { color: var(--ink); font-size: 15px; }
+.sf-letters .hot u { background: #9dbbe2; } .sf-letters .top u, .sf-letters .look u { background: var(--one); } .sf-letters .top :is(b, span) { color: var(--one); }
+.post-content .sf .sf-sum { margin-top: 12px; color: var(--soft); font-size: 18px; text-align: center; } .sf-sum small { display: block; color: var(--faint); font-size: 13px; }
+.post-content #sf-1960 .q-say { min-height: 4.5em; }
+
+/* the columns, the chart, the cube */
+.sf-dots { margin: 8px 0; } .post-content #sf-net .sf-dots + .q-say { min-height: 3em; } .post-content #sf-race .q-say { min-height: 4.5em; margin-top: 12px; }
+.sf-cube-box canvas { cursor: grab; } .post-content #sf-cube .q-say { margin-top: 10px; } .post-content #sf-cube .sf-side .q-say { margin-top: 4px; }
+.sf .sf-steps { flex-wrap: nowrap; justify-content: space-between; gap: 0 4px; margin-top: 8px; } .sf .sf-steps button { display: grid; justify-items: center; min-width: 32px; line-height: 1.3; } .sf-steps small { color: var(--faint); font-size: 12px; font-weight: 400; }
+
+/* prices */
+.post-content #sf-price .q-say { margin: 10px 0 8px; } .sf-nums { display: flex; flex-wrap: wrap; gap: 6px 32px; margin-bottom: 6px; } .post-content .sf .sf-nums p { color: var(--soft); font-size: 13px; } .sf-nums .q-num { display: block; font-size: 28px; } .post-content .sf .sf-nums .sf-one { color: var(--one); } .post-content .sf .sf-nums .sf-two { color: var(--two); }
+.sf .sf-checks button { display: grid; grid-template-columns: 1fr auto 3em; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0; border: 0; border-bottom: 1px solid var(--hair); background: none; text-align: left; } .sf-checks em { color: var(--faint); font-style: normal; text-align: right; } .sf-checks .bad em { color: var(--ink); font-weight: 500; } .sf .sf-checks button:is(:hover, [aria-pressed="true"]) { border-color: var(--ink); } .post-content .sf .sf-checks .q-label { margin: 6px 0 8px; }
+
+.sf .q-bar .q-tabs { gap: 0 8px; } .sf .q-bar .q-tabs button { min-width: 32px; }
+
+/* names */
+.sf-names { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 6px 0; } .sf-names div { display: flex; align-items: center; color: var(--one); } .sf-names .sf-two { color: var(--two); } .sf-names span { margin-right: 8px; } .sf-names button { min-width: 32px; min-height: 40px; padding: 0; border: 0; background: none; font-size: 20px; font-weight: 500; } .sf-names button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.post-content #sf-names .q-say { min-height: 3em; } .sf-rings { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; margin-top: 8px; } .sf-rings button { padding: 2px 0 4px; border: 0; background: none; color: var(--soft); font-size: 13px; line-height: 1.35; } .sf-rings svg { width: 100%; max-width: 128px; margin: 0 auto; } .sf-rings :is(span, em) { display: block; font-style: normal; } .sf-rings em { min-height: 1.35em; color: var(--one); font-size: 12px; } .sf-rings .same span { color: var(--one); font-weight: 500; } .sf-rings [aria-pressed="true"] span { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 800px) {
+  .sf-two-up { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: center; gap: 44px; } .sf-two-up.wide { grid-template-columns: minmax(0, 1fr) 320px; } .sf-two-up.solo { display: block; }
+  .post-content .sf .q-say { max-width: none; min-height: 1.5em; } .post-content :is(#sf-1960, #sf-race, #sf-net) .q-say { min-height: 3em; } .post-content #sf-words .q-say { min-height: 4.5em; } .post-content #sf-cube .sf-side .q-say { min-height: 4.5em; } .sf-letters { margin-top: 0; } .sf .sf-steps { justify-content: flex-start; gap: 0 28px; }
+}
+@media (max-width: 799px) { .post-content :is(#sf-cube, #sf-names, #sf-price) .q-say { min-height: 3em; } .post-content #sf-cube .sf-body > .q-say { min-height: 4.5em; } .sf-side { margin-top: 8px; } .sf .q-bar .q-slide { flex-basis: 100%; } }
+@media (max-width: 520px) { .sf-rings em { font-size: 12px; } .sf .q-bar { gap: 8px 12px; } .sf .q-bar :is(.q-btn, .q-go) { padding: 0 12px; } .sf-nums { flex-wrap: nowrap; gap: 14px; } .sf-nums p { flex: 1 1 0; line-height: 1.35 !important; } .sf-nums .q-num { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .sf * { transition: none !important; } }

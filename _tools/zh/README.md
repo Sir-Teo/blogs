@@ -70,3 +70,4 @@ The MCU timeline and the Teyvat wiki carry about 700,000 English words in `asset
 | two-shapes-with-the-same-x-rays | 两个形状，同样的 X 光片 |
 | covering-any-solid-with-eight-smaller-copies | 没有凹陷的立体，八个缩小的自己就能盖住 |
 | a-machine-that-leaves-nothing-in-place | 一台什么都不留在原位的机器 |
+| how-long-can-you-avoid-a-sunflower | 你能躲开向日葵多久？ |
