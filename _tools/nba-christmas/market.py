@@ -4,7 +4,7 @@
 import json, sys, time, urllib.request
 from datetime import datetime, timezone
 def get(u):
-    for k in range(5):
+    for k in range(8):
         try: return json.load(urllib.request.urlopen(u, timeout=60))
         except urllib.error.HTTPError as e:
             if e.code != 429: raise
@@ -19,7 +19,7 @@ for series in ('KXNBAGAME', 'KXNBAPTS'):
     cursor = ''
     while True:
         r = get(f'https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker={series}&status=open&limit=500&cursor={cursor}')
-        for m in r['markets']:
+        for m in r.get('markets') or []:
             _, d, tail = m['ticker'].split('-')[:3]
             if not d.startswith('26DEC25'): continue
             g = CODE[d[7:]]; bid, ask = float(m['yes_bid_dollars']), float(m['yes_ask_dollars'])

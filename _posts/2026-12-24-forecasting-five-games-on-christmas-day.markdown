@@ -21,7 +21,7 @@ scripts:
 
 Tomorrow the NBA plays five games in a row, from noon in New York to past midnight. I have an engine called StatsEye that turns what is known before a game into chances. Tonight it gets the whole day: who wins, by how much, who scores, and the odd things people argue about over dinner.
 
-This run is from midday on December 24, before most injury news. I'll run it once more when the teams have reported who is hurt, and then it stays as it is.
+This is the final run, from the evening of December 24, after all ten teams had reported who is hurt. The biggest news is that Luka Dončić is out. From here it stays as it is, whatever the morning brings.
 
 ## The five games
 
@@ -30,7 +30,7 @@ This run is from midday on December 24, before most injury news. I'll run it onc
   <figcaption>Every dot is one simulated game, placed by who won and by how much. Point at one to read it, or slide a finger across them. The two lines mark what StatsEye expects and where the betting line was when I ran this. Margins past 40 are piled at the ends.</figcaption>
 </figure>
 
-Boston is the safest bet of the day: <a class="act" href="#xm-slate" data-game="BOS">the Celtics beat Miami</a> in 73% of games. The Lakers and the Timberwolves are favourites at home, and the <a class="act" href="#xm-slate" data-game="NYK">Spurs are favourites in New York</a>, though only at 58%. The <a class="act" href="#xm-slate" data-game="GSW">last game</a> is a coin toss. "Favourite" is a weak word here. The average game still ends about eleven points away from what was expected, and nearly a third of these should be decided by five or fewer.
+Boston is the safest bet of the day: <a class="act" href="#xm-slate" data-game="BOS">the Celtics beat Miami</a> in 73% of games. The Timberwolves are favourites at home, and so are the <a class="act" href="#xm-slate" data-game="LAL">Lakers</a>, though losing Dončić cut their chance from 69% to 59%. The <a class="act" href="#xm-slate" data-game="NYK">Spurs are favourites in New York</a> at 58%. The <a class="act" href="#xm-slate" data-game="GSW">last game</a> was a coin toss at midday. Now that Stephen Curry might sit out, Denver is at 61%. "Favourite" is a weak word here. The average game still ends about eleven points away from what was expected, and nearly a third of these should be decided by five or fewer.
 
 New York has the most to play for. Beat San Antonio, and its chance of making the playoffs goes to about 64%. Lose, and it is 53%.
 
@@ -43,7 +43,7 @@ The forecast never sees a betting line for the game it is about. It has learned 
   <figcaption>Drag the line. Each dot is one game in a hundred, an even sample of that player’s 3,000, and a game he misses leaves no dot. Under the dots, the tick is his average and the grey band is where he should land four times in five, both if he plays. The percentages count the chance of sitting out.</figcaption>
 </figure>
 
-Luka Dončić has the highest average, <a class="act" href="#xm-players" data-game="LAL" data-stat="pts">about 32 points</a>, if he plays. He left Wednesday's game with a bruised thigh. LeBron James missed his last game with a sore back, and this would be his first game against the Lakers since leaving them. For <a class="act" href="#xm-players" data-game="NYK" data-stat="reb">rebounds</a>, look at Karl-Anthony Towns and Victor Wembanyama on the same floor at noon. For <a class="act" href="#xm-players" data-game="GSW" data-stat="ast">assists</a>, it is Nikola Jokić, who is also the likeliest player of the day to finish with a triple-double.
+Victor Wembanyama has the highest average, <a class="act" href="#xm-players" data-game="NYK" data-stat="pts">about 29 points</a>. It would have been Dončić, but he bruised his thigh on Wednesday, so the Lakers now lean on <a class="act" href="#xm-players" data-game="LAL" data-stat="pts">Austin Reaves</a>. LeBron James missed his last game with a sore back. He is listed as probable, and this would be his first game against the Lakers since leaving them. For <a class="act" href="#xm-players" data-game="NYK" data-stat="reb">rebounds</a>, look at Karl-Anthony Towns and Wembanyama on the same floor at noon. For <a class="act" href="#xm-players" data-game="GSW" data-stat="ast">assists</a>, it is Nikola Jokić, who is also the likeliest player of the day to finish with a triple-double.
 
 Look at how wide the grey bands are. An average of 30 points means anything from 18 to 42 on a normal night. A forecast that gives you one number per player is hiding that.
 
@@ -60,7 +60,7 @@ Some to start with:
 
 - <a class="act" href="#xm-ask" data-game="NYK" data-q='[{"k": "win", "v": "SAS"}, {"k": "player", "p": "1641705", "s": "pts", "n": 30}]'>Wembanyama scores 30 and the Spurs win</a>
 - <a class="act" href="#xm-ask" data-game="NYK" data-q='[{"k": "player", "p": "1641705", "s": "pts", "n": 30}, {"k": "player", "p": "1628973", "s": "pts", "n": 30}]'>Wembanyama and Brunson both score 30</a>
-- <a class="act" href="#xm-ask" data-game="LAL" data-q='[{"k": "player", "p": "1629029", "s": "pts", "n": 20}, {"k": "player", "p": "2544", "s": "pts", "n": 20}, {"k": "margin", "d": "<", "n": 5}]'>Dončić and James both reach 20, and it is decided by five or fewer</a>
+- <a class="act" href="#xm-ask" data-game="LAL" data-q='[{"k": "player", "p": "1630559", "s": "pts", "n": 20}, {"k": "player", "p": "2544", "s": "pts", "n": 20}, {"k": "margin", "d": "<", "n": 5}]'>Reaves and James both reach 20, and it is decided by five or fewer</a>
 - <a class="act" href="#xm-ask" data-game="GSW" data-q='[{"k": "player", "p": "203999", "s": "pts", "n": 10}, {"k": "player", "p": "203999", "s": "reb", "n": 10}, {"k": "player", "p": "203999", "s": "ast", "n": 10}]'>Jokić has a triple-double</a>
 - <a class="act" href="#xm-ask" data-game="GSW" data-q='[{"k": "player", "p": "201939", "s": "fg3", "n": 6}, {"k": "win", "v": "DEN"}]'>Curry hits six threes and the Warriors still lose</a>
 - <a class="act" href="#xm-ask" data-game="MIN" data-q='[{"k": "player", "p": "1628983", "s": "pts", "n": 35}, {"k": "win", "v": "MIN"}]'>Gilgeous-Alexander scores 35 and the Thunder lose</a>
@@ -72,9 +72,9 @@ Some to start with:
   <figcaption>Each row is one player and his team’s chance to win, with him and without him, the biggest changes first. Pick a row to see who scores more when he sits. Only one player sits at a time.</figcaption>
 </figure>
 
-Of the players on the floor tomorrow, <a class="act" href="#xm-what" data-game="NYK" data-p="1641705">Wembanyama</a> moves his game the most: without him the Knicks go from 42% to 58%. <a class="act" href="#xm-what" data-game="GSW" data-p="201939">Curry</a> and <a class="act" href="#xm-what" data-game="MIN" data-p="1628983">Gilgeous-Alexander</a> are worth 15 points of win chance each. With Dončić the Lakers win 74% of the time, without him 61%, which is why his thigh matters.
+Of the players on the floor tomorrow, <a class="act" href="#xm-what" data-game="NYK" data-p="1641705">Wembanyama</a> moves his game the most: without him the Knicks go from 42% to 58%. <a class="act" href="#xm-what" data-game="GSW" data-p="201939">Curry</a> matters nearly as much, and he is the one in doubt, with a sore elbow. With him the Warriors win 46% of the time, without him 31%. <a class="act" href="#xm-what" data-game="MIN" data-p="1628983">Gilgeous-Alexander</a> and <a class="act" href="#xm-what" data-game="GSW" data-p="203999">Jokić</a> are worth about 14 points of win chance each.
 
-Some of these look backwards. StatsEye thinks Denver is a touch better without Jamal Murray. I don't believe that. It judges a player by box scores and by how the team did with him on the floor, and for some players that is a noisy guide.
+Some of these look backwards. StatsEye thinks the Warriors are a touch better without Yaxel Lendeborg, one of their top scorers. I don't believe that. It judges a player by box scores and by how the team did with him on the floor, and for some players that is a noisy guide.
 
 ## The whole day at once
 
@@ -83,7 +83,7 @@ Some of these look backwards. StatsEye thinks Denver is a touch better without J
   <figcaption>Each dot is one simulated Christmas Day. Point at one to see its five results. The percentages under the piles are over 3,000 days.</figcaption>
 </figure>
 
-The five favourites should win about three between them. All five winning happens in one day out of ten, so if someone at the table calls every game right, they were lucky as well as good. One overtime somewhere has a chance of about one in four, and so does a triple-double.
+The five favourites should win about three between them. All five winning happens in one day out of eleven, so if someone at the table calls every game right, they were lucky as well as good. One overtime somewhere has a chance of about one in four, and so does a triple-double.
 
 ## How far to trust it
 
@@ -107,7 +107,7 @@ The first version of this page was worse. Simulated games came out too wild: 29%
   <figcaption>Each dot is one player reaching a number of points, such as 20 or 30, and picking a player joins up his. Above the line StatsEye thinks it likelier than the prediction market does, below it less likely.</figcaption>
 </figure>
 
-On the games they mostly agree. On the stars they don't: the market expects more from nearly all of them, and most of all from Jokić, Dončić, Gilgeous-Alexander and Curry. I checked whether StatsEye is simply too low on stars. In the 144 cases this season where it expected 26 points or more, it said 29.2 on average and they scored 29.9. That is a small miss, not enough to explain the gap. The market may know something about these particular games that StatsEye doesn't. We'll see tomorrow.
+On four of the games they mostly agree. The fifth is the Lakers: without Dončić the market calls it even, and StatsEye still has them at 59%. On the stars they differ more. The market expects more from most of them, above all from Curry, Gilgeous-Alexander and Giannis Antetokounmpo. Curry's gap is mostly the chance that he sits out. I checked whether StatsEye is simply too low on stars. In the 144 cases this season where it expected 26 points or more, it said 29.2 on average and they scored 29.9. That is a small miss, not enough to explain the gap. The market may know something about these particular games that StatsEye doesn't. We'll see tomorrow.
 
 None of this is betting advice. A model that trails the closing line has nothing to sell you.
 
@@ -122,9 +122,9 @@ None of this is betting advice. A model that trails the closing line has nothing
 
 **Playoff and title chances** come from playing out the rest of the season 4,000 times. That part uses its own simpler estimate of each game, so it won't match the win chances above exactly.
 
-**Injuries** come from the league's own report where a team has filed one. When I ran this, at 12:56 PM New York time on December 24, none of the ten teams had, so the names come from ESPN's list. Players ruled out are left out. Someone who missed the last game with no word on this one gets the chance that players in that spot came back over the past five seasons: 45% after missing one game, 23% after two, and less after that.
+**Injuries** come from the league's own report, the one from 8:15 PM New York time on December 24, when all ten teams had filed. Players ruled out are left out. Players listed as questionable, such as Curry and Jonathan Kuminga, get a 57% chance of playing, about how often players with that tag have played over the past five seasons.
 
-**What it doesn't know:** Donte DiVincenzo may play his first game since April for Minnesota. He is in the team forecast for up to 16 minutes but not in the player tables. Nothing here knows about match-ups between particular defenders, travel plans, or anything said after the time above.
+**What it doesn't know:** Donte DiVincenzo is questionable for Minnesota, and it would be his first game since April. He is in the team forecast for up to 16 minutes but not in the player tables. Nothing here knows about match-ups between particular defenders, travel plans, or anything said after the time above.
 
 **Data:** box scores, schedules, injury reports and past betting lines from Bill Mill's public NBA archive, through December 23. Market prices are from Kalshi and the betting lines from DraftKings through ESPN, both read just before publishing and never used by the forecasts. The scripts are in this blog's [repository](https://github.com/Sir-Teo/blogs/tree/main/_tools/nba-christmas).
 

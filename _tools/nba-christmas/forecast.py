@@ -165,7 +165,7 @@ def games(news):
         todo = []
         for id in GAMES:
             g = by[id]; row = news_row(id, listed, news['roster']); f = forecast(MODEL, row); f = json.loads(json.dumps(f)); t, tt, sides = w.ask(g, st)
-            forced = {p: s for p, s in news['status'].items() if not isinstance(s, str) and p in f['players']}
+            forced = {p: st[p] for p, s in news['status'].items() if (s == 'Questionable' or not isinstance(s, str)) and p in f['players']}  # the player model takes a questionable tag too lightly the night before
             for p, s in forced.items(): f['players'][p]['play'] = s; f['players'][p]['expected'] = {k: s * v for k, v in f['players'][p]['if_playing'].items()}
             lo, hi = t.range(.8); a, b = tt.range(.8); each = [t.above(k - .5) - t.above(k + .5) for k in range(-40, 41)]; level, each[40] = each[40], 0
             for k in range(1, 11):  # a level game is settled in overtime, by one to ten points

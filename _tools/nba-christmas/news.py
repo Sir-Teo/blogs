@@ -38,7 +38,7 @@ marks = sorted((words.find(n), t) for t, n in FULL.items() if words.find(n) >= 0
 for (i, t), nxt in zip(marks, [*marks[1:], (len(words), None)]):
     part = words[i + len(FULL[t]):nxt[0]]; filed[t] = 'NOT YET SUBMITTED' not in part[:40]
     if not filed[t]: continue
-    found = list(re.finditer(r"([A-Z][\w'’.\-]*(?: (?:Jr\.|Sr\.|II|III|IV))?), ([A-Z][\w'’.\-]*) (Out|Doubtful|Questionable|Probable|Available)\b", part))
+    found = list(re.finditer(r"([A-Z][\w'’.\-]*(?: (?:Jr\.?|Sr\.?|II|III|IV))?), ([A-Z][\w'’.\-]*) (Out|Doubtful|Questionable|Probable|Available)\b", part))
     for a, b in zip(found, [*found[1:], None]):
         k = ids.get(key(a[2] + a[1]))
         if not k: unknown.append((t, a[0])); continue
