@@ -361,6 +361,7 @@ function renderSearch(posts) {
 }
 
 function renderIndex() {
+  const thumbs = require('./post-thumb.cjs')();
   const posts = listAllPosts();
   const items = posts.map(p => {
     const dObj = new Date(p.dateStr + 'T12:00:00Z');
@@ -378,6 +379,7 @@ function renderIndex() {
             <p class="post-index-excerpt" data-excerpt="${escHtml(p.desc)}" hidden></p>
             <p class="author-date post-index-meta">${figs > 0 ? `${figs} ${figs === 1 ? 'figure' : 'figures'} · ` : ''}${minutes} min read</p>
           </div>
+          <div class="post-thumb-wrap" aria-hidden="true">${thumbs.get(p.slug) || thumbs.get('')}</div>
         </a>
       </li>`;
   }).join('\n');

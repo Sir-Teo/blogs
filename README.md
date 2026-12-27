@@ -24,7 +24,8 @@ places:
 
 - `_layouts/` (`default`, `home`, `post`, `page`): page structure. Post headers
   show date, figure count, reading time, and any `links:` from front matter.
-  Index rows show date, title, series part, figure count, and reading time.
+  Index rows show date, title, series part, figure count, reading time, and
+  a small drawing from the post.
 - `assets/css/main.css`: every colour token (including `--accent`, `--amber`,
   `--good`, `--bad`), typography, figures, unified methods disclosures, and the
   shared figure controls (`.fig-controls`, `.tabs` for switching views, `.pills`
@@ -176,13 +177,30 @@ first. `label` is the short name on the home page's filter buttons.
 `feed.xml` holds the 50 newest posts in full. Posts with scripts start with a
 line that links to the site, because feed readers cannot run the figures.
 
+### Index drawings
+
+Both indexes use the English post slug to look up a drawing in
+`_includes/post-thumb.html`. Add a `when` branch for each new post. A post
+without its own drawing gets the default curve on the index.
+
+Pick one detail a reader will recognise in the article. Draw it in a
+`104 × 68` viewBox and check it at 64 px wide on a phone. Use the
+`thumb-*` classes in `assets/css/main.css` and prefix any SVG IDs with
+something unique to the post. The drawing sits inside the post link and is
+hidden from screen readers, so keep the title meaningful on its own.
+
+The complete drawing should be visible at rest. Use `thumb-halo` to highlight
+a detail on hover or keyboard focus. For a path that tells a story in order,
+add `thumb-trace` and `pathLength="1"` to replay it once. Readers can switch
+off the drawings with **Show figures**.
+
 ### Social cards
 
 Each post has a 1200×630 preview image in `assets/social/`, used by link
 previews on social sites and chat apps. `home.png` serves the home and About
-pages. The schematic drawings on the cards are in `_includes/post-thumb.html`,
-which the site itself does not show. After adding a post or changing a title or
-drawing, name the posts to render, or leave the names off to render every card:
+pages. The renderer uses the same SVGs as the index with a warmer palette.
+To refresh a card after changing a drawing or title, name the posts to render
+or leave the names off to render every card.
 
 ```sh
 bundle exec jekyll build

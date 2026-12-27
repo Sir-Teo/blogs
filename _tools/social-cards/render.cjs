@@ -40,12 +40,8 @@ function serve() {
   });
 }
 
-const thumbs = fs.readFileSync(path.join(root, '_includes', 'post-thumb.html'), 'utf8');
+const thumbs = require('../post-thumb.cjs')();
 const thumbCss = fs.readFileSync(path.join(__dirname, 'thumbs.css'), 'utf8');
-function thumb(tag) {
-  const start = thumbs.indexOf(tag);
-  return start < 0 ? '' : thumbs.slice(thumbs.indexOf('<svg', start), thumbs.indexOf('</svg>', start) + 6);
-}
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -108,7 +104,7 @@ ${thumbCss}
 
   if (!only.size || only.has('home')) {
     const title = await page.evaluate(() => document.querySelector('.blog-intro p').textContent.trim().replace(/\.$/, ''));
-    await write('home', { title, meta: 'Writing', thumb: thumb('{%- else -%}') });
+    await write('home', { title, meta: 'Writing', thumb: thumbs.get('') });
   }
   for (const post of posts) {
     if (only.size && !only.has(post.slug)) continue;
@@ -119,7 +115,7 @@ ${thumbCss}
       series: document.querySelector('.series-title')?.textContent.trim() || ''
     }));
     if (info.neutral) { console.log(`skip ${post.slug} (neutral post)`); continue; }
-    post.thumb = thumb(`when '${post.slug}'`);
+    post.thumb = thumbs.get(post.slug);
     if (!post.thumb) {
       const hasCard = ['png', 'jpg'].some(ext => fs.existsSync(path.join(out, `${post.slug}.${ext}`)));
       if (hasCard && !only.has(post.slug)) console.log(`keep ${post.slug} (no thumbnail to render)`);

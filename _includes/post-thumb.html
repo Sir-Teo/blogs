@@ -2,8 +2,507 @@
 <div class="post-thumb-wrap" aria-hidden="true">
   {%- case slug -%}
 
+  {%- when 'a-machine-that-leaves-nothing-in-place' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Each weak tie connects the last node of a copy with the first of the next. -->
+    <path class="thumb-wire" d="M22 10H82M22 58H82"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M82 10H89a4 4 0 0 1 0 8H15a4 4 0 0 0 0 8H89a4 4 0 0 1 0 8H15a4 4 0 0 0 0 8H89a4 4 0 0 1 0 8H15a4 4 0 0 0 0 8H22"/>
+    <g class="thumb-stone-b">
+      <circle cx="22" cy="10" r="2.4"/><circle cx="52" cy="10" r="2.4"/>
+      <circle cx="22" cy="26" r="2.4"/><circle cx="52" cy="26" r="2.4"/><circle cx="82" cy="26" r="2.4"/>
+      <circle cx="22" cy="42" r="2.4"/><circle cx="52" cy="42" r="2.4"/><circle cx="82" cy="42" r="2.4"/>
+      <circle cx="52" cy="58" r="2.4"/><circle cx="82" cy="58" r="2.4"/>
+    </g>
+    <circle class="thumb-node-act" cx="82" cy="10" r="3.5"/>
+    <circle class="thumb-halo" cx="22" cy="58" r="9"/>
+    <circle class="thumb-node-ring" cx="22" cy="58" r="4.2"/>
+  </svg>
+
+  {%- when 'compiling-a-xiangqi-engine-for-the-browser' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <path class="thumb-wire" d="M7 24H97M7 42H97M7 60H97M16 15V60M34 15V60M52 15V60M70 15V60M88 15V60M34 24L70 60M34 60L70 24"/>
+    <circle class="thumb-piece" cx="52" cy="42" r="8"/>
+    <circle class="thumb-ink" cx="52" cy="42" r="5.4"/>
+    <circle class="thumb-stone-b" cx="88" cy="42" r="8.5"/>
+    <circle class="thumb-halo" cx="88" cy="42" r="13"/>
+    <g class="thumb-accent">
+      <circle class="thumb-node-act" cx="16" cy="42" r="8.5"/>
+      <circle cx="16" cy="42" r="5.5" fill="none" stroke="white"/>
+      <path class="thumb-flow" d="M19 31C31 1 73 1 85 31M78 27L85 31L86 23"/>
+    </g>
+  </svg>
+
+  {%- when 'counting-points-to-find-solutions' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- The line y = 2 − x through (−1, 3) and (0, 2) also finds (2, 0). -->
+    <path class="thumb-ink" d="M15 34C15 23 21 15 32 15S60.7 27.6 60.7 34 43 53 32 53 15 45 15 34Z
+      M90.7 4.2C79 21 70.5 28 70.5 34S79 47 90.7 63.8"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M16.2 5.9 90.2 40.2"/>
+    <circle class="thumb-ink-box" cx="37.5" cy="15.8" r="2.5"/>
+    <circle class="thumb-ink-box" cx="48.7" cy="21" r="2.5"/>
+    <circle class="thumb-halo" cx="71.1" cy="31.4" r="8"/>
+    <circle class="thumb-node-act" cx="71.1" cy="31.4" r="3.4"/>
+  </svg>
+
+  {%- when 'covering-any-solid-with-eight-smaller-copies' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- The tight case. The eighth half-size cube fits in the empty corner. -->
+    <path class="thumb-wire-dash thumb-guides" d="M51 29 93 41M38 48 80 60"/>
+    <path class="thumb-ink" d="M12 22 38 8 64 22V46L38 60 12 46Z
+      M12 22 25 29 51 15M25 15 51 29 64 22M12 34 38 48 64 34
+      M25 29V53M51 29V53M38 48V60M25 41 38 34 51 41M38 22V34"/>
+    <g class="thumb-corner">
+      <path class="thumb-piece-act" d="M67 41 80 34 93 41V53L80 60 67 53Z"/>
+      <path class="thumb-soft" d="M67 41 80 48 93 41V53L80 60 67 53Z"/>
+      <path class="thumb-halo" d="M80 48 93 41V53L80 60Z"/>
+      <path class="thumb-flow" d="M67 41 80 48 93 41M80 48V60"/>
+    </g>
+  </svg>
+
+  {%- when 'drawing-six-thousand-ideas-in-one-dependency-graph' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Follow a single dependency chain through the larger atlas. -->
+    <path class="thumb-wire" d="M7 24L25 10 48 21 70 9 96 24 77 36 95 51M7 24L24 35 44 52 65 58 77 36 48 21 24 35 25 10M8 52L24 35 37 28 48 21 44 52M65 58L59 36 70 9M44 52L59 36 77 36 70 9M8 52L44 52"/>
+    <path d="M7 24h.1M25 10h.1M70 9h.1M96 24h.1M95 51h.1M44 52h.1M65 58h.1M59 36h.1" stroke-linecap="round" stroke-width="5" stroke="var(--line-2)"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M8 52L24 35 48 21 77 36 95 51"/>
+    <circle class="thumb-node-act" cx="8" cy="52" r="2.7"/>
+    <circle class="thumb-node-act" cx="24" cy="35" r="3"/>
+    <circle class="thumb-halo" cx="48" cy="21" r="15"/>
+    <circle class="thumb-soft" cx="48" cy="21" r="10"/>
+    <circle class="thumb-node-ring" cx="48" cy="21" r="4.5"/>
+    <circle class="thumb-node-act" cx="77" cy="36" r="3"/>
+    <circle class="thumb-node-act" cx="95" cy="51" r="2.7"/>
+  </svg>
+
+  {%- when 'every-ai-product-should-ship-an-mcp-server' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- A single plug carries the interview notes straight into the slide deck. -->
+    <path class="thumb-ink" d="M6 14H25L32 21V49H17L10 55V49H6ZM25 14V21H32M12 27H25M12 33H22M12 39H18"/>
+    <path class="thumb-wire" d="M72 21V14H99V35H94M68 25V18H95V39H90"/>
+    <rect class="thumb-ink-box" x="64" y="22" width="27" height="21" rx="1.5"/>
+    <path class="thumb-ink" d="M78 43V49M71 53 78 49 85 53"/>
+    <path class="thumb-node-act" d="M70 38V34H73V38ZM76 38V30H79V38ZM82 38V27H85V38Z"/>
+    <circle class="thumb-halo" cx="48" cy="33" r="11"/>
+    <path class="thumb-flow" d="M32 33H42M51 30H55M51 36H55M55 27V39M55 33H64"/>
+    <path class="thumb-node-act" d="M51 27V39H47a6 6 0 1 1 0-12Z"/>
+  </svg>
+
+  {%- when 'every-branch-of-the-mcu-on-one-timeline' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- The main timeline loses half its weight, recovers and then branches. One reality is cut short. -->
+    <path class="thumb-wire" d="M44 34C62 34 52 11 72 11H99M62 34C78 34 69 56 85 56H99M68 34Q82 34 86 22T99 9M57 34Q66 34 71 44T93 47"/>
+    <path class="thumb-ink" d="M44 34C62 34 48 21 69 21H86M44 34C57 34 55 49 71 49H77"/>
+    <path class="thumb-node-act" d="M5 32H24V33H44V32H99V36H44V35H24V36H5Z"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M44 34C64 34 51 57 65 57H74M44 34C64 34 61 12 80 12H95"/>
+    <path class="thumb-ink" d="M83 18l6 6m0-6-6 6"/>
+    <circle class="thumb-halo" cx="44" cy="34" r="9"/>
+    <circle class="thumb-node-ring" cx="44" cy="34" r="4"/>
+  </svg>
+
+  {%- when 'finding-the-shortest-road-between-towns' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Two town-to-town links versus the 120° junction. -->
+    <path class="thumb-ink" d="M52 7 22 59H82" stroke-dasharray="3 3"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M52 7V41.7L22 59M52 41.7 82 59"/>
+    <g class="thumb-stone-b">
+      <circle cx="52" cy="7" r="3"/><circle cx="22" cy="59" r="3"/><circle cx="82" cy="59" r="3"/>
+    </g>
+    <circle class="thumb-halo" cx="52" cy="41.7" r="10"/>
+    <circle class="thumb-node-ring" cx="52" cy="41.7" r="4.8"/>
+    <circle class="thumb-node-act" cx="52" cy="41.7" r="2.2"/>
+  </svg>
+
+  {%- when 'forecasting-five-games-on-christmas-day' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Five home margins and their middle 80% intervals. Boston has the biggest lead. -->
+    <path class="thumb-wire-dash" d="M52 2V66"/>
+    <path class="thumb-ink" d="M16 10H78M16 8v4M78 8v4"/><circle class="thumb-node-act" cx="47" cy="10" r="2.7"/>
+    <path class="thumb-flow" d="M35 22H97M35 20v4M97 20v4"/><circle class="thumb-halo" cx="65" cy="22" r="10"/>
+    <circle class="thumb-soft" cx="65" cy="22" r="7"/><circle class="thumb-node-act" cx="65" cy="22" r="3.3"/>
+    <path class="thumb-ink" d="M26 34H88M26 32v4M88 32v4"/><circle class="thumb-node-act" cx="57" cy="34" r="2.7"/>
+    <path class="thumb-ink" d="M28 46H90M28 44v4M90 44v4"/><circle class="thumb-node-act" cx="59" cy="46" r="2.7"/>
+    <path class="thumb-ink" d="M15 58H77M15 56v4M77 56v4"/><circle class="thumb-node-act" cx="46" cy="58" r="2.7"/>
+  </svg>
+
+  {%- when 'grading-chess-moves-in-a-browser-tab' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <path class="thumb-bars" opacity=".65" d="M32 4h20v20H32zM72 4h20v20H72zM12 24h20v20H12zM52 24h20v20H52zM32 44h20v20H32zM72 44h20v20H72z"/>
+    <path class="thumb-stone-b" d="M15 12Q18 9 22 13Q26 9 29 12L27 19H17ZM16 20H28V22H16ZM21 6H23V8H25V9.5H23V13H21V9.5H19V8H21ZM75 7H78V10H80V7H84V10H86V7H89V13H87V19H89V22H75V19H77V13H75Z"/>
+    <path class="thumb-stone-b" d="M60 33a3.5 3.5 0 1 1 4 0L68 41H56ZM80 33a3.5 3.5 0 1 1 4 0L88 41H76Z"/>
+    <path class="thumb-piece" d="M35 60Q36 56 42 53L36 55L35 52L40 47V45Q50 48 48 60ZM35 62H49"/>
+    <circle class="thumb-stone-b" cx="40" cy="50" r="1"/>
+    <path class="thumb-halo" d="M32 44H52V64H32Z"/>
+    <g class="thumb-accent">
+      <path class="thumb-node-act" d="M56 37L59 40L54 45L57 48L47 49L48 39L51 42Z"/>
+      <path class="thumb-ink" d="M38 10L46 18M38 18L46 10"/>
+    </g>
+  </svg>
+
+  {%- when 'how-long-can-you-avoid-a-sunflower' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Three words, two private letters apiece and one letter in the core. -->
+    <g class="thumb-ink">
+      <circle cx="52" cy="23" r="19"/><circle cx="39" cy="45.5" r="19"/><circle cx="65" cy="45.5" r="19"/>
+    </g>
+    <g class="thumb-nodes">
+      <circle cx="46" cy="15" r="2.4"/><circle cx="58" cy="15" r="2.4"/>
+      <circle cx="29" cy="46" r="2.4"/><circle cx="35" cy="56.4" r="2.4"/>
+      <circle cx="75" cy="46" r="2.4"/><circle cx="69" cy="56.4" r="2.4"/>
+    </g>
+    <circle class="thumb-halo" cx="52" cy="38" r="10"/>
+    <circle class="thumb-node-act" cx="52" cy="38" r="2.8"/>
+  </svg>
+
+  {%- when 'inside-inkling-2-mini' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Six incoming layers, twelve visited three times and six outgoing layers. -->
+    <path class="thumb-wire" d="M4 42H100"/>
+    <path d="M7 33v18m3-18v18m3-18v18m3-18v18m3-18v18m3-18v18M82 33v18m3-18v18m3-18v18m3-18v18m3-18v18m3-18v18" stroke="var(--fg-3)" stroke-width="1.4"/>
+    <rect class="thumb-halo" x="28" y="23" width="48" height="38" rx="6"/>
+    <rect class="thumb-soft" x="30" y="25" width="44" height="34" rx="4"/>
+    <path d="M35.5 31v22m3-22v22m3-22v22m3-22v22m3-22v22m3-22v22m3-22v22m3-22v22m3-22v22m3-22v22m3-22v22m3-22v22" stroke="var(--accent)" stroke-width="1.6"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M78 42V21Q78 9 66 9H38Q26 9 26 21V41M30 37l-4 5-4-5"/>
+    <path class="thumb-node-act" d="M49 5l-6 4 6 4ZM61 5l-6 4 6 4Z"/>
+  </svg>
+
+  {%- when 'letting-ten-bots-play-honor-of-kings' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <path class="thumb-wire" d="M10 34L52 6L94 34L52 62ZM10 34H94"/>
+    <path class="thumb-wire-dash" d="M52 4V64"/>
+    <path class="thumb-ink-box" d="M29 17H34V22H29ZM70 17H75V22H70ZM29 46H34V51H29ZM70 46H75V51H70ZM34 31H40V37H34ZM64 31H70V37H64Z"/>
+    <g class="thumb-stone-b">
+      <path d="M87 34L94 26L101 34L94 42Z"/>
+      <circle cx="61" cy="12" r="3.3"/>
+      <circle cx="56" cy="25" r="3.3"/>
+      <circle cx="59" cy="34" r="3.3"/>
+      <circle cx="71" cy="40" r="3.3"/>
+      <circle cx="48" cy="59" r="3.3"/>
+    </g>
+    <circle class="thumb-halo" cx="94" cy="34" r="10"/>
+    <g class="thumb-node-act thumb-accent">
+      <path d="M3 34L10 26L17 34L10 42Z"/>
+      <circle cx="41" cy="13" r="3.5"/>
+      <circle cx="46" cy="22" r="3.5"/>
+      <circle cx="49" cy="34" r="3.5"/>
+      <circle cx="43" cy="43" r="3.5"/>
+      <circle cx="39" cy="53" r="3.5"/>
+    </g>
+  </svg>
+
+  {%- when 'making-the-goat-case-for-lebron-james' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Career points by age for the ten scoring leaders. James keeps going past 40,000. -->
+    <path class="thumb-wire-dash" d="M6 11H99"/>
+    <path class="thumb-wire" d="M20 58 32 48 44 40 56 33 68 26 80 19 92 14 96 13"/>
+    <path class="thumb-wire" d="M20 59 32 52 44 43 56 34 68 26 80 20 92 15"/>
+    <path class="thumb-wire" d="M4 60 16 56 28 48 40 40 52 31 64 24 76 20 80 19"/>
+    <path class="thumb-wire" d="M8 59 20 51 32 42 44 37 60 31 72 25 80 20"/>
+    <path class="thumb-wire" d="M16 58 28 50 40 40 56 34 68 24 88 21"/>
+    <path class="thumb-wire" d="M12 61 24 54 36 47 48 40 60 33 72 28 84 23 92 22"/>
+    <path class="thumb-wire" d="M24 58 36 44 48 34 60 27 72 23 76 22"/>
+    <path class="thumb-wire" d="M12 60 24 55 36 47 48 38 60 32 72 26 76 24"/>
+    <path class="thumb-wire" d="M12 59 24 51 36 46 48 38 60 32 72 28 84 25"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M8 59 20 50 32 42 44 35 56 27 68 20 80 15 92 8 96 7"/>
+    <circle class="thumb-halo" cx="96" cy="7" r="7"/><circle class="thumb-node-act" cx="96" cy="7" r="3"/>
+  </svg>
+
+  {%- when 'one-world-two-players' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <path class="thumb-halo" d="M31 19L52 8L73 19V40L52 51L31 40Z"/>
+    <path class="thumb-bars" d="M33 20L52 30L71 20V39L52 49L33 39Z"/>
+    <path class="thumb-nodes" d="M52 30L71 20V39L52 49Z"/>
+    <path class="thumb-ink" d="M33 20L52 10L71 20V39L52 49L33 39ZM33 20L52 30L71 20M52 30V49"/>
+    <path class="thumb-stone-b" stroke="white" stroke-width="1.5" d="M63 30L91 38L81 42L94 55L88 61L75 48L71 58Z"/>
+    <g class="thumb-accent">
+      <path class="thumb-node-act" stroke="white" stroke-width="1.5" d="M41 30L13 38L23 42L10 55L16 61L29 48L33 58Z"/>
+      <path class="thumb-flow" d="M39 24L36 18M46 25L51 20M47 31L53 34"/>
+    </g>
+  </svg>
+
+  {%- when 'porting-san-andreas-to-a-browser-tab' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <g transform="rotate(-22 52 34)">
+      <circle class="thumb-wire-dash" cx="69" cy="34" r="23"/>
+      <circle class="thumb-halo" cx="69" cy="34" r="23"/>
+      <circle class="thumb-soft" cx="44" cy="34" r="23"/>
+      <path class="thumb-ink" d="M7 21H97M7 47H97"/>
+      <path class="thumb-wire" stroke-dasharray="6 5" d="M7 34H97"/>
+      <g class="thumb-accent">
+        <circle class="thumb-flow" cx="44" cy="34" r="23"/>
+        <path class="thumb-flow" d="M58 40H72M68 36L72 40L68 44"/>
+        <rect class="thumb-node-act" x="34" y="35" width="20" height="10" rx="3"/>
+        <path fill="white" d="M37 37H40L41 43H37ZM47 37L51 36.5V43.5L47 43Z"/>
+        <path class="thumb-flow-thin" d="M24 38H31M29 42H31"/>
+      </g>
+    </g>
+  </svg>
+
+  {%- when 'predicting-every-nba-game-before-vegas-closes' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- All out-of-sample games. Ten calibration bins for the market model and the Vegas close. -->
+    <path class="thumb-grid" d="M11 7V60H93M52 7V60M11 33.5H93"/>
+    <path class="thumb-wire-dash" d="M11 60L93 7"/>
+    <path class="thumb-ink" d="M18 60 24 52 32 49 40 40 48 36 57 32 64 25 72 20 80 16 86 7"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M17 60 24 51 31 48 40 41 48 36 57 33 65 26 72 21 81 16 87 11"/>
+    <circle class="thumb-halo" cx="65" cy="26" r="8"/>
+    <circle class="thumb-node-act" cx="17" cy="60" r="1.5"/>
+    <circle class="thumb-node-act" cx="24" cy="51" r="1.5"/>
+    <circle class="thumb-node-act" cx="31" cy="48" r="2.2"/>
+    <circle class="thumb-node-act" cx="40" cy="41" r="2.2"/>
+    <circle class="thumb-node-act" cx="48" cy="36" r="2.2"/>
+    <circle class="thumb-node-act" cx="57" cy="33" r="2.2"/>
+    <circle class="thumb-node-act" cx="65" cy="26" r="2.2"/>
+    <circle class="thumb-node-act" cx="72" cy="21" r="2.2"/>
+    <circle class="thumb-node-act" cx="81" cy="16" r="2.2"/>
+    <circle class="thumb-node-act" cx="87" cy="11" r="1.5"/>
+  </svg>
+
+  {%- when 'programming-in-weight-space' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- The 928-weight maze solver turns a corner and finds a path to the exit. -->
+    <path class="thumb-ink" d="M12 16V6H92V46M92 56V62H12V26M22 6V26H32M12 36H42V16H32M52 6V16M52 26H62V16H82M72 16V36H52V46H32V56M22 46V62M42 62V56H62V46H82V26M72 56V62"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M6 21H17V31H37V21H27V11H47V41H27V57H37V51H57V41H77V21H87V51H98" style="stroke-width:2"/>
+    <circle class="thumb-node-ring" cx="6" cy="21" r="3"/>
+    <circle class="thumb-halo" cx="98" cy="51" r="6"/>
+    <circle class="thumb-node-act" cx="98" cy="51" r="3"/>
+  </svg>
+
+  {%- when 'putting-a-trading-desk-behind-a-dashboard' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Market data flows into opposing bull and bear arguments, then a single recommendation. -->
+    <path class="thumb-wire" d="M6 19H12V35H6M12 28H23M6 38H12V48H6M12 41H23M23 28V41M23 34C35 34 29 16 41 16M23 34C35 34 29 52 41 52M63 16C77 16 69 34 83 34M63 52C77 52 69 34 83 34"/>
+    <path class="thumb-ink" d="M6 15V25M6 30V39M6 43V52M2 19h8M2 34h8M2 48h8"/>
+    <path class="thumb-flow" d="M38 23L47 15 52 18 64 8M58 8H64V14"/>
+    <path class="thumb-ink" d="M38 45L47 53 52 50 64 60M58 60H64V54"/>
+    <circle class="thumb-node-ring" cx="23" cy="34" r="3"/>
+    <circle class="thumb-halo" cx="89" cy="34" r="14"/>
+    <circle class="thumb-soft" cx="89" cy="34" r="10"/>
+    <circle class="thumb-node-ring" cx="89" cy="34" r="6"/>
+    <path class="thumb-flow" d="M86 34h6"/>
+  </svg>
+
+  {%- when 'putting-katago-in-a-browser-tab' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <path class="thumb-wire" d="M24 6H80V62H24ZM24 20H80M24 34H80M24 48H80M38 6V62M52 6V62M66 6V62"/>
+    <g class="thumb-stone-b">
+      <circle cx="66" cy="20" r="6.5"/>
+      <circle cx="38" cy="48" r="6.5"/>
+      <circle cx="52" cy="48" r="6.5"/>
+    </g>
+    <g class="thumb-stone-w">
+      <circle cx="52" cy="34" r="6.2"/>
+      <circle cx="66" cy="48" r="6.2"/>
+    </g>
+    <circle class="thumb-halo" cx="66" cy="34" r="10"/>
+    <g class="thumb-accent">
+      <circle class="thumb-node-act" cx="66" cy="34" r="5.8"/>
+      <circle class="thumb-node-act" cx="38" cy="34" r="3.6"/>
+      <circle class="thumb-node-act" cx="52" cy="20" r="2.9"/>
+    </g>
+  </svg>
+
+  {%- when 'reading-my-own-apple-photos-library' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- The nine blades of the aperture from the optical bench. -->
+    <circle class="thumb-wire" cx="52" cy="34" r="30"/>
+    <circle class="thumb-ink" cx="52" cy="34" r="26"/>
+    <g class="thumb-aperture">
+      <path class="thumb-soft" d="M61.8 32.3 57 59.5A26 26 0 0 0 72.3 50.3L58.4 26.3Z"/>
+      <path class="thumb-ink" d="M52 24 78 33.5M58.4 26.3 72.3 50.3M61.8 32.3 57 59.5M60.7 39 39.5 56.8M55.4 43.4 27.8 43.4M48.6 43.4 27.4 25.6M43.3 39 38.5 11.8M42.2 32.3 56 8.3M45.6 26.3 71.6 16.9"/>
+      <path class="thumb-flow" d="M52 24 58.4 26.3 61.8 32.3 60.7 39 55.4 43.4 48.6 43.4 43.3 39 42.2 32.3 45.6 26.3Z"/>
+      <path class="thumb-flow" d="M61.8 32.3 57 59.5"/>
+    </g>
+    <circle class="thumb-halo" cx="52" cy="34" r="9"/>
+    <path class="thumb-wire" d="M9 34H18M86 34H95"/>
+  </svg>
+
+  {%- when 'reading-my-own-duolingo-export' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- The first sixteen weeks back. Nine straight promotions to Diamond, over the actual weekly XP bars. -->
+    <path class="thumb-grid" d="M5 57H99M5 34H99M5 12H99"/>
+    <path class="thumb-bars" d="M5 57v-12h4V57ZM11 57v-25h4V57ZM17 57v-30h4V57ZM23 57v-34h4V57ZM29 57v-20h4V57ZM35 57v-30h4V57ZM41 57v-30h4V57ZM47 57v-33h4V57ZM53 57v-34h4V57ZM59 57v-13h4V57ZM65 57v-16h4V57ZM71 57v-11h4V57ZM77 57v-9h4V57ZM83 57v-11h4V57ZM89 57v-18h4V57ZM95 57v-2h4V57Z"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M4 55H10V50H16V45H22V40H28V35H34V30H40V25H46V20H52V15H57V10H65V15H76V20H94V15H99"/>
+    <circle class="thumb-halo" cx="61" cy="10" r="9"/>
+    <path class="thumb-node-act" d="M56 10 61 5 66 10 61 15Z"/>
+  </svg>
+
+  {%- when 'reading-my-own-google-export' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- October 7–31. Organic plays above the line, ads below. The final seven ads are on the 23rd. -->
+    <path class="thumb-wire-dash" d="M69 6V61"/>
+    <path class="thumb-bars" d="M3.5 28v5h2.8V28ZM7.5 28v8h2.8V28ZM11.5 28v21h2.8V28ZM15.5 28v29h2.8V28ZM19.5 28v34h2.8V28ZM23.5 28v1h2.8V28ZM39.5 28v2h2.8V28ZM43.5 28v2h2.8V28ZM67.5 28v2h2.8V28Z"/>
+    <path class="thumb-node-act" d="M3.5 27v-3h2.8V27ZM7.5 27v-4h2.8V27ZM11.5 27v-5h2.8V27ZM15.5 27v-4h2.8V27ZM19.5 27v-4h2.8V27ZM27.5 27v-1h2.8V27ZM43.5 27v-2h2.8V27ZM47.5 27v-2h2.8V27ZM51.5 27v-14h2.8V27ZM55.5 27v-14h2.8V27ZM59.5 27v-8h2.8V27ZM63.5 27v-3h2.8V27ZM67.5 27v-5h2.8V27ZM71.5 27v-19h2.8V27ZM75.5 27v-20h2.8V27ZM79.5 27v-18h2.8V27ZM83.5 27v-11h2.8V27ZM87.5 27v-16h2.8V27ZM91.5 27v-6h2.8V27ZM95.5 27v-7h2.8V27ZM99.5 27v-7h2.8V27Z"/>
+    <path class="thumb-ink" d="M3 27.5H101"/>
+    <circle class="thumb-halo" cx="69" cy="27.5" r="7"/>
+    <circle class="thumb-node-ring" cx="69" cy="27.5" r="2.5"/>
+  </svg>
+
+  {%- when 'reading-my-own-mcdonalds-export' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- A receipt doubles as a travel diary. -->
+    <path class="thumb-ink-box" d="M10 7H48V61L43 58 38 61 33 58 28 61 23 58 18 61 14 58 10 61Z"/>
+    <path class="thumb-ink" d="M23 14H35M16 21H29M38 21H42M16 27H24M38 27H42M16 33H31M38 33H42"/>
+    <path class="thumb-wire-dash" d="M15 40H43"/>
+    <path class="thumb-flow" d="M16 48H28M38 48C54 48 49 17 68 17S72 51 88 51Q96 51 96 39"/>
+    <circle class="thumb-node-act" cx="38" cy="48" r="2.7"/>
+    <circle class="thumb-node-ring" cx="68" cy="17" r="2.6"/>
+    <circle class="thumb-node-ring" cx="83" cy="49.6" r="2.6"/>
+    <circle class="thumb-halo" cx="96" cy="38" r="8"/>
+    <circle class="thumb-node-act" cx="96" cy="38" r="3"/>
+  </svg>
+
+  {%- when 'reading-my-own-openai-export' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Four messages lead to the 21 prompt variants of a single conversation in January 2025. -->
+    <path class="thumb-wire" d="M66 34 41.8 20M66 34 46.2 14.2M66 34 52 9.8M66 34 58.8 7M66 34 66 6M66 34 73.2 7M66 34 80 9.8M66 34 85.8 14.2M66 34 90.2 20M66 34 93 26.8M66 34 94 34M66 34 93 41.2M66 34 90.2 48M66 34 85.8 53.8M66 34 80 58.2M66 34 73.2 61M66 34 66 62M66 34 58.8 61M66 34 52 58.2M66 34 46.2 53.8M66 34 41.8 48"/>
+    <path class="thumb-ink" style="stroke-width:3.7" d="M41.8 20h.01M46.2 14.2h.01M52 9.8h.01M58.8 7h.01M66 6h.01M73.2 7h.01M80 9.8h.01M85.8 14.2h.01M90.2 20h.01M93 26.8h.01M94 34h.01M93 41.2h.01M90.2 48h.01M85.8 53.8h.01M80 58.2h.01M73.2 61h.01M66 62h.01M58.8 61h.01M52 58.2h.01M46.2 53.8h.01M41.8 48h.01"/>
+    <path class="thumb-flow" d="M7 34H66L85.8 14.2"/>
+    <path class="thumb-node-act" d="M4 31H10V37H4ZM43 31H49V37H43Z"/>
+    <circle class="thumb-node-ring" cx="26" cy="34" r="3"/>
+    <circle class="thumb-node-ring" cx="66" cy="34" r="4"/>
+    <circle class="thumb-halo" cx="86" cy="14" r="7"/>
+    <circle class="thumb-node-act" cx="85.8" cy="14.2" r="3"/>
+  </svg>
+
+  {%- when 'reading-the-whole-nba-in-2-76-million-rows' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- The 42 busiest shot bins, clustered around the rim, in the corners and beyond the arc. -->
+    <path class="thumb-wire" d="M7 4V62H97V4M38 62V28H66V62M47 55H57"/>
+    <circle class="thumb-wire" cx="52" cy="28" r="10.8"/>
+    <path class="thumb-ink" d="M12.4 62V37A42.75 42.75 0 0 1 91.6 37V62"/>
+    <circle class="thumb-halo" cx="52" cy="52" r="11"/>
+    <path d="M75 12h.01M57 45h.01M29 12h.01M22 17h.01M19 21h.01M47 45h.01M54 41h.01M82 17h.01M50 41h.01M94 45h.01M92 49h.01M52 37h.01M68 8h.01M26 17h.01M85 21h.01M12 49h.01M10 45h.01M36 8h.01M24 12h.01M64 8h.01M17 25h.01M33 12h.01M78 17h.01M40 8h.01M52 4h.01M71 12h.01M61 45h.01M73 8h.01M80 12h.01M54 8h.01M50 8h.01M31 8h.01" stroke="var(--accent)" stroke-linecap="round" stroke-width="3" opacity="0.54"/>
+    <path d="M47 53h.01M10 53h.01M52 45h.01M59 49h.01M45 49h.01M94 53h.01" stroke="var(--accent)" stroke-linecap="round" stroke-width="4.5" opacity="0.76"/>
+    <path d="M52 53h.01M54 49h.01M50 49h.01M57 53h.01" stroke="var(--accent)" stroke-linecap="round" stroke-width="7" opacity="0.92"/>
+  </svg>
+
+  {%- when 'rendering-twenty-two-hours-of-math-from-code' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Cosine iteration converges in the Contraction scene, with the narration tracks underneath. -->
+    <path class="thumb-wire" d="M19 44L84 4M7 52H97M7 60H97"/>
+    <path class="thumb-ink" d="M19 9C43 9 64 17 84 29.4"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M19 44V9H76V25.1H49.8V14H67.9V21.1H56.3V16.2H64.2V19.4H59V17.3H62.5"/>
+    <path d="M7 52H23M26 52H65M68 52H80M83 52H97M7 60H30M33 60H54M57 60H76M79 60H97" stroke="var(--line-2)" stroke-width="4"/>
+    <path class="thumb-flow" d="M60 44V64"/>
+    <circle class="thumb-halo" cx="60" cy="44" r="8"/>
+    <circle class="thumb-node-act" cx="60" cy="44" r="2.5"/>
+  </svg>
+
+  {%- when 'replaying-a-village-raid' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <path class="thumb-bars" d="M23 7H81V41H77V11H27V17H23ZM23 27H27V57H77V51H81V61H23ZM34 17H70V51H34V36H38V47H66V21H38V26H34Z"/>
+    <path class="thumb-wire-dash" d="M7 47H18V34H25M94 20H87V30H79M51 2V9M52 66V59"/>
+    <path class="thumb-stone-b" d="M44 26H48V30H50V26H54V30H56V26H60V33H58V42H54V38A2 2 0 0 0 50 38V42H46V33H44Z"/>
+    <circle class="thumb-halo" cx="52" cy="34" r="13"/>
+    <g class="thumb-accent">
+      <circle class="thumb-node-act" cx="8" cy="22" r="4"/>
+      <path class="thumb-flow" d="M8 22H30V31H42M39 28L42 31L39 34"/>
+      <circle class="thumb-node-act" cx="95" cy="46" r="4"/>
+      <path class="thumb-flow" stroke-dasharray="2 3" d="M95 46H73V39H61"/>
+      <path class="thumb-flow" d="M64 36L61 39L64 42"/>
+    </g>
+  </svg>
+
+  {%- when 'taking-minecraft-apart-one-block-at-a-time' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <path class="thumb-bars" d="M10 32L52 53L94 32V44L52 65L10 44Z"/>
+    <path class="thumb-nodes" opacity=".45" d="M52 53L94 32V44L52 65Z"/>
+    <path class="thumb-wire" d="M24 25L66 46M38 18L80 39M24 39L66 18M38 46L80 25"/>
+    <path class="thumb-ink" d="M10 32L52 11L94 32V44L52 65L10 44ZM10 32L52 53L94 32M24 39V51M38 46V58M52 53V65"/>
+    <path class="thumb-wire" d="M66 46V57M80 39V50"/>
+    <path class="thumb-halo" d="M38 32L52 25L66 32L52 39Z"/>
+    <path class="thumb-wire-dash" d="M38 19V32M66 19V32M52 26V39"/>
+    <g class="thumb-accent">
+      <path class="thumb-node-act" d="M38 10L52 3L66 10V21L52 28L38 21Z"/>
+      <path class="thumb-node-box" d="M38 10L52 3L66 10L52 17Z"/>
+      <path fill="white" fill-opacity=".35" d="M38 10L52 17V28L38 21Z"/>
+    </g>
+  </svg>
+
+  {%- when 'telling-more-shoppers-from-earlier-shoppers' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Today's count fits both a higher total and an earlier start. -->
+    <path class="thumb-grid" d="M7 58H97M7 34H97M7 10H97"/>
+    <path class="thumb-wire-dash" d="M47 6V62"/>
+    <path class="thumb-ink" d="M7 58C53 58 63 36 95 31"/>
+    <path class="thumb-soft" d="M47 39C63 24 75 11 95 8V31C76 32 61 33 47 39Z"/>
+    <path class="thumb-flow" stroke-dasharray="3 3" d="M47 39C63 24 75 11 95 8M47 39C61 33 76 32 95 31"/>
+    <path class="thumb-flow" d="M7 58C24 57 37 48 47 39"/>
+    <circle class="thumb-halo" cx="47" cy="39" r="8"/>
+    <circle class="thumb-node-act" cx="47" cy="39" r="3.5"/>
+    <g class="thumb-node-ring">
+      <circle cx="95" cy="8" r="2.6"/>
+      <circle cx="95" cy="31" r="2.6"/>
+    </g>
+  </svg>
+
+  {%- when 'the-story-of-genshin-impact' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <g class="thumb-wire">
+      <circle cx="52" cy="34" r="30"/>
+      <circle cx="52" cy="34" r="21"/>
+      <circle cx="52" cy="34" r="12"/>
+      <path d="M9 50L23 42L33 25L52 34L68 48L81 42L95 53M43 63L49 55L33 45M72 12L61 16L55 22"/>
+    </g>
+    <path class="thumb-nodes" d="M23 37L25 41L28 42L25 43L23 47L21 43L18 42L21 41ZM81 37L83 41L86 42L83 43L81 47L79 43L76 42L79 41Z"/>
+    <g class="thumb-piece">
+      <circle cx="33" cy="25" r="2.4"/>
+      <circle cx="49" cy="55" r="2.4"/>
+      <circle cx="72" cy="12" r="2.4"/>
+      <circle cx="68" cy="48" r="2.4"/>
+    </g>
+    <circle class="thumb-halo" cx="52" cy="34" r="12"/>
+    <g class="thumb-accent">
+      <path class="thumb-flow" d="M9 16L29 15L41 26L52 34L72 28L91 11"/>
+      <path class="thumb-node-act" d="M52 23L55 31L63 34L55 37L52 45L49 37L41 34L49 31ZM29 9L31 13L35 15L31 17L29 21L27 17L23 15L27 13ZM91 5L93 9L97 11L93 13L91 17L89 13L85 11L89 9Z"/>
+      <circle class="thumb-node-ring" cx="72" cy="28" r="3"/>
+      <circle class="thumb-node-act" cx="9" cy="16" r="2"/>
+    </g>
+  </svg>
+
+  {%- when 'training-a-diffusion-model-on-my-photo-library' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- One seed denoises into a landscape in three stages. -->
+    <path class="thumb-soft" d="M5 20H33V48H5ZM38 20H66V48H38ZM71 20H99V48H71Z"/>
+    <g class="thumb-node-act">
+      <path opacity=".65" d="M5 20h4v4H5ZM13 20h8v4h-8ZM25 20h4v8h-4ZM9 24h8v4H9ZM21 28h4v4h-4ZM5 32h8v4H5ZM17 32h4v8h-4ZM29 32h4v4h-4ZM25 36h4v8h-4ZM9 40h8v4H9ZM5 44h4v4H5ZM21 44h4v4h-4ZM29 44h4v4h-4Z"/>
+      <path opacity=".35" d="M5 28h8v4H5ZM17 24h8v4h-8ZM13 32h4v8h-4ZM17 44h4v4h-4ZM29 28h4v4h-4ZM21 36h4v4h-4ZM38 20h4v4h-4ZM46 24h4v4h-4ZM58 20h4v8h-4ZM42 32h4v4h-4ZM50 28h4v4h-4ZM58 36h8v4h-8Z"/>
+      <path opacity=".55" d="M38 44h4v-4h4v-4h4v4h4v-8h4v-4h4v8h4v12H38Z"/>
+      <path d="M71 44 80 35 84 39 91 28 99 40V48H71Z"/>
+      <circle cx="79" cy="28" r="3"/>
+    </g>
+    <circle class="thumb-halo" cx="79" cy="28" r="7"/>
+  </svg>
+
+  {%- when 'turning-millions-of-fare-searches-into-a-pricing-alert' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- One $240 fare against two products. The $30 and $20 gaps point in opposite directions. -->
+    <path class="thumb-wire-dash" d="M7 39H97"/>
+    <path class="thumb-soft" d="M28 39 73 9V59Z"/>
+    <path class="thumb-ink" d="M28 39 73 59H81"/>
+    <path class="thumb-flow" d="M7 39H28M28 39 73 9H81M90 36V9l-4 5m4-5 4 5"/>
+    <path class="thumb-ink" d="M90 42V59l-4-5m4 5 4-5"/>
+    <circle class="thumb-node-act" cx="28" cy="39" r="3.5"/>
+    <circle class="thumb-halo" cx="73" cy="9" r="8"/>
+    <circle class="thumb-node-ring" cx="73" cy="9" r="3"/>
+    <circle class="thumb-ink-box" cx="73" cy="59" r="3"/>
+  </svg>
+
+  {%- when 'two-shapes-with-the-same-x-rays' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- Silhouettes and tangent beams from the crate's orbit at radius 0.12. -->
+    <path class="thumb-wire" d="M54 4 10 60 84 4M56 4 94 60 13 4"/>
+    <path class="thumb-wire-dash" d="M10 60 69 4M94 60 35 4"/>
+    <path class="thumb-ink" d="M42 20.2C44 14 54 8.7 60 11.5S64 22.5 55.7 24.6 40 26.7 42 20.2Z"/>
+    <path class="thumb-puct" d="M45.8 15.5C48.5 7 61 4 61 13.3 61 20.3 54 29 50 29S43.5 22.1 45.8 15.5Z"/>
+    <circle class="thumb-halo" cx="10" cy="60" r="7"/><circle class="thumb-halo" cx="94" cy="60" r="7"/>
+    <circle class="thumb-node-act" cx="10" cy="60" r="3"/>
+    <circle class="thumb-node-act" cx="94" cy="60" r="3"/>
+  </svg>
+
   {%- when 'two-typos-in-154-bytes' -%}
   <svg class="post-thumb" viewBox="0 0 104 68">
+    <!-- The same seven before the typo, after the typo and after the repair. -->
     <defs>
       <pattern id="mn-blue" patternUnits="userSpaceOnUse" width="1.65" height="1.65">
         <circle cx=".825" cy=".825" r=".72" fill="#0155bf"/>
@@ -11,917 +510,99 @@
       <pattern id="mn-orange" patternUnits="userSpaceOnUse" width="1.65" height="1.65">
         <circle cx=".825" cy=".825" r=".72" fill="#c2500a"/>
       </pattern>
-      <path id="mn-seven" d="M4 13H41Q22 34 13 60" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-      <clipPath id="mn-tip"><rect x="0" y="0" width="49" height="11.5"/></clipPath>
+      <path id="mn-seven" d="M6 13H41Q22 34 13 60" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <clipPath id="mn-tip"><rect class="thumb-repair" width="49" height="11.5"/></clipPath>
     </defs>
     <use href="#mn-seven" stroke="url(#mn-orange)"/>
     <use href="#mn-seven" stroke="url(#mn-blue)" clip-path="url(#mn-tip)"/>
     <path class="thumb-wire" d="M55 26H103M55 44H103"/>
-    <g font-family="var(--font-mono)" font-size="10" font-weight="500" fill="#0155bf">
-      <text x="56" y="20">+0G → 7</text>
-      <text x="56" y="38" fill="#c2500a">+GG → 3</text>
-      <text x="56" y="56">+G0 → 7</text>
-    </g>
-  </svg>
-
-  {%- when 'what-every-ai-subscription-actually-buys-you' -%}
-  <!-- AI subscriptions: 3-provider stacked value columns over price break-even line paired with log-log Value Frontier iso-multiplier rays -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M10 22H48 M10 38H48 M56 20H94 M56 36H94 M56 52H94"/></g>
-    <g class="thumb-wire">
-      <line x1="10" y1="54" x2="48" y2="54"/>
-      <path d="M56 14 V54 H94"/>
-    </g>
-    <g class="thumb-wire-dash">
-      <line x1="10" y1="44" x2="48" y2="44"/>
-      <line x1="56" y1="54" x2="94" y2="28"/>
-      <line x1="56" y1="42" x2="90" y2="14"/>
-    </g>
-    <g class="thumb-bars">
-      <rect x="13" y="34" width="8" height="20" rx="1"/>
-      <rect x="25" y="26" width="8" height="28" rx="1"/>
-      <rect x="37" y="42" width="8" height="12" rx="1"/>
-    </g>
-    <g class="thumb-accent">
-      <rect class="thumb-soft" x="37" y="16" width="8" height="26" rx="1"/>
-      <rect class="thumb-node-act" x="37" y="14" width="8" height="9" rx="1"/>
-      <line class="thumb-flow-thin" x1="25" y1="26" x2="33" y2="26"/>
-      <path class="thumb-soft" d="M56 54 L65 36 L78 24 L90 15 V54 Z"/>
-      <path class="thumb-flow" d="M62 41 L72 28 L88 16"/>
-      <circle class="thumb-node-ring" cx="62" cy="41" r="2"/>
-      <circle class="thumb-node-ring" cx="72" cy="28" r="2.1"/>
-      <circle class="thumb-node-ring" cx="78" cy="39" r="1.8"/>
-      <circle class="thumb-node-ring" cx="89" cy="32" r="1.8"/>
-      <circle class="thumb-halo" cx="88" cy="16" r="5.2"/>
-      <circle class="thumb-node-act" cx="88" cy="16" r="2.4"/>
-    </g>
-  </svg>
-
-  {%- when 'letting-ten-bots-play-honor-of-kings' -%}
-  <!-- Three lanes between two crystals -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M33 15L71 53"/></g>
-    <g class="thumb-wire">
-      <path d="M28 58V16Q28 10 34 10H76"/>
-      <path d="M28 58L76 10"/>
-      <path d="M28 58H70Q76 58 76 52V10"/>
-    </g>
-    <g class="thumb-nodes">
-      <circle cx="28" cy="58" r="3.4"/>
-      <circle cx="76" cy="10" r="3.4"/>
-      <circle cx="28" cy="34" r="2"/>
-      <circle cx="44" cy="42" r="2"/>
-      <circle cx="58" cy="28" r="2"/>
-      <circle cx="54" cy="58" r="2"/>
-      <circle cx="76" cy="34" r="2"/>
-      <circle cx="52" cy="10" r="2"/>
-    </g>
-  </svg>
-  {%- when 'forecasting-five-games-on-christmas-day' -%}
-  <!-- Simulated games as dots, piled by margin on either side of level -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M12 60H92"/></g>
-    <g class="thumb-wire" stroke-linecap="round" style="stroke-width:3.4"><path d="M17 56h0M17 51.6h0M22.4 56h0M22.4 51.6h0M22.4 47.2h0M27.8 56h0M27.8 51.6h0M27.8 47.2h0M33.2 56h0M33.2 51.6h0M33.2 47.2h0M33.2 42.8h0M33.2 38.4h0M38.6 56h0M38.6 51.6h0M38.6 47.2h0M38.6 42.8h0M38.6 38.4h0M38.6 34h0M44 56h0M44 51.6h0M44 47.2h0M44 42.8h0M44 38.4h0M44 34h0M44 29.6h0M44 25.2h0M49.4 56h0M49.4 51.6h0M49.4 47.2h0M49.4 42.8h0M49.4 38.4h0M49.4 34h0M49.4 29.6h0M49.4 25.2h0M49.4 20.8h0M49.4 16.4h0M54.8 56h0M54.8 51.6h0M54.8 47.2h0M54.8 42.8h0M54.8 38.4h0M54.8 34h0M54.8 29.6h0M54.8 25.2h0M54.8 20.8h0"/></g>
-    <g class="thumb-nodes" style="fill:none;stroke:var(--accent);stroke-width:3.4;stroke-linecap:round"><path d="M60.2 56h0M60.2 51.6h0M60.2 47.2h0M60.2 42.8h0M60.2 38.4h0M60.2 34h0M60.2 29.6h0M65.6 56h0M65.6 51.6h0M65.6 47.2h0M65.6 42.8h0M65.6 38.4h0M65.6 34h0M71 56h0M71 51.6h0M71 47.2h0M71 42.8h0M76.4 56h0M76.4 51.6h0M76.4 47.2h0M81.8 56h0M81.8 51.6h0M87.2 56h0"/></g>
-  </svg>
-  {%- when 'reading-the-whole-nba-in-2-76-million-rows' -%}
-  <!-- Whole NBA in 2.76M rows: half-court shot arc + rim hotspot paired with the $221.7M Second-Apron wall and lone 7-foot-4 outlier -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M56 20H94 M56 36H94 M56 52H94"/></g>
-    <g class="thumb-wire">
-      <rect x="11" y="14" width="36" height="40" rx="1.5"/>
-      <rect x="22.5" y="37" width="13" height="17"/>
-      <path d="M15 54 V43 A14.5 14.5 0 0 1 43 43 V54"/>
-      <path d="M56 54H94"/>
-    </g>
-    <g class="thumb-wire-dash">
-      <circle cx="29" cy="37" r="4.5"/>
-      <line x1="85" y1="13" x2="85" y2="54"/>
-    </g>
-    <g class="thumb-nodes">
-      <circle cx="62" cy="46" r="1.5"/>
-      <circle cx="66" cy="40" r="1.5"/>
-      <circle cx="71" cy="42" r="1.5"/>
-      <circle cx="74" cy="35" r="1.5"/>
-      <circle cx="78" cy="31" r="1.5"/>
-      <circle cx="81" cy="37" r="1.5"/>
-      <circle cx="82" cy="25" r="1.5"/>
-    </g>
-    <g class="thumb-accent">
-      <rect class="thumb-soft" x="85" y="13" width="9" height="41" rx="1"/>
-      <circle class="thumb-soft" cx="29" cy="48.5" r="4.8"/>
-      <circle class="thumb-node-act" cx="29" cy="48.5" r="2.2"/>
-      <circle class="thumb-node-ring" cx="14.5" cy="49" r="1.7"/>
-      <circle class="thumb-node-ring" cx="43.5" cy="49" r="1.7"/>
-      <path class="thumb-flow-thin" d="M58 50 L68 41 L77 31 L83 22"/>
-      <line class="thumb-flow" x1="85" y1="13" x2="85" y2="54"/>
-      <circle class="thumb-halo" cx="76" cy="17.5" r="4.8"/>
-      <circle class="thumb-node-act" cx="76" cy="17.5" r="2.3"/>
-    </g>
-  </svg>
-
-  {%- when 'reading-my-own-apple-photos-library' -%}
-  <!-- Apple Photos library: camera lens & 5-stripe chromatic barcode paired with crossing share/edit curves over the Iconic = -1 GPS cliff -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M56 18H94 M56 34H94 M56 50H94"/></g>
-    <g class="thumb-wire">
-      <circle cx="29" cy="27" r="14"/>
-      <rect x="13" y="47" width="32" height="9" rx="1.5"/>
-      <path d="M56 50H94"/>
-    </g>
-    <g class="thumb-wire-dash">
-      <circle cx="29" cy="27" r="7.5"/>
-      <line x1="56" y1="45" x2="94" y2="45"/>
-    </g>
-    <g class="thumb-bars">
-      <rect x="14.5" y="48.5" width="5" height="6" rx="0.5"/>
-      <rect x="20.5" y="48.5" width="5" height="6" rx="0.5"/>
-      <rect x="32.5" y="48.5" width="5" height="6" rx="0.5"/>
-      <rect x="38.5" y="48.5" width="5" height="6" rx="0.5"/>
-    </g>
-    <g class="thumb-accent">
-      <circle class="thumb-soft" cx="29" cy="27" r="7.5"/>
-      <path class="thumb-flow-thin" d="M29 13 L34 22 M43 27 L34 32 M29 41 L24 32 M15 27 L24 22"/>
-      <circle class="thumb-halo" cx="29" cy="27" r="4.4"/>
-      <circle class="thumb-node-act" cx="29" cy="27" r="2.1"/>
-      <rect class="thumb-node-act" x="26.5" y="48.5" width="5" height="6" rx="0.5"/>
-      <path class="thumb-flow" d="M58 44 L67 42 L76 34 L85 25 L92 16"/>
-      <path class="thumb-flow-thin" d="M58 22 L67 28 L76 35 L85 41 L92 44"/>
-      <circle class="thumb-node-ring" cx="65" cy="45" r="1.8"/>
-      <circle class="thumb-node-ring" cx="76" cy="45" r="1.8"/>
-      <circle class="thumb-halo" cx="92" cy="16" r="4.6"/>
-      <circle class="thumb-node-act" cx="92" cy="16" r="2.1"/>
+    <rect class="thumb-halo" x="53" y="46" width="51" height="15" rx="3"/>
+    <g class="thumb-guesses" font-family="var(--font-mono)" font-size="11" text-anchor="end" font-weight="500" fill="#0155bf">
+      <text x="102" y="20"><tspan>+0G → </tspan>7</text>
+      <text x="102" y="38" fill="#c2500a"><tspan>+GG → </tspan>3</text>
+      <text x="102" y="56"><tspan>+G0 → </tspan>7</text>
     </g>
   </svg>
 
   {%- when 'unpacking-the-one-line-lean-proof-of-the-riemann-hypothesis' -%}
-  <!-- One-Line RH: single packed 7.28M-char horizontal line unpacking across rays into 2-tier concentric Lib/New proof observatory -->
   <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M12 20V48 M20 20V48 M28 20V48 M36 20V48"/></g>
+    <!-- A single self-extracting line of Lean unpacks into a library of proofs. -->
     <g class="thumb-wire">
-      <line x1="10" y1="34" x2="40" y2="34"/>
-      <circle cx="74" cy="34" r="21"/>
+      <path d="M35 34C48 34 42 10 59 10M35 34C48 34 42 58 59 58
+        M35 34C49 34 48 18 59 18M35 34C49 34 48 50 59 50
+        M35 34C50 34 48 26 59 26M35 34C50 34 48 42 59 42"/>
     </g>
-    <g class="thumb-wire-dash">
-      <circle cx="74" cy="34" r="13"/>
-    </g>
-    <g class="thumb-accent">
-      <circle class="thumb-soft" cx="74" cy="34" r="13"/>
-      <path class="thumb-flow" d="M10 34 H40"/>
-      <line class="thumb-flow-thin" x1="16" y1="30.5" x2="16" y2="37.5"/>
-      <line class="thumb-flow-thin" x1="25" y1="30.5" x2="25" y2="37.5"/>
-      <line class="thumb-flow-thin" x1="33" y1="30.5" x2="33" y2="37.5"/>
-      <path class="thumb-flow-thin" d="M40 34 C48 34, 48 16, 61 17"/>
-      <path class="thumb-flow-thin" d="M40 34 C48 34, 48 52, 61 51"/>
-      <path class="thumb-flow-thin" d="M40 34 H53"/>
-      <circle class="thumb-node-ring" cx="74" cy="13" r="1.9"/>
-      <circle class="thumb-node-ring" cx="95" cy="34" r="1.9"/>
-      <circle class="thumb-node-ring" cx="74" cy="55" r="1.9"/>
-      <circle class="thumb-node-ring" cx="62" cy="24" r="1.8"/>
-      <circle class="thumb-node-ring" cx="86" cy="24" r="1.8"/>
-      <circle class="thumb-node-ring" cx="86" cy="44" r="1.8"/>
-      <circle class="thumb-node-ring" cx="62" cy="44" r="1.8"/>
-      <path class="thumb-flow-thin" d="M62 24 L74 34 M86 24 L74 34 M86 44 L74 34 M62 44 L74 34"/>
-      <circle class="thumb-halo" cx="74" cy="34" r="5.2"/>
-      <circle class="thumb-node-act" cx="74" cy="34" r="2.4"/>
-    </g>
-  </svg>
-
-  {%- when 'programming-in-weight-space' -%}
-  <!-- Looped Weight-Space Programming: sparse looped matrix block with recurrence arc paired with dense-vs-sparse perturbation cliff -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M58 20H94 M58 34H94 M58 48H94 M16 24H44 M16 34H44 M16 44H44 M26 18V50 M34 18V50"/></g>
-    <g class="thumb-wire">
-      <rect x="16" y="18" width="28" height="32" rx="2"/>
-      <path d="M58 54H94"/>
-    </g>
-    <g class="thumb-wire-dash">
-      <path d="M74 14V54"/>
-    </g>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M30 18 C30 9, 48 9, 48 22 C48 30, 46 34, 44 34"/>
-      <rect class="thumb-node-act" x="19" y="20" width="4" height="3" rx="0.5"/>
-      <rect class="thumb-node-act" x="28" y="29" width="4" height="3" rx="0.5"/>
-      <rect class="thumb-node-act" x="37" y="38" width="4" height="3" rx="0.5"/>
-      <rect class="thumb-soft" x="19" y="38" width="4" height="3" rx="0.5"/>
-      <rect class="thumb-soft" x="37" y="20" width="4" height="3" rx="0.5"/>
-      <path class="thumb-soft" d="M59 54 V18 H72 L75 54 Z"/>
-      <path class="thumb-flow-thin" d="M59 18 H65 L68 54 H93"/>
-      <path class="thumb-flow" d="M59 18 H80 L84 54 H93"/>
-      <circle class="thumb-halo" cx="80" cy="18" r="4.8"/>
-      <circle class="thumb-node-act" cx="80" cy="18" r="2.2"/>
-      <circle class="thumb-node-ring" cx="65" cy="18" r="2"/>
-    </g>
-  </svg>
-
-  {%- when 'why-matrix-multiplication-stops-at-nine-fourths' -%}
-  <!-- Matrix multiplication ω = 9/4: 3-wire spectral tripod (6 / (8/3) = 9/4) paired with 57-year upper/lower corridor closing at 9/4 -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M56 18H94 M56 36H94 M56 54H94"/></g>
-    <g class="thumb-wire">
-      <path d="M30 14 L14 48 L46 48 Z"/>
-      <path d="M56 54H94"/>
-    </g>
-    <g class="thumb-wire-dash">
-      <path d="M57 50 H86"/>
-      <path d="M57 38 H93"/>
-    </g>
-    <g class="thumb-accent">
-      <path class="thumb-soft" d="M57 18 L66 22 L73 30 L81 31 L87 38 L87 50 H57 Z"/>
-      <path class="thumb-flow-thin" d="M30 36 L30 14 M30 36 L14 48 M30 36 L46 48"/>
-      <circle class="thumb-node-ring" cx="30" cy="14" r="2.2"/>
-      <circle class="thumb-node-ring" cx="14" cy="48" r="2.2"/>
-      <circle class="thumb-node-ring" cx="46" cy="48" r="2.2"/>
-      <circle class="thumb-halo" cx="30" cy="36" r="5"/>
-      <circle class="thumb-node-act" cx="30" cy="36" r="2.3"/>
-      <path class="thumb-flow" d="M57 18 L65 23 L72 30 L81 31 L87 38 L92 38"/>
-      <path class="thumb-flow-thin" d="M87 50 V38"/>
-      <circle class="thumb-halo" cx="87" cy="38" r="5.2"/>
-      <circle class="thumb-node-act" cx="87" cy="38" r="2.3"/>
-    </g>
-  </svg>
-
-  {%- when 'reading-my-own-mcdonalds-export' -%}
-  <!-- McDonald's export: coupon-shrinkflation staircase + opt-out split wall paired with 2,579-mile IP error arc and probability diagonal -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M10 18H54 M10 34H54 M10 50H54 M62 18H94 M62 34H94 M62 50H94"/></g>
-    <g class="thumb-wire">
-      <line x1="10" y1="34" x2="54" y2="34"/>
-      <rect x="62" y="16" width="32" height="36" rx="1"/>
-    </g>
-    <g class="thumb-wire-dash">
-      <line x1="28" y1="12" x2="28" y2="56"/>
-      <line x1="62" y1="52" x2="94" y2="16"/>
-    </g>
-    <g class="thumb-bars">
-      <rect x="12" y="21" width="3" height="13" rx="0.5"/>
-      <rect x="17" y="17" width="3" height="17" rx="0.5"/>
-      <rect x="22" y="23" width="3" height="11" rx="0.5"/>
-      <rect x="31" y="34" width="3" height="10" rx="0.5"/>
-      <rect x="36" y="34" width="3" height="15" rx="0.5"/>
-      <rect x="41" y="34" width="3" height="12" rx="0.5"/>
-      <rect x="46" y="34" width="3" height="18" rx="0.5"/>
-      <rect x="51" y="34" width="3" height="14" rx="0.5"/>
-    </g>
-    <g class="thumb-accent">
-      <path class="thumb-soft" d="M62 52 L62 16 L94 16 Z"/>
-      <path class="thumb-flow" d="M31 20 H39 V26 H54"/>
-      <circle class="thumb-node-ring" cx="31" cy="20" r="2"/>
-      <circle class="thumb-node-act" cx="39" cy="26" r="2"/>
-      <circle class="thumb-node-act" cx="53" cy="26" r="2"/>
-      <circle class="thumb-halo" cx="76" cy="22" r="5"/>
-      <circle class="thumb-node-act" cx="76" cy="22" r="2.3"/>
-      <circle class="thumb-node-ring" cx="89" cy="21" r="2"/>
-      <circle class="thumb-node-ring" cx="72" cy="36" r="1.8"/>
-    </g>
-  </svg>
-
-  {%- when 'reading-my-own-google-export' -%}
-  <!-- Google export: diverging ad-to-organic October switch paired with 270-day silent login travel fan -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M10 18H56 M10 35H56 M10 52H56"/></g>
-    <g class="thumb-wire">
-      <line x1="10" y1="35" x2="56" y2="35"/>
-      <path d="M62 24 C69 17, 83 18, 93 26 C95 36, 91 49, 80 53 C70 54, 63 45, 62 35 Z"/>
-    </g>
-    <g class="thumb-wire-dash">
-      <line x1="42" y1="12" x2="42" y2="56"/>
-    </g>
-    <g class="thumb-bars">
-      <rect x="12" y="35" width="3.2" height="7" rx="0.5"/>
-      <rect x="17" y="35" width="3.2" height="11" rx="0.5"/>
-      <rect x="22" y="35" width="3.2" height="15" rx="0.5"/>
-      <rect x="27" y="35" width="3.2" height="19" rx="0.5"/>
-      <rect x="32" y="35" width="3.2" height="21" rx="0.5"/>
-      <rect x="37" y="35" width="3.2" height="12" rx="0.5"/>
-    </g>
-    <g class="thumb-accent">
-      <rect class="thumb-soft" x="12" y="30" width="3.2" height="5" rx="0.5"/>
-      <rect class="thumb-soft" x="17" y="29" width="3.2" height="6" rx="0.5"/>
-      <rect class="thumb-soft" x="22" y="27" width="3.2" height="8" rx="0.5"/>
-      <rect class="thumb-soft" x="27" y="26" width="3.2" height="9" rx="0.5"/>
-      <rect class="thumb-soft" x="32" y="28" width="3.2" height="7" rx="0.5"/>
-      <rect class="thumb-soft" x="37" y="27" width="3.2" height="8" rx="0.5"/>
-      <rect class="thumb-node-act" x="45" y="18" width="3.6" height="17" rx="0.6"/>
-      <rect class="thumb-node-act" x="50.5" y="14" width="3.6" height="21" rx="0.6"/>
-      <path class="thumb-flow-thin" d="M89 30 Q78 21 67 34 M89 30 Q78 30 68 42 M89 30 Q82 22 77 26"/>
-      <circle class="thumb-node-ring" cx="67" cy="34" r="2"/>
-      <circle class="thumb-node-ring" cx="68" cy="42" r="2.2"/>
-      <circle class="thumb-node-act" cx="77" cy="26" r="1.8"/>
-      <circle class="thumb-halo" cx="89" cy="30" r="5.2"/>
-      <circle class="thumb-node-act" cx="89" cy="30" r="2.4"/>
-    </g>
-  </svg>
-
-  {%- when 'inside-inkling-2-mini' -%}
-  <!-- Inkling 2 Mini: prelude -> 3x looped middle core with cross-pass message arc -> coda paired with rising loop-depth curve vs flat recall -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M58 20H94 M58 34H94 M58 48H94"/></g>
-    <g class="thumb-wire">
-      <rect x="11" y="23" width="6" height="22" rx="1.5"/>
-      <rect x="23" y="19" width="14" height="30" rx="2"/>
-      <rect x="43" y="23" width="6" height="22" rx="1.5"/>
-      <path d="M17 34H23 M37 34H43 M58 54H94"/>
-    </g>
-    <g class="thumb-wire-dash">
-      <path d="M59 47 L92 46"/>
-    </g>
-    <g class="thumb-accent">
-      <rect class="thumb-soft" x="23" y="19" width="14" height="30" rx="2"/>
-      <path class="thumb-flow" d="M30 19 C30 9, 41 9, 41 19 C41 25, 39 27, 37 27"/>
-      <path class="thumb-flow-thin" d="M30 49 C30 58, 19 58, 19 49 C19 43, 21 41, 23 41"/>
-      <circle class="thumb-halo" cx="30" cy="34" r="5"/>
-      <circle class="thumb-node-act" cx="30" cy="34" r="2.2"/>
-      <path class="thumb-soft" d="M60 54 L68 42 L76 28 L84 22 L92 17 V54 Z"/>
-      <path class="thumb-flow" d="M60 53 L68 42 L76 28 L84 22 L92 17"/>
-      <circle class="thumb-halo" cx="76" cy="28" r="4.8"/>
-      <circle class="thumb-node-act" cx="76" cy="28" r="2.2"/>
-      <circle class="thumb-node-ring" cx="92" cy="17" r="2"/>
-    </g>
+    <path class="thumb-ink" d="M59 10H71M75 10H86M59 18H65M69 18H94M59 26H80M84 26H89
+      M59 42H69M73 42H92M59 50H79M83 50H86M59 58H64M68 58H77"/>
+    <path class="thumb-flow" d="M6 34H64M68 34H81M85 34H97"/>
+    <circle class="thumb-halo" cx="35" cy="34" r="8.5"/>
+    <circle class="thumb-node-act" cx="35" cy="34" r="3.3"/>
   </svg>
 
   {%- when 'walking-through-the-lean-proof-of-navier-stokes-blow-up' -%}
-  <!-- Navier-Stokes Lean proof: counter-rotating 19-arm spiral vortex paired with (T - t)^(-1/4) blow-up asymptote -->
   <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M58 20H94 M58 34H94 M58 48H94"/></g>
-    <g class="thumb-wire">
-      <circle cx="31" cy="34" r="19"/>
-      <circle cx="31" cy="34" r="11"/>
-      <path d="M58 54H94"/>
-    </g>
-    <g class="thumb-wire-dash">
-      <path d="M88 12V54"/>
-    </g>
-    <g class="thumb-accent">
-      <circle class="thumb-soft" cx="31" cy="34" r="11"/>
-      <path class="thumb-flow-thin" d="M31 34 C34 25, 43 22, 49 27 M31 34 C40 37, 43 46, 38 52 M31 34 C28 43, 19 46, 13 41 M31 34 C22 31, 19 22, 24 16"/>
-      <circle class="thumb-halo" cx="31" cy="34" r="5"/>
-      <circle class="thumb-node-act" cx="31" cy="34" r="2.2"/>
-      <path class="thumb-soft" d="M60 54 C70 53, 79 49, 83 37 C85 30, 86.6 21, 87.4 14 L88 14 V54 Z"/>
-      <path class="thumb-flow" d="M60 51 C70 50, 79 46, 83 35 C85 28, 86.6 20, 87.4 14"/>
-      <circle class="thumb-halo" cx="87.4" cy="14" r="5"/>
-      <circle class="thumb-node-act" cx="87.4" cy="14" r="2.3"/>
-    </g>
+    <!-- Looking down the central column at one of the two nineteen-armed spiral sheets. -->
+    <path class="thumb-ink" d="M59.6 36.6Q66.6 51.7 50.2 63.9
+      M58.3 38.9Q60.1 55.5 40.6 61.7
+      M56.4 40.7Q52.7 57 32.2 56.5
+      M54 41.8Q45.2 56 25.9 48.9
+      M51.3 42Q38.4 52.5 22.5 39.6
+      M48.8 41.3Q33.1 47.1 22.3 29.7
+      M46.6 39.9Q29.9 40.3 25.3 20.3
+      M45 37.8Q29 32.8 31.2 12.4
+      M44.1 35.3Q30.7 25.4 39.3 6.8
+      M44.1 32.7Q34.6 18.9 48.8 4.2
+      M45 30.2Q40.5 14.1 58.7 4.8
+      M46.6 28.1Q47.6 11.4 67.8 8.5
+      M48.8 26.7Q55.1 11.2 75.2 15
+      M51.3 26Q62.4 13.5 80.1 23.6
+      M54 26.2Q68.5 17.9 82 33.3
+      M56.4 27.3Q72.8 24.2 80.6 43.1
+      M58.3 29.1Q74.9 31.4 76.1 51.9
+      M59.6 31.4Q74.4 39 69 58.7"/>
+    <path class="thumb-flow" d="M60 34Q71.6 46 60 62.9"/>
+    <circle class="thumb-halo" cx="52" cy="34" r="12"/>
+    <circle class="thumb-puct" cx="52" cy="34" r="8"/>
+    <circle class="thumb-node-act" cx="52" cy="34" r="3"/>
   </svg>
 
   {%- when 'walking-through-the-lean-proof-of-the-riemann-hypothesis' -%}
-  <!-- Riemann Hypothesis Lean proof: critical strip with zeros on Re s = 1/2 paired with the √x balance V-curve -->
   <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M10 34H50 M58 20H94 M58 34H94 M58 48H94"/></g>
-    <g class="thumb-wire-dash">
-      <path d="M16 12V56 M46 12V56"/>
-      <path d="M60 16L90 52 M60 52L90 16"/>
-    </g>
-    <g class="thumb-wire">
-      <path d="M58 54H94"/>
-    </g>
-    <g class="thumb-accent">
-      <rect class="thumb-soft" x="16" y="12" width="30" height="44"/>
-      <path class="thumb-flow" d="M31 12V56"/>
-      <circle class="thumb-node-ring" cx="31" cy="19" r="2"/>
-      <circle class="thumb-node-act" cx="31" cy="27" r="2"/>
-      <circle class="thumb-halo" cx="31" cy="34" r="5.5"/>
-      <circle class="thumb-node-act" cx="31" cy="34" r="2.3"/>
-      <circle class="thumb-node-act" cx="31" cy="42" r="2"/>
-      <circle class="thumb-node-ring" cx="31" cy="50" r="2"/>
-      <path class="thumb-flow" d="M60 16L75 34L90 16"/>
-      <circle class="thumb-halo" cx="75" cy="34" r="5.5"/>
-      <circle class="thumb-node-act" cx="75" cy="34" r="2.4"/>
+    <!-- Hardy's Z(t), from 10 to 35, crossing the critical line at the first five zeros. -->
+    <path class="thumb-wire-dash" d="M16 5V63M88 5V63"/>
+    <path class="thumb-ink" d="M35 62C34 57 42 55.2 52 52.7S78 47.5 78 44
+      C78 40.7 64 39.4 52 37.2S36 34.5 36 33
+      C36 31.5 39 30.4 52 28.2S83 24 83 22
+      C83 19 62 18 52 16 45 14.6 42 14 42 13
+      C42 12.2 46 11.2 52 10.4S80 7.4 83 5.8"/>
+    <path class="thumb-flow" d="M52 5V63"/>
+    <circle class="thumb-halo" cx="52" cy="52.7" r="7.5"/>
+    <g class="thumb-node-act">
+      <circle cx="52" cy="52.7" r="3"/><circle cx="52" cy="37.2" r="2.3"/>
+      <circle cx="52" cy="28.2" r="2.3"/><circle cx="52" cy="16" r="2.3"/><circle cx="52" cy="10.4" r="2.3"/>
     </g>
   </svg>
 
-  {%- when 'reading-my-own-openai-export' -%}
-  <!-- OpenAI export: 46-month prompt bars + rising reasoning-share curve paired with branching turn tree -->
+  {%- when 'what-every-ai-subscription-actually-buys-you' -%}
   <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M10 15H56 M10 34H56 M10 55H56"/></g>
-    <g class="thumb-bars">
-      <rect x="11" y="49" width="3" height="6" rx="0.5"/>
-      <rect x="16" y="41" width="3" height="14" rx="0.5"/>
-      <rect x="21" y="34" width="3" height="21" rx="0.5"/>
-      <rect x="26" y="22" width="3" height="33" rx="0.5"/>
-      <rect x="31" y="18" width="3" height="37" rx="0.5"/>
-      <rect x="36" y="33" width="3" height="22" rx="0.5"/>
-      <rect x="41" y="43" width="3" height="12" rx="0.5"/>
-      <rect x="46" y="31" width="3" height="24" rx="0.5"/>
-      <rect x="51" y="26" width="3" height="29" rx="0.5"/>
-    </g>
-    <g class="thumb-wire">
-      <path d="M64 34 H73 M73 34 C78 34, 78 20, 83 20 H92 M73 34 C78 34, 78 48, 83 48 H92"/>
-      <circle class="thumb-nodes" cx="64" cy="34" r="2"/>
-      <circle class="thumb-nodes" cx="92" cy="48" r="2"/>
-    </g>
-    <g class="thumb-accent">
-      <rect class="thumb-node-act" x="31" y="18" width="3" height="37" rx="0.6"/>
-      <path class="thumb-soft" d="M11 55 H26 V46 H31 V32 H39 V40 H44 V16 H55 V55 Z"/>
-      <path class="thumb-flow" d="M11 55 H26 V46 H31 V32 H39 V40 H44 V16 H55"/>
-      <path class="thumb-flow" d="M73 34 C78 34, 78 20, 83 20 H92"/>
-      <circle class="thumb-node-ring" cx="73" cy="34" r="2.3"/>
-      <circle class="thumb-node-ring" cx="83" cy="20" r="2"/>
-      <circle class="thumb-halo" cx="92" cy="20" r="5.5"/>
-      <circle class="thumb-node-act" cx="92" cy="20" r="2.5"/>
-    </g>
+    <!-- AI Pro's fee flows into six perks, spaced in proportion to their separate retail values. -->
+    <path class="thumb-soft" d="M15 29C51 29 49 7 89 7V19C49 19 51 32 15 32ZM15 32C51 32 49 22 89 22V32C49 32 51 34 15 34Z"/>
+    <path class="thumb-bars" opacity=".58" d="M15 34C51 34 49 35 89 35V40C49 40 51 35 15 35ZM15 35C51 35 49 43 89 43V48C49 48 51 36 15 36ZM15 36C51 36 49 51 89 51V56C49 56 51 37 15 37ZM15 37C51 37 49 59 89 59V63C49 63 51 39 15 39Z"/>
+    <path class="thumb-flow-thin" d="M15 29C51 29 49 7 89 7M15 32C51 32 49 19 89 19M15 34C51 34 49 32 89 32"/>
+    <path class="thumb-node-act" d="M10 29H16V39H10ZM88 7H94V19H88ZM88 22H94V32H88Z"/>
+    <path class="thumb-stone-b" d="M88 35H94V40H88ZM88 43H94V48H88ZM88 51H94V56H88ZM88 59H94V63H88Z"/>
+    <circle class="thumb-halo" cx="13" cy="34" r="10"/>
   </svg>
 
-  {%- when 'reading-my-own-duolingo-export' -%}
-  <!-- Duolingo export: 2024 XP sprint + league step climb paired with late-night radial clock -->
+  {%- when 'why-matrix-multiplication-stops-at-nine-fourths' -%}
   <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M10 15H56 M10 34H56 M10 55H56"/></g>
-    <g class="thumb-bars">
-      <rect x="11" y="47" width="3" height="8" rx="0.5"/>
-      <rect x="16" y="34" width="3" height="21" rx="0.5"/>
-      <rect x="21" y="25" width="3" height="30" rx="0.5"/>
-      <rect x="26" y="31" width="3" height="24" rx="0.5"/>
-      <rect x="31" y="42" width="3" height="13" rx="0.5"/>
-      <rect x="36" y="48" width="3" height="7" rx="0.5"/>
-      <rect x="41" y="50" width="3" height="5" rx="0.5"/>
-      <rect x="46" y="49" width="3" height="6" rx="0.5"/>
-      <rect x="51" y="46" width="3" height="9" rx="0.5"/>
-    </g>
-    <g class="thumb-wire">
-      <circle cx="79" cy="34" r="16"/>
-      <circle cx="79" cy="34" r="6"/>
-      <path d="M79 16V18 M97 34H95 M79 52V50 M61 34H63"/>
-    </g>
-    <g class="thumb-accent">
-      <rect class="thumb-node-act" x="21" y="25" width="3" height="30" rx="0.6"/>
-      <path class="thumb-flow" d="M12 31 H17 V24 H22 V15 H28 V24 H40 V26 H48 V15 H55"/>
-      <path class="thumb-soft" d="M79 34 L65.5 25.5 A16 16 0 0 1 85 19.2 Z"/>
-      <path class="thumb-flow-thin" d="M65.5 25.5 A16 16 0 0 1 85 19.2"/>
-      <circle class="thumb-halo" cx="76" cy="20" r="5.5"/>
-      <circle class="thumb-node-act" cx="76" cy="20" r="2.5"/>
-    </g>
-  </svg>
-
-  {%- when 'turning-millions-of-fare-searches-into-a-pricing-alert' -%}
-  <!-- Fare pipeline: offer histogram, context forecast curve & confirmed alert branch -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M10 23H94 M10 43H94"/></g>
-    <g class="thumb-bars">
-      <rect x="10" y="43" width="4" height="9" rx="0.5"/><rect x="16" y="37" width="4" height="15" rx="0.5"/>
-      <rect x="22" y="29" width="4" height="23" rx="0.5"/><rect x="28" y="19" width="4" height="33" rx="0.5"/>
-      <rect x="34" y="25" width="4" height="27" rx="0.5"/><rect x="40" y="31" width="4" height="21" rx="0.5"/>
-      <rect x="46" y="46" width="4" height="6" rx="0.5"/>
-    </g>
-    <path class="thumb-wire-dash" d="M12 16 C35 2, 58 6, 76 22"/>
-    <path class="thumb-wire" d="M10 55H94 M50 36 H62 L73 45 M83 45H94 M83 50H91"/>
-    <circle class="thumb-nodes" cx="76" cy="46" r="2.6"/>
-    <g class="thumb-accent">
-      <rect class="thumb-node-act" x="28" y="19" width="4" height="33" rx="0.8"/>
-      <circle class="thumb-node-act" cx="12" cy="16" r="2.1"/>
-      <path class="thumb-flow" d="M50 36 H62 L73 24"/>
-      <path class="thumb-ink" d="M83 21H94 M83 26H91"/>
-      <circle class="thumb-halo" cx="76" cy="22" r="7"/>
-      <circle class="thumb-node-act" cx="76" cy="22" r="3"/>
-    </g>
-  </svg>
-
-  {%- when 'telling-more-shoppers-from-earlier-shoppers' -%}
-  <!-- Demand curve: baseline, naive overshoot, and fitted early-shift curve cut at Today -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid"><path d="M11 18H94 M11 34H94 M11 50H94"/></g>
-    <path class="thumb-wire" d="M11 57H94 M12 54 L26 51 L39 45 L52 36 L65 27 L79 20 L93 16"/>
-    <path class="thumb-wire-dash" d="M65 19 L79 10 L93 6 M65 8V59"/>
-    <g class="thumb-accent">
-      <path class="thumb-soft" d="M12 54 L26 43 L39 32 L52 24 L65 19 V54Z"/>
-      <path class="thumb-flow" d="M12 54 L26 43 L39 32 L52 24 L65 19"/>
-      <path class="thumb-flow" stroke-dasharray="3 2" d="M65 19 L79 16 L93 14"/>
-      <circle class="thumb-halo" cx="65" cy="19" r="6"/>
-      <circle class="thumb-node-act" cx="65" cy="19" r="2.6"/>
-    </g>
-  </svg>
-
-  {%- when 'one-world-two-players' -%}
-  <!-- Multiplayer sync: two client world blocks reconciling through an authoritative tick -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <path class="thumb-wire-dash" d="M28 36 H76 M52 16 V54"/>
-    <path class="thumb-soft" d="m59 26 17-9 18 9-17 10z"/>
-    <path class="thumb-ink-box" d="m10 26 17-9 18 9-17 10z"/>
-    <g class="thumb-wire">
-      <path d="m10 26 17-9 18 9-17 10z M10 26v18l18 10 17-10V26 M28 36v18 M59 26l17-9 18 9-17 10z M59 26v18l18 10 17-10V26 M77 36v18"/>
-    </g>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M36 11H68 M64 8l4 3-4 3 M68 59H36 M40 56l-4 3 4 3"/>
-      <g class="thumb-scrub">
-        <circle class="thumb-halo" cx="52" cy="36" r="6"/>
-        <circle class="thumb-node-act" cx="52" cy="36" r="2.8"/>
-      </g>
-    </g>
-  </svg>
-
-  {%- when 'taking-minecraft-apart-one-block-at-a-time' -%}
-  <!-- Voxel chunk anatomy: 3x3 chunk grid with highlighted target block & data callout -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <path class="thumb-ink-box" opacity="0.55" d="M15 30 L50 11 L87 30 L52 50 Z"/>
-    <g class="thumb-wire">
-      <path d="M15 30 L50 11 L87 30 L52 50 Z M15 30 V45 L52 64 L87 45 V30 M52 50 V64"/>
-      <path d="M27 24 L64 43 M39 17 L76 37 M27 37 L63 18 M40 44 L75 24 M27 37 V51 M40 44 V58 M64 43 V58 M76 37 V51"/>
-    </g>
-    <g class="thumb-accent">
-      <path class="thumb-flow-thin" stroke-dasharray="3 2" d="M15 36 L52 55 L87 36"/>
-      <path class="thumb-soft" d="M40 25 V35 L52 41 L63 35 V25 L52 31 Z"/>
-      <path class="thumb-node-act" d="M40 25 L51 19 L63 25 L52 31 Z"/>
-      <path class="thumb-flow-thin" d="M40 25 L51 19 L63 25 V35 L52 41 L40 35 Z M40 25 L52 31 L63 25 M52 31 V41"/>
-      <path class="thumb-wire-dash" d="M63 22 L81 12 H91"/>
-      <circle class="thumb-halo" cx="91" cy="12" r="4.5"/>
-      <circle class="thumb-node-act" cx="91" cy="12" r="2.1"/>
-    </g>
-  </svg>
-
-  {%- when 'making-the-goat-case-for-lebron-james' -%}
-  <!-- 23-season scoring climb past historical peers into the 40k+ milestone -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid">
-      <line x1="12" y1="29" x2="94" y2="29"/>
-      <line x1="12" y1="41" x2="94" y2="41"/>
-      <line x1="12" y1="53" x2="94" y2="53"/>
-    </g>
-    <line class="thumb-wire-dash" x1="12" y1="16" x2="94" y2="16"/>
-    <rect class="thumb-soft" x="78" y="8" width="16" height="8" rx="1.5"/>
-    <g class="thumb-wire">
-      <path d="M12 53 L26 41 L40 31 L54 26 L61 24"/>
-      <path d="M12 53 L26 45 L40 36 L54 28 L64 23"/>
-    </g>
-    <path class="thumb-ink" d="M12 53 L26 44 L40 35.5 L54 28.5 L68 22 L81.6 17.2"/>
-    <circle class="thumb-nodes" cx="64" cy="23" r="1.7"/>
-    <circle class="thumb-nodes" cx="81.6" cy="17.2" r="1.8"/>
-    <g class="thumb-bars">
-      <rect x="12" y="58" width="22" height="2.6" rx="1"/>
-      <rect x="36" y="58" width="13" height="2.6" rx="1"/>
-      <rect x="51" y="58" width="13" height="2.6" rx="1"/>
-      <rect x="66" y="58" width="26" height="2.6" rx="1"/>
-    </g>
-    <g class="thumb-accent">
-      <g class="thumb-scrub">
-        <line class="thumb-flow-thin" stroke-dasharray="1.5 1.5" x1="81.6" y1="10" x2="81.6" y2="55"/>
-        <circle class="thumb-node-ring" cx="81.6" cy="16.9" r="2"/>
-      </g>
-      <path class="thumb-flow" d="M12 53 L26 45 L40 36.8 L54 29.7 L68 22.6 L81.6 16.9 L92 12.5"/>
-      <circle class="thumb-halo" cx="92" cy="12.5" r="6"/>
-      <circle class="thumb-node-act" cx="92" cy="12.5" r="2.8"/>
-    </g>
-  </svg>
-
-  {%- when 'drawing-six-thousand-ideas-in-one-dependency-graph' -%}
-  <!-- Dependency atlas: clean shelves with illuminated transitive ancestor/descendant cone -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid">
-      <line x1="9" y1="15" x2="95" y2="15"/>
-      <line x1="9" y1="28" x2="95" y2="28"/>
-      <line x1="9" y1="41" x2="95" y2="41"/>
-      <line x1="9" y1="54" x2="95" y2="54"/>
-    </g>
-    <path class="thumb-wire" d="M14 15 C22 15, 22 28, 30 28 M16 54 C24 54, 24 41, 32 41 M60 15 L78 15 M76 41 L88 54"/>
-    <g class="thumb-nodes">
-      <circle cx="14" cy="15" r="1.7"/><circle cx="30" cy="15" r="1.7"/><circle cx="78" cy="15" r="1.7"/><circle cx="90" cy="15" r="1.7"/>
-      <circle cx="20" cy="28" r="1.7"/><circle cx="56" cy="28" r="1.7"/><circle cx="74" cy="28" r="1.7"/>
-      <circle cx="15" cy="41" r="1.7"/><circle cx="32" cy="41" r="1.7"/><circle cx="76" cy="41" r="1.7"/>
-      <circle cx="16" cy="54" r="1.7"/><circle cx="34" cy="54" r="1.7"/><circle cx="58" cy="54" r="1.7"/><circle cx="88" cy="54" r="1.7"/>
-    </g>
-    <g class="thumb-accent">
-      <path class="thumb-soft" d="M14 28 L44 34 L16 48 Z M44 34 L90 14 L90 54 Z"/>
-      <path class="thumb-flow-thin" d="M14 28 C25 28, 32 34, 44 34 M18 47 C28 47, 34 34, 44 34"/>
-      <path class="thumb-flow" d="M44 34 C54 34, 54 15, 64 15 L84 28 M44 34 C54 34, 54 28, 64 28 L88 28 M44 34 C54 34, 54 41, 64 41 L86 41"/>
-      <circle class="thumb-node-ring" cx="14" cy="28" r="2"/>
-      <circle class="thumb-node-ring" cx="18" cy="47" r="2"/>
-      <circle class="thumb-node-ring" cx="64" cy="15" r="2"/>
-      <circle class="thumb-node-ring" cx="88" cy="28" r="2"/>
-      <circle class="thumb-node-ring" cx="86" cy="41" r="2"/>
-      <circle class="thumb-halo" cx="44" cy="34" r="6.5"/>
-      <circle class="thumb-node-act" cx="44" cy="34" r="3"/>
-    </g>
-  </svg>
-
-  {%- when 'rendering-twenty-two-hours-of-math-from-code' -%}
-  <!-- Math-from-code: cobweb fixed-point iteration, Cauchy discs & dual voiceover timeline -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-wire">
-      <line x1="11" y1="39" x2="52" y2="39"/>
-      <line x1="13" y1="9" x2="13" y2="39"/>
-      <circle cx="77" cy="24" r="13"/>
-      <circle cx="78.5" cy="23" r="8"/>
-    </g>
-    <line class="thumb-wire-dash" x1="14" y1="38" x2="49" y2="10"/>
-    <path class="thumb-ink" d="M14 12 C25 12, 37 20, 50 38"/>
-    <circle class="thumb-ink-box" cx="80" cy="22" r="4"/>
-    <g class="thumb-bars">
-      <rect x="11" y="48" width="14" height="3" rx="0.8"/>
-      <rect x="28" y="48" width="19" height="3" rx="0.8"/>
-      <rect x="52" y="48" width="23" height="3" rx="0.8"/>
-      <rect x="79" y="48" width="14" height="3" rx="0.8"/>
-      <rect x="11" y="54" width="14" height="3" rx="0.8"/>
-      <rect x="29" y="54" width="18" height="3" rx="0.8"/>
-      <rect x="53" y="54" width="22" height="3" rx="0.8"/>
-      <rect x="79" y="54" width="14" height="3" rx="0.8"/>
-    </g>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M18 38 V13.5 H43.5 V29.5 H26.5 V17.5 H37.5 V24.5 H31.5 V21"/>
-      <circle class="thumb-halo" cx="33.5" cy="22.2" r="5"/>
-      <circle class="thumb-node-act" cx="33.5" cy="22.2" r="2.2"/>
-      <g class="thumb-scrub">
-        <rect class="thumb-soft" x="51" y="46" width="25" height="13" rx="2"/>
-        <line class="thumb-flow-thin" x1="52" y1="43" x2="52" y2="61"/>
-        <polygon class="thumb-node-act" points="50,43 54,43 52,46"/>
-      </g>
-    </g>
-  </svg>
-
-  {%- when 'putting-a-trading-desk-behind-a-dashboard' -%}
-  <!-- Multi-agent trading desk: analyst fan-in, Bull/Bear debate, risk triad & BUY verdict -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-wire">
-      <path d="M13 12 L29 19 M13 21 L29 19 M13 31 L29 33 M13 40 L29 33"/>
-      <path d="M51 26 L67 15 M51 26 L67 26 M51 26 L67 37"/>
-      <path d="M67 15 L82 26 M67 26 L82 26 M67 37 L82 26"/>
-    </g>
-    <g class="thumb-nodes">
-      <circle cx="13" cy="12" r="2"/><circle cx="13" cy="21" r="2"/>
-      <circle cx="13" cy="31" r="2"/><circle cx="13" cy="40" r="2"/>
-      <circle cx="67" cy="15" r="2.2"/><circle cx="67" cy="26" r="2.2"/><circle cx="67" cy="37" r="2.2"/>
-    </g>
-    <rect class="thumb-ink-box" x="48" y="23" width="6" height="6" rx="1.2"/>
-    <g class="thumb-bars">
-      <rect x="11" y="52" width="22" height="4.5" rx="1"/>
-      <rect x="35" y="52" width="26" height="4.5" rx="1"/>
-      <rect x="63" y="52" width="22" height="4.5" rx="1"/>
-    </g>
-    <line class="thumb-ink" x1="88" y1="49" x2="88" y2="59"/>
-    <g class="thumb-accent">
-      <rect class="thumb-node-act" x="63" y="52" width="22" height="4.5" rx="1"/>
-      <circle class="thumb-node-ring" cx="31" cy="18" r="2.6"/>
-      <circle class="thumb-node-ring" cx="31" cy="34" r="2.6"/>
-      <path class="thumb-flow-thin" d="M33.5 18 C39 18, 40 34, 33.5 34 M28.5 34 C23 34, 24 18, 28.5 18"/>
-      <path class="thumb-flow" d="M37 26 H48 M54 26 H65 M69 26 H80"/>
-      <circle class="thumb-halo" cx="87" cy="26" r="6"/>
-      <rect class="thumb-node-act" x="81" y="21.5" width="12" height="9" rx="2.2"/>
-      <circle fill="var(--bg)" cx="87" cy="26" r="1.5"/>
-    </g>
-  </svg>
-
-  {%- when 'porting-san-andreas-to-a-browser-tab' -%}
-  <!-- Streaming open world: chunk grid, highway, resident circle & look-ahead frustum -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-grid">
-      <line x1="26" y1="6" x2="26" y2="62"/><line x1="52" y1="6" x2="52" y2="62"/><line x1="78" y1="6" x2="78" y2="62"/>
-      <line x1="8" y1="22" x2="96" y2="22"/><line x1="8" y1="46" x2="96" y2="46"/>
-    </g>
-    <line class="thumb-wire" style="stroke-width:4.5" x1="12" y1="56" x2="92" y2="12"/>
-    <line class="thumb-wire-dash" x1="12" y1="56" x2="92" y2="12"/>
-    <circle class="thumb-ink" stroke-dasharray="2.5 2.5" cx="40" cy="41" r="17"/>
-    <g class="thumb-accent">
-      <circle class="thumb-soft" cx="63" cy="28" r="17"/>
-      <circle class="thumb-flow-thin" stroke-dasharray="3 2.5" cx="63" cy="28" r="17"/>
-      <g class="thumb-frustum">
-        <path class="thumb-soft" d="M43 39 L74 14 L82 33 Z"/>
-        <line class="thumb-flow" x1="43" y1="39" x2="63" y2="28"/>
-        <circle class="thumb-halo" cx="63" cy="28" r="5"/>
-        <circle class="thumb-node-act" cx="63" cy="28" r="2.2"/>
-      </g>
-      <g transform="translate(43 39) rotate(-29)">
-        <rect class="thumb-node-act" x="-4.5" y="-2.5" width="9" height="5" rx="1.2"/>
-      </g>
-    </g>
-  </svg>
-
-  {%- when 'replaying-a-village-raid' -%}
-  <!-- Deterministic raid replay: base compartments, perimeter path & wall-breach A* vector -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <rect class="thumb-wire-dash" x="28" y="8" width="66" height="52" rx="4"/>
-    <path class="thumb-ink" d="M42 15 H84 V53 H42 V39 M42 29 V15 M62 15 V53 M42 34 H84"/>
-    <g class="thumb-bars">
-      <rect x="48" y="20" width="8" height="8" rx="1.5"/>
-      <rect x="48" y="40" width="8" height="8" rx="1.5"/>
-      <rect x="70" y="20" width="8" height="8" rx="1.5"/>
-    </g>
-    <rect class="thumb-ink-box" x="67" y="37" width="11" height="11" rx="2"/>
-    <path class="thumb-wire-dash" d="M13 20 H35 V11 H52 V20"/>
-    <circle class="thumb-nodes" cx="13" cy="20" r="2"/>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M13 34 H42 L52 43 H68"/>
-      <circle class="thumb-node-act" cx="13" cy="34" r="2.5"/>
-      <circle class="thumb-halo" cx="42" cy="34" r="5.5"/>
-      <circle class="thumb-node-ring" cx="42" cy="34" r="2.5"/>
-      <circle class="thumb-node-act" cx="72.5" cy="42.5" r="2.5"/>
-    </g>
-  </svg>
-
-  {%- when 'compiling-a-xiangqi-engine-for-the-browser' -%}
-  <!-- Xiangqi horse leg rule: palace grid, blocking piece & legal L-jump intersections -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <rect class="thumb-bars" opacity="0.65" x="18" y="6" width="68" height="4" rx="1"/>
-    <g class="thumb-wire">
-      <rect x="18" y="10" width="68" height="48"/>
-      <line x1="40.6" y1="10" x2="40.6" y2="58"/>
-      <line x1="63.3" y1="10" x2="63.3" y2="58"/>
-      <line x1="18" y1="26" x2="86" y2="26"/>
-      <line x1="18" y1="42" x2="86" y2="42"/>
-      <line x1="18" y1="10" x2="63.3" y2="42"/>
-      <line x1="63.3" y1="10" x2="18" y2="42"/>
-    </g>
-    <circle class="thumb-stone-b" cx="40.6" cy="26" r="4.6"/>
-    <g class="thumb-ink">
-      <path d="M16 8 L20 12 M20 8 L16 12"/>
-      <path d="M61.3 8 L65.3 12 M65.3 8 L61.3 12"/>
-    </g>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M40.6 42 H63.3 L86 26 M63.3 42 L86 58"/>
-      <circle class="thumb-halo" cx="86" cy="26" r="5.8"/>
-      <circle class="thumb-node-ring" cx="86" cy="26" r="3"/>
-      <circle class="thumb-node-act" cx="86" cy="26" r="1.4"/>
-      <circle class="thumb-node-ring" cx="86" cy="58" r="2.6"/>
-      <circle class="thumb-node-ring" cx="40.6" cy="42" r="5"/>
-      <circle class="thumb-node-act" cx="40.6" cy="42" r="2.3"/>
-    </g>
-  </svg>
-
-  {%- when 'grading-chess-moves-in-a-browser-tab' -%}
-  <!-- Chess review: win-probability curve, blunder drop & accuracy histogram -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <line class="thumb-wire-dash" x1="10" y1="27" x2="94" y2="27"/>
-    <path class="thumb-ink" d="M10 30 L20 26 L30 22 L40 16 L51 14 L63 12"/>
-    <path class="thumb-ink" d="M63 41 L74 39 L84 42 L94 43"/>
-    <g class="thumb-bars">
-      <rect x="12" y="51" width="4" height="9" rx="0.8"/><rect x="19" y="50" width="4" height="10" rx="0.8"/>
-      <rect x="26" y="51" width="4" height="9" rx="0.8"/><rect x="33" y="49" width="4" height="11" rx="0.8"/>
-      <rect x="40" y="52" width="4" height="8" rx="0.8"/><rect x="47" y="49" width="4" height="11" rx="0.8"/>
-      <rect x="54" y="50" width="4" height="10" rx="0.8"/><rect x="68" y="51" width="4" height="9" rx="0.8"/>
-      <rect x="75" y="50" width="4" height="10" rx="0.8"/><rect x="82" y="51" width="4" height="9" rx="0.8"/>
-      <rect x="89" y="50" width="4" height="10" rx="0.8"/>
-    </g>
-    <g class="thumb-accent">
-      <rect class="thumb-node-act" x="61" y="55" width="4" height="5" rx="0.8"/>
-      <path class="thumb-soft" d="M63 27 L63 41 L74 39 L84 42 L94 43 L94 27 Z"/>
-      <line class="thumb-flow" x1="63" y1="12" x2="63" y2="41"/>
-      <circle class="thumb-nodes" cx="63" cy="12" r="2"/>
-      <circle class="thumb-halo" cx="63" cy="41" r="6"/>
-      <circle class="thumb-node-ring" cx="63" cy="41" r="2.8"/>
-      <circle class="thumb-node-act" cx="63" cy="41" r="1.4"/>
-      <rect class="thumb-soft" x="69" y="22" width="13" height="8" rx="2"/>
-      <rect class="thumb-node-act" x="71" y="24" width="9" height="4" rx="1"/>
-    </g>
-  </svg>
-
-  {%- when 'putting-katago-in-a-browser-tab' -%}
-  <!-- KataGo Go board: 5x4 grid, black/white stones & winning PUCT candidate -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-wire">
-      <line x1="18" y1="11" x2="86" y2="11"/><line x1="18" y1="25" x2="86" y2="25"/>
-      <line x1="18" y1="39" x2="86" y2="39"/><line x1="18" y1="53" x2="86" y2="53"/>
-      <line x1="18" y1="11" x2="18" y2="57"/><line x1="35" y1="11" x2="35" y2="57"/>
-      <line x1="52" y1="11" x2="52" y2="57"/><line x1="69" y1="11" x2="69" y2="57"/>
-      <line x1="86" y1="11" x2="86" y2="57"/>
-    </g>
-    <g class="thumb-bars">
-      <rect x="16" y="9" width="4" height="4" rx="0.6"/>
-      <rect x="33" y="9" width="4" height="4" rx="0.6"/>
-      <rect x="16" y="23" width="4" height="4" rx="0.6"/>
-    </g>
-    <g class="thumb-soft">
-      <rect x="67" y="9" width="4" height="4" rx="0.6"/>
-      <rect x="84" y="9" width="4" height="4" rx="0.6"/>
-      <rect x="84" y="23" width="4" height="4" rx="0.6"/>
-      <rect x="84" y="51" width="4" height="4" rx="0.6"/>
-    </g>
-    <circle class="thumb-stone-b" cx="35" cy="25" r="5.3"/>
-    <circle class="thumb-stone-b" cx="52" cy="25" r="5.3"/>
-    <circle class="thumb-stone-b" cx="35" cy="39" r="5.3"/>
-    <circle class="thumb-stone-w" cx="52" cy="39" r="5.3"/>
-    <circle class="thumb-stone-w" cx="69" cy="39" r="5.3"/>
-    <circle class="thumb-stone-w" cx="52" cy="53" r="5.3"/>
-    <g class="thumb-accent">
-      <circle class="thumb-flow-thin" stroke-dasharray="2 1.5" cx="35" cy="53" r="4"/>
-      <circle class="thumb-node-act" cx="35" cy="53" r="1.4"/>
-      <circle class="thumb-halo" cx="69" cy="25" r="8"/>
-      <circle class="thumb-node-ring" cx="69" cy="25" r="5.2"/>
-      <circle class="thumb-node-act" cx="69" cy="25" r="2.2"/>
-    </g>
-  </svg>
-
-  {%- when 'every-branch-of-the-mcu-on-one-timeline' -%}
-  <!-- MCU timeline: one main line, realities that split off it, one that ends, one group fanning open -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-wire">
-      <path d="M20 40 C 28 40, 28 26, 38 26 H 62" fill="none"/>
-      <path d="M34 40 C 42 40, 42 54, 52 54 H 96" fill="none"/>
-      <path d="M72 22 C 80 22, 82 8, 92 8 M72 22 C 80 22, 82 15, 92 15 M72 22 H 92 M72 22 C 80 22, 82 29, 92 29" fill="none"/>
-    </g>
-    <path class="thumb-ink" d="M8 40 H 96" fill="none" stroke-width="4"/>
-    <path class="thumb-ink" d="M59.5 23.5 l5 5 M64.5 23.5 l-5 5" fill="none"/>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M56 40 C 64 40, 63 22, 72 22" fill="none"/>
-      <circle class="thumb-nodes" cx="20" cy="40" r="2"/>
-      <circle class="thumb-nodes" cx="34" cy="40" r="2"/>
-      <circle class="thumb-nodes" cx="56" cy="40" r="2"/>
-      <circle class="thumb-halo" cx="72" cy="22" r="7"/>
-      <circle class="thumb-node-ring" cx="72" cy="22" r="4.4"/>
-      <circle class="thumb-node-act" cx="72" cy="22" r="2"/>
-    </g>
-  </svg>
-
-  {%- when 'finding-the-shortest-road-between-towns' -%}
-  <!-- Shortest roads: three towns, the two dashed links between them, and the shorter road through an empty crossroads -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <path class="thumb-ink" d="M26 55 L52 10 M26 55 H78" fill="none" stroke-dasharray="3 3"/>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M52 40 V10 M52 40 L26 55 M52 40 L78 55" fill="none"/>
-      <circle class="thumb-nodes" cx="52" cy="10" r="2.6"/>
-      <circle class="thumb-nodes" cx="26" cy="55" r="2.6"/>
-      <circle class="thumb-nodes" cx="78" cy="55" r="2.6"/>
-      <circle class="thumb-halo" cx="52" cy="40" r="7"/>
-      <circle class="thumb-node-ring" cx="52" cy="40" r="4.4"/>
-      <circle class="thumb-node-act" cx="52" cy="40" r="2"/>
-    </g>
-  </svg>
-
-  {%- when 'two-shapes-with-the-same-x-rays' -%}
-  <!-- Two lamps on a line, their beams, and two overlapping shapes with the same X-rays -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-wire">
-      <path d="M20 57 L57 9 M20 57 L79 21 M84 57 L47 9 M84 57 L25 21"/>
-    </g>
-    <path class="thumb-ink" d="M39 41 C37 33, 46 24.500, 55 24 C62 23.800, 64.500 29, 62.500 34.500 C60 41, 41.500 47.500, 39 41 Z"/>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M45.500 46.500 C41 40, 43.500 24.500, 52 20 C58.500 17.500, 61.500 23, 59 32 C56.500 41, 49.500 51, 45.500 46.500 Z"/>
-      <circle class="thumb-node-act" cx="20" cy="57" r="2.200"/><circle class="thumb-node-act" cx="84" cy="57" r="2.200"/>
-    </g>
-  </svg>
-
-  {%- when 'covering-any-solid-with-eight-smaller-copies' -%}
-  <!-- Eight smaller copies: a box between two opposite lamps, and the rim they miss -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-wire">
-      <path d="M36 25 L52 33 V53 M52 33 L68 25" fill="none"/>
-      <path d="M12 16 L26 24 M20.5 23.5 L26 24 L23 19.3 M92 52 L78 44 M83.5 44.5 L78 44 L81 48.7" fill="none"/>
-    </g>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M52 17 L68 25 V45 L52 53 L36 45 V25 Z" fill="none"/>
-    </g>
-  </svg>
-
-  {%- when 'a-machine-that-leaves-nothing-in-place' -%}
-  <!-- Invariant subspaces: copies of a three-dot chain, one to a row, tied into one thread that leads from the end of the first to the beginning of the last -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <path class="thumb-wire" d="M30 12H74M30 56H74"/>
-    <g class="thumb-accent">
-      <path class="thumb-flow-thin" d="M74 12h3a2.75 2.75 0 0 1 0 5.5H27a2.75 2.75 0 0 0 0 5.5H74h3a2.75 2.75 0 0 1 0 5.5H27a2.75 2.75 0 0 0 0 5.5H74h3a2.75 2.75 0 0 1 0 5.5H27a2.75 2.75 0 0 0 0 5.5H74h3a2.75 2.75 0 0 1 0 5.5H27a2.75 2.75 0 0 0 0 5.5H30" fill="none"/>
-      <circle class="thumb-nodes" cx="30" cy="12" r="1.4"/><circle class="thumb-nodes" cx="52" cy="12" r="1.4"/><circle class="thumb-nodes" cx="74" cy="12" r="1.4"/><circle class="thumb-nodes" cx="30" cy="23" r="1.4"/><circle class="thumb-nodes" cx="52" cy="23" r="1.4"/><circle class="thumb-nodes" cx="74" cy="23" r="1.4"/><circle class="thumb-nodes" cx="30" cy="34" r="1.4"/><circle class="thumb-nodes" cx="52" cy="34" r="1.4"/><circle class="thumb-nodes" cx="74" cy="34" r="1.4"/><circle class="thumb-nodes" cx="30" cy="45" r="1.4"/><circle class="thumb-nodes" cx="52" cy="45" r="1.4"/><circle class="thumb-nodes" cx="74" cy="45" r="1.4"/><circle class="thumb-nodes" cx="52" cy="56" r="1.4"/><circle class="thumb-nodes" cx="74" cy="56" r="1.4"/>
-      <circle class="thumb-node-ring" cx="30" cy="56" r="4.2"/>
-      <circle class="thumb-node-act" cx="30" cy="56" r="2"/>
-    </g>
-  </svg>
-
-  {%- when 'how-long-can-you-avoid-a-sunflower' -%}
-  <!-- Three sets as circles: one thing in all three, the rest apart -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <g class="thumb-wire"><circle cx="52" cy="25.5" r="17"/><circle cx="43.2" cy="40.8" r="17"/><circle cx="60.8" cy="40.8" r="17"/></g>
-    <g class="thumb-nodes"><circle cx="47.5" cy="16" r="1.8"/><circle cx="56.5" cy="16" r="1.8"/><circle cx="33" cy="42" r="1.8"/><circle cx="38" cy="49.5" r="1.8"/><circle cx="71" cy="42" r="1.8"/><circle cx="66" cy="49.5" r="1.8"/></g>
-    <g class="thumb-accent"><circle class="thumb-node-ring" cx="52" cy="35.7" r="3"/></g>
-  </svg>
-
-  {%- when 'counting-points-to-find-solutions' -%}
-  <!-- BSD: the curve of Figure 1, the line through (-1, 3) and (0, 2), and the third solution it finds, (2, 0) -->
-  <svg class="post-thumb" viewBox="0 0 104 68">
-    <rect class="thumb-bg" x="0.5" y="0.5" width="103" height="67" rx="6"/>
-    <path class="thumb-ink" d="M23.0 34.0 L 23.6 28.8 L 25.2 24.0 L 28.0 20.0 L 31.6 17.0 L 35.9 15.4 L 40.7 15.0 L 45.8 15.9 L 50.9 17.8 L 55.7 20.4 L 60.1 23.4 L 63.7 26.4 L 66.4 29.2 L 68.1 31.7 L 68.7 34.0 L 68.7 34.0 L 68.1 36.3 L 66.4 38.8 L 63.7 41.6 L 60.1 44.6 L 55.7 47.6 L 50.9 50.2 L 45.8 52.1 L 40.7 53.0 L 35.9 52.6 L 31.6 51.0 L 28.0 48.0 L 25.2 44.0 L 23.6 39.2 L 23.0 34.0 Z M98.7 4.2 L 94.0 10.9 L 89.9 16.4 L 86.4 20.9 L 83.6 24.6 L 81.4 27.6 L 79.8 30.1 L 78.8 32.1 L 78.5 34.0 L 78.8 35.9 L 79.8 37.9 L 81.4 40.4 L 83.6 43.4 L 86.4 47.1 L 89.9 51.6 L 94.0 57.1 L 98.7 63.8" fill="none"/>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M24.2 5.9 L 98.2 40.2" fill="none"/>
-      <circle class="thumb-nodes" cx="45.5" cy="15.8" r="2.2"/>
-      <circle class="thumb-nodes" cx="56.7" cy="21.0" r="2.2"/>
-      <circle class="thumb-node-act" cx="79.1" cy="31.4" r="3"/>
-    </g>
+    <!-- Upper and lower bounds meet at 9/4. Steps follow the post's history by milestone. -->
+    <path class="thumb-grid" d="M9 8H95M9 20H95M9 32H95M9 44H95M9 56H95"/>
+    <path class="thumb-soft" d="M9 8H17V17H29V19H37V30H45V32H53V33H61V38H85V44H93V56H9Z"/>
+    <path class="thumb-ink" d="M9 8H17V17H29V19H37V30H45V32H53V33H61V38H85V44H93"/>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M9 56H93V44"/>
+    <circle class="thumb-halo" cx="93" cy="44" r="9"/>
+    <circle class="thumb-node-act" cx="93" cy="44" r="3.5"/>
   </svg>
 
   {%- else -%}
