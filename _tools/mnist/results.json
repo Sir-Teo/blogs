@@ -1,0 +1,228 @@
+{
+  "bytes": 154,
+  "rank": 46,
+  "overflow": 544,
+  "maxCenterOffset": 0.5,
+  "negativeFirstFeature": 10000,
+  "arithmetic": {
+    "int64": {
+      "correct": 9511,
+      "changed": 0,
+      "fixed": 0
+    },
+    "uint64": {
+      "correct": 327,
+      "changed": 9720,
+      "fixed": 61
+    },
+    "int32": {
+      "correct": 808,
+      "changed": 9169,
+      "fixed": 38
+    },
+    "float64": {
+      "correct": 1222,
+      "changed": 8765,
+      "fixed": 43
+    },
+    "int64_then_float32": {
+      "correct": 9511,
+      "changed": 0,
+      "fixed": 0
+    }
+  },
+  "prefixes": {
+    "+0G": {
+      "correct": 9511,
+      "changed": 0,
+      "fixed": 0
+    },
+    "+GG": {
+      "correct": 6305,
+      "changed": 3556,
+      "fixed": 86
+    },
+    "+G0": {
+      "correct": 9511,
+      "changed": 0,
+      "fixed": 0
+    },
+    "0+G": {
+      "correct": 4962,
+      "changed": 4928,
+      "fixed": 107
+    }
+  },
+  "edits": {
+    "trials": 5244,
+    "median": 9215.0,
+    "minimum": 1772,
+    "better": [
+      {
+        "position": 22,
+        "to": "-",
+        "correct": 9513,
+        "changed": 46,
+        "fixed": 21
+      },
+      {
+        "position": 42,
+        "to": ",",
+        "correct": 9520,
+        "changed": 104,
+        "fixed": 48
+      },
+      {
+        "position": 42,
+        "to": "0",
+        "correct": 9515,
+        "changed": 104,
+        "fixed": 48
+      },
+      {
+        "position": 42,
+        "to": "@",
+        "correct": 9514,
+        "changed": 5,
+        "fixed": 4
+      },
+      {
+        "position": 42,
+        "to": "`",
+        "correct": 9513,
+        "changed": 2,
+        "fixed": 2
+      },
+      {
+        "position": 55,
+        "to": " ",
+        "correct": 9515,
+        "changed": 11,
+        "fixed": 6
+      },
+      {
+        "position": 55,
+        "to": "`",
+        "correct": 9513,
+        "changed": 10,
+        "fixed": 4
+      }
+    ],
+    "worst": {
+      "position": 1,
+      "to": ">",
+      "guesses": [
+        0,
+        248,
+        28,
+        91,
+        1,
+        0,
+        27,
+        407,
+        9197,
+        1
+      ]
+    }
+  },
+  "swaps": {
+    "trials": 1578,
+    "unchanged": [
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        6
+      ]
+    ]
+  },
+  "shifts": [
+    {
+      "dy": -4,
+      "correct": 2096,
+      "recentered": 9499,
+      "intact": 8547,
+      "intactBefore": 8114,
+      "intactAfter": 1903,
+      "restored": 8547
+    },
+    {
+      "dy": -3,
+      "correct": 4566,
+      "recentered": 9510,
+      "intact": 9414,
+      "intactBefore": 8936,
+      "intactAfter": 4292,
+      "restored": 9413
+    },
+    {
+      "dy": -2,
+      "correct": 7602,
+      "recentered": 9511,
+      "intact": 9955,
+      "intactBefore": 9467,
+      "intactAfter": 7565,
+      "restored": 9955
+    },
+    {
+      "dy": -1,
+      "correct": 9181,
+      "recentered": 9511,
+      "intact": 10000,
+      "intactBefore": 9511,
+      "intactAfter": 9181,
+      "restored": 9999
+    },
+    {
+      "dy": 0,
+      "correct": 9511,
+      "recentered": 9511,
+      "intact": 10000,
+      "intactBefore": 9511,
+      "intactAfter": 9511,
+      "restored": 10000
+    },
+    {
+      "dy": 1,
+      "correct": 9129,
+      "recentered": 9511,
+      "intact": 9910,
+      "intactBefore": 9423,
+      "intactAfter": 9042,
+      "restored": 9909
+    },
+    {
+      "dy": 2,
+      "correct": 7779,
+      "recentered": 9510,
+      "intact": 9002,
+      "intactBefore": 8535,
+      "intactAfter": 6908,
+      "restored": 9002
+    },
+    {
+      "dy": 3,
+      "correct": 5356,
+      "recentered": 9483,
+      "intact": 7630,
+      "intactBefore": 7255,
+      "intactAfter": 4086,
+      "restored": 7630
+    },
+    {
+      "dy": 4,
+      "correct": 2881,
+      "recentered": 9407,
+      "intact": 4963,
+      "intactBefore": 4744,
+      "intactAfter": 1711,
+      "restored": 4963
+    }
+  ],
+  "fitted": {
+    "withInk": 9748,
+    "withoutInk": 8658
+  }
+}
