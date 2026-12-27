@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "What my camera roll taught a diffusion model"
+summary: "I gave two models the same words and the same starting noise. Only one had seen my photos."
 series: exports
 tags: [apple-photos, diffusion-models, lora, machine-learning, personal-data]
 date: 2026-12-11 08:10:42 -0500
@@ -22,7 +23,9 @@ The first prompt I tried after training was a wet city street. One seed gave me 
 <figcaption>The first 16 outputs, in generation order across each row. Read down a column to keep the prompt fixed. Filter by column or hover any frame to inspect it at full size: <a class="act" href="#pl-hero" data-do="hero-floating">the floating windows (#01)</a>, <a class="act" href="#pl-hero" data-do="hero-dog">the third dog disappearing into window light (#11)</a>, and <a class="act" href="#pl-hero" data-do="hero-noodles">the third bowl that looks more like a plated entrée (#12)</a>. These are all the outputs from that run.</figcaption>
 </figure>
 
-In my [earlier Apple Photos essay]({{ site.baseurl }}{% post_url 2026-12-01-reading-my-own-apple-photos-library %}), I embedded each photograph to find its neighbors. This time I reversed the question. Given words and random noise, could a generator make a *new* photograph in the visual world of the archive? I chose a pretrained text-conditioned generator, gave it a factual caption for every image, and updated a small pair of matrices inside each of 238 projections. A single NVIDIA L4 at a time handled five passes over the library. The fifth ended at 8:10 a.m. Eastern on December 11.
+In my [earlier Apple Photos essay]({{ site.baseurl }}{% post_url 2026-12-01-reading-my-own-apple-photos-library %}), I turned each photograph into a list of numbers so I could find pictures that looked alike. This time I wanted to go the other way. Could a few words and some random noise give me a *new* photograph that looked at home in my camera roll?
+
+I started with a model that could already make images from text. I paired each photo with a caption describing what was in the frame. The adapter is the part I trained, a pair of small matrices for each of 238 projections in the model. I ran five passes over the library on one NVIDIA L4 at a time. The fifth ended at 8:10 a.m. Eastern on December 11.
 
 ## The prompt and seed experiment
 
@@ -36,7 +39,7 @@ In my [earlier Apple Photos essay]({{ site.baseurl }}{% post_url 2026-12-01-read
 <figcaption>Choose a subject and compare eight seeds, switch to <strong>4 Cameras</strong> to keep the noise fixed across compositions, or pick <strong>Same Seed · 8 Subjects</strong> to watch one noise field carry across different scenes. Select any tile for its prompt, seed, retrieval rank, nearest cross-subject neighbors, and permanent link.</figcaption>
 </figure>
 
-The four columns in the opening sheet were a smoke test. They used successive seeds across each row, so a street and a dog always started with different noise. For the larger experiment I crossed **64 subjects × four camera instructions × eight shared seeds**. That gives 256 distinct prompts and 2,048 outputs. A seed here identifies the initial 16-channel field of Gaussian noise. Across subjects, seed 20261209 always starts with the same field.
+I made those first four columns to check that the generator worked. I couldn’t tell whether changing the subject or changing the seed mattered more. I used successive seeds across each row, so a street and a dog always started with different noise. For the larger experiment I crossed **64 subjects × four camera instructions × eight shared seeds**. That gives 256 distinct prompts and 2,048 outputs. A seed here identifies the initial 16-channel field of Gaussian noise. Across subjects, seed 20261209 always starts with the same field.
 
 Try the <a href="?sample=1536#pl-gallery" data-open-sample="1536" data-open-mode="cameras">scratched brass key</a>. Compare a tight crop lit from the side with a wide view in backlight. Those instructions deliberately couple framing with light. The comparison measures the effect of changing the whole phrase. To isolate lighting alone, an experiment would have to keep the framing words fixed as well. Every view uses the same adapter, 256-pixel canvas, 12 solver steps and guidance scale of one.
 
@@ -58,13 +61,13 @@ The export applied EXIF orientation, handled embedded color profiles, cut a cent
 <figcaption>The two groups each sum to 100% within a panel. Hover the left plot to see how much area a centered square keeps from a tall phone screenshot versus a 4:3 camera frame, or switch to <strong>Library Census &amp; Cache 43.2×</strong> for native aspect ratios and cache sizes.</figcaption>
 </figure>
 
-A median preview kept **75% of its area**. The <a class="act" href="#pl-data" data-do="data-p10">bottom tenth kept about 60% or less</a>. Only 89 previews needed upscaling, but even a large preview can lose the person standing at its edge. Captioning the square *after* the crop kept those missing people out of the supervision. The archive also contained 1,181 screenshots and 934 entries beyond the first occurrence of an exact pixel duplicate. Training on the full library meant keeping those extra exposures. A frequently saved picture consequently had more influence than a picture saved once.
+A median preview kept **75% of its area**. The <a class="act" href="#pl-data" data-do="data-p10">bottom tenth kept about 60% or less</a>. Only 89 previews needed upscaling, but even a large preview can lose the person standing at its edge. That’s why I captioned the square *after* cropping. Otherwise I’d have been asking the model to learn from a caption about someone it couldn’t see. The archive also contained 1,181 screenshots and 934 entries beyond the first occurrence of an exact pixel duplicate. Training on the full library meant keeping those extra exposures. A frequently saved picture consequently had more influence than a picture saved once.
 
 ### The first generator had no place to put a prompt
 
 I first trained a 30,917,315-parameter unconditional denoising U-Net from scratch on a Colab T4. Its five channel widths were 64, 128, 192, 256 and 256. Four images per microbatch and eight accumulation steps gave it a nominal batch of 32. The objective was to predict epsilon under a 1,000-step squared-cosine noise schedule. I stopped it after 1,724 optimizer updates and 55,124 image exposures, with an exponential moving average of the weights and a resumable checkpoint in Drive. Its training-stage estimate was 11.72 compute units.
 
-That run could sample the image distribution. Asking it for a specific street required a conditioning path, plus training pairs that associated words with pictures. I started a fresh notebook from **inclusionAI/Ming-Image-0.2-Design**, whose image transformer already consumes text-derived features. The two step counters belong to different experiments. The A100 request was unavailable. An eight-record pilot on the assigned L4 exercised preprocessing, optimization and checkpointing before the full run. [Ming model card](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design)
+I could ask that model for a picture. I had no way to ask it for a wet street. To do that I needed a model that could take words as input, and examples pairing the words with pictures. I started a fresh notebook from **inclusionAI/Ming-Image-0.2-Design**, whose image transformer already consumes text-derived features. The two step counters belong to different experiments. The A100 request was unavailable. An eight-record pilot on the assigned L4 exercised preprocessing, optimization and checkpointing before the full run. [Ming model card](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design)
 
 My December 9 selection log put Ming first among the downloadable candidates I checked on Artificial Analysis's text-to-image board. Two practical details decided the choice. The publisher provided a LoRA training example, and its implementation could run the frozen encoder and trainable transformer at different times. The leaderboard did not evaluate personal photo adapters or 256-pixel outputs. [Artificial Analysis image leaderboard](https://artificialanalysis.ai/image/leaderboard/text-to-image) · [Official Ming training guide](https://diffsynth-studio-doc.readthedocs.io/en/latest/Model_Details/Ming-Image.html)
 
@@ -136,7 +139,7 @@ The upstream LoRA example provided the rank, targets, learning rate and five-epo
 
 ### The 289 updates that happened twice
 
-The first training session's archived log reached step 59,700. After a Colab restart the next session loaded the verified checkpoint at **59,411**. Both files therefore contain observations for steps 59,412 through 59,700. A naïve concatenation gives the replayed interval twice the weight and attributes the abandoned branch to the final adapter.
+The first training session's archived log reached step 59,700. After a Colab restart the next session loaded the verified checkpoint at **59,411**. Both files therefore contain observations for steps 59,412 through 59,700. If I joined the logs end to end, I’d count that stretch twice and credit the final adapter with updates it never saw.
 
 That overlap gave me a restart test I could never have recovered from the final loss curve alone. All <a class="act" href="#pl-loss" data-do="loss-replay">289 replayed updates</a> had the same photo ID, logged timestep and learning rate in both sessions. Only **five** had exactly the same logged loss. The median absolute difference was 0.000255 and the largest was 0.00446. The checkpoint reproduced the data position and timestep sequence. The arithmetic differed slightly between sessions, and the logs do not isolate the cause.
 
@@ -155,7 +158,7 @@ Grouping by epoch gives mean losses of **0.8562, 0.8519, 0.8527, 0.8466 and 0.83
 
 Exactly **1,488** records have zero weighted loss. Every one of them logged timestep 1,000. A single grid point out of a thousand would occur roughly 125 times. The loss function casts the sampled time to BF16 *before* looking up its weight. On Ming's shifted grid, <a class="act" href="#pl-loss" data-do="loss-bf16">12 different indices round to 1,000</a>. Across all 1,000 indices only 267 distinct BF16 times survive, exactly the number of distinct times in the training log. Twelve indices predict about 1,500 endpoint draws in 125,010 updates. I observed 1,488.
 
-The scheduler subtracts the minimum from its bell-shaped weighting curve, giving that endpoint zero weight. AdamW still takes a step and can carry momentum and apply weight decay. Reading these entries as perfectly learned photographs would misinterpret the objective. Every image participated in training, so these logs measure fitting behavior across the library. [Timestep sampling and cast](https://github.com/modelscope/DiffSynth-Studio/blob/040ba98b3769726bb0df9f6ad253b901b9362af8/diffsynth/diffusion/loss.py) · [Weight lookup](https://github.com/modelscope/DiffSynth-Studio/blob/040ba98b3769726bb0df9f6ad253b901b9362af8/diffsynth/diffusion/flow_match.py)
+The scheduler subtracts the minimum from its bell-shaped weighting curve, giving that endpoint zero weight. AdamW still takes a step and can carry momentum and apply weight decay. A zero here tells me which part of the schedule I hit. It tells me nothing about how well the model learned that photo. Every image participated in training, so these logs measure fitting behavior across the library. [Timestep sampling and cast](https://github.com/modelscope/DiffSynth-Studio/blob/040ba98b3769726bb0df9f6ad253b901b9362af8/diffsynth/diffusion/loss.py) · [Weight lookup](https://github.com/modelscope/DiffSynth-Studio/blob/040ba98b3769726bb0df9f6ad253b901b9362af8/diffsynth/diffusion/flow_match.py)
 
 ## Watching twelve steps turn into a photograph
 
@@ -199,7 +202,7 @@ The gallery reports each image's rank so a reader can inspect the mistakes. A co
 <figcaption>Left: counts for all 2,048 gallery images, 256 per requested family. Click any cell—such as <a class="act" href="#pl-retrieval" data-do="ret-transit">Transit → Street (41)</a>—to inspect the misclassified tiles below. Right: variation across the full 512-dimensional embeddings, with toggles for all 8 ANOVA terms and the PNG vs. WebP check.</figcaption>
 </figure>
 
-The balanced design lets me ask a different question without assigning the pictures a score. For each factor I average the normalized image embeddings over the other factors, subtract the grand mean and sum squared distances. Dividing by the total centered sum of squares gives its share of variation. The subject accounts for **42.0%**, split between families (15.1%) and subjects within a family (26.9%). Averaged over the other factors, the camera phrase accounts for 2.2% and the seed for 3.7%.
+How much of the variation in these pictures comes from each choice I made? I could test this because I’d tried every subject with every camera instruction and every seed. For each factor I average the normalized image embeddings over the other factors, subtract the grand mean and sum squared distances. Dividing by the total centered sum of squares gives its share of variation. The subject accounts for **42.0%**, split between families (15.1%) and subjects within a family (26.9%). Averaged over the other factors, the camera phrase accounts for 2.2% and the seed for 3.7%.
 
 The largest share, **52.1%**, comes from <a class="act" href="#pl-retrieval" data-do="ret-transit">combinations of factors</a>. Subject-by-seed alone accounts for 18.0% of total variation. The three-way remainder is 26.2%. A seed can pull storefronts toward a common facade while having an entirely different effect on a cat. Averaging its effect across all 64 subjects hides much of what it does. Each combination was rendered once, and these percentages describe this prompt menu and this encoder.
 

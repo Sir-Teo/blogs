@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Reading my own Duolingo export"
+summary: "The first time I made Diamond, I earned 5,272 XP that week. The fourth time it took 266."
 series: exports
 description: >-
   Six years of Duolingo data: how a 2024 sprint to Diamond turned into a
@@ -18,7 +19,9 @@ scripts:
   - /assets/js/duolingo.js
 ---
 
-Duolingo will send you everything it keeps about you if you ask. Mine came back as a zip of sixty files: CSV tables, a few protobuf dumps, and nine sizes of my own avatar. Most of it is account plumbing. Three files hold the interesting part: a weekly league history, a log of every item I ever activated in the shop, and the state of my Spanish course.
+Duolingo sent me my avatar in nine different sizes. It took a little more digging to find out how often I actually study.
+
+You can request a copy of the data Duolingo keeps about you. My zip held sixty files, mostly CSV tables and a few protobuf dumps. I kept coming back to three of them. One tracks my league week by week, one lists every item I activated in the shop, and one records my progress in Spanish.
 
 I made the account on May 5, 2020. Then I didn't use it for three and a half years. Everything below comes from what happened after I came back.
 
@@ -27,7 +30,7 @@ Every figure runs in the browser on one aggregated file built from the export. T
 ## One sprint and a long tail
 
 <figure class="fig wide duo" id="duo-run" data-src="{{ '/assets/data/duolingo/overview.json' | relative_url }}" style="--reserve: 350px">
-<figcaption>Weekly XP bars and league tier across all 151 active weeks. <span class="only-hover">Hover or drag across a span of weeks</span><span class="only-touch">Tap or drag across weeks</span> to sum its XP; switch to Calendar time to show the 3½-year gap between June 2020 and January 2024.</figcaption>
+<figcaption>Weekly XP bars and league tier across all 151 active weeks. <span class="only-hover">Hover or drag across a span of weeks</span><span class="only-touch">Tap or drag across weeks</span> to add up the XP. Switch to Calendar time to show the 3½-year gap between June 2020 and January 2024.</figcaption>
 </figure>
 
 On the calendar, the first thing you see is the <a class="act" href="#duo-run" data-view="calendar" data-week="2020-05-01">empty stretch</a>: two weeks in 2020 with zero XP, then nothing until January 9, 2024. The next day I paid for a month of Super.
@@ -52,7 +55,7 @@ I touched Diamond for one week each in July 2024 and January 2026. The latest cl
 <figcaption>One square per day from 2024 to 2026, shaded by how many store items I activated. <span class="only-hover">Hover or click</span><span class="only-touch">Tap</span> any day to see what I activated on it.</figcaption>
 </figure>
 
-The export has no daily XP log, but it does record the date of every boost, timer, and pass I ever started. Most of them begin right after a lesson ends, so they're a decent stand-in for the days I actually opened the app. That gives 532 active days. Any day where I did a lesson but didn't trigger an item is missing, so the real number is probably higher.
+I wanted a calendar with a square for every day I studied. The export has no daily XP log. It does have a date for every boost, timer, and pass I started, and most of those start just after a lesson. Counting those dates gives me 532 active days. If I finished a lesson without triggering an item, that day is missing, so the real number is probably higher.
 
 The <a class="act" href="#duo-calendar" data-year="2024" data-day="2024-02-04">busiest day</a> was February 4, 2024, with eighteen items. The longest unbroken run is 33 days, ending March 13, 2024, two days after I reached Diamond. In <a class="act" href="#duo-calendar" data-year="2025">2025</a> the squares come and go until August, when they fill back in. In <a class="act" href="#duo-calendar" data-year="2026">2026</a> they thin out from March through June and fill back in from July.
 
@@ -64,7 +67,7 @@ The <a class="act" href="#duo-calendar" data-year="2024" data-day="2024-02-04">b
 
 The shop log should also say when I study, but its clock is broken. <a class="act" href="#duo-clock" data-view="log">Every one of its 1,266 timestamps</a> has an hour from 1 to 12, and none has 0 or 13 to 23. That is what a 12-hour clock looks like with AM and PM left out, so any of them could be twelve hours off. The dates survive. The hours don't.
 
-The Spanish path keeps proper timestamps, but only for the last two months. Of those 88 steps, 80% fall between 8 pm and 5 am, and <a class="act" href="#duo-clock" data-view="steps" data-hour="23">the 11 pm hour</a> alone holds 27. That's the streak doing its job: the lesson that keeps the flame alive is the one I squeeze in before bed. Whether I also studied that late during the 2024 sprint, this export can't tell me.
+The Spanish path keeps proper timestamps, but only for the last two months. Of those 88 steps, 80% fall between 8 pm and 5 am, and <a class="act" href="#duo-clock" data-view="steps" data-hour="23">the 11 pm hour</a> alone holds 27. That's the streak doing its job. I squeeze in one last lesson before bed to keep the flame alive. Whether I also studied that late during the 2024 sprint, this export can't tell me.
 
 ## What I paid for
 
@@ -101,7 +104,11 @@ After six years, the export reads like a record of a habit more than a record of
 
 The source is the Duolingo privacy export requested on November 9, 2026. A build script reads seven of its files (`leaderboards.csv`, `inventory.csv`, `languages.csv`, `profile.csv`, `user-activity.json`, `user-tree-backend.csv`, and `user-tree-backend-kc-interactions.csv`) and writes one aggregated JSON file. Contact details, account and device identifiers, IP addresses, birthdate, location, and the avatar-presentation inference are left out of it.
 
-The timestamps in `inventory.csv` have no AM or PM, so only their dates are published, in UTC. Near midnight UTC that date can differ from the one on my wall. A plan's dates can be off by a day for the same reason. Path steps are stored as epoch seconds and converted to America/New_York. Of the 19 steps whose UTC hour a 12-hour clock would garble, 12 line up with a shop item within three minutes once that item is shifted by twelve hours; without the shift, none do. A league week is dated by its first recorded activity. A week's result compares its league with the next league week. *Active days* are UTC days with at least one store item activated. They miss lesson days without one, and an evening that runs past midnight UTC can count twice. XP boosts are timed items lasting 60 minutes or less. Another 36 items from the 12 o'clock hour could not be classified, probably because their expiry hour wraps from 12 to 1. Many are likely boosts, so 1,025 is a floor. Day-long items last between one hour and three days; week passes come from the trial program. League XP (128,780) includes every course, so it's higher than the per-course total (127,555).
+The timestamps in `inventory.csv` have no AM or PM, so only their dates are published, in UTC. Near midnight UTC that date can differ from the one on my wall. A plan's dates can be off by a day for the same reason. Path steps are stored as epoch seconds and converted to America/New_York. Of the 19 steps whose UTC hour a 12-hour clock would garble, 12 line up with a shop item within three minutes once that item is shifted by twelve hours; without the shift, none do.
+
+A league week is dated by its first recorded activity. A week's result compares its league with the next league week. *Active days* are UTC days with at least one store item activated. They miss lesson days without one, and an evening that runs past midnight UTC can count twice.
+
+XP boosts are timed items lasting 60 minutes or less. Another 36 items from the 12 o'clock hour could not be classified, probably because their expiry hour wraps from 12 to 1. Many are likely boosts, so 1,025 is a floor. Day-long items last between one hour and three days; week passes come from the trial program. League XP (128,780) includes every course, so it's higher than the per-course total (127,555).
 
 [Aggregated data (JSON)]({{ '/assets/data/duolingo/overview.json' | relative_url }})
 

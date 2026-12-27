@@ -4,7 +4,7 @@ title: "用代码渲染二十二小时的数学视频"
 description: >-
   explainer-videos 用 Python 做出了 24 部数学、物理、机器学习和市场题材的长片：
   配音决定节奏，还有一个扫描器专门找冷场。
-summary: "24 部数学和物理长片，全部由 Python 生成，没有用过视频剪辑软件。"
+summary: "改一句旁白，Python 就会重新安排动画的时间。那换一种语言呢？"
 image: /assets/social/rendering-twenty-two-hours-of-math-from-code.png
 date: 2026-10-18 08:00:00 -0400
 tags: [manim, python, animation, text-to-speech, math]
@@ -22,9 +22,11 @@ scripts:
 words: [explainer-videos]
 ---
 
+同一幕，英文版长 144.8 秒，中文版长 151.3 秒。两版里每段动画的时长都一样。差别全在停顿里。
+
 我用 **explainer-videos** 制作长片，题材是数学、物理、机器学习和市场。目前做了 24 部，英文版共 16.4 小时，另有 5.6 小时的中文版。其中 13 部放在[我的 YouTube 频道](https://www.youtube.com/@teozeng3999)上，从[纳维–斯托克斯方程](https://youtu.be/ULc5slvLoew)到[大语言模型的工作原理](https://youtu.be/o0ENWGEVJm0)都有。
 
-整个流程里没有视频剪辑软件。每一帧画面、每个公式、每段模拟、每句旁白和字幕，都由 Python 生成，用的是 [Manim Community](https://www.manim.community/) 和本地运行的神经网络语音合成。git 里也不存任何视频文件。影片就是源代码，做一部影片就是跑一次构建。
+Git 里只存源码，不存视频。每一帧画面、每个公式、每段模拟和字幕都由 Python 配合 [Manim Community](https://www.manim.community/) 生成，旁白在本地合成。改一句旁白，再构建一次，时间就对上了。
 
 ## 一部影片就是一个包 {#a-film-is-a-package}
 
@@ -63,7 +65,11 @@ words: [explainer-videos]
 <figcaption>每部视频放在 <code>videos/&lt;series&gt;/&lt;name&gt;/</code> 里，由数值检查点、场景脚本和缓存好的合成语音编译成一个带章节的母版。</figcaption>
 </figure>
 
-每部影片是一个文件夹：`compute.py` 提前跑完数值模拟，每个场景一个 Python 文件，再加上旁白。并行渲染一部六十分钟的影片时，我碰到了原版 Manim 的两个限制。几个场景进程同时运行，会争抢共用的 LaTeX 文件；逐帧变化的数字读数，又让 Manim 内部的 SVG 字典涨到了 6 GB 以上。`tools/build.py` 的做法是：给每个场景进程一个独立的 TeX 目录；最长的场景先渲染，免得短场景排在队尾干等；再把那个字典换成最多 400 项的缓存。
+每部影片单独放在一个文件夹里。`compute.py` 提前跑完数值模拟，结果和旁白存在一起，每个场景另有一个 Python 文件。
+
+我第一次并行渲染一部长达一小时的影片时，碰到了两个问题。几个进程同时读写同一批 LaTeX 文件，画面上逐帧变化的数字又把 Manim 的 SVG 缓存撑到了 6 GB 以上。
+
+现在 `tools/build.py` 给每个进程分配独立的 TeX 目录，缓存最多留 400 项。最长的场景先开工，免得其他场景都渲染完了，大家还得等它。
 
 ## 24 部影片，一帧一帧看 {#twenty-four-films-frame-by-frame}
 
@@ -93,7 +99,7 @@ with self.voiceover(
     self.play(Create(web), run_time=4.0, rate_func=linear)
 ```
 
-动画（`self.play()`）的时长永远不变，各种语言语速上的差别都由等待（`vo.wait_until()`）吸收。所以翻译一部影片完全不用剪辑：中文版跑的是同一份场景代码，只是换了配音。对比一下<a class="act" href="#ev-score" data-beat="1" data-lang="en">英文版的蛛网图</a>和<a class="act" href="#ev-score" data-beat="1" data-lang="zh">中文版的渲染</a>：画的东西一模一样，变的只有动画之间的间隔。
+对比一下<a class="act" href="#ev-score" data-beat="1" data-lang="en">英文版的蛛网图</a>和<a class="act" href="#ev-score" data-beat="1" data-lang="zh">中文版的渲染</a>。留意两笔之间的停顿。每次 `self.play()` 的时长都一样，`vo.wait_until()` 会根据配音调整等待时间。中文版就这样沿用了原来的场景代码，不用再剪一遍。
 
 ## 一个概念一种颜色，一个词一条规则 {#one-color-per-concept-one-rule-per-word}
 
@@ -117,4 +123,4 @@ with self.voiceover(
 
 这样的空档更难抓。在还原出来的画面里，光是文字就占了屏幕的 0.56% 到 1.55%，足以通过 0.30% 这条线。这条规则抓全空的画面很灵，抓几乎全空的就不行了。《从头搭建分析学》和《从头搭建 AI》两个系列已完成的 11 部影片一共 6.1 小时，用更粗的办法扫一遍关键帧，仍能找到 165 秒内容稀少的画面。
 
-这里的每个工具，都替我省下了一件本来要靠眼睛盯着做的事。配音定好了节奏，就没有时间线要调。颜色和发音都是代码，每一个只用决定一次。扫描器会把每部影片从头到尾过一遍，我就可以先从它标出来的地方看起。
+现在我检查成片，先看扫描器标出的那几秒。最让我不放心的，还是那些只多了几行字就能躲过检查的空档。

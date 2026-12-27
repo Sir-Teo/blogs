@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "A machine that leaves nothing in place"
+summary: "A five-page counterexample turns on one small change repeated infinitely often."
 description: >-
   For decades nobody knew whether every machine on Hilbert space must leave
   something in place. In 2026 an AI built one that doesn't. Six figures to try.
@@ -29,11 +30,11 @@ scripts:
 
 In May 2023 Per Enflo, close to 80, [posted a paper](https://arxiv.org/abs/2305.15442) saying that every machine of a certain kind must leave something in place. Three and a half years later, an AI wrote five pages describing one that doesn't.
 
-I want to show you that machine: what "in place" means, why good people kept landing on opposite sides, and how a very small idea, repeated for ever, settled it.
+I want to show you what “in place” means, and why mathematicians who knew these machines so well could disagree about it. What I keep coming back to is how little you change at each step, and why you have to keep going forever.
 
 ## Something always stays {#something-always-stays}
 
-A machine here is a rule that moves every arrow in a space. It plays fair, so moving two arrows and then adding them gives the same result as adding them first. And it never stretches any arrow by more than some fixed factor.
+A machine here is a rule for moving every arrow in a space. Take two arrows. Move them and add the results, or add them first and move the sum. You get the same answer either way. There’s also a fixed limit on the factor by which the machine can stretch an arrow.
 
 Here is one on a flat plane. Turn the blue arrow and see where the machine sends it.
 
@@ -71,7 +72,7 @@ For forty years the results pulled the same way. If a machine is close enough to
 
 <figure class="fig wide quiet isp isp-hunt" id="isp-hunt">
   <div class="isp-body"></div>
-  <figcaption>Results in order of time, evenly spaced. Above the line they speak for a room in every machine, below it against. Filled dots are about Hilbert space itself, hollow ones about other spaces or a neighbouring question, and the dashed one is a claim. Tap a dot, or use the arrow keys.</figcaption>
+  <figcaption>Tap a dot or use the arrow keys to follow the results in chronological order. The chart gives each result the same amount of space. Above the line, the evidence favours a room in every machine. Below it, the evidence points the other way. Filled dots concern Hilbert space itself, hollow ones another space or a related question. A dashed outline marks a claim.</figcaption>
 </figure>
 
 Then <a class="act" href="#isp-hunt" data-go='{"at":4}'>Per Enflo pulled back</a>. He had cracked a famous problem before. In 1972 he was [handed a live goose](https://theconversation.com/has-a-mathematician-solved-the-invariant-subspace-problem-and-what-does-that-even-mean-206859), the prize promised for it in 1936. In 1975 he announced a machine with no rooms at all. It lived on a strange space made for the purpose, and the full paper took until 1987.
@@ -92,14 +93,16 @@ Now tie the end of each row to the beginning of the next with a weak link. The t
 
 <figure class="fig wide quiet isp isp-loom" id="isp-loom">
   <div class="isp-body"></div>
-  <figcaption>Each row is one copy, and each dot is one direction of a real machine with 30 of them, of the paper's kind but coarser than the proof would use. The shaded dots are everywhere the load can go. Tap a dot to start from there, and tap the small circle on a tie to cut it or tie it again. “Next round” is only a sketch.</figcaption>
+  <figcaption>Tap a dot to start there. The shading shows where the load can go. Now tap the little circle on a tie to cut it. Which dots can you still reach? Tap again to reconnect it. Each row is a copy. The 30 dots each stand for one direction. I’ve used a coarser version of the machine in the paper. “Next round” is only a sketch.</figcaption>
 </figure>
 
 Any other start and goal in the small machine would do as well. The start has a half in the first row, the goal has a half in the last, and the thread leads from one to the other.
 
 The ties do all of this. <a class="act" href="#isp-loom" data-go='{"view":"ten","cut":4,"play":true}'>Cut a single one</a> and the thread falls into two pieces, each of them a room. Tie it again, as weakly as you like, and the first piece is no longer a room, because whatever starts there leaks into the second. The second piece <a class="act" href="#isp-loom" data-go='{"view":"ten","from":15}'>is still a room</a>, just like the space past the wall.
 
-So one round isn't enough. The long chain has late dots that can't reach early ones, exactly as the short one did. But we know what to do about that. <a class="act" href="#isp-loom" data-go='{"view":"next"}'>Do it again</a>: call the whole thread the new small machine, copy it, keep every load in the first copy and the last, and tie the copies together. Each round repairs every hopeless pair from the round before. It also makes new ones, and the next round repairs those. Never stop.
+So one round isn't enough. The long chain has late dots that can't reach early ones, exactly as the short one did.
+
+<a class="act" href="#isp-loom" data-go='{"view":"next"}'>Do it again</a>. Call the whole thread the new small machine, copy it, keep every load in the first copy and the last, and tie the copies together. Each round repairs every hopeless pair from the round before. It also makes new ones, and the next round repairs those. Never stop.
 
 Why doesn't a later round spoil the earlier repairs? Because the changes get smaller and smaller. In the proof the copies are tied so weakly that the big machine hardly differs from its small copies working side by side. (The ten rows above are a coarse case. There the change is as big as the small machine itself.) So the machines settle on a limit. Every stage along the way still has rooms, as a finite machine must. The limit, on Hilbert space, has none.
 
@@ -107,7 +110,7 @@ Why doesn't a later round spoil the earlier repairs? Because the changes get sma
 
 One thread is only half of it. After many rounds the small machine sits inside the big one in a great many copies, and a push moves all of them together. What one copy gains, another could cancel. So we have to be able to tell different copies different things, when all we can do is push the whole machine.
 
-What we may choose is a recipe: so much of two pushes, so much of three, and so on, added up. And the paper builds a hidden label into each copy: −1 in the first, +1 in the last, close to 0 in the helpers between. A well-chosen recipe acts on a copy by the height of a curve at its label. Through any three points like these there is a parabola. So pick a height at −1, pick one at +1, and ask for zero in the middle.
+We can add up the results after two pushes, three pushes and so on, choosing how much of each to use. I’ll call that a recipe. And the paper builds a hidden label into each copy: −1 in the first, +1 in the last, close to 0 in the helpers between. A well-chosen recipe acts on a copy by the height of a curve at its label. Through any three points like these there is a parabola. So pick a height at −1, pick one at +1, and ask for zero in the middle.
 
 <figure class="fig wide quiet isp isp-switch" id="isp-switch">
   <div class="isp-body"></div>
@@ -133,7 +136,11 @@ If you always read left, <a class="act" href="#isp-coins" data-go='{"ink":"drop"
 
 At least three quarters of the readings of the start are good, and at least three quarters of the readings of the goal. So at least half are good for both.
 
-On a good reading, the small machine sees a real start in its first copy and a real goal in its last, and the thread joins them by at least some fixed amount. On a bad reading we tell it to do nothing. This is what the switches are for: used at every level, they pack all those separate instructions into one recipe. So on average the start reaches the goal by at least half that fixed amount, less some small losses, and nothing cancels. (The coins are only in the proof. The machine itself has nothing random in it.)
+On a good reading, the small machine sees a real start in its first copy and a real goal in its last, and the thread joins them by at least some fixed amount. On a bad reading we tell it to do nothing.
+
+At each level the switches pack all those separate instructions into one recipe. So on average the start reaches the goal by at least half that fixed amount, less some small losses, and nothing cancels.
+
+The coins are only in the proof. The machine itself has nothing random in it.
 
 And that works for any start and any goal. A room would need a start inside it and a goal at right angles to it that never meet. There is no such pair, so there is no room.
 
@@ -149,7 +156,7 @@ Some things we don't know. Anthropic hasn't published the prompts, the failed at
 
 And the old theorems all stand. Every family of machines they cover still has its rooms. Which other natural families always do is open, and so is whether some simple machine, one you could describe to a friend, has none.
 
-Look at the ten rows once more. In the real machine every tie is almost nothing. Cut one, and the start never meets the goal.
+Go back to the ten rows and cut a single tie. The start can no longer reach the goal. In the real machine every one of those ties is almost weightless.
 
 <details markdown="1">
 <summary>For the record: the exact statement, its status, and what I simplified</summary>

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Porting San Andreas to a browser tab"
+summary: "My 90-second test drive stalled 53 times. The browser had to load the road before the car got there."
 series: games
 description: >-
   How web-gta streams San Andreas's 900 MB world into a browser tab, runs the
@@ -25,7 +26,9 @@ scripts:
   - /assets/js/web-gta.js
 ---
 
-**web-gta** recreates *Grand Theft Auto: San Andreas* in a browser tab. It streams the original 900 MB world as you drive and runs the game's original mission scripts. The interesting problems are less about drawing San Andreas than about feeding it: getting a world that size to the right place on time, on hardware as small as a phone, without a car at highway speed outrunning what's loaded.
+What happens if you drive faster than your phone can load the road?
+
+I ran into that problem building **web-gta**, a port of *Grand Theft Auto: San Andreas* that runs in a browser tab. It runs the original mission scripts and streams the game’s 900 MB world as you drive. At highway speed the browser has to get the next stretch of road ready before the car gets there.
 
 The game's map, models, scripts, and audio belong to Rockstar, so none of them appear on this page. Instead, every figure runs the port's own TypeScript on small inputs made up for this post.
 
@@ -79,16 +82,20 @@ Most gameplay is ported from `gta-reversed`, the community's C++ reconstruction 
 ## Streaming the map
 
 <figure class="fig" id="gta-stream">
-<figcaption>The port's region follower on a made-up road, one minute of driving with each window taking a fixed time to load. The strip at the bottom is the real game on a scripted 90-second drive, before and after the streaming fixes.</figcaption>
+<figcaption>Change how long each stretch of road takes to load. The region follower runs for a minute on a made-up road with that load time fixed. The strip below shows the real game on the same scripted 90-second drive before and after the fixes.</figcaption>
 </figure>
 
 The world arrives in windows: 180 units of full detail, surrounded by low-detail models out to 1,000 units. A small state machine, the region follower, watches a point just ahead of the car. Once that point drifts 30% of a radius from the current window's center, it asks the worker for the next window. If the car gets 85% of the way to the edge before the new window arrives, the game pauses on a *streaming hold* rather than let CJ drive off the end of the collision mesh.
 
 On the made-up straight road above, <a class="act" href="#gta-stream" data-speed="70" data-latency="2" data-lead="fixed">at 70 m/s with 2-second windows</a>, each window lands just in time and the car never stops. <a class="act" href="#gta-stream" data-speed="70" data-latency="2.1" data-lead="fixed">At 2.1 seconds</a>, that extra tenth of a second pushes the car past the 85% line, and the holds start repeating.
 
-That cliff showed up in the real game. Players reported freezes on fast highways, so a scripted probe drove a 90-second diagonal across the map at 70 m/s. It logged 53 streaming holds, 28.6 seconds of standing still. The cause was in the streaming worker: it decoded every model in each new window and only then threw away the ones already in memory. Skipping already-loaded models *before* decoding, and caching collision data, cut the worker's time per window from 1.3–1.9 seconds to 60–350 milliseconds. (That is worker time alone. The car has to outlast the whole wait from request to installed window, which is longer.)
+Players reported freezes on fast highways. I sent a car diagonally across the real map at 70 m/s on a scripted 90-second drive. It stopped 53 times and spent 28.6 seconds standing still.
 
-The follower changed too. It used to look a fixed two seconds ahead; now it looks ahead by the measured loading time plus 0.8 seconds, which is <a class="act" href="#gta-stream" data-speed="70" data-latency="2.1" data-lead="adaptive">the figure's second tab</a>: the 2.1-second windows that stopped the car arrive in time. With both fixes, the same drive has one 1.4-second hold, at the start. A second scripted drive, a loop through Los Santos, turned up a leak of Rapier physics bodies that no unit test had caught.
+Each time the streaming worker loaded a window, it decoded every model. Only then did it throw away the ones already in memory. I moved that check *before* decoding and cached the collision data. The worker went from 1.3–1.9 seconds per window to 60–350 milliseconds. That measures the worker alone. The time that matters to the driver runs from requesting a window to having it ready to drive on, and that takes longer.
+
+I changed how far ahead the follower looks, too. It used to look two seconds ahead. Now it measures how long a window takes to load and adds 0.8 seconds. Try <a class="act" href="#gta-stream" data-speed="70" data-latency="2.1" data-lead="adaptive">the figure's second tab</a>. Even the 2.1-second windows arrive in time.
+
+With both fixes, the car stopped just once on that same drive, for 1.4 seconds at the start. A second scripted drive, a loop through Los Santos, caught a leak of Rapier physics bodies that every unit test had missed.
 
 ## Running the original scripts
 
@@ -113,7 +120,7 @@ Right behind a bumper, three branches of the original formula produce a quirk yo
 ## Fitting on a phone
 
 <figure class="fig" id="gta-res">
-<figcaption>The port's adaptive-resolution controller on three made-up phones. Grey is frame time, blue the resolution scale.</figcaption>
+<figcaption>Try the same resolution change on three simulated phones. If the blue line (resolution) drops, does the grey line (time to draw a frame) follow?</figcaption>
 </figure>
 
 A desktop open-world game in a mobile browser hits three limits at once: how many pixels the GPU can fill, heat, and memory. To protect the frame rate, an adaptive-resolution controller watches the median frame time over three seconds and steps down a resolution ladder (`100% → 85% → 72% → 60%`) whenever rendering stays below 26 frames a second.
@@ -127,9 +134,9 @@ On <a class="act" href="#gta-res" data-kind="gpu" data-base="45">a phone limited
 The PC release stores textures in DXT, a compressed format few mobile GPUs can read directly, so the port decodes them on the CPU as each texture is uploaded to the GPU. Decoding DXT1, the format most of the world's textures use, to 16-bit colour (`RGB5A1`: five bits per channel and one for transparency) instead of 32-bit halves its memory: around Grove Street, from 93 MB to 46 MB. <a class="act" href="#gta-dxt" data-swap="1">Swap the block's two endpoint colours</a> to see DXT1's transparency mode switch on: when the first endpoint is no larger than the second (`c0 <= c1`), index `3` means transparent.
 
 <figure class="fig" id="gta-steer">
-<figcaption>The port's touch-stick steering against a stick that steers one for one. The stick springs back when let go.</figcaption>
+<figcaption>Nudge the touch stick and compare the wheels with one-to-one steering. Let go and the stick springs back to center.</figcaption>
 </figure>
 
 Finally, a thumb on glass has no resistance to push against, so the touch stick uses the iOS version's curved steering. The first third of the stick's travel turns the wheels only a fifth of the way, for small lane corrections at speed, and the outer range opens up to full lock.
 
-The census in the script figure is the honest measure of where the port stood when this was written. Every one of the 127 unported commands was a gap a mission could fall into, and each had to be filled the same way the traffic and streaming code were: from the original arithmetic, checked against the original game.
+I can tell when I’ve fixed a stretch of highway. I can drive it again. The script figure shows what was harder to check. When I wrote this, a mission could still call any of 127 commands I hadn’t ported. Each command called for the same work as traffic and streaming. I had to recover the original arithmetic and check the result against the game.

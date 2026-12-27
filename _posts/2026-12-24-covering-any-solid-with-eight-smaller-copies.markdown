@@ -32,12 +32,14 @@ Draw a square. Now try to hide it, using only smaller squares.
 
 <figure class="fig wide quiet hw" id="hw-cover">
   <div class="hw-body"></div>
-  <figcaption>Blue is what is still bare. Drag the copies over it. They can slide and overlap but not turn. The page tests about 2,000 points of the shape as you go.</figcaption>
+  <figcaption>Drag the copies and see if you can hide all the blue. They can slide and overlap, but you can’t turn them. As you move them, the page checks about 2,000 points for gaps.</figcaption>
 </figure>
 
 Three squares get painfully close, and one corner stays bare. It has to. A smaller square is never wide enough to hide two corners of the big one. So four corners need <a class="act" href="#hw-cover" data-go='{"kind":"square","n":4,"size":0.6}'>four copies</a>. Lean the square over and it is <a class="act" href="#hw-cover" data-go='{"kind":"slant","n":4,"size":0.6}'>still four</a>. But a <a class="act" href="#hw-cover" data-go='{"kind":"triangle","n":3,"size":0.7}'>triangle</a>, a <a class="act" href="#hw-cover" data-go='{"kind":"penta","n":3,"size":0.84}'>pentagon</a> and a <a class="act" href="#hw-cover" data-go='{"kind":"disc","n":3,"size":0.89}'>disc</a> are happy with three.
 
-Now do it with a solid. One rule: no dents and no holes. (A star with a hundred thin spikes could need about a hundred copies, one for each tip.) A box has eight corners, so it needs eight smaller boxes. Could some strange lopsided stone need nine? For almost seventy years nobody could rule it out. The best anyone could promise was fourteen. Then, one Tuesday this November, a paper with three authors and an AI system behind it said that for a solid without dents, [eight is always enough](https://arxiv.org/abs/2611.32334).
+Now try a solid with no dents or holes. (A star with a hundred thin spikes could need about a hundred copies, one for each tip.) A box has eight corners, so it needs eight smaller boxes. Could some strange lopsided stone need nine?
+
+For almost seventy years nobody could rule it out. The best anyone could promise was fourteen. Then, one Tuesday this November, a paper with three authors and an AI system behind it said that for a solid without dents, [eight is always enough](https://arxiv.org/abs/2611.32334).
 
 ## The man who settled the flat case
 
@@ -52,7 +54,7 @@ Right before their paper, in the same issue, Vladimir Boltyanski had a lovely id
   <figcaption>Each lamp shines in parallel rays, as if from far away. A point counts as lit only if the light goes into the solid there, so light that just skims a face doesn’t count. Blue rings are corners no lamp lights; tap one to light it. When all are lit, swap the lamps for copies. The page checks that they leave nothing bare.</figcaption>
 </figure>
 
-Slide a copy of the solid a tiny step towards a lamp. The surface points it swallows are exactly the points that lamp lights. It swallows them with room to spare, so you can shrink it a little. So <a class="act" href="#hw-lamps" data-go='{"kind":"box","lamps":"few","copies":true}'>eight lamps become eight smaller copies</a>, and back again. The question is now: how many lamps does it take to light a sculpture all over?
+Slide a copy of the solid a tiny step towards a lamp. At each point the lamp lights, a small enough slide brings that point inside the copy. Once the lamps light the whole surface, there’s room to shrink the copies a little. That’s how <a class="act" href="#hw-lamps" data-go='{"kind":"box","lamps":"few","copies":true}'>eight lamps become eight smaller copies</a>, and back again. How many lamps does it take to light a sculpture all over?
 
 A <a class="act" href="#hw-lamps" data-go='{"kind":"ball","lamps":"few"}'>ball</a> takes four. So does a <a class="act" href="#hw-lamps" data-go='{"kind":"tetra","lamps":"few"}'>tetrahedron</a>. A <a class="act" href="#hw-lamps" data-go='{"kind":"box","lamps":"few"}'>box</a> takes eight, one for each corner.
 
@@ -73,16 +75,20 @@ Here is the shortcut I would reach for. Corners are the trouble. Levi had alread
 
 <figure class="fig wide quiet hw" id="hw-shortcut">
   <div class="hw-body"></div>
-  <figcaption>The copies that grow have size 1 − r/5, where r is the corner radius. I checked on a dense grid of points that three of them cover. The shaded part of the chart is provably out of reach for three copies. This is my own example, not from the paper.</figcaption>
+  <figcaption>Watch the gap shrink as you round the corners. The copies allowed to grow have size 1 − r/5, where r is the corner radius. I checked on a dense grid of points that three of them cover. The shaded part of the chart is provably out of reach for three copies. I made up this example to test the shortcut.</figcaption>
 </figure>
 
-With <a class="act" href="#hw-shortcut" data-go='{"r":0.4}'>round corners</a> three copies are plenty. Sharpen them, and copies <a class="act" href="#hw-shortcut" data-go='{"r":0.03,"mode":"hold"}'>that stay at 90%</a> leave two corners bare. Copies <a class="act" href="#hw-shortcut" data-go='{"r":0.03}'>that grow</a> still work, but look how large they have become. <a class="act" href="#hw-shortcut" data-go='{"r":0}'>At the very end</a> they are the same size as the square, and that is no use at all. Solving every smooth neighbour of a shape can tell you nothing about the shape itself. Any real proof has to walk around this hole.
+With <a class="act" href="#hw-shortcut" data-go='{"r":0.4}'>round corners</a> three copies are plenty. Sharpen them, and copies <a class="act" href="#hw-shortcut" data-go='{"r":0.03,"mode":"hold"}'>that stay at 90%</a> leave two corners bare.
+
+Copies <a class="act" href="#hw-shortcut" data-go='{"r":0.03}'>that grow</a> still work, but look how large they have become. <a class="act" href="#hw-shortcut" data-go='{"r":0}'>At the very end</a> they are the same size as the square, and that is no use at all.
+
+That’s the hole in the shortcut. Three smaller copies work for every rounded square along the way. At the limit they’re no longer smaller.
 
 ## Two lamps, and what they miss
 
 On 24 November 2026 Dror Aiger, Sariel Har-Peled and Goran Žužić posted their paper. Aiger and Žužić work at Google Research. Har-Peled is at the University of Illinois, in its school of computing. The paper says: "An experimental harness at Google on top of Gemini 4 Carbon discovered the proof with minimal human steering from Dror Aiger and Goran Žužić". All three then checked the mathematics and prepared the text. What the steering was, how many attempts it took and what it cost, the paper doesn’t say. I would love to know.
 
-The proof itself I can show you. It starts with <a class="act" href="#hw-lamps" data-go='{"kind":"box","lamps":"pair"}'>two lamps shining straight at each other</a>, with the solid in between. Aim them almost anywhere, and together they light everything except one thin closed line: the points the light just grazes. It runs around the solid where day meets night, and its shadow is the outline on the wall. Call it the rim.
+I can show you how the proof works. Start with <a class="act" href="#hw-lamps" data-go='{"kind":"box","lamps":"pair"}'>two lamps shining straight at each other</a>, with the solid in between. Aim them almost anywhere, and together they light everything except a thin closed line where the light just grazes the surface. It runs around the solid where day meets night, and its shadow is the outline on the wall. Call it the rim.
 
 That leaves six lamps for the rim. How much of it can one lamp take care of? For that you need the right ruler. Measure each step against the solid itself: the longest line you can fit inside in that direction counts as 2, half of it counts as 1.
 
@@ -125,7 +131,7 @@ Now three facts click together. No step measures longer on the solid’s ruler t
 
 So every solid either has an aim with a short rim, or it is a box, and a box we can do by hand: one copy for each corner. The paper says its ingredients "fit together with no slack".
 
-And the hole from before? The average is worked out for solids with flat faces, and curved ones are reached as a limit. But only the length of the rim goes through that limit, never the size of a copy. A limit of curves can be shorter than the curves, never longer. This time the limit errs on the safe side.
+So why doesn’t this run into the same trouble as the rounded square? The proof computes the average for solids with flat faces, then takes a limit to reach the curved ones. This time it tracks the length of the rim. The limiting curve can get shorter, but it can’t get longer. That’s exactly the direction we need.
 
 Almost everything here is old: the lamps are from 1960, the stretch from 1948. In 2024 [three specialists](https://arxiv.org/abs/2404.00547), Prymak among them, used John’s stretch and average widths on this same problem in other dimensions. The tools lay on the bench. What was new was to follow the rim.
 

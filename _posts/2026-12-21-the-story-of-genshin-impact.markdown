@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "The story of Genshin Impact, mapped"
+summary: "You finally find your twin. Why won’t they come home?"
 description: >-
   The whole story of Genshin Impact through Version 7.3, told from the beginning
   for anyone, with a timeline of 699 events, a wiki of 525 pages and an atlas of quests.
@@ -21,7 +22,9 @@ scripts:
 
 You spend the first part of *Genshin Impact* looking for your twin. Then you find them, and they won't come home. They ask you to cross the world they crossed and see if you still feel the same way at the other end.
 
-That story is six years long now, and half of it is told out of order. The reason a dragon attacks the first town you visit is five hundred years old, and the game takes several years to explain it. So I built the wiki I wanted. It has three parts, and each one opens into the others.
+The first town you visit comes under attack from a dragon. The reason goes back five hundred years. It takes the game several years to explain it.
+
+The story has run for six years now, and half of it is told out of order. I wanted to be able to go straight from that attack to its cause. So I built a wiki in three parts. Each opens into the others.
 
 * **Story** tells everything from the beginning in fifteen short chapters, for someone who has never played. It takes about 20 minutes. <a href="#story">Start there</a>.
 * **Timeline** puts 699 events in order, with a row for each nation. Pick one, such as <a href="#event-t05-durin">the poisoned dragon</a>, to see what caused it and what it led to.
@@ -31,7 +34,7 @@ That story is six years long now, and half of it is told out of order. The reaso
 
 <figure class="fig" id="teyvat-wiki" data-src="{{ '/assets/data/teyvat-wiki.json' | relative_url }}" data-words="{{ '/assets/data/teyvat-wiki-text.json' | relative_url }}" data-quests="{{ '/assets/data/teyvat.json' | relative_url }}" style="--reserve: 860px">
   <div class="tw"><div class="tw-loading">Opening the wiki…</div></div>
-  <figcaption>Numbered phrases in a chapter are events on the timeline, and dotted names are wiki pages. On the timeline, dashed lines run from an event to its causes and solid lines to its effects. A thin line with a dot shows another nation that the event involves. The early dates are estimates, because the game rarely gives any.</figcaption>
+  <figcaption>Pick a numbered phrase in a chapter to find the event on the timeline. Follow a dashed line back to a cause or a solid line on to an effect. A thin line with a dot marks another nation involved. Dotted names open wiki pages. The game rarely gives dates for the early events, so those dates are estimates.</figcaption>
 </figure>
 
 ## Every quest, as a star map
@@ -45,7 +48,7 @@ The second map is for people who play. It holds 492 recaps, from the main story 
 
 ## Seven pieces of one person
 
-At the Golden House, Childe reaches into what he thinks is the body of a dead god. His hand comes out empty. He turns on the Traveler. Someone must have beaten him to the prize.
+At the Golden House, Childe reaches into what he thinks is the body of a dead god. His hand comes out empty. He turns on the Traveler. Someone must have taken the Gnosis before he got there.
 
 In Inazuma, another Harbinger gets hold of the Electro Gnosis and promptly disappears with it. This time Childe goes looking for his colleague. If you missed <a class="act" href="#teyvat" data-story="10038">the event where he explains his trip to Inazuma</a>, you could easily arrive in Sumeru wondering how the Fatui lost track of a Gnosis.
 
@@ -54,7 +57,7 @@ In Inazuma, another Harbinger gets hold of the Electro Gnosis and promptly disap
   <figcaption>Move through ten turning points or choose an element to follow one Gnosis. A solid line means Snezhnaya has secured the piece by this point in the story. The count includes its own Cryo Gnosis.</figcaption>
 </figure>
 
-In Fontaine, Skirk tells Neuvillette what the seven pieces have in common. They’re the remains of the Third Descender. The revelation changes the meaning of that first search in the Golden House. Childe was looking inside a god’s body for a piece of someone else’s.
+In Fontaine, Skirk tells Neuvillette what the seven Gnoses have in common. They’re the remains of the Third Descender. Now go back to the Golden House. Childe was looking inside a god’s body for a piece of someone else’s.
 
 There’s a second reason to go back to Liyue. What did Zhongli get for the Geo Gnosis? Years after he declines to tell us, <a class="act" href="#teyvat" data-story="1706">Anastasya tells us about her promise</a>. If she dies fighting the Heavenly Principles, Snezhnaya will put all seven in his hands. Even in retirement, he has agreed to be the person the world can call on if her plan fails. It never comes to that. She returns, and all seven pieces go into a single shot at heaven.
 
@@ -92,7 +95,7 @@ Between those two events come the wars that leave seven gods in charge of seven 
 
 <details class="methods">
   <summary>Coverage, sources and gaps</summary>
-  <p>The story, the timeline and the wiki pages were written from about 2,500 pages of the <a href="https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki">Genshin Impact Wiki</a>. AI agents did most of the reading and writing, and a second round of agents compared each part with the sources and fixed what it found. Mistakes will be left. Every page and event lists the wiki pages it rests on, so you can check it. The wording is new, and the wiki's text is under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>.</p>
+  <p>The story, the timeline and the wiki pages were written from about 2,500 pages of the <a href="https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki">Genshin Impact Wiki</a>. AI agents did most of the reading and writing. A second group checked each part against the sources and corrected the errors they found. I expect we missed some. Every page and event lists its sources so you can check them. The wording is new, and the wiki's text is under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>.</p>
   <p>The game gives few dates. The order of the timeline is stated in the game where it can be, and worked out from hints where it can't. Events of the second kind say so, and so do events that the game tells in two ways. A line from a cause to an effect is my reading of the story. While building this I also checked the older quest recaps again and made about 725 corrections.</p>
   <p>The main journey includes the prologue, the numbered chapters through Chapter VII, Act VIII, the interludes, the Dainsleif prelude and Song of the Welkin Moon. The closing scene of the Sabzeruz Festival shares an entry with its act. The cutoff is the <a href="https://genshin.hoyoverse.com/en/news/detail/168359">Version 7.3 update</a> of December 16, 2026. There is still a journey ahead of the twins.</p>
   <p>The atlas has 17 histories, 300 quest recaps and 175 short accounts. All 1,813 records in the English quest index link to an account. Some stars cover several related acts, variations on a commission or a group of festival activities. Each of the 19 Hangout acts has a set of alternate endings, 102 in total. Their labels describe a choice, and the linked guides give the dialogue options. The archive does not retell every individual errand, piece of equipment lore, book, promotional short or line of optional dialogue.</p>

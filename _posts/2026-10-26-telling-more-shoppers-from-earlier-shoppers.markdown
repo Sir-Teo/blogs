@@ -5,7 +5,7 @@ title: "Building a demand model from an unfinished curve"
 description: >-
   A busy start can mean more searches overall, or the same searches arriving
   earlier. Build a forecast, test it on a synthetic history, and check what remains.
-summary: Forecasting flight searches when a busy start may only be an early one
+summary: "Are more people looking for flights, or are the same people looking earlier?"
 date: 2026-10-26 20:00:00 -0400
 excerpt: >-
   Searches for a flight are running ahead of the usual pace. Raising the whole
@@ -20,9 +20,9 @@ scripts:
   - /assets/js/two-step.js?v=20261224.1
 ---
 
-In one of my research projects at ATPCO, I explored a question: when ticket searches for a flight arrive faster than usual, how many are still to come before takeoff?
+A flight is getting more searches than usual. Will it stay busy until takeoff, or did people just start looking earlier? I worked on this question in a research project at ATPCO.
 
-Each search counts, including repeats by the same person. The early lead might be extra interest, or simply earlier planning. We'll use a made-up search history so we can check our forecast against a known ending.
+I want to predict how many searches are still to come. Each search counts, even if the same person keeps coming back. We'll use a made-up history so we can hide the ending, make a forecast, then see how close we got.
 
 ## The searches so far
 
@@ -31,7 +31,7 @@ We draw a usual search pattern and call it the **baseline**. For a real flight, 
 Then we change the pattern and <a class="act" href="#ts-input" data-view="today">hide the searches after today</a>. The beginning looks busy; the ending is still unknown.
 
 <figure class="fig wide ts" id="ts-input" data-stage="inputs" data-src="{{ '/assets/data/two-step/experiment.json?v=20261027.2' | relative_url }}">
-<figcaption>Move Now to reveal more of the same history; the forecasts below update together. Dots are recorded searches, gray bars the baseline. Future intervals stay hidden. Both axes use percentages of the baseline total and full time window.</figcaption>
+<figcaption>Move Now forward and watch the forecasts below change together. Each dot counts the searches recorded in that interval. The gray bar shows what we expected. The axes show percentages of the full time window and baseline total. Future intervals stay hidden.</figcaption>
 </figure>
 
 ## Scaling the rest
@@ -48,7 +48,7 @@ The amber curve below is the gray baseline multiplied by $$\hat s$$, including t
 <figcaption>The dotted gaps show too few searches early and too many later. Dots from unfinished intervals are scaled up for comparison with a complete interval. The amber curve then overpredicts what remains.</figcaption>
 </figure>
 
-The total fits, but the lead is fading across intervals. Some of the activity may have moved earlier. A multiplier can't express that.
+The multiplier gets the total so far exactly right. Look at the gaps, though. Our lead shrinks from one interval to the next. Some searches may have moved earlier, and multiplying every bar by the same number can never move a search.
 
 ## Moving searches earlier
 
@@ -120,6 +120,6 @@ Move today farther back. With only one observed interval, changing the total or 
 <figcaption>The blue band shows different totals and timings that explain the same snapshot. Move the clock forward and the possibilities narrow. The cross is the setting used to generate the searches.</figcaption>
 </figure>
 
-Until a second interval arrives, the forecast above can't estimate timing, so it holds the original baseline, total included, rather than trusting the multiplier. More data doesn't guarantee the timing fit wins, either: on short, noisy histories it can be misled, and the plain multiplier sometimes lands closer.
+Until we have a second interval, the forecast keeps the baseline timing and total. Even then, a short, noisy history can fool the timing model. Sometimes the plain multiplier lands closer.
 
-Two checks remain. A brief burst of searches, after a fare sale for example, is a good test case, because $$\theta$$ can only tilt the baseline smoothly toward earlier or later. And predicting ticket sales would need one more step: how often those searches turn into purchases.
+I'd like to try a fare sale next. A burst of searches over a few hours would be awkward for $$\theta$$, which can only tilt the baseline smoothly toward earlier or later. And to turn any of this into a forecast of ticket sales, I'd still need to know how often a search ends in a purchase.

@@ -28,20 +28,22 @@ scripts:
   - /assets/js/proof-steiner.js
 ---
 
-If your company rented private phone lines in the old Bell System, the bill could depend on the shortest set of links between your offices. Then customers found, in the words of Doug McIlroy of Bell Labs, that "they could beat the system by [inventing offices in the middle of Tennessee](https://research.swtch.com/bell-labs) that had nothing to do with their business."
+How could adding an office cut a company’s phone bill?
 
-Here are three offices and one that doesn't exist. Drag the empty one around.
+If your company rented private phone lines in the old Bell System, the bill could depend on the shortest set of links between your offices. Doug McIlroy of Bell Labs recalled that customers found "they could beat the system by [inventing offices in the middle of Tennessee](https://research.swtch.com/bell-labs) that had nothing to do with their business."
+
+Imagine you have three offices. I’ve added an empty one to the map. Drag the empty office around and see how low you can get the bill.
 
 <figure class="fig wide quiet st" id="st-phone">
   <div class="st-body"></div>
-  <figcaption>Grey: the shortest links between the three offices. Blue: the same offices joined through the empty one. Anywhere in the shaded area, an empty office lowers the bill. Point at a line, here or in the figures below, to read its length.</figcaption>
+  <figcaption>The grey lines are the shortest links joining the three offices directly. The blue lines go through the empty office. Anywhere in the shaded area, an empty office lowers the bill. Point at a line, here or in the figures below, to read its length.</figcaption>
 </figure>
 
 With equal sides, <a class="act" href="#st-phone" data-go='{"shape":"equal","at":"best"}'>the best spot</a> saves 13.4%. With <a class="act" href="#st-phone" data-go='{"shape":"cities","at":"best"}'>a triangle shaped like Atlanta, Chicago and New York</a>, 1,300 miles of line become 1,176. And if one corner is <a class="act" href="#st-phone" data-go='{"shape":"wide"}'>120° or wider</a>, no empty office helps at all.
 
-When an empty office does help, the best spot always looks the same: three roads, 120° apart. That holds at every crossroads of every shortest network. If two roads met at a sharper angle, you could slide the junction a little way between them and save some length. Keep that angle in mind, because the proofs live off it.
+When an empty office does help, you can recognise the best spot by the angles. Three roads meet there, each 120° from the next. That holds at every crossroads of every shortest network. If two roads met at a sharper angle, you could slide the junction a little way between them and save some length. We’ll need that angle again when we fold the map.
 
-Now take any number of towns, and as many crossroads in empty fields as you like. How much can you save? For 58 years the best guess was: never more than those three offices do. This December several people posted proofs, and say that AI systems found the argument or helped with it.
+Now take any number of towns, and as many crossroads in empty fields as you like. How much can you save? For 58 years the best guess was that the three offices already give the biggest possible percentage saving. This December several people posted proofs, and say that AI systems found the argument or helped with it.
 
 ## Asking a soap film
 
@@ -114,7 +116,7 @@ Print the network on a stretchy cloth. Push the roads up from below until each o
 
 <figure class="fig wide quiet st" id="st-fold">
   <div class="st-body"></div>
-  <figcaption>Drag sideways to turn it, or drag a town. A thicker crease is a sharper one. Both shapes come from the proof's formulas, turned upside down and drawn a bit flatter than they are. Paper would have to be cut to do this, and a real cloth would curve; the proof wants flat panels.</figcaption>
+  <figcaption>Drag sideways to turn the roof, or move a town and watch the creases change. A thicker crease is a sharper one. Both shapes come from the proof's formulas, turned upside down and drawn a bit flatter than they are. Paper would have to be cut to do this, and a real cloth would curve. The proof needs flat panels.</figcaption>
 </figure>
 
 <a class="act" href="#st-fold" data-go='{"way":1}'>Now you have a roof.</a> Multiply the length of each ridge by its sharpness, which we set to 1, and add up. You get the length of the roads.
@@ -127,7 +129,9 @@ That is no accident. Think of each crease as a string that pulls on its two ends
 
 There are now too many links, though. A few must go, and no town may be cut off.
 
-Look at how each panel tilts, and put a marble on a board to mark that tilt. Since the ridges are equally sharp and run in only three directions, the marbles of the outer panels sit exactly in the holes of a triangular peg board. The inner panels of the taut cloth have marbles that sit loose, somewhere between the holes. So let each loose marble drop at random into one of the holes around it, the nearer the likelier. If the marbles on both sides of a link land in the same hole, throw the link away.
+Look at how each panel tilts, and put a marble on a board to mark that tilt. Since the ridges are equally sharp and run in only three directions, the marbles of the outer panels sit exactly in the holes of a triangular peg board. The marbles for the inner panels sit between the holes.
+
+Let each loose marble drop at random into a nearby hole. The closer the hole, the likelier it is to catch the marble. If the marbles on both sides of a link land in the same hole, throw the link away.
 
 <figure class="fig wide quiet st" id="st-dice">
   <div class="st-body"></div>
@@ -159,7 +163,9 @@ One thing I noticed while drawing these: both proofs end on a triangular grid an
 
 A computer has, in several versions. Bardamov, Zeng, Ke and the unnamed project all wrote their proofs in Lean, a language in which a small program checks every step. But they checked their own work. By 24 December I had found no referee report and no public word from an outside expert who had read a proof. Zeng's own Lean page says that "independent reproduction and mathematical review [remain valuable](https://github.com/ji-zeng/gilbert-pollak-lean)." After 1990, waiting a little seems wise.
 
-Some neighbours are still open. In three dimensions the best possible ratio is conjectured to be about 0.7842, and nobody has proved it. Graham offered $500 for that one. And nothing here helps you find the shortest network. It only tells you what you can hope for: the trick with the empty office saves 13.4% at the very most, and Bern and Graham put the usual saving at 3 to 4 percent.
+In three dimensions the best possible ratio is conjectured to be about 0.7842, and nobody has proved it. Graham offered $500 for that one.
+
+To cut your phone bill you’d still have to find a good network. The bound tells you how much you can hope to save. The empty office is worth at most 13.4%. Bern and Graham put the usual saving at 3 to 4 percent.
 
 <details class="methods" markdown="1">
 <summary>For the record</summary>

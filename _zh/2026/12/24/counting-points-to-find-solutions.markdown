@@ -29,9 +29,9 @@ scripts:
 
 2008 年，有人向彼得·斯温纳顿-戴尔（Peter Swinnerton-Dyer）问起让他成名的那个猜想，那是他和一位朋友、一台早期计算机一起猜出来的。他说：“[计算机帮不上忙](https://mathshistory.st-andrews.ac.uk/Extras/Swinnerton-Dyer_interview/)。”他还挺希望自己有生之年没人解决它，“因为那样我就得去试着读懂证明”。
 
-他在 2018 年 12 月 26 日去世。2026 年 12 月 19 日，差一周满八年，OpenAI 发布了[一份证明](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf)。证明是计算机找到的，长达 896 页，上面没有任何一个人的名字。
+他在 2018 年 12 月 26 日去世。2026 年 12 月 19 日，离他去世满八年还差一周，OpenAI 发布了[一份证明](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf)。计算机找到了证明。整整 896 页，没署一个人的名字。
 
-这篇文章讲的就是这个猜想的故事，它叫伯奇和斯温纳顿-戴尔猜想（BSD 猜想）。它说了什么，证明的一部分怎么走，我讲得清。讲到哪里讲不下去，我会直说。
+当年的猜想就是伯奇和斯温纳顿-戴尔猜想（BSD 猜想）。我想从一条你自己就能画的直线讲起，顺着证明往下走。哪一步我跟不上了，我会直说。
 
 ## 一条能找到解的直线 {#a-line-that-finds-solutions}
 
@@ -44,7 +44,9 @@ scripts:
   <figcaption>沿着曲线拉动直线的任意一头，或者点一个圆点。两头放在同一个点上，直线就在那里刚好贴着曲线。大圆点是整数解，小圆点是分数解，全都是精确的。</figcaption>
 </figure>
 
-<a class="act" href="#bsd-line" data-go='{"seeds":1,"all":1}'>从一个解出发</a>，不管画多久，18 个里只能找到 1 个。<a class="act" href="#bsd-line" data-go='{"seeds":2,"all":1}'>从两个出发</a>，会停在 6 个。<a class="act" href="#bsd-line" data-go='{"seeds":3,"all":1}'>三个</a>就能得到全部。一条曲线需要多少个互相独立的起点，这个数就叫它的**秩**。这条曲线的秩是 3。
+<a class="act" href="#bsd-line" data-go='{"seeds":1,"all":1}'>从一个解出发</a>，不管画多久，18 个里只能找到 1 个。<a class="act" href="#bsd-line" data-go='{"seeds":2,"all":1}'>从两个出发</a>，会停在 6 个。<a class="act" href="#bsd-line" data-go='{"seeds":3,"all":1}'>三个</a>就能得到全部。
+
+一条曲线需要多少个互相独立的起点，这个数就叫它的**秩**。这条曲线的秩是 3。
 
 1922 年，[路易斯·莫德尔](https://mathshistory.st-andrews.ac.uk/Biographies/Mordell/)证明，有限个起点总是够用的。但他的证明没说到底要几个。假如你找到了两个，怎么知道没有第三个？它也许有一千位数字，只是没人试过。
 
@@ -58,14 +60,16 @@ scripts:
 
 <figure class="fig wide quiet bsd" id="bsd-product">
   <div class="bsd-body"></div>
-  <figcaption>五条曲线，秩从 0 到 4，顺序打乱了。蓝线是 $$N_p/p$$ 的累乘，其中 $$N_p$$ 是模 $$p$$ 的点数，全部在你的浏览器里现场数出来。用直线去读它是我的办法，不是他们的。</figcaption>
+  <figcaption>五条曲线的秩从 0 到 4，我把顺序打乱了。试试能不能从蓝线的斜率猜出每条曲线的秩。蓝线是 $$N_p/p$$ 的累乘，其中 $$N_p$$ 是模 $$p$$ 的点数，全部在你的浏览器里现场数出来。拟合的直线是我自己加的。</figcaption>
 </figure>
 
 它差一点就管用了，气人就气人在这里。<a class="act" href="#bsd-product" data-go='{"curve":1,"to":1000,"open":1}'>曲线 B 数到 1,000</a>，看上去是 4，答案却是 3。<a class="act" href="#bsd-product" data-go='{"curve":3,"to":10000,"open":1}'>曲线 D 数到 10,000</a>，看上去是 5，答案却是 4。伯奇和斯温纳顿-戴尔心里有数。他们提醒说，这个乘积“[剧烈振荡](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1515/9783111260440-014/BSD-conjecture.pdf)”。他们的第一篇论文里还写着：“我们已经清楚，我们不太可能证明这些猜想。”
 
 ## 函数在哪里碰到零 {#where-a-function-touches-zero}
 
-想绕开这些噪声，可以把所有计数打包进一个函数 $$L(s)$$。粗略地说，它在 $$s = 1$$ 处的值，就是那个无穷乘积的倒数。如果乘积冲向无穷，$$L$$ 在那里就该是零；乘积长得越快，这个零就越“重”。于是 1965 年印出来的猜想，变成了短短一行：$$L$$ 在 $$s = 1$$ 处是几重零点，秩就是几。
+想绕开这些噪声，可以把所有计数打包进一个函数 $$L(s)$$。粗略地说，它在 $$s = 1$$ 处的值，就是那个无穷乘积的倒数。如果乘积冲向无穷，$$L$$ 在那里就该是零。乘积长得越快，零点的重数就越大。
+
+到 1965 年发表时，猜想用一行就能写完。$$L$$ 在 $$s = 1$$ 处是几重零点，秩就是几。
 
 $$
 \operatorname{ord}_{s=1} L(E,s) \;=\; \operatorname{rank} E(\mathbb{Q})
@@ -75,7 +79,7 @@ $$
 
 <figure class="fig wide quiet bsd" id="bsd-loop">
   <div class="bsd-body"></div>
-  <figcaption>每个箭头是 $$L$$ 在那一处的方向，最多用 3,000 项算出。实心点是 $$s = 1$$ 处的零点，空心点是别的零点。圆圈可以拉到任何地方，黑点可以沿着圆圈拉。画的是 $$L$$ 乘上一个标准因子，在 $$s = 1$$ 附近两者的零点相同。</figcaption>
+  <figcaption>拖着黑点沿圆圈走一圈，数数箭头转了几圈。再把圆圈拉到别处试试。每个箭头表示 $$L$$ 在那一处的方向，最多用 3,000 项算出。实心点是 $$s = 1$$ 处的零点，空心点是别的零点。画的是 $$L$$ 乘上一个标准因子，在 $$s = 1$$ 附近两者的零点相同。</figcaption>
 </figure>
 
 比一比<a class="act" href="#bsd-loop" data-go='{"rank":0}'>秩 0</a>、<a class="act" href="#bsd-loop" data-go='{"rank":1}'>秩 1</a> 和<a class="act" href="#bsd-loop" data-go='{"rank":4}'>秩 4</a>。再<a class="act" href="#bsd-loop" data-go='{"rank":3,"at":[0,3.26244]}'>试试旁边的一个零点</a>，箭头在那里只转一圈。
@@ -113,11 +117,13 @@ $$
 
 和论文一起放出来的，还有用 Lean 写的另一个版本。Lean 是一种能让计算机检查每一步的语言。[据报道](https://thenextweb.com/news/openai-birch-swinnerton-dyer-rank-conjecture-proof)，一位 OpenAI 员工写道：“我没有在本地运行 Lean 或 Comparator。”于是别人来跑。当天夜里，麻省理工学院的 [Andrew Sutherland](https://math.mit.edu/~drew/openai-bsd/) 用 Claude Code 帮忙，把这份证明和同批发布的几份一起，在隔离的机器上重新检查。六个命题，每个八项检查，48 项全部通过。这个定理的代码有 2,088,968 行。[Jack McCarthy](https://jackmccarthy.org/bsd-check) 又独立编译了一遍，也通过了。Sutherland 还发现，形式化的命题和早先公开的一个版本逐字相同。
 
-这是很强的证据，但只针对一件事：机器检查的是代码。896 页的文字是另一份文件，我没有找到任何已发表的专家评审。伊利诺伊大学的 Deniz Genlik 邀请奥尔特曼来讲讲这份证明，[据报道](https://finance.biggo.com/news/84e3724c-3883-45a9-acdc-de8fc4d4d684)奥尔特曼回答：“我觉得我讲不好。”Samit Dasgupta 对 Quanta 说：“这是最高水平的理论建设。”
+这几次独立复核有力地说明，Lean 代码通过了检查。896 页的文字是另一份文件，我没有找到任何已发表的专家评审。
+
+伊利诺伊大学的 Deniz Genlik 邀请奥尔特曼来讲讲这份证明，[据报道](https://finance.biggo.com/news/84e3724c-3883-45a9-acdc-de8fc4d4d684)奥尔特曼回答：“我觉得我讲不好。”Samit Dasgupta 对 Quanta 说：“这是最高水平的理论建设。”
 
 ## 往里看，看到哪儿算哪儿 {#inside-as-far-as-i-can-see}
 
-这一节依据论文的引言、证明概要和少数几章，并没有覆盖全部 896 页。
+我依据的是论文的引言、证明概要和少数几章。整整 896 页，我还没从头到尾读完。
 
 **先让噪声安静下来。**1958 年的乘积之所以摇晃，是因为最后几个素数和最前面的分量一样重。那就让每个素数越靠近截止点就越轻。
 

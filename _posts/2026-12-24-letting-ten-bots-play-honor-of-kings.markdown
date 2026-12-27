@@ -25,9 +25,11 @@ scripts:
   - /assets/js/web-hok.js
 ---
 
-Honor of Kings is a game of two teams of five. Each player steers one hero. You follow your minions down a lane, break the towers in order, and win by destroying the crystal at the far end. I made a [version that runs in a browser tab](https://teozeng.dev/web-honor-of-kings/), with 21 heroes and nine bots to fill the other seats.
+For Honor of Kings, I made a [version that runs in a browser tab](https://teozeng.dev/web-honor-of-kings/) with 21 heroes and nine bots to fill the other seats. Then I gave the bots my seat, too.
 
-The part that decides what happens doesn't need a screen. It moves everything on in steps, thirty for each second of the match, and drawing is somebody else's job. So I can take the player out, put a bot in that seat too, and run a whole match in a terminal. Here is one.
+Two teams of five play. Each player steers one hero. You follow your minions down a lane, break the towers in order and win by destroying the crystal at the far end.
+
+The simulation advances thirty steps for every second of play. Separate code draws the match, so I can run a whole game in a terminal without drawing a frame. Here’s one.
 
 <figure class="fig wide quiet hk" id="hk-match" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
@@ -66,7 +68,7 @@ To see what that is worth, I put a bot in open ground and fired at it from furth
 
 Easy bots have a second handicap. The others aim ahead of a running hero, at the spot it will reach by the time the skill lands. Easy bots aim at where it is now.
 
-Does it matter over a whole match? I replayed 80 of them with the red side switched to another level. Against a Standard red side, the blue side won 36% of these. Against Easy bots it won 86%. Against Hard bots it won 40%, which is no real difference. So Easy is a lot easier, but Hard is hardly harder: reacting a fourteenth of a second sooner saves a bot from a few skills, and that isn't what decides matches.
+Over a whole match, does the extra reaction time matter? I replayed 80 matches, changing only Red’s difficulty. Blue won 36% against Standard, 86% against Easy and 40% against Hard. Easy lived up to its name. I couldn’t tell Hard apart from Standard in these games. Reacting a fourteenth of a second sooner saved a bot from a few hits, with little sign of a difference in who won.
 
 ## When is it over?
 
@@ -77,7 +79,9 @@ Killing monsters, minions, heroes and towers all pays gold, and gold buys equipm
   <figcaption>Every match is one line, coloured by who won in the end. It runs above the middle while Blue has more gold and below it while Red does. Drag the upright line to pick a minute. Each match still going then is one dot.</figcaption>
 </figure>
 
-Not early. <a class="act" href="#hk-lead" data-go='{"min":4}'>At four minutes</a> the team ahead goes on to win 57% of the time, little better than tossing a coin. <a class="act" href="#hk-lead" data-go='{"min":10}'>At ten minutes</a> it is 75%, and 91% if the lead is 5,000 or more. <a class="act" href="#hk-lead" data-go='{"min":12}'>Two minutes later</a> it drops to 68%. That sounds backwards, but by then the one-sided matches are over, and the ones still going are the hard ones to call.
+<a class="act" href="#hk-lead" data-go='{"min":4}'>At four minutes</a> the team ahead wins 57% of the time, little better than a coin toss. <a class="act" href="#hk-lead" data-go='{"min":10}'>At ten minutes</a> it wins 75%, or 91% if the lead is at least 5,000 gold.
+
+<a class="act" href="#hk-lead" data-go='{"min":12}'>Two minutes later</a> the figure for all leaders drops to 68%. Try dragging the line back. Watch which dots reappear. The one-sided matches finish early, leaving the close ones to call.
 
 The first kill of the match says almost nothing: the team that gets it wins 52%. The first high ground tower, the last one before the crystal, says much more, at 79%. And comebacks are real. In 26% of the matches the winner had at some point been 3,000 gold or more behind.
 
@@ -87,7 +91,7 @@ I drew the ten heroes at random, always one for each role, and played every draw
 
 <figure class="fig wide quiet hk" id="hk-heroes" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
-  <figcaption>Share of matches won by the team with each hero. The line through each dot is the range the true number should be in, 95 times out of 100. The upright line is an even 50%, and a hero is grey when its range touches it. Tap two heroes to compare them.</figcaption>
+  <figcaption>Tap two heroes to compare their teams’ win rates. Each dot is an estimate. If I repeated this experiment, about 95 out of 100 intervals drawn this way should cover the true win rate. A hero is grey when the interval touches the vertical line at 50%.</figcaption>
 </figure>
 
 The best and the worst are both junglers. Dian Wei's team wins 65% of the time, and he dies only 1.5 times a match. Ying's team wins 35%. <a class="act" href="#hk-heroes" data-go='{"lane":"Mid Lane"}'>Mid lane</a> is nearly as split, with Xiao Qiao and Wang Zhaojun on one end and Angela on the other. Most heroes in between can't be told apart from an even 50%, even after 600 matches.

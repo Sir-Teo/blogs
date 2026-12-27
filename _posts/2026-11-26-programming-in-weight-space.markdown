@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Inside looped weight-space programs"
-summary: "Auditing 29 transformers whose weights were written by hand instead of trained."
+summary: "A maze solver with 928 weights failed all 20 tests. I traced the problem to a rounding error."
 description: >-
   An audit of 29 looped transformers with hand-written weights: where float32
   breaks them, why Adam rejects them, and a live 338-weight Game of Life.
@@ -25,9 +25,11 @@ scripts:
   - /assets/js/looped-wsp.js
 ---
 
-Earlier this month, MBZUAI released [LoopedWSP](https://github.com/mbzuai-oryx/LoopedWSP): 29 transformers whose weights were written analytically by Claude Opus with zero gradient descent. No training data and no optimizer, just standard attention and ReLU layers. The smallest maze solver uses 928 weights; four newer ones play chess at up to 3,009 Elo with about 159,000 to 161,000 active parameters each.
+The smallest maze solver in MBZUAI's [LoopedWSP](https://github.com/mbzuai-oryx/LoopedWSP) uses just 928 weights. When I ran it in `float32`, it couldn't trace a path through a single one of my 20 test mazes. The solver needed to distinguish two integers that round to the same value at that precision.
 
-Hand-compiled neural networks are easy to distrust. They often hide oversized constants that break in `float32`, hardcoded input shapes, or margins too thin to survive a gradient step. I cloned all 29 networks to see how a looped transformer computes, re-ran every audit in NumPy and PyTorch, and built two circuits of my own.
+MBZUAI released 29 transformers earlier this month. Claude Opus derived the weights for standard attention and ReLU layers without training data or gradient descent. Four of the newer models play chess at up to 3,009 Elo with about 159,000 to 161,000 active parameters each.
+
+I wanted to know which of these programs would survive a change in precision, a bigger input or a single optimizer step. I cloned all 29, reran the audits in NumPy and PyTorch, then built two circuits of my own.
 
 ## How a looped transformer computes
 
@@ -53,7 +55,11 @@ I audited all 29 weight files and ran all 25 algorithmic models end-to-end in `f
   </figcaption>
 </figure>
 
-A 32-bit float has 24 mantissa bits; past $$2^{24} = 16{,}777{,}216$$, the gap between representable floats (`ULP`) jumps to 2 and odd integers vanish. Every tested network below $$2^{24}$$ passes native `float32` (20 of 20 algorithmic models, and `chess_v16` drifts by just $$2.8\times 10^{-13}$$). Above $$2^{24}$$, <a class="act" href="#lt-audit" data-fig="lt-audit" data-cmd='{"view":"wall","filter":"fail"}'>four of five fail</a>: `clrs_mst_prim` ($$2.0\times 10^{10}$$), `web_of_lies` (0 of 5 on BBEH), `shuffled_objects` (passes 200-token toys yet solves 0 of 5 full 3,000-token BBEH prompts), and `maze_size_1k` (outputs zero path cells). Only `dyck_languages` survives: its single weight above $$2^{24}$$, a $$-2\times 10^{8}$$ entry in an attention query matrix, is exactly representable in `float32`.
+A 32-bit float has 24 bits of precision. Past $$2^{24} = 16{,}777{,}216$$, the gap between representable floats (`ULP`) jumps to 2 and odd integers vanish.
+
+Every tested network below $$2^{24}$$ passes native `float32` (20 of 20 algorithmic models, and `chess_v16` drifts by just $$2.8\times 10^{-13}$$). Above $$2^{24}$$, <a class="act" href="#lt-audit" data-fig="lt-audit" data-cmd='{"view":"wall","filter":"fail"}'>four of five fail</a>: `clrs_mst_prim` ($$2.0\times 10^{10}$$), `web_of_lies` (0 of 5 on BBEH), `shuffled_objects` (passes 200-token toys yet solves 0 of 5 full 3,000-token BBEH prompts), and `maze_size_1k` (outputs zero path cells).
+
+Only `dyck_languages` survives. Its single weight above $$2^{24}$$, a $$-2\times 10^{8}$$ entry in an attention query matrix, is exactly representable in `float32`.
 
 Switch to <a class="act" href="#lt-audit" data-fig="lt-audit" data-cmd='{"view":"floors"}'>Exact Mantissa Floors</a> to see each circuit's binary-searched limit: `maze_core_19k` stays exact down to 9 bits (below FP16), while `maze_size_1k` requires 38 bits.
 
@@ -93,15 +99,25 @@ To check whether the six maze models run real BFS or memorized 30×30 shortcuts,
 
 <figure class="fig wide lt-fig" id="lt-maze" style="--reserve: 690px;">
   <figcaption>
-    <strong>Float32 surgical rescue, 7-size generalization matrix, and snake loop budget.</strong> Step through the four rescue stages and scrub the live <code>Math.fround()</code> trapezoid, inspect the generalization matrix, or compare <code>snake_405</code> at 1,415 vs. 1,850 loops.
+    <strong>Why the maze solver stalls.</strong> Follow the four stages of the fix. Drag the slider to see how <code>Math.fround()</code> changes the trapezoid. You can also test seven maze sizes or compare <code>snake_405</code> at 1,415 vs. 1,850 loops.
   </figcaption>
 </figure>
 
-In the <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":false}'>Generalization tab</a>, `maze_core_19k` solves all 21 mazes from 10×10 to 40×40, and every model handles ties and unsolvable grids cleanly. `maze_size_10k` looks stuck on 30×30 until you toggle <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":true}'>Mask `\n`</a>: it solves 12 of 12 smaller grids, where only its newline readout breaks. At 31×31 and 40×40 it still fails. On <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"snake"}'>`snake_405`</a>, `maze_size_1k` stops at 67 of 403 cells only because its 1,415-loop budget spends 945 loops booting coordinates and 403 on BFS; raising $$R$$ to 1,850 with zero weight edits solves all 403 cells.
+In the <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":false}'>Generalization tab</a>, `maze_core_19k` solves all 21 mazes from 10×10 to 40×40, and every model handles ties and unsolvable grids cleanly.
 
-Fixing `maze_size_1k` in native `float32` revealed two stacked traps. First, a boot-up bias of −30,998,529 exceeds $$2^{24}$$ (`ULP = 2`), so traceback never starts (0 of 20 mazes). Shrinking that gate 16× fixes boot-up, yet <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"half_fix_f32"}'>Fix 1 only</a> starts traceback on loop 1057 (`o = 1`) and freezes forever. Near bias 64,576 (`ULP = 1/256`), decimal trapezoid knots ±0.4 and ±0.6 round off-grid, lifting the plateau from 1.000000 to 1.015625 (+1/64), which a 1000× gate blows into +15.625 one loop later.
+`maze_size_10k` seems to need a 30×30 grid. Try turning on <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":true}'>Mask `\n`</a>: it solves all 12 smaller grids. Only the way it reads newlines breaks. At 31×31 and 40×40 it still fails.
 
-Swapping in binary fractions ±0.25 and ±0.75 (with `W2 = ±2`) lands every knot on the 1/256 grid and drops the mantissa floor from 38 bits to 20 bits. Trimming two unused hash rows yields `maze_904_fp32` (spec-compatible), and removing the unused empty-string logit yields <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"maze_891_f32"}'>`maze_891_fp32`</a> (891 dense, 135 nonzero). Both solve **20 of 20** test mazes in native PyTorch `float32`. `maze_891_fp32` also solves `open_room`, `unsolvable`, and `snake_405` ($$R = 1{,}850$$), and matches in native NumPy `float32` on the five mazes I cross-checked.
+On <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"snake"}'>`snake_405`</a>, `maze_size_1k` stops after just 67 of 403 cells. Of its 1,415 loops, 945 go to setting up coordinates and 403 to BFS. That leaves just 67 to trace the path back. I raised $$R$$ to 1,850 without changing a single weight. It solved all 403 cells.
+
+I found two rounding errors in `maze_size_1k` when I ran it in native `float32`. The first happens at startup. The bias is −30,998,529, whose magnitude exceeds $$2^{24}$$. At that scale, adjacent floats are two units apart (`ULP = 2`). The bias rounds to an even number and traceback never starts in any of the 20 mazes.
+
+Shrinking that gate by a factor of 16 fixes startup. Try <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"half_fix_f32"}'>Fix 1 only</a>. Traceback starts on loop 1057 (`o = 1`) and immediately stalls.
+
+Here’s the second error. Near a bias of 64,576 (`ULP = 1/256`), decimal trapezoid knots ±0.4 and ±0.6 round off-grid, lifting the plateau from 1.000000 to 1.015625 (+1/64), which a 1000× gate blows into +15.625 one loop later.
+
+Swapping in binary fractions ±0.25 and ±0.75 (with `W2 = ±2`) lands every knot on the 1/256 grid and drops the mantissa floor from 38 bits to 20 bits.
+
+Trimming two unused hash rows yields `maze_904_fp32` (spec-compatible), and removing the unused empty-string logit yields <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"maze_891_f32"}'>`maze_891_fp32`</a> (891 dense, 135 nonzero). Both solve **20 of 20** test mazes in native PyTorch `float32`. `maze_891_fp32` also solves `open_room`, `unsolvable`, and `snake_405` ($$R = 1{,}850$$), and matches in native NumPy `float32` on the five mazes I cross-checked.
 
 ## Game of Life in 338 weights
 
@@ -123,7 +139,9 @@ which ties on $$\Delta \in \{-1, 0, +1\}$$ and drops strictly below for $$\lvert
 
 Because every threshold is a binary fraction and $$\max\lvert w\rvert = 32.07$$, the live matrices stay exact across `FP64`, `FP32`, `FP16`, and 50 chaotic generations of <a class="act" href="#lt-gol" data-fig="lt-gol" data-cmd='{"preset":"r_pentomino_16x16","prec":"bf16","steps":20}'>R-pentomino in 8-bit BF16</a>. Switch to <a class="act" href="#lt-gol" data-fig="lt-gol" data-cmd='{"preset":"r_pentomino_16x16","prec":"b10","steps":12}'>10-bit clip</a> or <a class="act" href="#lt-gol" data-fig="lt-gol" data-cmd='{"preset":"glider_16x16","prec":"zleak","steps":10}'>Zero leak</a> to watch rounding and cross-channel leakage corrupt the board live.
 
-Hand-written looped transformers turn out to be real, compact digital machines rather than fragile 64-bit curiosities. Twenty of twenty models below $$2^{24}$$ pass native `float32`, `maze_core_19k` survives 9-bit mantissas, and 338 weights run a Turing-complete automaton in BF16 right inside a browser tab. What still separates them from learned networks is the zero-wall barrier: clean algorithmic circuits depend on sharp isolation between wires, while standard optimizers smear updates across every coordinate. Finding optimizers or routing priors that can discover isolated circuits on their own remains open.
+All twenty models below $$2^{24}$$ passed my native `float32` tests. `maze_core_19k` still worked with 9 bits of precision. The 338-weight Game of Life circuit runs in BF16 in a browser tab.
+
+The hard part is getting an optimizer to leave the right connections alone. In these circuits a zero can be as important as any other weight. Can an optimizer learn which wires to keep apart?
 
 <details class="lt-methods" markdown="1">
   <summary>Reproducibility &amp; experimental methodology</summary>
