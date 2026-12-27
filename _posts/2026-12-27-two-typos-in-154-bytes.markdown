@@ -1,0 +1,135 @@
+---
+layout: post
+title: "Two typos in a 154-byte digit reader"
+summary: "One edit broke a third of the predictions. A second edit put every one back."
+description: >-
+  Miles Cranmer’s 154 bytes got 95.11% on MNIST. One typo cost 32 points.
+  Try all 5,244 single-character edits and draw a digit in your browser.
+image: /assets/social/two-typos-in-154-bytes.png
+date: 2026-12-27 15:45:00 -0500
+tags: [MNIST, NumPy, machine learning, FFT, integer overflow, code golf, PySR, Miles Cranmer]
+excerpt: >-
+  I copied a tiny digit classifier, broke it with a single keystroke and
+  found two pairs of characters I could swap for free. You can try every
+  single-character substitution I tested, or give the model your own handwriting.
+links:
+  - title: Cranmer’s post
+    url: https://x.com/MilesCranmer/status/2137236204248764563
+  - title: Experiments
+    url: https://github.com/Sir-Teo/blogs/tree/422ed77f2a8ae0edf2ca220efb134833d7164352/_tools/mnist
+styles:
+  - /assets/css/quiet.css
+  - /assets/css/mnist.css
+scripts:
+  - /assets/js/mnist-model.js
+  - /assets/js/mnist.js
+---
+
+I changed a `0` to a `G` in [Miles Cranmer’s digit reader](https://x.com/MilesCranmer/status/2137236204248764563). On the 10,000 handwritten digits in the [MNIST test set](https://keras.io/api/datasets/mnist/), its accuracy fell from 95.11% to 63.05%.
+
+I left the typo in and changed the next `G` to a `0`. Every original answer came back, including all 489 mistakes.
+
+Try **One typo**, then **Two typos**. Watch the first 7 turn into a 3 and back.
+
+<figure class="fig wide quiet mn" id="mn-typos" data-src="{{ '/assets/data/mnist.json' | relative_url }}">
+  <div class="mn-body"></div>
+  <figcaption>The first eight test images the original got right and the first edit got wrong. Each number below the handwriting is a prediction. The percentage covers the entire test set.</figcaption>
+</figure>
+
+Here’s the whole program. Give it a 28 × 28 array of ink intensities called `X` and it leaves its guess in `p`.
+
+```python
+from numpy import*
+d=gradient
+p=argmin([*b"+0GZe1hI-YUmra./_J&UyWxx=xq3f+2_e|#p&fw&0 &SsG-R.b%]Ho@9P"]**c_[11:21]@fft.irfftn(X*d(d(X))).T[:,:3].flat[:57])
+```
+
+I count 154 bytes if I join the lines at `@` and omit the final newline. That buys you the Python source, weights included. You supply NumPy, Python and the prepared image. Cranmer credits Astra and [PySR](https://github.com/astroautomata/PySR) with finding it.
+
+## What the zero weighs {#what-the-zero-weighs}
+
+The string between the quotes has 57 characters. The program takes 57 measurements of the handwriting. Each character tells it how much its measurement should count toward a 0, a 1, and so on up to a 9. It multiplies each measurement by its weight, adds up the products for each digit and picks the **lowest** total.
+
+So where are the ten weights for that second character? The character `0` has the byte value 48. For the digit 0 the weight is $$48^{11}$$. For the digit 1 it’s $$48^{12}$$. By the time you reach the digit 5, the weight is **zero**.
+
+That last one is worth doing by hand. Since $$48 = 3 \times 2^4$$, raising it to the sixteenth power gives $$3^{16} \times 2^{64}$$. The bottom 64 bits are all zero. [NumPy keeps just those bits](https://numpy.org/doc/stable/user/basics.types.html#overflow-errors), reading the highest of those bits as the sign. Every higher power of 48 has the same fate.
+
+I’d [tested what rounding does to hand-written weights]({{ site.baseurl }}{% post_url 2026-11-26-programming-in-weight-space %}) before. This time I computed the powers in floating point so they’d all fit. The program got 12.22% right. Then I computed the powers as signed 64-bit integers and rounded the resulting weights to 32-bit floats. All 10,000 guesses survived. The important thing was *when* I rounded.
+
+## Why the second typo works {#why-the-second-typo-works}
+
+On the image side, `gradient(X)` measures changes in ink going down and going right. Calling [gradient](https://numpy.org/doc/stable/reference/generated/numpy.gradient.html) again gives a surprise. NumPy sees a stack of two pictures. It measures changes down each picture, across each picture, and **from one picture to the other**. With only two pictures it gets the same difference at both ends.
+
+That makes six pictures. Multiplying each by the original ink erases everything outside the strokes. Then `irfftn`, an inverse Fourier transform, mixes the six pictures into a list of numbers. The program keeps 57.
+
+Pick another digit below. Watch measurements 2 and 3. They move together, down to the last decimal place.
+
+<figure class="fig wide quiet mn" id="mn-features">
+  <div class="mn-body"></div>
+  <figcaption>The six pictures after multiplying by the ink. Blue is positive and orange is negative. The bars show the first six measurements in string order.</figcaption>
+</figure>
+
+For those two measurements, the transform adds up each row of the six-picture display with a different multiplier. One uses the cosines of 0°, 120° and 240°. The other uses 0°, 240° and 480°. Both lists come out to **1, −½, −½**.
+
+Call the shared measurement $$m$$. For any digit, the two characters together contribute
+
+$$
+w_{0}m + w_{G}m = (w_{0}+w_{G})m.
+$$
+
+Writing `GG` counts the same weight twice. Writing `G0` puts the missing weight back. I checked all 1,578 ways to swap two different characters in the string. Only two swaps preserved every prediction. The other one was `e` with `1`, sitting over measurements 5 and 6.
+
+## How bad can one typo be? {#how-bad-can-one-typo-be}
+
+I replaced each character in the string with every other printable ASCII character that fits inside the quotes without an escape. That gave me 5,244 versions of the program, each still 154 bytes long.
+
+Try replacing the first `+` with `>`. Then try replacing the space at position 42 with a comma.
+
+<figure class="fig wide quiet mn" id="mn-edits">
+  <div class="mn-body"></div>
+  <figcaption>Each column holds 92 replacements at one position. Each dot is one run over 10,000 images. Orange marks the selected edit. Choose a column to see its worst edit, then pick any replacement to inspect it.</figcaption>
+</figure>
+
+With `>` the program guessed **8 on 9,197 images**. Look back at the first bar in [the six measurements](#mn-features). It points left for every digit you can pick. In fact, it was negative on all 10,000 images. The edit flips the weight on that bar for 8 from negative to positive. That big negative contribution gives 8 a head start in a race to the lowest score. Only 1,772 guesses were right.
+
+The comma got 9,520 right, nine more than the original. It fixed 48 mistakes and introduced 39 new ones.
+
+Seven edits beat the original on this test. I’d be wary of shipping that comma. I picked it by looking at thousands of scores on the very images I’d be using to claim an improvement.
+
+## How much does the string buy? {#how-much-does-the-string-buy}
+
+I threw the string away. I kept the part that takes 57 measurements and fitted ten ordinary weighted sums to the 60,000 training digits. This let each digit have its own weights, free of the rule about powers.
+
+That got **97.48%** on the same test. The price was 570 separately stored coefficients plus ten offsets. The little string comes within 2.37 percentage points of that fit.
+
+Then I removed the multiplication by `X` and fitted the weights again from scratch. Accuracy fell to **86.58%**. Without the multiplication, taking differences, mixing them with cosines and adding them up are all linear operations. A pixel always adds the same amount per unit of ink. Multiplying by `X` lets the ink at a pixel decide how much a change in its neighborhood matters.
+
+## Move the paper {#move-the-paper}
+
+MNIST does the program a favor. I checked the center of mass of every test digit. All of them were within half a pixel of (14, 14) on each axis. I moved every digit down three pixels, filling the top with blank paper. Accuracy fell to 53.56%.
+
+Try moving the 2 down three pixels. It turns into a 0 without losing a single pixel of ink. Turn on **Recenter** to get the 2 back, or draw your own digit.
+
+<figure class="fig wide quiet mn" id="mn-draw">
+  <div class="mn-body"></div>
+  <figcaption>Your browser runs the model. The bars show test accuracy for each shift in pixels, with the selected shift in blue. Negative moves up. Recentering moves the ink’s center of mass to the nearest pixel around (14, 14). It can’t put clipped strokes back.</figcaption>
+</figure>
+
+I worried that I’d just chopped the bottoms off the digits. So I checked the 7,630 images that lost no ink at all. On those, accuracy went from 95.09% to 53.55%. Moving the ink back to the center, using only what was still visible, brought the full set back to 94.83%.
+
+I can move the `0` one place to the right in the program and get away with it, as long as the `G` moves left. Move the 2 three places down on the page and I lose it. Some of the work that makes 154 bytes enough happened when someone centered the handwriting.
+
+<details markdown="1">
+<summary>How I ran the tests and checked the arithmetic</summary>
+
+**Data.** I ran the [experiment script](https://github.com/Sir-Teo/blogs/tree/422ed77f2a8ae0edf2ca220efb134833d7164352/_tools/mnist) on the 10,000 test images in Keras’s MNIST archive, as unsigned bytes from 0 to 255. The literal snippet and a batched implementation agreed on every prediction. I tested the published string as given. I don’t know which examples informed its search, and I haven’t verified a size record.
+
+**Powers.** Of the 570 powers, 544 exceed the largest signed 64-bit integer. Using unsigned 64-bit powers gave 3.27% accuracy and signed 32-bit powers gave 8.08%. I kept the image processing fixed. The browser uses `BigInt.asIntN` and divides all weights by the same positive constant, $$2^{63}$$. I checked its predictions against NumPy on the entire test set.
+
+**Fourier indices.** The second gradient has shape (3, 2, 28, 28). [NumPy’s inverse real transform](https://numpy.org/doc/stable/reference/generated/numpy.fft.irfftn.html) defaults to a last axis of length $$2(28-1)=54$$. The transpose reverses the axes. The slice keeps three rows at a time, with the length-3 axis changing fastest. For measurements 2 and 3 both spatial indices are zero, so only the three row multipliers differ in angle. Interior input columns count twice in both sums. Measurements 5 and 6 use the same cosines with the second picture in each row subtracted.
+
+**Redundancy.** The 10,000 × 57 measurement matrix had rank 46. Alongside the two duplicate pairs, the last three measurements in each of nine complete groups of six sum to zero. Adding those three Fourier outputs cancels the last two rows of pictures. The first row is a difference of identical pictures, so it contributes zero too.
+
+**Edits and controls.** I excluded the double quote and backslash, skipped unchanged characters and counted positions from one. The median edit got 9,215 right. For each refit I standardized the 57 columns using training statistics, then fitted multinomial logistic regression with an intercept and L2 penalty, using scikit-learn’s default penalty strength. Both fits used all 60,000 training images. For shifts I used integer translations and zero padding, then rounded the correction to the nearest whole pixel.
+
+</details>
