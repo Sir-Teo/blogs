@@ -177,22 +177,25 @@ first. `label` is the short name on the home page's filter buttons.
 `feed.xml` holds the 50 newest posts in full. Posts with scripts start with a
 line that links to the site, because feed readers cannot run the figures.
 
-### Index drawings
+### Post drawings
 
-Both indexes use the English post slug to look up a drawing in
+Both languages use the English post slug to look up a drawing in
 `_includes/post-thumb.html`. Add a `when` branch for each new post. A post
-without its own drawing gets the default curve on the index.
+without its own drawing gets the default curve. Article headers repeat the
+index drawing, except on neutral posts and screens narrower than 360 px.
 
 Pick one detail a reader will recognise in the article. Draw it in a
 `104 × 68` viewBox and check it at 64 px wide on a phone. Use the
 `thumb-*` classes in `assets/css/main.css` and prefix any SVG IDs with
-something unique to the post. The drawing sits inside the post link and is
-hidden from screen readers, so keep the title meaningful on its own.
+something unique to the post. On the index, the drawing sits inside the
+post link and is hidden from screen readers, so keep the title meaningful
+on its own. Write a short `summary` in each language for the line below
+the title.
 
 The complete drawing should be visible at rest. Use `thumb-halo` to highlight
 a detail on hover or keyboard focus. For a path that tells a story in order,
 add `thumb-trace` and `pathLength="1"` to replay it once. Readers can switch
-off the drawings with **Show figures**.
+off the index drawings with **Show figures**.
 
 ### Social cards
 

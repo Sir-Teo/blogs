@@ -265,6 +265,7 @@ function renderPost(postPath) {
   const styles = (data.styles || []).map(s => `<link rel="stylesheet" href="${BASEURL}${s}">`).join('\n  ');
   const scripts = (data.scripts || []).map(s => `<script defer src="${BASEURL}${s}"></script>`).join('\n  ');
 
+  const thumbs = require('./post-thumb.cjs')();
   const prevPost = idx >= 0 && idx < posts.length - 1 ? posts[idx + 1] : null;
   const nextPost = idx > 0 ? posts[idx - 1] : null;
 
@@ -282,12 +283,17 @@ ${needsMath ? `  <link rel="stylesheet" href="${BASEURL}/assets/vendor/katex/kat
   const bodyHtml = `
     <article class="post-article${data.article_class ? ' ' + escHtml(data.article_class) : ''}">
       <header class="post-heading post-head">
-        ${data.kicker ? `<p class="post-kicker">${escHtml(data.kicker)}</p>` : ''}
-        <h1 class="post-title">${escHtml(title)}</h1>
+        <div class="post-masthead">
+          <div>
+            ${data.kicker ? `<p class="post-kicker">${escHtml(data.kicker)}</p>` : ''}
+            <h1 class="post-title">${escHtml(title)}</h1>
+          </div>
+          ${data.neutral ? '' : `<div class="post-thumb-wrap" aria-hidden="true">${thumbs.get(posts[idx]?.slug) || thumbs.get('')}</div>`}
+        </div>
         ${data.deck ? `<p class="post-subtitle post-deck">${escHtml(data.deck)}</p>` : ''}
         <div class="publish-metadata">
-          <p class="post-author">Teo</p>
           <p class="meta post-date-meta">
+            ${data.neutral ? '' : '<span class="post-author">Teo</span>'}
             <time datetime="${dateStr}">${dateFormatted}</time>
             ${figs > 0 ? `<span>${figs} ${figs === 1 ? 'figure' : 'figures'}</span>` : ''}
             <span>${minutes} min read</span>
