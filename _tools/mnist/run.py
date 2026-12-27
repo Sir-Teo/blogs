@@ -178,8 +178,7 @@ def main(path):
         codes = np.array(list((prefix + KEY[3:]).encode()))
         p = (f @ weights(codes).T).argmin(1)
         variants[prefix] = compare(p, y, base)
-        if prefix == "+GG":
-            flips = np.flatnonzero((base == y) & (p != y))[:8]
+        variants[prefix]["confusion"] = np.bincount(10 * y + p, minlength=100).reshape(10, 10).tolist()
     report["prefixes"] = variants
     counts, report["edits"], report["swaps"] = edits(f, y, base)
     print(report["edits"], report["swaps"], flush=True)
@@ -194,8 +193,8 @@ def main(path):
 
     examples = [int(np.flatnonzero((y == d) & (base == y))[0]) for d in range(10)]
     figures = dict(key=KEY, alphabet="".join(map(chr, ALPHABET)), edits=counts.tolist(),
-                   variants=variants, shifts=report["shifts"], examples=examples, flips=flips.tolist(),
-                   pixels={int(i): base64.b64encode(x[i]).decode() for i in sorted(set(examples) | set(flips))})
+                   variants=variants, shifts=report["shifts"], examples=examples,
+                   pixels={int(i): base64.b64encode(x[i]).decode() for i in sorted(examples)})
     out = HERE.parents[1] / "assets/data/mnist.json"
     out.write_text(json.dumps(figures, separators=(",", ":")) + "\n")
 
