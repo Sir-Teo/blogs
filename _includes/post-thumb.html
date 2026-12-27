@@ -2,6 +2,28 @@
 <div class="post-thumb-wrap" aria-hidden="true">
   {%- case slug -%}
 
+  {%- when 'two-typos-in-154-bytes' -%}
+  <svg class="post-thumb" viewBox="0 0 104 68">
+    <defs>
+      <pattern id="mn-blue" patternUnits="userSpaceOnUse" width="1.65" height="1.65">
+        <circle cx=".825" cy=".825" r=".72" fill="#0155bf"/>
+      </pattern>
+      <pattern id="mn-orange" patternUnits="userSpaceOnUse" width="1.65" height="1.65">
+        <circle cx=".825" cy=".825" r=".72" fill="#c2500a"/>
+      </pattern>
+      <path id="mn-seven" d="M4 13H41Q22 34 13 60" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <clipPath id="mn-tip"><rect x="0" y="0" width="49" height="11.5"/></clipPath>
+    </defs>
+    <use href="#mn-seven" stroke="url(#mn-orange)"/>
+    <use href="#mn-seven" stroke="url(#mn-blue)" clip-path="url(#mn-tip)"/>
+    <path class="thumb-wire" d="M55 26H103M55 44H103"/>
+    <g font-family="var(--font-mono)" font-size="10" font-weight="500" fill="#0155bf">
+      <text x="56" y="20">+0G → 7</text>
+      <text x="56" y="38" fill="#c2500a">+GG → 3</text>
+      <text x="56" y="56">+G0 → 7</text>
+    </g>
+  </svg>
+
   {%- when 'what-every-ai-subscription-actually-buys-you' -%}
   <!-- AI subscriptions: 3-provider stacked value columns over price break-even line paired with log-log Value Frontier iso-multiplier rays -->
   <svg class="post-thumb" viewBox="0 0 104 68">

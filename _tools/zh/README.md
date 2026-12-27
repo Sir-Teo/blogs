@@ -62,6 +62,7 @@ If a script splits a text into lines or words before it draws them, change the s
 | what-every-ai-subscription-actually-buys-you | 每种 AI 订阅到底能买到什么 |
 | every-branch-of-the-mcu-on-one-timeline | 一条时间线看完漫威电影宇宙的所有分支 |
 | the-story-of-genshin-impact | 一张图看懂《原神》的故事 |
+| two-typos-in-154-bytes | 154 字节的数字识别程序，敲错两次又对了 |
 
 ## The two databases
 
