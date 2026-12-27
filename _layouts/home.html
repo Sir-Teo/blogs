@@ -68,6 +68,7 @@ layout: default
           <p class="post-index-excerpt" data-excerpt="{{ post.excerpt | strip_html | normalize_whitespace | escape }}" hidden></p>
           {%- endif %}
         </div>
+        {% include post-thumb.html post=source %}
       </a>
     </li>
     {%- endfor %}

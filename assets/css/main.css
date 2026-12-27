@@ -723,7 +723,34 @@ img, svg { max-width: 100%; }
   cursor: pointer;
 }
 
-/* Post group list (exact Thinking Machines /blog/ rows) */
+/* The art column adds room beyond the usual text measure. */
+#main.section-blog { --col: calc(660px + 1.5rem + 104px); }
+.home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+  padding-top: 1rem;
+}
+.home-head .blog-page-title { margin-right: auto; padding: 0; }
+.home-head .hunt-toggle { order: 1; }
+.home-head .blog-intro { order: 2; flex-basis: 100%; max-width: 660px; }
+.thumb-toggle { display: none; }
+@supports selector(:has(*)) {
+  .thumb-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 34px;
+    color: var(--fg4);
+    font: 14px var(--font-sans);
+    cursor: pointer;
+  }
+  .thumb-toggle input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .home:has(.thumb-toggle input:not(:checked)) .post-thumb-wrap { display: none; }
+}
+
+/* Post index */
 .post-group {
   list-style: none;
   margin: 0;
@@ -745,6 +772,7 @@ img, svg { max-width: 100%; }
 .post-item-link {
   display: grid;
   grid-template-columns: 7rem minmax(0, 1fr);
+  grid-auto-columns: 104px;
   gap: 1.5rem;
   align-items: baseline;
   margin: 0 -1.5rem;
@@ -832,20 +860,121 @@ img, svg { max-width: 100%; }
 
 @media (max-width: 767px) {
   .post-item-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: clamp(64px, 18vw, 94px);
+    gap: 0.3rem 0.8rem;
     margin: 0 -1rem;
     padding: 1rem;
   }
-  .post-item-link time {
-    order: 2;
-    font-size: 14px;
-  }
-  .post-info {
-    order: 1;
-  }
+  .post-item-link time { grid-area: 2 / 1; font-size: 14px; }
+  .post-info { grid-area: 1 / 1; }
+  .post-index .post-thumb-wrap { grid-area: 1 / 2 / 3 / 3; align-self: start; }
+  .post-group .author-date, .post-index-summary { font-size: 14px; }
 }
+
+@media (max-width: 490px) {
+  .home-head { column-gap: 0.6rem; }
+  .home-head + .search-drawer { margin-top: 0.25rem; }
+  .thumb-toggle { order: 3; margin-top: 0.6rem; }
+  .post-index { padding-top: 0.5rem; }
+  .post-group .author-date { font-size: 13px; text-wrap: balance; }
+  .post-index .thumb-guesses { font-size: 17px; transform: translateX(-16px); }
+  .post-index .thumb-guesses tspan { display: none; }
+}
+
+.post-thumb-wrap {
+  grid-area: 1 / 3;
+  align-self: center;
+  --fg-3: #606873;
+  --line-2: #bcc5cf;
+  --line: #e6ebf0;
+}
+.post-index-link:is(:hover, :focus-visible) :is(.thumb-halo, .thumb-accent) { opacity: 1; }
+.post-thumb :is(.thumb-halo, .thumb-accent) { transition: opacity 180ms ease; }
+
+/* A drawing always starts in its complete state. Only replay on interaction. */
+@media (prefers-reduced-motion: no-preference) {
+  .post-index-link:is(:hover, :focus-visible) .thumb-trace {
+    animation: trace-line 480ms ease-out;
+  }
+  @keyframes trace-line {
+    from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+  }
+  .thumb-corner, .thumb-aperture, .thumb-repair { transition: transform 360ms ease; }
+  .thumb-guides { transition: opacity 220ms ease; }
+  .thumb-aperture { transform-origin: 52px 34px; }
+  .post-index-link:is(:hover, :focus-visible) .thumb-aperture { transform: rotate(40deg); }
+  .post-index-link:is(:hover, :focus-visible) .thumb-guides { opacity: 0; }
+  .post-index-link:is(:hover, :focus-visible) .thumb-corner { transform: translate(-42px, -12px); }
+  .post-index-link:is(:hover, :focus-visible) .thumb-repair { transform: scaleY(6); }
+}
+
+/* Shared with the social card renderer. */
+.post-thumb { display: block; width: 100%; height: auto; overflow: visible; }
+.post-thumb .thumb-bg {
+  fill: var(--subtle);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.post-thumb .thumb-grid {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.post-thumb .thumb-wire {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.post-thumb .thumb-wire-dash {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 2.5;
+  stroke-linecap: round;
+}
+.post-thumb .thumb-ink {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.post-thumb .thumb-ink-box { fill: var(--bg); stroke: var(--fg-3); stroke-width: 1.15; }
+.post-thumb .thumb-nodes { fill: var(--fg-3); opacity: 0.72; }
+.post-thumb .thumb-bars { fill: var(--line-2); }
+.post-thumb .thumb-piece { fill: var(--bg); stroke: var(--fg-3); stroke-width: 1.25; }
+.post-thumb .thumb-piece-act { fill: var(--bg); stroke: var(--accent); stroke-width: 1.4; }
+.post-thumb .thumb-stone-b { fill: var(--fg-2); }
+.post-thumb .thumb-stone-w { fill: var(--bg); stroke: var(--fg-3); stroke-width: 1.2; }
+.post-thumb .thumb-accent {
+  opacity: 0.85;
+}
+.post-thumb .thumb-flow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.post-thumb .thumb-flow-thin {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.post-thumb .thumb-soft { fill: var(--accent-soft); }
+.post-thumb .thumb-halo {
+  fill: var(--accent-soft);
+  opacity: 0;
+}
+.post-thumb .thumb-node-act { fill: var(--accent); }
+.post-thumb .thumb-node-ring { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; }
+.post-thumb .thumb-node-box { fill: var(--bg); stroke: var(--accent); stroke-width: 1.25; }
+.post-thumb .thumb-puct { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.3; }
 
 /* ----------------------------------------------------------- page layout */
 .page-heading {
@@ -1913,7 +2042,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bo
 }
 
 @media print {
-  .skip, .site-header, .mobile-menu-overlay, .site-footer, .left-toc, .toc-inline, .heading-anchor, .copy-code, .search-drawer, .post-nav, .jump-back { display: none !important; }
+  .home-head .thumb-toggle, .skip, .site-header, .mobile-menu-overlay, .site-footer, .left-toc, .toc-inline, .heading-anchor, .copy-code, .search-drawer, .post-nav, .jump-back { display: none !important; }
   #wrapper { padding-top: 0; }
   h2, h3, .fig-controls { break-after: avoid; }
   figcaption { break-before: avoid; }
