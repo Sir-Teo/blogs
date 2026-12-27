@@ -16,12 +16,14 @@ links:
   - title: Cranmer’s post
     url: https://x.com/MilesCranmer/status/2137236204248764563
   - title: Experiments
-    url: https://github.com/Sir-Teo/blogs/tree/422ed77f2a8ae0edf2ca220efb134833d7164352/_tools/mnist
+    url: https://github.com/Sir-Teo/blogs/tree/9eb61f473ad51db3ebc545a731d80b9f92023614/_tools/mnist
 styles:
   - /assets/css/quiet.css
   - /assets/css/mnist.css
+  - /assets/css/mnist-bits.css
 scripts:
   - /assets/js/mnist-model.js
+  - /assets/js/mnist-bits.js
   - /assets/js/mnist.js
 ---
 
@@ -29,12 +31,14 @@ I changed a `0` to a `G` in [Miles Cranmer’s digit reader](https://x.com/Miles
 
 I left the typo in and changed the next `G` to a `0`. Every original answer came back, including all 489 mistakes.
 
-Try **One typo**, then **Two typos**. Watch the first 7 turn into a 3 and back.
+Try **One typo**. Watch how far the orange climbs up the 7. Then look at 0, 1, 2 and 3. The program actually got better at reading all four.
 
 <figure class="fig wide quiet mn" id="mn-typos" data-src="{{ '/assets/data/mnist.json' | relative_url }}">
   <div class="mn-body"></div>
-  <figcaption>The first eight test images the original got right and the first edit got wrong. Each number below the handwriting is a prediction. The percentage covers the entire test set.</figcaption>
+  <figcaption>One dot per test image, blue for a correct guess and orange for a mistake. Pick a digit to see its most common mix-up and one example of the reader at work.</figcaption>
 </figure>
+
+The program went from reading 958 sevens correctly to just 177. It called 421 of them threes. Try **Two typos** to see the orange retreat.
 
 Here’s the whole program. Give it a 28 × 28 array of ink intensities called `X` and it leaves its guess in `p`.
 
@@ -53,6 +57,13 @@ The string between the quotes has 57 characters. The program takes 57 measuremen
 So where are the ten weights for that second character? The character `0` has the byte value 48. For the digit 0 the weight is $$48^{11}$$. For the digit 1 it’s $$48^{12}$$. By the time you reach the digit 5, the weight is **zero**.
 
 That last one is worth doing by hand. Since $$48 = 3 \times 2^4$$, raising it to the sixteenth power gives $$3^{16} \times 2^{64}$$. The bottom 64 bits are all zero. [NumPy keeps just those bits](https://numpy.org/doc/stable/user/basics.types.html#overflow-errors), reading the highest of those bits as the sign. Every higher power of 48 has the same fate.
+
+Move the power from 15 to 16. Watch the last blue marks cross the line.
+
+<figure class="fig wide quiet mn" id="mn-bits">
+  <div class="mn-body"></div>
+  <figcaption>Each tall mark is a 1 in binary. The program keeps the 64 bits on the right. Each multiplication by 48 adds four trailing zeros. The character G has byte value 71, and every power of 71 stays odd.</figcaption>
+</figure>
 
 I’d [tested what rounding does to hand-written weights]({{ site.baseurl }}{% post_url 2026-11-26-programming-in-weight-space %}) before. This time I computed the powers in floating point so they’d all fit. The program got 12.22% right. Then I computed the powers as signed 64-bit integers and rounded the resulting weights to 32-bit floats. All 10,000 guesses survived. The important thing was *when* I rounded.
 
@@ -108,21 +119,23 @@ Then I removed the multiplication by `X` and fitted the weights again from scrat
 
 MNIST does the program a favor. I checked the center of mass of every test digit. All of them were within half a pixel of (14, 14) on each axis. I moved every digit down three pixels, filling the top with blank paper. Accuracy fell to 53.56%.
 
-Try moving the 2 down three pixels. It turns into a 0 without losing a single pixel of ink. Turn on **Recenter** to get the 2 back, or draw your own digit.
+Pick the square three steps below the center. The 2 turns into a 0 without losing a single pixel of ink. Turn on **Recenter** to get the 2 back, or draw your own digit and see where it gets misread.
 
-<figure class="fig wide quiet mn" id="mn-draw">
+<figure class="fig wide quiet mn" id="mn-draw" data-src="{{ '/assets/data/mnist-shifts.json' | relative_url }}">
   <div class="mn-body"></div>
-  <figcaption>Your browser runs the model. The bars show test accuracy for each shift in pixels, with the selected shift in blue. Negative moves up. Recentering moves the ink’s center of mass to the nearest pixel around (14, 14). It can’t put clipped strokes back.</figcaption>
+  <figcaption>Each step from the center moves the ink one pixel in that direction. The number in each square is the guess for your drawing. Darker blue means higher accuracy on all 10,000 images. Pick a square or use the arrow keys.</figcaption>
 </figure>
 
 I worried that I’d just chopped the bottoms off the digits. So I checked the 7,630 images that lost no ink at all. On those, accuracy went from 95.09% to 53.55%. Moving the ink back to the center, using only what was still visible, brought the full set back to 94.83%.
+
+I tried all 81 positions on every image. The worst spot was the top left, four pixels up and four left. The reader got just 5.62% right there. Recenter those same images and it gets 94.97%.
 
 I can move the `0` one place to the right in the program and get away with it, as long as the `G` moves left. Move the 2 three places down on the page and I lose it. Some of the work that makes 154 bytes enough happened when someone centered the handwriting.
 
 <details markdown="1">
 <summary>How I ran the tests and checked the arithmetic</summary>
 
-**Data.** I ran the [experiment script](https://github.com/Sir-Teo/blogs/tree/422ed77f2a8ae0edf2ca220efb134833d7164352/_tools/mnist) on the 10,000 test images in Keras’s MNIST archive, as unsigned bytes from 0 to 255. The literal snippet and a batched implementation agreed on every prediction. I tested the published string as given. I don’t know which examples informed its search, and I haven’t verified a size record.
+**Data.** I ran the [experiment script](https://github.com/Sir-Teo/blogs/tree/9eb61f473ad51db3ebc545a731d80b9f92023614/_tools/mnist) on the 10,000 test images in Keras’s MNIST archive, as unsigned bytes from 0 to 255. The literal snippet and a batched implementation agreed on every prediction. I tested the published string as given. I don’t know which examples informed its search, and I haven’t verified a size record.
 
 **Powers.** Of the 570 powers, 544 exceed the largest signed 64-bit integer. Using unsigned 64-bit powers gave 3.27% accuracy and signed 32-bit powers gave 8.08%. I kept the image processing fixed. The browser uses `BigInt.asIntN` and divides all weights by the same positive constant, $$2^{63}$$. I checked its predictions against NumPy on the entire test set.
 
@@ -130,6 +143,6 @@ I can move the `0` one place to the right in the program and get away with it, a
 
 **Redundancy.** The 10,000 × 57 measurement matrix had rank 46. Alongside the two duplicate pairs, the last three measurements in each of nine complete groups of six sum to zero. Adding those three Fourier outputs cancels the last two rows of pictures. The first row is a difference of identical pictures, so it contributes zero too.
 
-**Edits and controls.** I excluded the double quote and backslash, skipped unchanged characters and counted positions from one. The median edit got 9,215 right. For each refit I standardized the 57 columns using training statistics, then fitted multinomial logistic regression with an intercept and L2 penalty, using scikit-learn’s default penalty strength. Both fits used all 60,000 training images. For shifts I used integer translations and zero padding, then rounded the correction to the nearest whole pixel.
+**Edits and controls.** I excluded the double quote and backslash, skipped unchanged characters and counted positions from one. The median edit got 9,215 right. For each refit I standardized the 57 columns using training statistics, then fitted multinomial logistic regression with an intercept and L2 penalty, using scikit-learn’s default penalty strength. Both fits used all 60,000 training images. For shifts I used integer translations and zero padding. To recenter I moved the surviving ink’s center of mass toward (14, 14), rounding each correction to the nearest whole pixel.
 
 </details>
