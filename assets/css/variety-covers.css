@@ -1,0 +1,130 @@
+/* Which song do Chinese variety shows cover most? */
+.vc > div { margin: 0 auto; max-width: 760px; text-align: left; }
+.vc .q-tabs, .vc-controls, .vc-selectors, .vc-map-readout, .vc-pagination {
+  display: flex; align-items: center; justify-content: center;
+}
+.vc .q-tabs { column-gap: clamp(12px, 3.5vw, 26px); }
+.vc .vc-0, .vc .q-say[data-side="0"] { color: var(--two); }
+.vc .vc-1, .vc .q-say[data-side="1"] { color: var(--one); }
+.vc :is(.q-pick, .vc-search) { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+
+#vc-duet > div { max-width: 690px; }
+.vc-rings { display: grid; grid-template-columns: 1fr 1fr; gap: 3%; }
+.vc-disc { position: relative; container-type: inline-size; }
+.vc-disc svg { width: 100%; height: auto; }
+.vc-disc g { transition: color .35s; }
+.vc-off { color: var(--hair); }
+.vc-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.vc-total { font: 500 46px/1.1 var(--font-sans); font-size: 15cqw; letter-spacing: -.05em; }
+.vc-name { font-weight: 500; font-size: 5.25cqw; color: var(--ink); }
+.vc-reach { color: var(--soft); font-size: 4cqw; line-height: 1.7; }
+.vc-controls { gap: 24px; margin: 12px 0 4px; }
+.vc-switch { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; font-size: 15px; }
+.vc-switch input { appearance: none; margin: 0; width: 38px; height: 22px; background: var(--line);
+  border-radius: 20px; cursor: pointer; transition: background-color .25s; }
+.vc-switch input::before { content: ""; display: block; width: 16px; height: 16px; margin: 3px;
+  border-radius: 50%; background: #fff; transition: transform .25s; }
+.vc-switch input:checked { background: var(--ink); }
+.vc-switch input:checked::before { transform: translateX(16px); }
+#vc-duet .q-say { text-align: center; margin: 0 auto; font-weight: 500; }
+
+.vc-plot { padding: 38px 16px 0 58px; }
+.vc-columns { position: relative; height: clamp(175px, 30vw, 240px); border-bottom: 1px solid var(--line); }
+.vc-grid { position: absolute; white-space: nowrap; display: flex; align-items: center; justify-content: flex-end;
+  width: 100%; height: 0; gap: 8px; color: var(--soft); font-size: 12px; }
+.vc-grid::after { content: ""; flex: none; width: 100%; border-top: 1px solid var(--hair); }
+.vc-bin { position: absolute; inset-block: 0; background: none; border: 0; padding: 0; }
+.vc-bin :is(.vc-stick, .vc-peak, .vc-x) { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
+.vc-stick { width: 76%; background: currentColor; opacity: .77; }
+.vc-peak { font-size: 13px; padding-bottom: 3px; background: #fff; }
+.vc-bin .vc-x { top: calc(100% + 6px); white-space: nowrap; color: var(--soft); font-size: 12px; }
+.vc-bin:is([aria-pressed="true"], :hover) .vc-stick { opacity: 1; }
+.vc-bin[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: .11; }
+.vc-bin[aria-pressed="true"]::after { content: ""; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+  border-radius: 50%; width: 9px; height: 9px; background: currentColor; }
+.vc-axis { margin: 30px 0 13px; display: flex; justify-content: space-between; font-size: 13px; }
+.vc-selectors { gap: 14px; }
+.vc-selectors select { width: min(42%, 224px); }
+#vc-pairs .q-say { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 18px; margin: 14px auto 0; }
+
+.vc-shares { display: flex; justify-content: space-between; margin: 12px 0 6px; font-weight: 500; }
+.vc-tree { width: 100%; height: clamp(250px, 44vw, 354px); position: relative; overflow: hidden; }
+.vc-cell { position: absolute; background: rgb(83 81 78 / var(--density));
+  box-shadow: inset 0 0 0 .55px white; cursor: pointer; font-size: 13px; white-space: nowrap; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: top .5s, left .5s, width .5s, height .5s, background-color .45s; }
+.vc-cell.vc-tv { background: rgb(1 85 191 / var(--density)); }
+.vc-cell.vc-active, .vc-cell:hover { outline: 2px solid var(--ink); outline-offset: -2px; z-index: 1; }
+.vc-map-readout { margin-top: 12px; gap: 8px 16px; flex-wrap: wrap; text-align: center; }
+.vc-map-readout .q-say { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+.vc-map-readout select { width: 190px; }
+
+.vc-samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 24px; }
+.vc-song { font-size: 15px; font-weight: 500; }
+.vc-sample { margin: 0 auto; width: 100%; max-width: 169px; }
+.vc-dots { display: grid; grid-template-columns: repeat(17, 1fr); gap: 3px;
+  aspect-ratio: 17/10; align-content: start; margin: 12px 0; }
+.vc-dots i { border-radius: 100%; background: currentColor; aspect-ratio: 1; transition: color .35s; }
+.vc-checked .vc-type-0 { color: var(--one); }
+.vc-checked .vc-type-1 { color: var(--soft); }
+.vc-checked .vc-type-2 { color: var(--two); }
+.vc-checked .vc-dots .vc-type-1 { color: #989592; }
+.vc-breakdown, .vc-breakdown > div { font-size: 13px; display: flex; justify-content: space-between; line-height: 1.7; }
+.vc-breakdown b { font-weight: 500; }
+.vc-checked .vc-breakdown { display: block; }
+
+.vc-filter, .vc-source { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vc-filter { flex-wrap: wrap; margin-bottom: 16px; }
+.vc-filter .vc-search { appearance: none; height: 40px; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; background: white; padding: 0 5px; }
+.vc .vc-row { display: grid; width: 100%; align-items: center; gap: 12px; text-align: right;
+  grid-template-columns: 32px 1fr 36% 52px 48px 22px; background: none; border: 0; border-bottom: 1px solid var(--hair);
+  padding: 10px 0; color: var(--soft); }
+.vc-row > :nth-child(2), .vc-row > :nth-child(3) { text-align: left; }
+.vc-row .vc-song { line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.vc-song small, .vc-source small { display: block; font: 400 12px/1.5 var(--font-sans); color: var(--soft); }
+.vc-row .vc-focus { color: var(--one); font-weight: 500; }
+.vc-row .vc-plus { font-size: 19px; text-align: center; font-weight: 400; }
+.vc-plus::after { content: "+"; }
+.vc-result[aria-expanded="true"] .vc-plus::after { content: "−"; }
+.vc .vc-result:is(:hover,[aria-expanded="true"]) { background: var(--wash); }
+.vc .vc-head { font-size: 12px; border-bottom-color: var(--line); scroll-margin-top: 5rem; }
+.vc-bars { display: grid; grid-template-columns: repeat(53, 1fr); gap: 1px; align-items: end; height: 38px; }
+.vc-bars i { background: var(--one); min-height: 2px; }
+.vc-panel { padding: 8px 0 20px; border-bottom: 1px solid var(--line); }
+.vc-list { max-height: min(400px, 54vh); overflow-y: auto; padding: 0 12px; overscroll-behavior: contain; }
+.vc-note { font-size: 13px; color: var(--soft); padding: 8px 12px; }
+.vc-show { position: sticky; top: 0; padding: 9px 0; background: white; font-weight: 500; }
+.vc-list .vc-source { padding: 7px 0; font-size: 13px; border-bottom: 1px solid var(--hair); color: var(--one);
+  text-decoration: none; overflow-wrap: anywhere; }
+.vc-list .vc-source:hover span { text-decoration: underline; }
+.vc-source small { text-align: right; }
+.vc-source small::after { content: ""; display: inline-block; width: 11px; height: 11px; margin-left: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L10 2M3 2H10V9' stroke='%235f5c59' fill='none' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat; }
+.vc-pagination { gap: 18px; margin-top: 16px; }
+@media (max-width: 660px) {
+  .vc-filter { justify-content: center; }
+  .vc-filter .vc-search { width: 100%; }
+  .vc .vc-row { grid-template-columns: 24px minmax(0, 1fr) 46px 42px 18px; gap: 6px; }
+  .vc .vc-head :nth-child(3), .vc .vc-bars { display: none; }
+  .vc-samples { grid-template-columns: 1fr 1fr; max-width: 390px; margin-inline: auto; }
+  .vc-breakdown, .vc-breakdown > div { font-size: 12px; }
+  #vc-map .q-say { font-size: 13px; }
+  .vc .q-tabs button { font-size: 13px; }
+  .vc-axis { font-size: 12px; margin-left: -32px; }
+  .vc-plot { padding-inline: 48px 11px; }
+  .vc-grid, .vc-bin .vc-x { font-size: 11px; }
+}
+@media (max-width: 560px) {
+  .vc-rings { gap: 0; }
+  .vc-center { display: block; }
+  .vc-total { line-height: 100cqw; font-size: 18cqw; }
+  .vc-name { font-size: 15px; }
+  .vc-reach { font-size: 12px; }
+  .vc-disc { padding-bottom: 46px; }
+  .vc-controls { gap: 16px; }
+  .vc-switch { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc * { transition: none !important; }
+}
