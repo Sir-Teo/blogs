@@ -1,0 +1,103 @@
+#tg-duel .d-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 27%;
+  align-items: center;
+  gap: 4%;
+  margin: 0 0 20px;
+  scroll-margin-top: 24px;
+}
+#tg-duel .d-progress { color: var(--soft); font-size: 13px; white-space: pre-wrap; }
+#tg-duel .d-question {
+  margin: 6px 0;
+  color: var(--ink);
+  font: 500 18px/1.35 var(--font-sans);
+  letter-spacing: -.025em;
+  width: fit-content;
+}
+#tg-duel .d-art svg { width: 100%; height: auto; stroke-width: 1.75; }
+#tg-duel .d-ticks { stroke-width: 1.15; }
+#tg-duel .d-fine { stroke: var(--faint); stroke-width: 1.1; }
+#tg-duel .d-blue { stroke: var(--one); }
+#tg-duel .d-orange { stroke: var(--two); }
+#tg-duel .d-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 4vw, 44px);
+}
+#tg-duel .d-pick {
+  --side: var(--soft);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0 4px;
+  margin: 0;
+  color: var(--ink);
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  border-radius: 0;
+  text-align: left;
+  appearance: none;
+}
+#tg-duel .d-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 13px;
+  color: var(--side);
+  min-height: 26px;
+  font-weight: 500;
+}
+#tg-duel .d-letter {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  line-height: 24px;
+  border-radius: 50%;
+  text-align: center;
+  border: 1px solid var(--line);
+}
+#tg-duel .d-copy {
+  font: 400 15px/1.56 var(--font-sans);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#tg-duel .d-pick:enabled:is(:hover,:focus-visible) { border-color: var(--ink); --side: var(--ink); }
+#tg-duel .d-pick:enabled:is(:hover,:focus-visible) .d-letter { border-color: var(--ink); }
+#tg-duel .d-pick:enabled:is(:hover,:focus-visible) .d-source { text-decoration: underline; text-underline-offset: 4px; }
+#tg-duel .d-pick:disabled {
+  cursor: text;
+  user-select: text;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  border-color: var(--side);
+}
+#tg-duel .d-inkling { --side: var(--one); }
+#tg-duel .d-glm { --side: var(--two); }
+#tg-duel .d-pick:disabled .d-letter { border-color: var(--side); }
+#tg-duel .d-kept .d-letter { background: var(--side); color: white; }
+#tg-duel .d-mark { margin-left: auto; }
+#tg-duel .d-footer {
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+  margin-top: 16px;
+}
+#tg-duel .d-note { flex: 1 1 180px; color: var(--soft); white-space: pre-wrap; }
+#tg-duel .d-footer button { min-height: 44px; min-width: 118px; margin-left: auto; }
+@media (max-width: 640px) {
+  #tg-duel .d-head { margin-bottom: 16px; }
+  #tg-duel .d-info { display: contents; }
+  #tg-duel .d-head { display: grid; grid-template-columns: 1fr min(34%, 150px); gap: 4px 10px; }
+  #tg-duel .d-art { grid-area: 1 / 2 / 3; width: auto; margin: 0; }
+  #tg-duel .d-question { font-size: 16px; margin: 0; }
+  #tg-duel .q-say { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; }
+  #tg-duel .d-choices { grid-template-columns: 1fr; gap: 14px; }
+  #tg-duel .d-pick { gap: 7px; padding-top: 10px; }
+  #tg-duel .d-copy { font-size: 14px; }
+  #tg-duel .d-row { font-size: 12px; gap: 4px 7px; }
+  #tg-duel .d-note { flex-basis: 165px; font-size: 12px; }
+}
