@@ -1,0 +1,529 @@
+{
+  "provider": "Fireworks",
+  "tier": "free",
+  "serverless": true,
+  "recipe": "training.recipes.sft_loop",
+  "versions": {
+    "cookbook": "2026.12.18.1",
+    "sdk": "1.2.49",
+    "torch": "2.16.0",
+    "python": "3.12.11",
+    "transformers": "5.13.0",
+    "tokenizers": "0.22.2",
+    "numpy": "2.5.5",
+    "datasets": "5.2.0"
+  },
+  "models": {
+    "glm": {
+      "base": "accounts/fireworks/models/glm-5p3-flash",
+      "tokenizer": "zai-org/GLM-5.3-Flash",
+      "tokenizer_revision": null,
+      "renderer": "glm53_flash",
+      "partitions": {
+        "train": {
+          "rows": 5668,
+          "extra_positions": 2,
+          "mean_marker_weight": 0.20665403145437425,
+          "rendered_tokens": 515992,
+          "max_rendered": 630,
+          "answer_tokens": 76338,
+          "supervised": 87674,
+          "answer_bytes": 335767,
+          "unresolved_offsets": 1
+        },
+        "validation": {
+          "rows": 371,
+          "extra_positions": 2,
+          "mean_marker_weight": 0.10973406629999459,
+          "rendered_tokens": 52075,
+          "max_rendered": 360,
+          "answer_tokens": 13998,
+          "supervised": 14740,
+          "answer_bytes": 60496,
+          "unresolved_offsets": 0
+        }
+      },
+      "supervised_framing": [
+        "</think>",
+        "<|user|>"
+      ],
+      "masked_reasoning_effort": "Max"
+    },
+    "inkling": {
+      "base": "accounts/fireworks/models/inkling-2-small",
+      "tokenizer": "thinkingmachines/Inkling-2-Small",
+      "tokenizer_revision": null,
+      "renderer": "inkling2",
+      "partitions": {
+        "train": {
+          "rows": 5668,
+          "extra_positions": 4,
+          "mean_marker_weight": 0.2835742555588619,
+          "rendered_tokens": 626647,
+          "max_rendered": 637,
+          "answer_tokens": 94840,
+          "supervised": 117512,
+          "answer_bytes": 335767,
+          "unresolved_offsets": 0
+        },
+        "validation": {
+          "rows": 371,
+          "extra_positions": 4,
+          "mean_marker_weight": 0.16510280401685226,
+          "rendered_tokens": 61997,
+          "max_rendered": 449,
+          "answer_tokens": 17270,
+          "supervised": 18754,
+          "answer_bytes": 60496,
+          "unresolved_offsets": 0
+        }
+      },
+      "supervised_framing": [
+        "<|message_model|>",
+        "<|content_text|>",
+        "<|end_message|>",
+        "<|content_model_end_sampling|>"
+      ],
+      "masked_reasoning_effort": 0.9
+    }
+  },
+  "runs": [
+    {
+      "model": "glm",
+      "shuffle": 0,
+      "date_utc": "2026-12-26",
+      "complete": true,
+      "updates": 709,
+      "examples": 5668,
+      "train_start_s": 3835.912,
+      "last_update_s": 127998.982,
+      "recorded_s": 138660.093,
+      "evaluations": [
+        {
+          "step": 0,
+          "rows": 371,
+          "recipe_loss": 2.3603857011657277,
+          "row_mean_answer_bpb": 0.67305133,
+          "elapsed_s": 3835.912,
+          "checkpoint_s": null
+        },
+        {
+          "step": 36,
+          "rows": 128,
+          "recipe_loss": 1.090721461154777,
+          "row_mean_answer_bpb": 0.4016525,
+          "elapsed_s": 8061.757,
+          "checkpoint_s": 8253.878
+        },
+        {
+          "step": 76,
+          "rows": 128,
+          "recipe_loss": 0.9987601766589836,
+          "row_mean_answer_bpb": 0.36649674,
+          "elapsed_s": 14408.401,
+          "checkpoint_s": 14602.233
+        },
+        {
+          "step": 120,
+          "rows": 128,
+          "recipe_loss": 0.966278101925539,
+          "row_mean_answer_bpb": 0.35309466,
+          "elapsed_s": 21262.074,
+          "checkpoint_s": 21289.348
+        },
+        {
+          "step": 166,
+          "rows": 128,
+          "recipe_loss": 0.948680636060688,
+          "row_mean_answer_bpb": 0.34642763,
+          "elapsed_s": 27941.428,
+          "checkpoint_s": 28226.63
+        },
+        {
+          "step": 212,
+          "rows": 128,
+          "recipe_loss": 0.9288669617352823,
+          "row_mean_answer_bpb": 0.33835229,
+          "elapsed_s": 34921.543,
+          "checkpoint_s": 34936.69
+        },
+        {
+          "step": 252,
+          "rows": 128,
+          "recipe_loss": 0.927516317361437,
+          "row_mean_answer_bpb": 0.34044107,
+          "elapsed_s": 42423.954,
+          "checkpoint_s": 42745.806
+        },
+        {
+          "step": 304,
+          "rows": 128,
+          "recipe_loss": 0.9116787732532033,
+          "row_mean_answer_bpb": 0.33504785,
+          "elapsed_s": 50132.613,
+          "checkpoint_s": 50299.86
+        },
+        {
+          "step": 358,
+          "rows": 128,
+          "recipe_loss": 0.9147086966287841,
+          "row_mean_answer_bpb": 0.33684079,
+          "elapsed_s": 57037.028,
+          "checkpoint_s": 57256.551
+        },
+        {
+          "step": 410,
+          "rows": 128,
+          "recipe_loss": 0.8946372222068205,
+          "row_mean_answer_bpb": 0.32521085,
+          "elapsed_s": 64291.251,
+          "checkpoint_s": 64458.388
+        },
+        {
+          "step": 462,
+          "rows": 128,
+          "recipe_loss": 0.8929310623255963,
+          "row_mean_answer_bpb": 0.32517484,
+          "elapsed_s": 71320.207,
+          "checkpoint_s": 71512.869
+        },
+        {
+          "step": 516,
+          "rows": 128,
+          "recipe_loss": 0.8799109738548649,
+          "row_mean_answer_bpb": 0.32108946,
+          "elapsed_s": 79184.815,
+          "checkpoint_s": 79211.546
+        },
+        {
+          "step": 540,
+          "rows": 128,
+          "recipe_loss": 0.8924187356148665,
+          "row_mean_answer_bpb": 0.32673229,
+          "elapsed_s": 89268.105,
+          "checkpoint_s": 89598.679
+        },
+        {
+          "step": 580,
+          "rows": 128,
+          "recipe_loss": 0.8962213933844898,
+          "row_mean_answer_bpb": 0.32834208,
+          "elapsed_s": 98504.061,
+          "checkpoint_s": 99190.163
+        },
+        {
+          "step": 622,
+          "rows": 128,
+          "recipe_loss": 0.8980209327879379,
+          "row_mean_answer_bpb": 0.32884739,
+          "elapsed_s": 107814.869,
+          "checkpoint_s": 108134.336
+        },
+        {
+          "step": 662,
+          "rows": 128,
+          "recipe_loss": 0.8943238829221776,
+          "row_mean_answer_bpb": 0.32481695,
+          "elapsed_s": 117342.992,
+          "checkpoint_s": 117510.578
+        },
+        {
+          "step": 706,
+          "rows": 128,
+          "recipe_loss": 0.8955948546300035,
+          "row_mean_answer_bpb": 0.32804443,
+          "elapsed_s": 126990.93,
+          "checkpoint_s": 127387.669
+        },
+        {
+          "step": 709,
+          "rows": 371,
+          "recipe_loss": 0.9191906677912189,
+          "row_mean_answer_bpb": 0.33250689,
+          "elapsed_s": 135464.977,
+          "checkpoint_s": null
+        },
+        {
+          "step": 709,
+          "rows": 128,
+          "recipe_loss": 0.8958886222874457,
+          "row_mean_answer_bpb": 0.32828152,
+          "elapsed_s": 138294.616,
+          "checkpoint_s": 138660.09
+        }
+      ],
+      "shifted_input_positions": 510324,
+      "status_poll_read_timeouts": 8
+    },
+    {
+      "model": "inkling",
+      "shuffle": 0,
+      "date_utc": "2026-12-27",
+      "complete": true,
+      "updates": 709,
+      "examples": 5668,
+      "train_start_s": 2133.765,
+      "last_update_s": 24623.998,
+      "recorded_s": 25015.265,
+      "evaluations": [
+        {
+          "step": 0,
+          "rows": 371,
+          "recipe_loss": 3.1537412292246874,
+          "row_mean_answer_bpb": 0.6251106,
+          "elapsed_s": 2133.765,
+          "checkpoint_s": null
+        },
+        {
+          "step": 36,
+          "rows": 128,
+          "recipe_loss": 0.7987712112648083,
+          "row_mean_answer_bpb": 0.38000125,
+          "elapsed_s": 5843.06,
+          "checkpoint_s": 6232.332
+        },
+        {
+          "step": 80,
+          "rows": 128,
+          "recipe_loss": 0.7437269085073516,
+          "row_mean_answer_bpb": 0.35591567,
+          "elapsed_s": 10162.11,
+          "checkpoint_s": 10318.336
+        },
+        {
+          "step": 140,
+          "rows": 128,
+          "recipe_loss": 0.70853863375038,
+          "row_mean_answer_bpb": 0.33757372,
+          "elapsed_s": 13479.447,
+          "checkpoint_s": 13523.244
+        },
+        {
+          "step": 214,
+          "rows": 128,
+          "recipe_loss": 0.6930520889641983,
+          "row_mean_answer_bpb": 0.32975141,
+          "elapsed_s": 16214.722,
+          "checkpoint_s": 16283.412
+        },
+        {
+          "step": 275,
+          "rows": 128,
+          "recipe_loss": 0.6914111886563244,
+          "row_mean_answer_bpb": 0.32753223,
+          "elapsed_s": 18755.571,
+          "checkpoint_s": 18793.015
+        },
+        {
+          "step": 359,
+          "rows": 128,
+          "recipe_loss": 0.672533753251698,
+          "row_mean_answer_bpb": 0.31934625,
+          "elapsed_s": 21066.746,
+          "checkpoint_s": 21102.446
+        },
+        {
+          "step": 460,
+          "rows": 128,
+          "recipe_loss": 0.6707153082298539,
+          "row_mean_answer_bpb": 0.3170521,
+          "elapsed_s": 22977.643,
+          "checkpoint_s": 22990.711
+        },
+        {
+          "step": 709,
+          "rows": 371,
+          "recipe_loss": 0.6774495059167994,
+          "row_mean_answer_bpb": 0.31785421,
+          "elapsed_s": 24947.931,
+          "checkpoint_s": null
+        },
+        {
+          "step": 709,
+          "rows": 128,
+          "recipe_loss": 0.6702194662186055,
+          "row_mean_answer_bpb": 0.31704612,
+          "elapsed_s": 25002.293,
+          "checkpoint_s": 25015.263
+        }
+      ],
+      "shifted_input_positions": 620979,
+      "status_poll_read_timeouts": 4
+    },
+    {
+      "model": "glm",
+      "shuffle": 17,
+      "date_utc": "2026-12-28",
+      "complete": false,
+      "updates": 281,
+      "examples": 2248,
+      "train_start_s": 7648.332,
+      "last_update_s": 62599.963,
+      "recorded_s": 63274.369,
+      "evaluations": [
+        {
+          "step": 0,
+          "rows": 371,
+          "recipe_loss": 2.3603857011657277,
+          "row_mean_answer_bpb": 0.67305133,
+          "elapsed_s": 7648.332,
+          "checkpoint_s": null
+        },
+        {
+          "step": 36,
+          "rows": 128,
+          "recipe_loss": 1.0713255263253465,
+          "row_mean_answer_bpb": 0.38655174,
+          "elapsed_s": 15334.885,
+          "checkpoint_s": 15591.992
+        },
+        {
+          "step": 79,
+          "rows": 128,
+          "recipe_loss": 0.9918243448455258,
+          "row_mean_answer_bpb": 0.36333065,
+          "elapsed_s": 25587.537,
+          "checkpoint_s": 26073.231
+        },
+        {
+          "step": 130,
+          "rows": 128,
+          "recipe_loss": 0.9652099986977415,
+          "row_mean_answer_bpb": 0.35416313,
+          "elapsed_s": 35014.216,
+          "checkpoint_s": 35034.633
+        },
+        {
+          "step": 183,
+          "rows": 128,
+          "recipe_loss": 0.9462122027496704,
+          "row_mean_answer_bpb": 0.34786205,
+          "elapsed_s": 44275.997,
+          "checkpoint_s": 44670.863
+        },
+        {
+          "step": 224,
+          "rows": 128,
+          "recipe_loss": 0.9331412286768601,
+          "row_mean_answer_bpb": 0.34172551,
+          "elapsed_s": 54733.738,
+          "checkpoint_s": 54971.232
+        }
+      ],
+      "shifted_input_positions": 198874,
+      "status_poll_read_timeouts": 9
+    },
+    {
+      "model": "glm",
+      "shuffle": 42,
+      "date_utc": "2026-12-29",
+      "complete": false,
+      "updates": 27,
+      "examples": 216,
+      "train_start_s": 5032.039,
+      "last_update_s": 10043.797,
+      "recorded_s": 10043.797,
+      "evaluations": [
+        {
+          "step": 0,
+          "rows": 371,
+          "recipe_loss": 2.3603857011657277,
+          "row_mean_answer_bpb": 0.67305133,
+          "elapsed_s": 5032.039,
+          "checkpoint_s": null
+        }
+      ],
+      "shifted_input_positions": 19130,
+      "status_poll_read_timeouts": 1
+    }
+  ],
+  "configuration": {
+    "dataset_loading_mode": "stage",
+    "epochs": 1,
+    "batch_size": 8,
+    "max_seq_len": 4096,
+    "lora_rank": 8,
+    "lora_alpha": 32,
+    "learning_rate": 0.0001,
+    "warmup_steps": 0,
+    "grad_clip_norm": 0.0,
+    "grad_norm_metrics": "basic",
+    "group_by_length": false,
+    "eval_auto_carveout": false,
+    "generation_eval": false,
+    "render_workers": 1,
+    "train_on_what": "all_assistant_messages",
+    "pipeline_depth": 4,
+    "step_timeout": 0,
+    "save_final_checkpoint": true,
+    "sampler_save_interval": 0,
+    "checkpoint_interval_minutes": null,
+    "dcp_save_interval": null,
+    "lr_schedule": "constant",
+    "initialization": "fresh adapter",
+    "optimizer": "AdamW",
+    "adam": {
+      "beta1": 0.9,
+      "beta2": 0.95,
+      "eps": 1e-12,
+      "weight_decay": 0.01,
+      "grad_clip_norm": 0.0
+    },
+    "adapter_scope_requested": [
+      "attention",
+      "MLP",
+      "unembedding"
+    ],
+    "reported_server_initialization_seed": null,
+    "weights_dtype": null,
+    "adapter_dropout": null,
+    "loss": "cross_entropy",
+    "reduction": "mean per example over assistant including template positions",
+    "shuffle": "CPU PyTorch DataLoader with shuffle=True, drop_last=False, generator.manual_seed(shuffle + zero-based epoch). The loader draws its base seed before randperm.",
+    "validation": "Separate file in original order. Full before training and after epoch. First 128 at timed and final saves.",
+    "timed_saves": "Default timed cadence. At least max(1800 seconds, projected training duration / 20) plus epoch end."
+  },
+  "notes": {
+    "date_utc": "Date of first recipe event in UTC. All times ending in _s are seconds since that event. The final timestamp is the last observed recipe event, excluding later release.",
+    "evaluations": "recipe_loss is mean cross-entropy with native template markers. row_mean_answer_bpb averages per-answer bits per byte excluding markers with equal row weights, unlike the primary task-balanced metric.",
+    "checkpoints": "checkpoint_s marks a completed save, not the beginning of its preceding evaluation. No checkpoint identifier, model artifact, prompt, token ID or personal source is included.",
+    "steps": "updates.csv covers all 1,726 recipe-reported training updates. Training loss is the reported cross-entropy divided by the total submitted weight in each batch. Gradient norm is the basic metric supplied by the service. Timestamp gaps include waits, scoring and saves.",
+    "config": "Null in the hardware and initialization fields denotes unobserved. Null save intervals select recipe defaults. The optimizer fields reflect the effective submitted values. The adapter scope reflects SDK defaults.",
+    "history": "An earlier startup pilot and one failed attempt to allocate GLM shuffle 42 produced no updates. Only GLM and Inkling shuffle 0 completed. GLM shuffle 17 expired and GLM shuffle 42 was stopped on request. Inkling 17 and 42 never started.",
+    "alignment": "One GLM training answer lost a leading space when rendered. Its standalone answer token offset was unresolved and the row remained in training. All validation offsets matched."
+  },
+  "assembly": {
+    "private_screen": {
+      "candidate_verdicts": 7196,
+      "grade_counts": {
+        "A": 6549,
+        "B": 463,
+        "C": 110,
+        "D": 74
+      },
+      "A_exclusions": {
+        "privacy_or_format": 165,
+        "filler_or_echo": 527,
+        "duplicate": 24,
+        "overlapping_message": 281,
+        "near_duplicate": 30
+      },
+      "accepted": 5522
+    },
+    "published": 692,
+    "target_split_private_new_groups": [
+      0.86,
+      0.07,
+      0.07
+    ],
+    "rules": "Select A. Check language and numbers, privacy, vocabulary, punctuation and length. Normalize Unicode NFKC and case, remove nonword characters. Minimum target length 15 in English or 7 in Chinese, at least 5 distinct characters, minimum notes length 5, reject containment and SequenceMatcher similarity above 0.79. Filter near-duplicates using lexical overlap and sequence similarity. This systematically favors cleaner writing.",
+    "split": "Union linked source, conversation and draft records. Preserve preassigned groups. Assign new private components largest first by task and language against the target proportions. Preserve the published split. Use the same fixed hash order within each split before shuffling training rows. Private 158 and published 17 test rows held out."
+  },
+  "verification": {
+    "preprocessing": "One system/user/assistant datum per row. No automatic validation carveout or length grouping. Client screened 2 through 4096 tokens and positive weight. All 6039 training and validation rows retained.",
+    "order": "CPU permutation replay consumes a random int64 for the DataLoader base seed before randperm. Batch sizes and sequence-length aggregates match 1726 of 1726 reported updates. This does not verify individual server-side row order.",
+    "measurement": "Shift rendered targets one token. Validate exact shifted IDs, finite log probabilities, and unique answer span in the supervised suffix. Sum in double precision, negate, divide by ln(2) and answer UTF-8 bytes. The primary metric averages within group, within task and equally across tasks.",
+    "protocol": "Full 709 updates, final checkpoint, complete paired validation scores, finite full loss required. Three successful pairs and stable signs required for replication. No best-checkpoint search. Stop on failure or 1800 s without observed progress after startup. Allow provider-managed startup after pilot. Shuffle 42 separately authorized and stopped on request.",
+    "limitations": "Exact initialization, adapter dropout, quantization, parameter count, physical hardware, allocation, arithmetic precision, and internal server row order not observed. No offline test scores."
+  }
+}
