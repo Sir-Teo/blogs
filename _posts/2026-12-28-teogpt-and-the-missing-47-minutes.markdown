@@ -2,7 +2,7 @@
 layout: post
 title: "Single-author fine‑tuning with TeoGPT"
 kicker: "Technical report   /   NLP"
-deck: "A paired evaluation of text reconstruction and a longitudinal analysis of generated replies"
+deck: "Predicting one author’s words and tracing how generated replies change during training"
 summary: "Two LoRA runs reduced prediction loss by about half. What changed in the writing?"
 description: >-
   GLM and Inkling reduced validation loss by 50.9% and 48.3% on one author's writing.
@@ -10,7 +10,7 @@ description: >-
 tags: [TeoGPT, fine-tuning, Fireworks, GLM, Inkling, personal data, LoRA, bits per byte]
 excerpt: >-
   A single-author study of 5,668 training examples, 371 validation answers and
-  4,184 generated replies. The model with the larger improvement still had higher final loss.
+  4,184 generation records. The model with the larger improvement still had higher final loss.
 date: 2026-12-28 21:50:00 -0500
 series: exports
 image: /assets/social/teogpt-and-the-missing-47-minutes.png
@@ -25,9 +25,9 @@ scripts:
   - /assets/js/teogpt-duel.js
 ---
 
-<div class="tr-resources"><a href="{{ '/assets/data/teogpt/teogpt-report.pdf' | relative_url }}">Download PDF</a><a href="{{ '/assets/data/teogpt/report.json' | relative_url }}">Figure data</a><a href="#recipe">Training details</a><a href="#availability">Data &amp; code</a></div>
+<div class="tr-resources"><a href="{{ '/assets/data/teogpt/teogpt-report.pdf' | relative_url }}">Download PDF</a><a download href="{{ '/assets/data/teogpt/teogpt-checks.zip' | relative_url }}">Data &amp; checks</a><a href="#recipe">Training details</a><a href="#availability">References</a></div>
 
-<p class="tr-abstract"><strong>Abstract</strong> How much does fine-tuning improve a model’s ability to reconstruct one author’s writing from notes? I trained rank-8 adapters on 5,668 English and Chinese examples and evaluated both models on the same 371 answers. GLM 5.3 Flash reduced task-balanced prediction loss by 50.9% and Inkling 2 Small by 48.3%. Inkling retained a final advantage of 0.0234 bits per byte. Only one paired training run finished. A separate study of 4,184 generated replies found stable adherence to literal constraints alongside substantial variation in wording. Neither measure establishes that readers recognize the author.</p>
+<p class="tr-abstract"><strong>Abstract</strong> Can a model learn to predict my writing without learning to sound like me? I fine-tuned two language models on 5,668 English and Chinese examples and measured how well each predicted the same 371 reference answers from notes. GLM 5.3 Flash improved more, reducing task-balanced loss by 50.9% versus 48.3% for Inkling 2 Small. Inkling started ahead and finished 0.0234 bits per byte ahead. Only one training pair finished. In a separate study, 2,051 of 2,090 matched replies met four literal constraints, yet no request produced identical wording at all five checkpoints of either model. Whether readers could recognize my writing remains an open question.</p>
 
 <figure class="fig wide tr-fig" id="tr-effects" data-no-zh data-src="{{ '/assets/data/teogpt/report.json' | relative_url }}">
   <div class="tr-graphic"></div>
@@ -36,97 +36,104 @@ scripts:
 
 ## 1. Corpus and split design {#corpus}
 
-The corpus contains 6,214 examples from one author. I converted outgoing messages, requests, blog material, essays and sent email into brief–answer pairs. For the private material, Terra derived notes from de-identified writing and helped grade the pairs. Using one model at both stages can preserve the same errors.
+I paired short briefs with 6,214 examples of my writing, including outgoing messages, requests, essays, sent emails and published work. Blog tasks included translation, captions and interface labels. For private material, Terra derived notes from de-identified answers and helped grade the pairs. Errors in note generation could survive that review.
 
-I linked examples that shared a source, conversation or related draft and assigned each connected group to one split. A single message group contributed **4,103 training examples**. The final partitions contained 591 training groups, 52 validation groups and 56 offline test groups. The 175 held-out examples stayed offline. I checked for duplicates during assembly and excluded these examples from fitting and scoring.
+I kept each source, conversation and related set of drafts in a single split. One message group supplied **4,103 of 5,668 training examples**. The splits contained 591 training groups, 52 validation groups and 56 test groups. The 175 test examples were checked for duplicates offline and excluded from fitting and scoring.
 
 <figure class="fig wide tr-fig" id="tr-mix" data-no-zh data-src="{{ '/assets/data/teogpt/report.json' | relative_url }}">
   <div class="tr-graphic"></div>
   <figcaption><b>How the unit of analysis changes the task mix.</b> Ribbon width encodes each task’s share within a column. Each ribbon links a task across three weighting schemes. The training and validation records are disjoint.</figcaption>
 </figure>
 
-**Prompt overlap.** Of 350 validation answers long enough to check, 75 shared a contiguous six-unit sequence with their own prompt and 15 shared one with a training field. No validation answer exactly equaled a training answer, though one occurred inside a longer training answer. This design measures reconstruction given clues to the wording.
+**How much wording did the notes supply?** I looked for runs of six units, counting English words and individual Han characters and skipping digits and punctuation. Of 350 eligible answers, 75 matched their own prompt and 15 matched a training field. Two matched both. Published paragraphs accounted for 73 of the 75 prompt matches. Excluding all 88 flagged answers moved the final gap from −0.0235 to −0.0246 BPB. This post hoc check leaves 262 answers in 44 groups and cannot rule out shorter clues.
+
+<details class="tr-inspect tr-audit" data-no-zh data-check="overlap"><summary>Compare six definitions of text overlap</summary><div class="tr-graphic"></div></details>
 
 ## 2. Optimization and measurement {#optimization}
 
-I ran supervised fine-tuning on Fireworks using [low-rank adaptation](https://arxiv.org/abs/2106.09685). Both models saw the same rows in the same shuffled order. The training loss averaged assistant positions within each example, including two additional template positions for GLM and four for Inkling. The evaluation below excludes template and stop tokens.
+I used [low-rank adaptation](https://openreview.net/forum?id=nZeVKeeFYf9) on Fireworks. For shuffle seed 0, the client submitted the same examples in the same order. Training loss included the answer plus two template positions for GLM and four for Inkling. I excluded those markers from the comparison.
 
 <div class="tr-protocol"><span>LoRA <b>rank 8 · α 32</b></span><span>Schedule <b>1 epoch · 709 updates</b></span><span>Batch <b>8 rows · last 4</b></span><span>Context <b>4,096 tokens</b></span><span>AdamW <b>β = (0.9, 0.95) · ε = 10⁻¹²</b></span><span>Learning rate <b>10⁻⁴ constant</b></span><span>Weight decay <b>0.01</b></span><span>Warmup / clipping <b>none</b></span></div>
 
-For prompt $$x_i$$ and reference answer $$y_i$$ with $$B_i$$ UTF-8 bytes, I scored each original token given the correct preceding tokens. The byte denominator makes the units comparable. Each model still uses its [own canonical tokenization](https://aclanthology.org/2021.emnlp-main.161/).
+For prompt $$x_i$$ and reference answer $$y_i$$ of $$B_i$$ UTF-8 bytes, I scored each token given the correct preceding tokens. Bytes provide a common unit. Each score follows [one tokenization of the answer](https://aclanthology.org/2021.emnlp-main.161/), so other token sequences that spell the same text receive no credit.
 
 <div class="math-display" data-tex="s_i(\theta) = -\frac{1}{B_i}\sum_{t=1}^{|y_i|} \log_2 p_\theta(y_{it}\mid x_i,y_{i,&lt;t})."></div>
 
 <figure class="fig wide tr-fig" id="tr-training" data-no-zh data-src="{{ '/assets/data/teogpt/report.json' | relative_url }}">
   <div class="tr-graphic"></div>
-  <figcaption><b>Training dynamics.</b> The upper trace averages the preceding 25 optimizer updates, including the current one. The lower trace connects actual evaluation points on the first 128 validation answers. Only updates 0, 36 and 709 coincide across models.</figcaption>
+  <figcaption><b>Training dynamics.</b> Panel A shows the trailing 25-update mean on each model’s own token scale. Compare changes within each run. Panel B connects measurements on the first 128 validation answers. Both models were evaluated at updates 0, 36 and 709.</figcaption>
 </figure>
 
 By **update 36 of 709**, GLM had achieved 77.0% of its eventual BPB reduction on this subset and Inkling 78.8%. These 128 answers represent 18 source groups. The subset average weights each row equally, so its endpoint differs from the full result in Figure 1.
 
 ## 3. Paired inference and sensitivity {#inference}
 
-I averaged answer BPB within groups, then groups within tasks, then the five tasks. Define the paired contrast as $$\Delta=S_{\mathrm{Inkling}}-S_{\mathrm{GLM}}$$. The initial gap of −0.0863 narrowed to −0.0234 after one epoch. GLM gained 0.4191 BPB against Inkling’s 0.3562. Inkling started far enough ahead to finish with the lower loss on all five tasks.
+I averaged answer BPB within each source group, groups within each task, then the five task means. The paired gap $$\Delta=S_{\mathrm{Inkling}}-S_{\mathrm{GLM}}$$ narrowed from −0.0863 to −0.0234 BPB. GLM’s loss fell by 0.4191 BPB and Inkling’s by 0.3562. Inkling finished with lower loss on all five tasks.
 
 <figure class="fig wide tr-fig" id="tr-uncertainty" data-no-zh data-src="{{ '/assets/data/teogpt/report.json' | relative_url }}">
   <div class="tr-graphic"></div>
-  <figcaption><b>Conditional uncertainty and sensitivity.</b> The histogram summarizes 10,000 paired group resamples. The shaded region spans the 2.5th to 97.5th percentiles. The comparison below changes how the validation set is weighted. Negative differences indicate lower Inkling loss in the base and final views. In the reduction view they indicate a larger improvement for GLM.</figcaption>
+  <figcaption><b>Sensitivity to the validation sample.</b> The shaded band spans the middle 95% of 10,000 paired bootstrap draws. Panel B holds the predictions fixed and changes the weighting rule. The red square marks the primary estimate.</figcaption>
 </figure>
 
-I sampled source groups with replacement within each task and reused each draw across both models and phases. The 95% interval for the final contrast was **[−0.0298, −0.0174] BPB**. Omitting any one group gave estimates from −0.0250 to −0.0216. Neither analysis measures training-seed uncertainty.
+I resampled groups with replacement within tasks, reusing each draw across models and phases. The final gap’s 95% percentile interval was **[−0.0298, −0.0174] BPB**. Omitting any one group gave −0.0250 to −0.0216. Forty of 52 groups contain just one answer. Neither check captures variation across training runs.
 
-Three emails contain only 182 answer bytes but receive one fifth of the primary weight. They contribute **47.4% of the gap**. Removing email and weighting the other four tasks equally leaves a gap of −0.0154 BPB.
+Three emails account for 182 of 60,496 validation bytes. Giving email one fifth of the weight makes it responsible for **47.4% of the final gap**. Removing email and weighting the remaining tasks equally gives −0.0154 BPB. Weighting every byte equally gives −0.0182 BPB, with blog material contributing 92.9% of that gap.
+
+<details class="tr-inspect tr-audit" data-no-zh data-check="weights"><summary>See which tasks account for the final gap</summary><div class="tr-graphic"></div></details>
 
 **Replication boundary.** The protocol required three completed pairs and stable signs. Only shuffle 0 finished for both models. GLM shuffle 17 stopped at update 281. I ended a subsequent shuffle 42 run at update 27, before sampling. The model ordering remains provisional.
 
 ## 4. Stability of generated replies {#stability}
 
-The generation study used intermediate checkpoints from Inkling shuffle 0 and GLM shuffle 17. Each received fictional briefs. The 4,184 returns comprise 4,114 structured replies and 70 open-ended responses. There were no base-model or final-checkpoint generations.
+I sampled fictional tasks at five intermediate checkpoints per run, using Inkling shuffle 0 and GLM shuffle 17. The archive contains 4,184 returns. Of these, 4,114 were structured responses and 70 were open-ended, including one empty return. Neither base nor final checkpoints were sampled.
 
-For 30 situations in English and Chinese, I crossed paragraph and bullet formats with four decoding policies. I retained the 209 of 240 first-draw conditions observed at all ten saves, matching the situation, format, policy and requested seed. These 2,090 replies are a subset of the recorded returns.
+Thirty situations × two formats × four decoding policies gave 240 requests per checkpoint. I obtained 2,323 of 2,400 planned first draws. For 209 requests, the same situation, format, policy and requested seed appeared at all ten saves. Figure 5 uses those 2,090 replies. Coverage varied by policy because some requests ran first.
 
 <figure class="fig wide tr-fig" id="tr-stability" data-no-zh data-src="{{ '/assets/data/teogpt/report.json' | relative_url }}">
   <div class="tr-graphic"></div>
-  <figcaption><b>Three measures on the same requests.</b> The horizontal axis is optimizer update. The panels use different vertical ranges. Exact identity compares each answer to the first observed answer in that run. Close restatement is an exploratory measure of overlap with the notes.</figcaption>
+  <figcaption><b>Matched first draws.</b> The vertical ranges differ. Panel B compares each reply with the first saved reply for that request after Unicode NFC normalization and trimming outer whitespace. Panel C measures overlap with the notes.</figcaption>
 </figure>
 
-For **178 of 209 conditions**, every observed reply passed all four checks. The checks required one line, specified digits, an exact phrase and the absence of a forbidden word. A reply containing just the digits and phrase could pass. In neither run did any condition produce identical wording across all five saves.
+**178 of 209 requests passed at all ten saves.** The checks required one line, specified digits, an exact phrase and no forbidden word. A reply containing only the digits and phrase could pass. Between the first and last saves, pass counts fell from 206 to 197 for Inkling and from 208 to 205 for GLM.
 
-After normalizing Unicode and case and masking the required digits and phrase, I divided longest common subsequence length by the longer sequence length. I used English word and number units and Chinese alphanumeric characters. The 90% threshold was chosen after inspecting early replies. Close restatements rose from 25 to 45 in Inkling and fell from 28 to 19 in GLM. Different shuffles, save times and sampling noise limit cross-model interpretation.
+After normalizing case and removing the required digits and phrase, I divided the longest common subsequence length by the longer remaining sequence. I counted English words and number runs, or individual Chinese alphanumeric characters. At a post hoc 90% cutoff, first-to-last restatement counts went from 25 to 45 for Inkling and 28 to 19 for GLM. Both fluctuated in between. Different shuffles and save times limit comparisons.
 
-<details class="tr-inspect" data-no-zh><summary>Inspect 50 recorded replies from five open-ended tasks</summary><div id="tr-examples"></div></details>
+<details class="tr-inspect tr-audit" data-no-zh data-check="thresholds"><summary>Test the 90% cutoff and missing first draws</summary><div class="tr-graphic"></div></details>
+
+<details class="tr-inspect" id="examples" data-no-zh><summary>Inspect 50 recorded replies from five open-ended tasks</summary><div id="tr-examples"></div></details>
 
 ## 5. Variation across repeated draws {#variation}
 
-Would a second sample from the same checkpoint change just as much? For GLM I found 21 situations with complete coverage of both formats, three stochastic policies, three draws and five checkpoints. This yields 1,890 replies, overlapping the preceding analysis.
+How much would the wording change if I sampled the same checkpoint again? All 1,791 additional structured draws came from GLM. For 21 of 30 situations (10 English and 11 Chinese), I had both formats, three stochastic policies, three draws and five checkpoints. This gave 1,890 replies, of which 550 also appear in Figure 5.
 
-I requested three temperature and top-p pairs. Cool used (0.4, 0.95), Nucleus (0.8, 0.95) and Open (0.8, 1.0). The fourth policy in Figure 5 was greedy decoding. All 1,791 later structured draws came from GLM, so I could only estimate within-checkpoint variation for this model.
+Each call requested one reply of up to 512 tokens. The temperature and top-p pairs were (0.4, 0.95) for Cool, (0.8, 0.95) for Nucleus and (0.8, 1.0) for Open. Greedy decoding appears only in Figure 5.
 
-I compared sets of consecutive three-character strings using Jaccard distance, $$1-\lvert A\cap B\rvert/\lvert A\cup B\rvert$$. For each checkpoint pair I subtracted the mean within-checkpoint distance at its two endpoints from the distance between draws with matching requested seeds. I averaged formats and weighted the five genres equally within language.
+I collapsed whitespace, kept punctuation and required phrases, and compared sets of three-character sequences using Jaccard distance $$1-\lvert A\cap B\rvert/\lvert A\cup B\rvert$$. For each pair of saves, I took the mean of three cross-save distances at matched requested seeds and subtracted the mean of six within-save distances. I averaged formats, then situations within each genre, then the five genres equally within language.
 
 <figure class="fig wide tr-fig" id="tr-variation" data-no-zh data-src="{{ '/assets/data/teogpt/report.json' | relative_url }}">
   <div class="tr-graphic"></div>
-  <figcaption><b>Excess wording distance across checkpoints.</b> Each cell compares two GLM saves under one decoding policy and language. Positive values indicate more variation across saves than within them. The comparisons reuse replies and are statistically dependent.</figcaption>
+  <figcaption><b>Excess wording distance across checkpoints.</b> Each cell compares two GLM saves under one decoding policy and language. In the excess view, positive values indicate more variation across saves than within them. The comparisons reuse replies and are statistically dependent.</figcaption>
 </figure>
 
-**58 of 60 contrasts were positive.** Cool sampling produced the largest mean excess, 0.055 in English and 0.071 in Chinese. Reusing a requested seed does not guarantee identical service randomness. The contrast describes observed drafts and cannot isolate a causal training effect.
+**58 of 60 contrasts were positive.** Cool had the largest mean excess in English (0.055) and Chinese (0.071). Within some genres a single situation carries the entire weight. Requested seeds cannot guarantee identical service randomness, so these contrasts cannot isolate an effect of training.
 
 ## 6. Interpretation and reproducibility {#availability}
 
-**A semantic check.** In one fictional task the writer spent 47 minutes building a spreadsheet to pick lunch. At update 183, GLM wrote “My spreadsheet needed 47 minutes to pick between two lunch places.” At update 224 the writer was building it again. Counting the digits would miss the change in who did what.
+**What a count misses.** In a separate open-ended task, I asked GLM to describe spending 47 minutes building a spreadsheet to choose lunch. At update 183 it wrote, “My spreadsheet needed 47 minutes to pick between two lunch places.” By update 224, the writer was building it again. The number survived while the meaning changed.
 
-Both models improved on reference reconstruction after one epoch. The results leave open how much of that gain comes from learning the task, the subject matter or the author’s style. A stronger design would compare a second author’s matched training corpus and ask blinded readers to identify the writer on unseen topics.
+The evidence supports better prediction given notes and a correct prefix. In [Liu et al.’s ten-author study](https://aclanthology.org/2024.inlg-main.34.pdf#page=4), two training sizes gave similar validation perplexity (12.68 and 12.72), yet an authorship classifier scored 44% and 88% on generated text. To test voice here, I would add a [matched second-author control](https://aclanthology.org/2020.lrec-1.299/) and ask blinded readers to identify the author on unseen topics.
 
-The [aggregate measurements]({{ '/assets/data/teogpt/report.json' | relative_url }}), [anonymous condition records and selected fictional replies]({{ '/assets/js/teogpt-scenes.js' | relative_url }}) and [figure code](https://github.com/Sir-Teo/blogs/blob/main/assets/js/teogpt-report.js) accompany this report. They support figure-level checks. The writing archive, prompts derived from it and model weights are excluded.
+The [data and verification script]({{ '/assets/data/teogpt/teogpt-checks.zip' | relative_url }}), [aggregate results]({{ '/assets/data/teogpt/report.json' | relative_url }}) and [figure code](https://github.com/Sir-Teo/blogs/blob/main/assets/js/teogpt-report.js) support figure checks. Rerunning the bootstrap or scoring would require unpublished records. Personal writing, private prompts and model weights are excluded.
 
 <div class="tr-refs" markdown="1">
 **Selected references**
 
 1. King & Cook (2020). [Evaluating approaches to personalizing language models](https://aclanthology.org/2020.lrec-1.299/). LREC.
 2. Cao & Rimell (2021). [You should evaluate your language model on marginal likelihood over tokenisations](https://aclanthology.org/2021.emnlp-main.161/). EMNLP.
-3. Hu et al. (2022). [LoRA, low-rank adaptation of large language models](https://arxiv.org/abs/2106.09685). ICLR.
+3. Hu et al. (2022). [LoRA: Low-Rank Adaptation of Large Language Models](https://openreview.net/forum?id=nZeVKeeFYf9). ICLR.
 4. Liu, Diddee & Ippolito (2024). [Customizing large language model generation style using parameter-efficient finetuning](https://aclanthology.org/2024.inlg-main.34/). INLG.
 </div>
+
 ## A. Training recipe and loss masking {#recipe}
 
 **Inputs.** I rendered one system–user–assistant exchange per example using Fireworks Training Cookbook 2026.12.18.1 and SDK 1.2.49. Both native tokenizers accepted every row without packing or truncation. The longest training sequences were 630 tokens for GLM and 637 for Inkling. One GLM training answer lost a leading space during rendering and remained in the dataset. All 371 validation answers aligned exactly.
@@ -155,7 +162,7 @@ GLM supervised the closing reasoning marker and the next user marker around the 
 
 **Checkpoint rule.** The timed interval was the larger of 30 minutes and one twentieth of projected training time. A full pass over validation preceded training and followed the last update. The recipe also scored the fixed 128-row subset before saving. Each save produced a training record and an inference record. A complete run used its last checkpoint regardless of validation results.
 
-**Interruptions.** An earlier startup pilot and a failed allocation produced zero updates. GLM shuffle 17 lost contact 56 rows into the update-281 monitor and later expired. I stopped the separate shuffle 42 attempt before its first save. Neither matching Inkling run started. The 30-minute inactivity limit never fired during observed training.
+**Interruptions.** An earlier startup pilot and a failed allocation produced zero updates. The last GLM shuffle 17 event recorded 56 of 128 monitored answers at update 281. The run later expired. I stopped the separate shuffle 42 attempt before its first save. Neither matching Inkling run started. The 30-minute inactivity limit never fired during observed training.
 
 The [update log]({{ '/assets/data/teogpt/updates.csv' | relative_url }}) contains all 1,726 reported steps, with batch sizes, elapsed seconds, learning rates, losses, gradient norms and save times. The [run record]({{ '/assets/data/teogpt/training.json' | relative_url }}) distinguishes full evaluations from subset checks.
 <details class="tr-inspect tr-log" data-no-zh data-src="{{ '/assets/data/teogpt/updates.csv' | relative_url }}"><summary>Inspect all 1,726 updates by model, shuffle and step</summary><div class="tr-graphic"></div></details>
@@ -172,4 +179,4 @@ The two native losses average cross-entropy over the complete validation set wit
 
 **Order check.** I replayed the CPU sampler from each shuffle seed, accounting for the loader’s initial random draw. Every logged batch matched the predicted size and aggregate sequence lengths. These checks cannot establish the order of individual items inside the server.
 
-**Client environment.** The training.recipes.sft_loop recipe ran with CPython 3.12.11, PyTorch 2.16.0, Transformers 5.13.0, tokenizers 0.22.2 and NumPy 2.5.5. I required 709 updates, a final save, complete baseline and endpoint scores, and finite validation loss. The protocol was fixed locally after a pilot. Only the first pair satisfied these criteria.
+**Client environment.** The <span class="tr-code">training.recipes.sft_loop</span> recipe ran with CPython 3.12.11, PyTorch 2.16.0, Transformers 5.13.0, tokenizers 0.22.2 and NumPy 2.5.5. I required 709 updates, a final save, complete baseline and endpoint scores, and finite validation loss. The protocol was fixed locally after a pilot. Only the first pair satisfied these criteria.

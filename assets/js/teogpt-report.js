@@ -106,11 +106,19 @@
           gain?t('Base − final · larger reductions extend right','初始 − 最终 · 向右表示降幅更大'):t('● Final     ←     ○ Base','● 最终     ←     ○ 初始');
         el.innerHTML=(gap?`<div class="tr-legend">${note}</div>`:legend(note))+
           svg(w,height-15,t('Answer BPB by task','各任务的答案 BPB')+' · '+note,g);
+        // The narrow plot only fits one numeric column. Keep exact results available on every device.
+        const values=['balanced',...d.task_order].flatMap(k=>models.map(m=>{
+          const v=d.scores[k][m];
+          return `<tr><th scope="row">${names[k]} · ${m==='glm'?'GLM':'Inkling'}</th><td>${fmt(v.base.value,4)}</td><td>${fmt(v.final.value,4)}</td><td>${pct(v.gain.value/v.base.value)}</td></tr>`;
+        })).join('');
+        el.insertAdjacentHTML('beforeend',`<details class="tr-numbers tr-estimates"><summary>${t('Show scores and percentage reductions','查看分数和降幅百分比')}</summary>
+          <table class="tr-tbl"><thead><tr><th scope="col">${t('Task · model','任务 · 模型')}</th><th scope="col">${heads[0]}</th><th scope="col">${heads[1]}</th><th scope="col">${heads[2]}</th></tr></thead><tbody>${values}</tbody></table></details>`);
       });
   }
 
+  const taskColors=['#275f98','#2a827b','#b04b27','#785692','#aa7b21'];
   function mix(d) {
-    const colors=['#275f98','#2a827b','#b04b27','#785692','#aa7b21'];
+    const colors=taskColors;
     const modes={rows:t('Answers','答案数'),groups:t('Sources','来源组'),bytes:t('Bytes','字节数')};
     mount('mix',t('Composition by task','各类任务的占比'),
       options('mode',{design:t('Study design','研究设计'),...modes}),{mode:'design'},(el,w,{mode})=>{
@@ -192,16 +200,22 @@
         g+='<g class="tr-mark" pointer-events="none"></g>';
         const label=t('Update','步数');
         el.innerHTML=legend(t('Seed 0 · one epoch','种子 0 · 一轮'))+svg(w,396,t('Training and validation by update','训练与验证指标随步数的变化'),g)+
-          `<div class="tr-note tr-probe"><b>${label} <output></output></b><input aria-label="${label}" type="range" min="25" max="709" step="1" value="${state.step}"><span></span></div>`;
+          `<div class="tr-note tr-probe"><b>${label} <output></output></b><input aria-label="${label}" type="range" min="0" max="709" step="1" value="${state.step}"><span></span><div class="tr-reading"></div></div>`;
         const slider=el.querySelector('input');
         function inspect(){
           const n=state.step=Number(slider.value);
-          const vals=models.map(m=>runs[m].train[n-25][state.metric]);
+          const vals=n<25?[]:models.map(m=>runs[m].train[n-25][state.metric]);
           el.querySelector('output').textContent=n;
-          el.querySelector('.tr-probe span').textContent='A · GLM '+fmt(vals[0])+'   /   Inkling '+fmt(vals[1]);
+          el.querySelector('.tr-probe span').textContent=n<25?t('A · first mean at 25','A · 第 25 步才有均值'):'A · GLM '+fmt(vals[0])+'   /   Inkling '+fmt(vals[1]);
+          const score=models.map(m=>runs[m].monitor.find(p=>p.step===n));
+          const metric=p=>p?fmt(p.bpb,4):'—';
+          const note=score.some(Boolean)?'B · GLM '+metric(score[0])+'  /  Inkling '+metric(score[1])+' BPB':
+            t('B · No validation measurement at this step','B · 此步没有验证记录');
+          el.querySelector('.tr-reading').textContent=note;
+          slider.setAttribute('aria-valuetext',n+' · '+el.querySelector('.tr-probe span').textContent+' · '+note);
           let mark=line(x(n),33,x(n),163,ink,1,'3 3')+line(x(n),224,x(n),351,ink,1,'3 3');
           models.forEach((m,i)=>{
-            mark+=dot(m,x(n),y1(vals[i]),4);
+            if(n>=25) mark+=dot(m,x(n),y1(vals[i]),4);
             const p=runs[m].monitor.find(v=>v.step===n);
             if(p) mark+=dot(m,x(n),y2(p.bpb),3.8);
           });
@@ -211,7 +225,10 @@
         }
         const choose=e=>{
           const r=el.querySelector('svg').getBoundingClientRect();
-          slider.value=Math.round(scale(a,b,0,709)((e.clientX-r.left)*w/r.width));
+          const at=Math.round(scale(a,b,0,709)((e.clientX-r.left)*w/r.width));
+          const inValidation=(e.clientY-r.top)*396/r.height>=210;
+          slider.value=inValidation ? models.flatMap(m=>runs[m].monitor.map(p=>p.step))
+            .reduce((u,v)=>Math.abs(u-at)<=Math.abs(v-at)?u:v) : at;
           inspect();
         };
         el.querySelector('svg').addEventListener('click',choose);
@@ -260,7 +277,8 @@
         if(!small) g+=line(x(s.value),217,x(s.value),366,red,1,'3 3');
         const ci=`95% ${t('interval','区间')}  [${fmt(s.lo,4)}, ${fmt(s.hi,4)}]`;
         const key=phase==='gain'?t('Negative · larger reduction for GLM','负值 · GLM 降幅更大'):t('Negative · lower loss for Inkling','负值 · Inkling 损失更低');
-        el.innerHTML=`<div class="tr-legend"><b>${ci}</b><span>${key}</span></div>`+svg(w,369,ci+' BPB · '+key,g)+
+        const details=Object.entries(methods).map(([k,v])=>v+' '+fmt(k==='without'?d.email.without[phase]:d.weighting[k].gap[phase],4)).join(', ');
+        el.innerHTML=`<div class="tr-legend"><b>${ci}</b><span>${key}</span></div>`+svg(w,369,ci+' BPB · '+key+' · '+details,g)+
           `<div class="tr-note">${t('Range after omitting one source group','去除任意一组后的范围')}  <b>${fmt(s.loo_min,4)} … ${fmt(s.loo_max,4)} BPB</b></div>`;
       });
   }
@@ -311,7 +329,8 @@
       const allPass=keep.filter(i=>models.every(m=>grid[m].slots[i].pass.every(Boolean))).length;
       const note=t(n+' conditions per checkpoint','每个检查点 '+n+' 种条件');
       el.innerHTML=legend(note)+svg(w,stack?ph*3:ph,note+' · '+measures.map(m=>m[1]).join(' / '),g)+
-        `<div class="tr-note"><b>${allPass} / ${n} ${t('passed all checks at all ten checkpoints','在全部十个检查点通过四项检查')}</b></div>
+        `<div class="tr-note"><b>${allPass} / ${n} ${t('passed at all ten checkpoints','在十个检查点都通过了四项检查')}</b></div>
+         <div class="tr-note tr-sample-note">${t('Policy subsets include different requests. Counts describe the selected subset only.','各解码策略包含的请求不同，计数只针对所选子集。')}</div>
          <details class="tr-numbers"><summary>${t('Show counts at each update','查看各步的实际条数')}</summary><table class="tr-tbl"><thead><tr><th>${t('Model · update','模型 · 步数')}</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>${table}</tbody></table></details>`;
     });
   }
@@ -333,9 +352,10 @@
         const small=w<560, tiny=w<355;
         const a=small?(tiny?53:65):102, gap=small?4:12, cw=(w-a-gap)/6, rh=31;
         const cx=j=>a+j*cw+(j>=3?gap:0), top=65;
-        const limit=state.view==='same_minus_within'?.10:.65;
+        const excess=state.view==='same_minus_within';
+        const limit=excess ? .11 : 1;
         const f=small?(tiny?9.5:11):13;
-        const label=t(tiny?'Steps':'Update pair','检查点对');
+        const label=t(tiny?'Steps':'Save pair','检查点对');
         let g=txt(0,51,label,'start',small?10:12,ink,570);
         [t('English','英文'),t('Chinese','中文')].forEach((lang,j)=>{
           const l=cx(j*3);
@@ -353,7 +373,7 @@
             read[index]={u,desc,key};
             g+=`<g role="button" tabindex="${index===state.index?0:-1}" data-cell="${index}" aria-label="${desc} · ${keyName[state.view]} ${fmt(v,5)}">
               ${rect(x+1,y+1,cw-2,rh-2,shade(v,limit))}
-              ${txt(x+cw/2,y+rh/2+4,text,'middle',f,v/limit>.57?'white':v<0?'#7f3016':ink,510,true)}
+              ${txt(x+cw/2,y+rh/2+4,text,'middle',f,v/limit>.596?'white':v<0?'#7f3016':'#061528',510,true)}
               </g>`;
           });
         });
@@ -365,7 +385,7 @@
         });
         const note=t('Select a cell for the paired distances','选择格子查看两项距离');
         const ramp=Array.from({length:32},(_,i)=>`<i style="background:${shade(limit*i/31,limit)}"></i>`).join('');
-        el.innerHTML=`<div class="tr-legend"><span>0 <span class="tr-ramp">${ramp}</span> ${fmt(limit,2)}+</span>${limit===.10?'<span><i style="background:#f3c6a7"></i>'+t('Negative','负值')+'</span>':''}<span>${note}</span></div>`+
+        el.innerHTML=`<div class="tr-legend"><span>0 <span class="tr-ramp">${ramp}</span> ${fmt(limit,2)}</span>${excess?'<span><i style="background:#f3c6a7"></i>'+t('Negative','负值')+'</span>':''}<span>${note}</span></div>`+
           svg(w,y+32,label+' · '+keyName[state.view],g,true)+'<div class="tr-note tr-probe" aria-live="polite"></div>';
         const cells=el.querySelectorAll('[data-cell]');
         const show=i=>{
@@ -376,11 +396,11 @@
           const cell=el.querySelector('[data-cell="'+i+'"]');
           cell.setAttribute('aria-pressed','true');cell.setAttribute('tabindex','0');state.index=i;
           el.querySelector('.tr-probe').innerHTML=`<b>${desc}</b> T = ${settings.temperature} · top-p = ${settings.top_p}
-            <span>${fmt(u.same_draw,5)} − ${fmt(u.within_endpoints,5)} = ${fmt(u.same_minus_within,5)}</span>`;
+            <span>${fmt(u.same_draw,5)} − ${fmt(u.within_endpoints,5)} ≈ ${fmt(u.same_minus_within,5)}</span>`;
         };
         cells.forEach(cell=>{
           const i=+cell.dataset.cell;
-          cell.onclick=()=>show(i);
+          cell.onclick=()=>{show(i);cell.focus({preventScroll:true});};
           cell.onkeydown=e=>{
             const inc={ArrowLeft:-1,ArrowRight:1,ArrowDown:6,ArrowUp:-6,Enter:0,' ':0}[e.key];
             if (inc==null) return;
@@ -422,7 +442,7 @@
           g+=txt(0,y+21,m==='glm'?'GLM':'Inkling','start',f,ink,600);
           g+=rect(a,y,x-a,34,mark)+rect(x,y,b-x,34,color[m],.95);
           const smallMark=x-a<43;
-          g+=txt(smallMark?x+5:(a+x)/2,y+21,pct(share),smallMark?'start':'middle',f,smallMark?'white':ink,620);
+          g+=txt(smallMark?x+5:(a+x)/2,y+21,(smallMark?'← ':'')+pct(share),smallMark?'start':'middle',f,smallMark?'white':ink,620);
           g+=txt((x+b)/2,y+21,pct(1-share),'middle',f,'white',600);
         });
         const unit=parts[split]+' · '+int(d.rendering.glm[split].rows)+' '+t('examples','条样本');
@@ -478,7 +498,7 @@
             if(mode!=='time' || n>30) g+=txt(px+10,py+3,n,'start',f,c,650,true);
           }
         });
-        const labels=[t('Model · seed','模型 · 种子'),t('Steps','步数'),t('Rows','样本'),t('Saves','保存'),t('H : M','时 : 分')];
+        const labels=[t('Model · seed','模型 · 种子'),t('Steps','步数'),t('Rows','样本'),t('Saves','保存'),t('h∶min','时∶分')];
         const table=runs.map((r,i)=>{
           const min=Math.round(r.end/60);
           const time=Math.floor(min/60)+':'+String(min%60).padStart(2,'0');
@@ -489,6 +509,78 @@
           `<table class="tr-tbl"><thead><tr>${labels.map(name=>'<th>'+name+'</th>').join('')}</tr></thead><tbody>${table.join('')}</tbody></table>`+
           `<details class="tr-numbers"><summary>${t('List all checkpoint updates','查看所有检查点的更新步数')}</summary>${runs.map((r,i)=>'<div class="tr-note"><b>'+titles[i]+'</b> '+(Object.keys(r.saves).join(' · ')||'—')+'</div>').join('')}</details>`;
       });
+  }
+
+  // Supplementary analyses use only the published aggregate results.
+  function checks(d) {
+    const labels={
+      overlap:t('Match length','匹配长度'),
+      weights:t('Weighting rule','加权方式'),
+      thresholds:t('Minimum overlap','最低重合度')
+    };
+    const choices={
+      overlap:Object.fromEntries(['lex6','lex4','lex8','char12','char20','char32'].map(k=>[k,
+        Number(k.match(/\d+/)[0])+(k.startsWith('lex')?t(' lexical units',' 个词或汉字'):t(' characters',' 个字符'))])),
+      weights:{primary:t('Equal tasks','任务等权'),groups:t('Equal source groups','来源组等权'),
+        row:t('Equal answers','答案等权'),byte:t('Pooled bytes','字节等权'),training_task_mix:t('Training mix','按训练集占比')},
+      thresholds:Object.fromEntries([70,75,80,85,90,95,100].map(k=>[k,k+'%']))
+    };
+    const bar=(v,c)=>`<span class="tr-track"><i style="width:${100*v}%;background:${c}"></i></span>`;
+    const table=(head,rows)=>`<table class="tr-tbl"><thead><tr>${head.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead>
+      <tbody>${rows.map(([name,...values])=>'<tr><th scope="row">'+name+'</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table>`;
+    const note=s=>'<div class="tr-note">'+s+'</div>';
+    const plot={
+      overlap(k) {
+        const {eligible,retained,matched}=d.overlap[k];
+        const count=eligible.rows-retained.rows;
+        const rows=[eligible,retained].map((record,i)=>[
+          i?t('Unmatched','未命中'):t('Eligible','可检查'),
+          int(record.rows)+bar(record.rows/d.counts.validation.all.rows,i?blue:'#8c9eb3'),
+          record.groups,fmt(record.gap,4)]);
+        return table([t('Set','样本'),t('Answers','答案数'),t('Groups','组数'),'Δ BPB'],rows)+
+          note(t(`${matched.prompt} prompt matches + ${matched.training} training matches − ${matched.both} counted twice = ${count} exclusions. Final gap is Inkling minus GLM.`,
+            `提示词命中 ${matched.prompt} 条，训练材料命中 ${matched.training} 条，扣除两边都命中的 ${matched.both} 条，共排除 ${count} 条。最终差值为 Inkling 减去 GLM。`))+
+          note(k.startsWith('lex')?t('A unit is an English word or a Han character. The screen skips digits and punctuation.','一个单位为一个英文单词或一个汉字，忽略数字和标点。'):
+            t('Character runs retain letters and digits after Unicode normalization and case folding.','统一 Unicode 字符形式和大小写后，只保留字母、汉字和数字。'));
+      },
+      weights(k) {
+        const result=d.weighting[k];
+        const rows=d.task_order.map((task,i)=>{
+          const weight=result.task_weights[task], share=result.contribution_shares[task];
+          return [names[task],pct(weight)+bar(weight,'#8c9eb3'),pct(share)+bar(share,taskColors[i])];
+        });
+        return table([t('Task','任务'),t('Weight','权重'),t('Share of gap','占差值比例')],rows)+
+          note(t('Final gap ','最终差值 ')+'<b>'+fmt(result.gap.final,4)+' BPB</b> · GLM '+fmt(result.glm.final,4)+' · Inkling '+fmt(result.inkling.final,4))+
+          note(t('Each share equals the task’s weighted difference divided by the overall difference. The training mix applies training row proportions to validation task means.',
+            '各任务加权后的差值除以总差值即为贡献比例。按训练集占比加权时，权重取自训练集，任务均值来自验证集。'));
+      },
+      thresholds(k) {
+        const rows=models.map(m=>{
+          const v=d.generation.thresholds[m][k];
+          const change=(v.delta>0?'+':'')+fmt(100*v.delta,1);
+          return [m==='glm'?'GLM':'Inkling',v.earlier+bar(v.earlier/209,color[m]),v.later+bar(v.later/209,color[m]),change];
+        });
+        const bounds=models.map(m=>{
+          const {low,high}=d.generation.missing_endpoint_bounds[m].near;
+          const v=n=>(n>0?'+':'')+fmt(n*100,2);
+          return (m==='glm'?'GLM':'Inkling')+' ['+v(low)+', '+v(high)+']';
+        });
+        return table([t('Model','模型'),t('First','首次'),t('Last','末次'),t('Δ (pp)','差值¹')],rows)+
+          note(t('Counts out of 209. Change is in percentage points. The direction holds at all seven cutoffs.','均以 209 为分母。¹ 差值单位为百分点。七个阈值下，变化方向一致。'))+
+          note(t('At the 90% cutoff, treating every missing first or last result as a restatement or as a nonmatch gives these worst-case bounds in percentage points over 240 requests.',
+            '固定阈值为 90%，将首末次缺失的回复分别按最有利和最不利的情况处理，全部 240 个请求的变化范围如下，单位为百分点。'))+
+          '<div class="tr-note"><b>'+bounds.join('  ·  ')+'</b></div>';
+      }
+    };
+    for(const panel of document.querySelectorAll('.tr-audit')){
+      const root=panel.querySelector('.tr-graphic'), key=panel.dataset.check;
+      root.innerHTML=`<label class="tr-controls">${labels[key]}${menu(key,labels[key],choices[key])}</label><div aria-live="polite" aria-atomic="true"></div>`;
+      const select=root.querySelector('select');
+      select.value={weights:'primary',thresholds:'90',overlap:'lex6'}[key];
+      const render=()=>{root.lastElementChild.innerHTML=plot[key](select.value);};
+      select.onchange=render;
+      render();
+    }
   }
 
   function logViewer() {
@@ -544,5 +636,6 @@
   }).then(data=>{
     const render=[effects,mix,training,uncertainty,()=>stability(window.TeoStory.grid),()=>variation(data.distance),mask,historyPlot];
     render.forEach((fn,i)=>{ try {fn(data);} catch(e) {fail(figures[i],e);} });
-  }).catch(e=>figures.forEach(fig=>fail(fig,e)));
+    checks(data);
+  }).catch(e=>figures.filter(fig=>!fig.classList.contains('ready')).forEach(fig=>fail(fig,e)));
 })();
