@@ -17,13 +17,21 @@ math: true
 styles:
   - /assets/css/teogpt-report.css
   - /assets/css/teogpt-duel.css
+  - /assets/css/teogpt-samples.css
 scripts:
   - /assets/js/teogpt-scenes.js
   - /assets/js/teogpt-report.js
   - /assets/js/teogpt-duel.js
+  - /assets/js/teogpt-samples.js
 ---
 
-<div class="tr-resources"><a href="{{ '/assets/data/teogpt/teogpt-report.pdf' | relative_url }}">下载英文版 PDF</a><a download href="{{ '/assets/data/teogpt/teogpt-checks.zip' | relative_url }}">数据与核查脚本</a><a href="#recipe">训练细节</a><a href="#availability">参考文献</a></div>
+<div class="tr-resources"><a href="#drafts">模型回复</a><a href="#before-after">微调前后</a><a href="#training-examples">训练样本</a><a href="#recipe">训练细节</a><a href="{{ '/assets/data/teogpt/teogpt-report.pdf' | relative_url }}">下载英文版 PDF</a></div>
+
+<section id="drafts" class="ts-samples" data-no-zh data-source="{{ '/assets/data/teogpt/examples.json' | relative_url }}" aria-labelledby="drafts-title">
+  <div class="ts-heading" role="heading" aria-level="2" id="drafts-title">同一个提示词，两个版本</div>
+  <div class="ts-intro">我在训练中途的五个检查点保存了回复。微调前后只记录了<a href="#before-after">模型对我原文的预测分数</a>。</div>
+  <div class="ts-panel"><div class="ts-brief"><div class="ts-half"><div class="ts-label">提示词</div><div class="ts-text">用简体中文写一条聊天消息。<br><br>跟朋友吐槽家里的无线网，阳台上满格，书桌旁只有一格。我给路由器取了个名字叫「向往自由」。一句话。</div></div></div><div class="ts-pair"><div class="ts-half"><div class="ts-label">Inkling 2 Small · 第 36 步</div><div class="ts-text">我家wifi 阳台满格 书桌边一格 我把路由器命名为向往自由</div></div><div class="ts-half"><div class="ts-label">Inkling 2 Small · 第 275 步</div><div class="ts-text">说我家无线网 朋友 阳台上满格 书桌旁就一格 然后我给路由器取名字 向往自由 一句话</div></div></div></div>
+</section>
 
 <p class="tr-abstract"><strong>摘要</strong> 模型更能预测我的原文，写出的句子就更像我吗？我用 5,668 条中英文样本微调两个模型，再给出写作要点，比较它们对同样 371 条参考答案的预测能力。各类任务等权时，GLM 5.3 Flash 的损失降幅更大，达 50.9%，Inkling 2 Small 为 48.3%。Inkling 起点更好，训练结束时仍领先 0.0234 比特/字节。只有一组配对训练全部完成。在另一项生成实验中，2,090 条配对回复有 2,051 条满足全部四项字面要求。两个模型都没有在五个检查点对同一个请求给出完全相同的措辞。读者能否认出我的文风，仍待检验。</p>
 
@@ -32,9 +40,21 @@ scripts:
   <figcaption><b>配对验证结果。</b>空心点代表基础模型，实心点代表训练结束时的检查点。每字节比特数（BPB）越低，预测越准。计算总体结果时，各类任务等权，同一任务内各个来源组也等权。</figcaption>
 </figure>
 
+<section id="before-after" class="ts-samples" data-no-zh data-source="{{ '/assets/data/teogpt/examples.json' | relative_url }}" aria-labelledby="before-after-title">
+  <div class="ts-heading" role="heading" aria-level="2" id="before-after-title">微调前后，模型读我的原文</div>
+  <div class="ts-intro">212 条公开答案中，有 209 条在微调后两个模型都预测得更准，其中包括全部 96 段博客原文。我逐个 token 计算预测分数，每一步都提供提示词和正确的上文。段落写作的提示词由 Terra 根据已发表的原文反推。</div>
+  <div class="ts-panel"><div class="ts-pair"><div class="ts-half"><div class="ts-label">提示词</div><div class="ts-text">请根据以下要点写一段简体中文博客，语言自然，面向有好奇心的读者。<br><br>两个客户端同时开始挖同一块石头；起初两个请求都合理，但只有一个方块，只能由一人挖走。</div></div><div class="ts-half"><div class="ts-label">我的参考答案</div><div class="ts-text">现在，两个客户端同时开始挖同一块石头。刚开始时，两个请求都说得通。可那里只有一个方块，只有一个人能把它挖走。</div></div></div><div class="ts-intro">第 0 → 709 步，越低越好。GLM 0.516 → 0.251 BPB · Inkling 0.491 → 0.247 BPB</div><div class="ts-intro">同一段落的英文版，GLM 0.753 → 0.408 BPB · Inkling 0.705 → 0.470 BPB</div></div>
+</section>
+
 ## 1. 语料与数据划分 {#corpus}
 
 我把 6,214 条写作样本和简短的写作要点配对。样本包括我发出的消息、请求、随笔、邮件和发表的作品。博客任务还涉及翻译、图注和界面标签。对于私人材料，Terra 从去标识化的答案中提炼要点，也参与评分。生成要点时引入的错误可能在复核时被遗漏。
+
+<section id="training-examples" class="ts-samples" data-no-zh data-source="{{ '/assets/data/teogpt/examples.json' | relative_url }}" aria-labelledby="training-examples-title">
+  <div class="ts-heading" role="heading" aria-level="2" id="training-examples-title">模型学到的训练样本</div>
+  <div class="ts-intro">这里选了六篇公开文章中的 24 组训练样本。Terra 根据我已发表的段落反推写作要点。训练目标是去掉排版标记的原文。</div>
+  <div class="ts-panel"><div class="ts-pair"><div class="ts-half"><div class="ts-label">训练提示词</div><div class="ts-text">请根据以下要点写一段简体中文博客，语言自然，面向有好奇心的读者。<br><br>重试前检查查询是否已成功及距交付期限的时间，再决定替代方案；货币无效或价格无法解析时写入拒收日志，不得变成零元机票。</div></div><div class="ts-half"><div class="ts-label">训练目标原文</div><div class="ts-text">重试之前，先看这个查询是不是已经成功过、离交付期限还有多久，再决定用什么替代。货币无效或者价格解析不出来，就写进拒收日志，绝不能变成一张零元机票。</div></div></div></div>
+</section>
 
 同一来源、同一段对话或相互关联的草稿都留在同一组，整组划分。**5,668 条训练样本里，4,103 条来自同一个消息组**。训练、验证、测试集各有 591、52、56 组。175 条测试样本仅用于离线查重，没有参与训练或评分。
 
@@ -98,13 +118,13 @@ scripts:
 
 <details class="tr-inspect tr-audit" data-no-zh data-check="thresholds"><summary>检验复述阈值和首次采样缺失的影响</summary><div class="tr-graphic"></div></details>
 
-<details class="tr-inspect" id="examples" data-no-zh><summary>查看五项开放式任务中记录的 50 条回复</summary><div id="tr-examples"></div></details>
+<details class="tr-inspect" id="examples" data-no-zh><summary>查看五项开放式任务的 50 条回复及批注</summary><div id="tr-examples"></div></details>
 
 ## 5. 重复采样带来的变化 {#variation}
 
 在同一检查点再采样，措辞会有多大变化？结构化任务后续的 1,791 次采样都来自 GLM。30 个情境中有 21 个（英文 10 个，中文 11 个）包含两种格式、三种随机解码策略、三次采样和五个检查点的全部组合。共 1,890 条回复，其中 550 条也用于图 5。
 
-每次请求生成一条回复，上限 512 个 token。温度与 top-p 的组合分别为低温（0.4，0.95）、核采样（0.8，0.95）和全分布（0.8，1.0）。贪心解码只用于图 5。
+每次请求生成一条回复，上限 512 个 token。温度与 top-p 的组合分别为低温（0.4，0.95）、核采样（0.8，0.95）和全分布（0.8，1.0）。图 5 包含贪心解码。重复采样分析将其排除。
 
 我合并连续空白，保留标点和指定短语，把每条回复里连续三个字符的片段组成集合，计算 Jaccard 距离 $$1-\lvert A\cap B\rvert/\lvert A\cup B\rvert$$。对每一对检查点，把指定种子相同的三对跨检查点距离取平均，再减去两个检查点内部共六对距离的均值。先对格式取平均，再对同一体裁内的情境取平均，最后在每种语言内对五种体裁等权取平均。
 
@@ -121,7 +141,7 @@ scripts:
 
 给定要点和正确前文，模型预测原文的能力有了提高。[Liu 等人对十位作者的研究](https://aclanthology.org/2024.inlg-main.34.pdf#page=4)发现，两种训练数据量下，验证困惑度很接近（12.68 和 12.72），但分类器从生成文本辨认作者的准确率分别为 44% 和 88%。要检验文风，我会增加[另一位作者的可比语料作为对照](https://aclanthology.org/2020.lrec-1.299/)，再请读者在盲测中辨认陌生题材的作者。
 
-[数据与核查脚本]({{ '/assets/data/teogpt/teogpt-checks.zip' | relative_url }})、[结果汇总]({{ '/assets/data/teogpt/report.json' | relative_url }})和[绘图代码](https://github.com/Sir-Teo/blogs/blob/main/assets/js/teogpt-report.js)可供核对图表。重做自助重采样或评分需要未公开的记录。个人原稿、私人提示词和模型权重均未公开。
+[数据与核查脚本]({{ '/assets/data/teogpt/teogpt-checks.zip' | relative_url }})、[结果汇总]({{ '/assets/data/teogpt/report.json' | relative_url }})和[绘图代码](https://github.com/Sir-Teo/blogs/blob/main/assets/js/teogpt-report.js)可供核对图表。重做自助重采样或评分需要未公开的记录。[样本数据]({{ '/assets/data/teogpt/examples.json' | relative_url }})包含已发表的文字以及模型对虚构场景的回复。私人原稿、私人提示词和模型权重均未公开。
 
 <div class="tr-refs" markdown="1">
 **参考文献选录**

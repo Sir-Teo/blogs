@@ -19,13 +19,21 @@ math: true
 styles:
   - /assets/css/teogpt-report.css
   - /assets/css/teogpt-duel.css
+  - /assets/css/teogpt-samples.css
 scripts:
   - /assets/js/teogpt-scenes.js
   - /assets/js/teogpt-report.js
   - /assets/js/teogpt-duel.js
+  - /assets/js/teogpt-samples.js
 ---
 
-<div class="tr-resources"><a href="{{ '/assets/data/teogpt/teogpt-report.pdf' | relative_url }}">Download PDF</a><a download href="{{ '/assets/data/teogpt/teogpt-checks.zip' | relative_url }}">Data &amp; checks</a><a href="#recipe">Training details</a><a href="#availability">References</a></div>
+<div class="tr-resources"><a href="#drafts">Model replies</a><a href="#before-after">Before &amp; after</a><a href="#training-examples">Training pairs</a><a href="#recipe">Training details</a><a href="{{ '/assets/data/teogpt/teogpt-report.pdf' | relative_url }}">Download PDF</a></div>
+
+<section id="drafts" class="ts-samples" data-no-zh data-source="{{ '/assets/data/teogpt/examples.json' | relative_url }}" aria-labelledby="drafts-title">
+  <div class="ts-heading" role="heading" aria-level="2" id="drafts-title">One prompt, two drafts</div>
+  <div class="ts-intro">I saved replies at five points during training. For the base and final models I saved <a href="#before-after">scores on my writing</a> only.</div>
+  <div class="ts-panel"><div class="ts-brief"><div class="ts-half"><div class="ts-label">Prompt</div><div class="ts-text">Write a reflective essay passage in English.<br><br>Open a short personal essay on ambition. My paper airplane flew 11 cm. I dropped the tape measure and it went farther. Keep a straight face.</div></div></div><div class="ts-pair"><div class="ts-half"><div class="ts-label">Inkling 2 Small · Update 36</div><div class="ts-text">On Ambition<br><br>This is a short piece on ambition. My paper plane flies 11 cm. I dropped the tape measure and it flew farther. I had a straight face.</div></div><div class="ts-half"><div class="ts-label">Inkling 2 Small · Update 275</div><div class="ts-text">As a self-proclaimed master of paper airplanes, I folded mine with great ambition. I launched it and yelled, &quot;11 centimeters!&quot; A couple of seconds later, I dropped the tape measure. &quot;And it went further!&quot; I shouted, keeping a straight face.</div></div></div></div>
+</section>
 
 <p class="tr-abstract"><strong>Abstract</strong> Can a model learn to predict my writing without learning to sound like me? I fine-tuned two language models on 5,668 English and Chinese examples and measured how well each predicted the same 371 reference answers from notes. GLM 5.3 Flash improved more, reducing task-balanced loss by 50.9% versus 48.3% for Inkling 2 Small. Inkling started ahead and finished 0.0234 bits per byte ahead. Only one training pair finished. In a separate study, 2,051 of 2,090 matched replies met four literal constraints, yet no request produced identical wording at all five checkpoints of either model. Whether readers could recognize my writing remains an open question.</p>
 
@@ -34,9 +42,21 @@ scripts:
   <figcaption><b>Paired validation results.</b> Open markers show the base model and filled markers the final checkpoint. Lower bits per byte (BPB) indicate better prediction. The overall estimate gives each task equal weight, then each source group equal weight within its task.</figcaption>
 </figure>
 
+<section id="before-after" class="ts-samples" data-no-zh data-source="{{ '/assets/data/teogpt/examples.json' | relative_url }}" aria-labelledby="before-after-title">
+  <div class="ts-heading" role="heading" aria-level="2" id="before-after-title">Before and after fine-tuning</div>
+  <div class="ts-intro">Both models improved on the same 209 of 212 public answers, including all 96 blog paragraphs. I scored each answer one token at a time, giving the model the prompt and the correct text so far. Terra made the writing prompts from the published paragraphs.</div>
+  <div class="ts-panel"><div class="ts-pair"><div class="ts-half"><div class="ts-label">Prompt</div><div class="ts-text">Write in English for a curious reader. Turn these notes into a blog paragraph.<br><br>Two clients mine the same stone; both requests initially appear valid, but only one can remove the existing block.</div></div><div class="ts-half"><div class="ts-label">My reference answer</div><div class="ts-text">Now both clients start mining the same stone. Each request is plausible when it starts. Only one can remove the block that is actually there.</div></div></div><div class="ts-intro">Updates 0 → 709, lower is better. GLM 0.753 → 0.408 BPB · Inkling 0.705 → 0.470 BPB</div><div class="ts-intro">On the Chinese version of this paragraph, GLM 0.516 → 0.251 BPB · Inkling 0.491 → 0.247 BPB</div></div>
+</section>
+
 ## 1. Corpus and split design {#corpus}
 
 I paired short briefs with 6,214 examples of my writing, including outgoing messages, requests, essays, sent emails and published work. Blog tasks included translation, captions and interface labels. For private material, Terra derived notes from de-identified answers and helped grade the pairs. Errors in note generation could survive that review.
+
+<section id="training-examples" class="ts-samples" data-no-zh data-source="{{ '/assets/data/teogpt/examples.json' | relative_url }}" aria-labelledby="training-examples-title">
+  <div class="ts-heading" role="heading" aria-level="2" id="training-examples-title">What the models trained on</div>
+  <div class="ts-intro">Here are 24 training pairs from six public articles. Terra worked backward from my published paragraphs to make the notes. The target is my text with formatting removed.</div>
+  <div class="ts-panel"><div class="ts-pair"><div class="ts-half"><div class="ts-label">Training prompt</div><div class="ts-text">Write in English for a curious reader. Turn these notes into a blog paragraph.<br><br>First-person release priorities: collection, exports and history first; detection after the comparison behind a warning can be reproduced. An analyst receives a useful initial product, and the speaker gains a way to debug it.</div></div><div class="ts-half"><div class="ts-label">My training target</div><div class="ts-text">I’d ship collection, exports and history first. Detection comes once I can reproduce the comparison behind a warning. That gives an analyst a useful first product—and gives me a way to debug it.</div></div></div></div>
+</section>
 
 I kept each source, conversation and related set of drafts in a single split. One message group supplied **4,103 of 5,668 training examples**. The splits contained 591 training groups, 52 validation groups and 56 test groups. The 175 test examples were checked for duplicates offline and excluded from fitting and scoring.
 
@@ -100,13 +120,13 @@ After normalizing case and removing the required digits and phrase, I divided th
 
 <details class="tr-inspect tr-audit" data-no-zh data-check="thresholds"><summary>Test the 90% cutoff and missing first draws</summary><div class="tr-graphic"></div></details>
 
-<details class="tr-inspect" id="examples" data-no-zh><summary>Inspect 50 recorded replies from five open-ended tasks</summary><div id="tr-examples"></div></details>
+<details class="tr-inspect" id="examples" data-no-zh><summary>Read annotations for 50 replies to five open-ended prompts</summary><div id="tr-examples"></div></details>
 
 ## 5. Variation across repeated draws {#variation}
 
 How much would the wording change if I sampled the same checkpoint again? All 1,791 additional structured draws came from GLM. For 21 of 30 situations (10 English and 11 Chinese), I had both formats, three stochastic policies, three draws and five checkpoints. This gave 1,890 replies, of which 550 also appear in Figure 5.
 
-Each call requested one reply of up to 512 tokens. The temperature and top-p pairs were (0.4, 0.95) for Cool, (0.8, 0.95) for Nucleus and (0.8, 1.0) for Open. Greedy decoding appears only in Figure 5.
+Each call requested one reply of up to 512 tokens. The temperature and top-p pairs were (0.4, 0.95) for Cool, (0.8, 0.95) for Nucleus and (0.8, 1.0) for Open. Figure 5 includes greedy decoding. I excluded it from the repeated-draw analysis.
 
 I collapsed whitespace, kept punctuation and required phrases, and compared sets of three-character sequences using Jaccard distance $$1-\lvert A\cap B\rvert/\lvert A\cup B\rvert$$. For each pair of saves, I took the mean of three cross-save distances at matched requested seeds and subtracted the mean of six within-save distances. I averaged formats, then situations within each genre, then the five genres equally within language.
 
@@ -123,7 +143,7 @@ I collapsed whitespace, kept punctuation and required phrases, and compared sets
 
 The evidence supports better prediction given notes and a correct prefix. In [Liu et al.’s ten-author study](https://aclanthology.org/2024.inlg-main.34.pdf#page=4), two training sizes gave similar validation perplexity (12.68 and 12.72), yet an authorship classifier scored 44% and 88% on generated text. To test voice here, I would add a [matched second-author control](https://aclanthology.org/2020.lrec-1.299/) and ask blinded readers to identify the author on unseen topics.
 
-The [data and verification script]({{ '/assets/data/teogpt/teogpt-checks.zip' | relative_url }}), [aggregate results]({{ '/assets/data/teogpt/report.json' | relative_url }}) and [figure code](https://github.com/Sir-Teo/blogs/blob/main/assets/js/teogpt-report.js) support figure checks. Rerunning the bootstrap or scoring would require unpublished records. Personal writing, private prompts and model weights are excluded.
+The [data and verification script]({{ '/assets/data/teogpt/teogpt-checks.zip' | relative_url }}), [aggregate results]({{ '/assets/data/teogpt/report.json' | relative_url }}) and [figure code](https://github.com/Sir-Teo/blogs/blob/main/assets/js/teogpt-report.js) support figure checks. Rerunning the bootstrap or scoring would require unpublished records. The [example data]({{ '/assets/data/teogpt/examples.json' | relative_url }}) include public writing and replies to fictional prompts. Private texts, private prompts and model weights are excluded.
 
 <div class="tr-refs" markdown="1">
 **Selected references**
