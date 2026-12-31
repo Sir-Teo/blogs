@@ -14,7 +14,6 @@ styles:
   - /assets/css/expedia.css
 scripts:
   - /assets/js/expedia-map.js
-  - /assets/js/expedia.js
 ---
 
 In 2025, every flight itinerary on my Expedia map started in Philadelphia. In 2026, they all started in Boston. Press play and watch the center of the map move up the coast.
@@ -25,20 +24,10 @@ In 2025, every flight itinerary on my Expedia map started in Philadelphia. In 20
 
 In January 2024 my tickets get me to <a class="act" href="#ex-map" data-airport="FTE">El Calafate, Argentina</a>. The next flight leaves from <a class="act" href="#ex-map" data-airport="SCL">Santiago, Chile</a>. Expedia has no record of the miles in between, so I left them blank.
 
-## The other distance
-
-I drew the arcs again, this time from the day I booked to the day the reservation started. The median stretched from 6 days in 2023 to 50 in 2026.
-
-<figure class="fig wide ex" id="ex-arcs" data-no-zh data-src="{{ '/assets/data/expedia/planning.json' | relative_url }}">
-<figcaption>Drag the line to 90 days. The three long arcs in 2023 are the January flights to Buenos Aires, El Calafate and Newark. Two reach the line.</figcaption>
-</figure>
-
 <details class="ex-methods" markdown="1">
 <summary>What made it onto the map</summary>
 
 I matched my Expedia export to booking emails. Of 73 itinerary numbers, I left out 10 cancellations, one trip still underway and one I couldn’t locate. The map shows booked legs, including connections, by starting month. It can’t verify every boarding. For Toronto I used the revised ticket to Los Angeles. I grouped nearby stops at their city or airport.
-
-The second figure counts all itineraries booked from 2023 onward, including changed plans. I used each itinerary’s earliest listed start. The last booking in the table was October 27, 2026.
 
 Map data from [Natural Earth](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/), [US Atlas](https://github.com/topojson/us-atlas), [OurAirports](https://ourairports.com/data/) and [GeoNames](https://www.geonames.org/export/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), coordinates rounded).
 
