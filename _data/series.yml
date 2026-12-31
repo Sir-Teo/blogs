@@ -25,10 +25,10 @@ minecraft:
 exports:
   title: Reading my own data
   label: My data
-  blurb: What five services and devices kept about me, read back from their exports and local databases.
+  blurb: What my apps and devices kept about me, read back from their exports and local databases.
   title_zh: 读我自己的数据
   label_zh: 我的数据
-  blurb_zh: 五个服务和设备留下了我的哪些记录？从它们的导出文件和本地数据库里读回来。
+  blurb_zh: 应用和设备留下了我的哪些记录？从它们的导出文件和本地数据库里读回来。
 basketball:
   title: Basketball by the numbers
   label: Basketball

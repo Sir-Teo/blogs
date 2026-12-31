@@ -1,0 +1,46 @@
+.ex { --reserve: var(--tall, 0px); font-variant-numeric: tabular-nums; color: var(--fg); }
+.ex .ex-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; }
+.ex .ex-scale { font-size: 13px; }
+.ex .ex-scale { display: flex; align-items: center; gap: 12px; flex: 1 0 240px; white-space: nowrap; }
+.ex .ex-scale input { flex: 1; min-width: 48px; width: 100%; }
+.ex output, .ex b { font-weight: 550; color: var(--accent); }
+.ex output { display: inline-block; min-width: 4.8em; }
+.ex .ex-fan { display: block; width: 100%; touch-action: pan-y; cursor: ew-resize; overflow: visible; }
+.ex .ex-fan text { font: 12px var(--sans); fill: var(--fg-3); }
+.ex .ex-fan .ex-year { font-size: 14px; font-weight: 550; fill: var(--fg); }
+.ex .ex-fan .ex-count { font-weight: 550; font-size: 14px; fill: var(--accent); }
+.ex .ex-fan .ex-pin { fill: var(--amber); font-weight: 550; }
+.ex .ex-screen { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 660px) { .ex .ex-fan .ex-count, .ex .ex-fan .ex-year { font-size: 12px; } }
+#ex-map { margin-top: 1.25rem; }
+.ex-stage { position: relative; isolation: isolate; background: #08182b; overflow: hidden; }
+.ex-stage > canvas { display: block; width: 100%; height: clamp(352px, 57vw, 500px); touch-action: pan-y; cursor: grab; }
+.ex-stage > canvas:active { cursor: grabbing; }
+.ex-stage > canvas:focus-visible { outline: 2px solid #f6be69; outline-offset: -3px; }
+.ex-log { position: absolute; inset: 0 0 auto; padding: 20px 24px 34px; color: #fff; background: linear-gradient(180deg,rgba(5,16,33,.79),transparent); pointer-events: none; text-shadow: 0 1px 4px #081629; }
+.ex-log div { font: 500 12px/1.25 var(--sans); color: #ffc678; letter-spacing: .09em; }
+.ex .ex-log strong { font: 500 23px/1.35 var(--sans); display: block; letter-spacing: -.025em; margin: 4px 0 1px; color: white; }
+.ex-log span { font-size: 13px; display: block; color: #d6e7f5; }
+.ex-world { position: absolute; inset: auto auto 17px 20px; width: 78px; border-radius: 50%; outline-offset: 3px; background: #08192e; border: 1px solid #789ab6; padding: 0; cursor: pointer; }
+.ex-world:hover { border-color: white; }
+.ex-world canvas { display: block; width: 100%; border-radius: 50%; }
+.ex-timeline { display: flex; align-items: start; gap: 16px; margin-top: 10px; min-height: 56px; }
+.ex-play { display: grid; place-items: center; padding: 0; border: none; cursor: pointer; background: #112c47; color: white; border-radius: 50%; width: 38px; height: 38px; }
+.ex-play:hover { background: var(--accent); }
+.ex-track { flex: 1; position: relative; margin-right: 7px; }
+.ex-track input[type=range] { position: relative; display: block; z-index: 2; width: 100%; height: 38px; }
+.ex-track input[type=range]::-webkit-slider-runnable-track { background: none; }
+.ex-track input[type=range]::-moz-range-track { background: none; }
+.ex-track input[type=range]::-webkit-slider-thumb { background: var(--accent); box-shadow: 0 0 0 2px white; }
+.ex-track input[type=range]::-moz-range-thumb { background: var(--accent); box-shadow: 0 0 0 2px white; }
+.ex-ticks { position: absolute; inset: 18px 7px auto; height: 2px; background: linear-gradient(to right, var(--accent) var(--at), var(--line-2) var(--at)); }
+.ex-ticks span { white-space: nowrap; position: absolute; height: 7px; top: -2.5px; width: 1px; background: #7892ac; color: var(--fg-3); font-size: 11px; line-height: 45px; text-indent: -13px; }
+.ex-ticks .year { height: 13px; top: -5.5px; background: #2e4864; line-height: 51px; }
+@media(max-width: 600px) {
+  .ex-log { padding: 14px 14px 28px; }
+  .ex .ex-log strong { font-size: clamp(14px,4vw,19px); }
+  .ex-log span { font-size: 11px; }
+  .ex-world { width: 59px; bottom: 12px; left: 12px; }
+  .ex-timeline { gap: 10px; }
+  .ex-stage > canvas { height: clamp(315px,95vw,390px); }
+}
