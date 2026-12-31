@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "How I’d build an airline pricing analysis product"
+summary: "Two price comparisons on the same flight give opposite answers. Both use the same fares."
 description: >-
   The schemas, calculations and query paths I’d build for an airline pricing
   product, from supplier queues to anomaly detection and an analyst’s review.
@@ -19,9 +20,11 @@ scripts:
   - /assets/js/fare-system-live.js?v=20261027.2
 ---
 
-Working on airline pricing taught me that the difficult part starts before the chart: two prices can refer to different products, be observed at different times, or include different taxes. I’d build the product around making those differences inspectable.
+Are we cheaper than the competition? I can give you two opposite answers for the same flight without changing a single price.
 
-Here’s how I’d approach it from scratch. The design draws on what I learned, with generic component names and a fictional example: **A → B on November 17**, observed **October 27**, twenty-one days before departure. Our economy fare is **$240**; a competitor offers discount economy at **$220** and regular economy at **$270**. An airline’s revenue-management team uses this evidence when choosing which prices to offer.
+Take a fictional flight, **A → B on November 17**. On **October 27**, twenty-one days before departure, our economy fare is **$240**. A competitor sells discount economy for **$220** and regular economy for **$270**. Which of those fares should our revenue-management team use to judge our price?
+
+Working on airline pricing taught me to check what each fare buys, when we saw it and which taxes it includes. Here’s how I’d build a product that lets an analyst check all three. I’ll use generic names for the components.
 
 ## 1. Collect once, keep the evidence
 
@@ -38,13 +41,13 @@ A retry checks prior success and the deadline before choosing a substitute. Inva
 
 ## 2. Build an offer table with a precise grain
 
-The central table would contain **one itinerary offer, from one source, at one observation time**. I’d keep monetary amounts as decimal values or integer minor units, along with currency, tax basis, product group, booking class and fare restrictions. A normalized product group maps different airline bundle names onto a comparison category; it does not prove identical benefits.
+Each row of the central table would describe **one itinerary offer, from one source, at one observation time**. I’d keep monetary amounts as decimal values or integer minor units, along with currency, tax basis, product group, booking class and fare restrictions. I’d group similar bundles sold under different names so analysts can compare them across airlines. Two bundles in the same group can still have different benefits.
 
 A batch job joins offers to collection ownership, run metadata, exchange rates, city mappings and product mappings. It keeps the UTC observation time separate from the customer’s local reporting date. I’d partition the Parquet files by customer and reporting date, cluster them by route, and compact small files, rather than creating a partition for every search.
 
 <figure class="fig wide fs" id="fs-commit">
 {% include fare-system/storage.html %}
-<figcaption>Different table grains, one shared dataset. Exports and analytics branch after curation.</figcaption>
+<figcaption>Compare what one row means in each table. Exports and analytics share the same cleaned offers before they go their separate ways.</figcaption>
 </figure>
 
 Customer exports get their own format, destination and release-delay policy. Analytics jobs track completion per batch and report late inputs. I’d avoid treating an export’s delivery time as the analytics completion signal.
@@ -60,7 +63,7 @@ The comparison rule matters: use the lowest product, match the same group, or us
 <figcaption>Switch the comparison rule: the same flight changes position. Reviews track the discount product against its own history.</figcaption>
 </figure>
 
-I’d detect unexpected movement against a **context-aware forecast**: the same market, product, weekday and days before departure. The prototype takes the median of eight matching historical weekdays and calibrates a range from fifty-six past walk-forward forecast errors. Today never helps set its own threshold.
+How do we tell whether a price change is unusual? I’d first ask what I’d expect that product to cost in the same market, on the same weekday, with the same number of days left before departure. The prototype takes the median price from eight matching weekdays. To get a range around that forecast, it looks at how far off it was on fifty-six earlier occasions, each time using only what it knew then. Today’s price never sets its own threshold.
 
 Our competitor’s **$220** offer is **$15 below its $235 expected price**. That differs from its $20 gap to us. I’d require a move of at least $10 or 3%, whichever is larger, confirmed by two of the latest three observations in the same direction. Those must be at least ten minutes apart and no more than 45 minutes old, with the latest no more than 15. Stale data, a missing selected source or changed product scope stops the pricing decision. Duplicate cache reads cannot provide extra confirmations.
 
@@ -79,4 +82,4 @@ To diagnose a move, I’d join shopping results to published fares and check the
 
 I’d audit planned, received, accepted, packaged and delivered work separately, comparing expected work with actual results. Failed jobs go to a holding queue where they can be inspected and retried, and supplier failures stay distinct from genuinely empty results. A missing competitor reply reduces coverage; it does not mean their price stayed unchanged.
 
-I’d ship collection, exports and history first. Detection comes once I can reproduce the comparison behind a warning. That gives an analyst a useful first product—and gives me a way to debug it.
+I’d ship collection, exports and history first. Before I ship alerts, I want to be able to reproduce yesterday’s warning from yesterday’s data, right down to which economy fare we compared. That’s the first thing I’ll need when someone asks why the alert fired.

@@ -33,9 +33,9 @@ scripts:
 
 In 2008 Peter Swinnerton-Dyer was asked about the guess that made him famous, one he had made with a friend and an early computer. "[Computers will not help to solve it](https://mathshistory.st-andrews.ac.uk/Extras/Swinnerton-Dyer_interview/)," he said. He rather hoped nobody would solve it in his lifetime, "as I should have to try to understand the proof".
 
-He died on 26 December 2018. On 19 December 2026, one week short of eight years later, OpenAI posted [a proof](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf). It was found by a computer, it runs to 896 pages, and there is no person's name on it.
+He died on 26 December 2018. On 19 December 2026, one week short of eight years later, OpenAI posted [a proof](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf). A computer found it. No one’s name appears as author on any of the 896 pages.
 
-This is the story of that guess, the Birch and Swinnerton-Dyer conjecture. I can explain what it says and some of the proof, and I will say where I stop.
+The guess was the Birch and Swinnerton-Dyer conjecture. I’ll start with a line you can draw yourself, follow the argument as far as I can, and tell you where I lose the thread.
 
 ## A line that finds solutions
 
@@ -48,7 +48,9 @@ Here is an old trick. Draw a straight line through two solutions. It meets the c
   <figcaption>Pull either end of the line along the curve, or tap a dot. With both ends on one dot, the line just touches the curve there. Large dots are whole-number solutions, small ones fractions. All are exact.</figcaption>
 </figure>
 
-<a class="act" href="#bsd-line" data-go='{"seeds":1,"all":1}'>Start from one solution</a> and you find 1 of the 18, however long you draw. <a class="act" href="#bsd-line" data-go='{"seeds":2,"all":1}'>Start from two</a> and you get stuck at 6. <a class="act" href="#bsd-line" data-go='{"seeds":3,"all":1}'>Three</a> give you everything. That number, how many independent starting solutions a curve needs, is its **rank**. This curve has rank 3.
+<a class="act" href="#bsd-line" data-go='{"seeds":1,"all":1}'>Start from one solution</a> and you find 1 of the 18, however long you draw. <a class="act" href="#bsd-line" data-go='{"seeds":2,"all":1}'>Start from two</a> and you get stuck at 6. <a class="act" href="#bsd-line" data-go='{"seeds":3,"all":1}'>Three</a> give you everything.
+
+The number of independent starting solutions a curve needs is its **rank**. This curve has rank 3.
 
 In 1922 [Louis Mordell](https://mathshistory.st-andrews.ac.uk/Biographies/Mordell/) proved that a finite number of starting solutions is always enough. His proof doesn't say how many. If you have found two, how would you know there isn't a third, with a thousand digits, that nobody has tried?
 
@@ -62,14 +64,16 @@ For a prime $$p$$ you expect about $$p$$ solutions. So divide each count by $$p$
 
 <figure class="fig wide quiet bsd" id="bsd-product">
   <div class="bsd-body"></div>
-  <figcaption>Five curves with ranks from 0 to 4, in mixed order. The blue line is the product of $$N_p/p$$, where $$N_p$$ is the number of points modulo $$p$$, counted live in your browser. Fitting a straight line is my way of reading it, not theirs.</figcaption>
+  <figcaption>The five curves have ranks 0 to 4, in no particular order. Try to guess each rank from the slope of the blue line. The blue line is the product of $$N_p/p$$, where $$N_p$$ is the number of points modulo $$p$$, counted live in your browser. I added the straight-line fit myself.</figcaption>
 </figure>
 
 It nearly works, which is the cruel part. <a class="act" href="#bsd-product" data-go='{"curve":1,"to":1000,"open":1}'>Curve B up to 1,000</a> looks like 4, and the answer is 3. <a class="act" href="#bsd-product" data-go='{"curve":3,"to":10000,"open":1}'>Curve D up to 10,000</a> looks like 5, and the answer is 4. Birch and Swinnerton-Dyer knew. The product, they warned, "[oscillates vigorously](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1515/9783111260440-014/BSD-conjecture.pdf)". And in their first paper: "it has become clear to us that we are unlikely to be able to prove these conjectures."
 
 ## Where a function touches zero
 
-To avoid the noise, pack all the counts into a single function, $$L(s)$$. Loosely, its value at $$s = 1$$ is that endless product turned upside down. If the product shoots off to infinity, $$L$$ should be zero there, and the faster the growth, the harder the zero. So the conjecture, in print in 1965, became one short line: the number of times $$L$$ vanishes at $$s = 1$$ is the rank.
+To avoid the noise, pack all the counts into a single function, $$L(s)$$. Loosely, its value at $$s = 1$$ is that endless product turned upside down. If the product shoots off to infinity, $$L$$ should be zero there. The faster the product grows, the higher the order of that zero.
+
+By the time the conjecture appeared in print in 1965, it fit on one line. The number of times $$L$$ vanishes at $$s = 1$$ is the rank.
 
 $$
 \operatorname{ord}_{s=1} L(E,s) \;=\; \operatorname{rank} E(\mathbb{Q})
@@ -79,7 +83,7 @@ A function like $$z^3$$ vanishes three times at zero. To see that, walk around i
 
 <figure class="fig wide quiet bsd" id="bsd-loop">
   <div class="bsd-body"></div>
-  <figcaption>Each arrow is the direction of $$L$$ at that place, computed from up to 3,000 terms. Filled dot: the zero at $$s = 1$$. Open dots: other zeros. Pull the loop anywhere, or pull the black dot round it. The function drawn is $$L$$ times a standard factor, which near $$s = 1$$ has the same zeros.</figcaption>
+  <figcaption>Drag the black dot once around the loop and count how many times the arrow turns. Move the loop to try a different spot. Each arrow shows the direction of $$L$$ at that place, computed from up to 3,000 terms. The filled dot marks the zero at $$s = 1$$. Open dots mark other zeros. The function drawn is $$L$$ times a standard factor, which near $$s = 1$$ has the same zeros.</figcaption>
 </figure>
 
 Compare <a class="act" href="#bsd-loop" data-go='{"rank":0}'>rank 0</a>, <a class="act" href="#bsd-loop" data-go='{"rank":1}'>rank 1</a> and <a class="act" href="#bsd-loop" data-go='{"rank":4}'>rank 4</a>. Then <a class="act" href="#bsd-loop" data-go='{"rank":3,"at":[0,3.26244]}'>try a zero off to the side</a>, where the arrow turns just once.
@@ -117,11 +121,13 @@ How was it found? We know very little. The [repository](https://github.com/opena
 
 With the paper came a second version of the argument in Lean, a language in which a computer can check every step. An OpenAI employee [reportedly noted](https://thenextweb.com/news/openai-birch-swinnerton-dyer-rank-conjecture-proof), "I did not run Lean or Comparator locally." So others did. That same night [Andrew Sutherland](https://math.mit.edu/~drew/openai-bsd/) at MIT, working with Claude Code, re-checked this proof and the ones released with it on separate machines. All 48 checks passed, eight for each of six statements. The code for this theorem is 2,088,968 lines long. [Jack McCarthy](https://jackmccarthy.org/bsd-check) built it independently, and it passed again. Sutherland also found that the formal statement matches, word for word, one that was already public.
 
-That is strong evidence for one thing: the machines checked the code. The 896 pages of prose are a separate document, and I have found no published expert review of them. When Deniz Genlik, of the University of Illinois, invited Altman to come and present the proof, Altman [reportedly answered](https://finance.biggo.com/news/84e3724c-3883-45a9-acdc-de8fc4d4d684): "i don't think i could do a very good job of that". Samit Dasgupta told Quanta: "This is theory-building at the highest level."
+Those independent runs give strong evidence that the Lean code passes the checks. The 896 pages of prose are a separate document. I’ve found no published expert review of them.
+
+When Deniz Genlik, of the University of Illinois, invited Altman to come and present the proof, Altman [reportedly answered](https://finance.biggo.com/news/84e3724c-3883-45a9-acdc-de8fc4d4d684): "i don't think i could do a very good job of that". Samit Dasgupta told Quanta: "This is theory-building at the highest level."
 
 ## Inside, as far as I can see
 
-This part rests on the paper's introduction, its sketch and a few chapters, not on all 896 pages.
+I’m working from the introduction, the proof sketch and a few chapters. I haven’t worked through all 896 pages.
 
 **First, calm the noise.** The product of 1958 wobbles because the last primes count as much as the first. So let each prime fade as it nears the cutoff.
 

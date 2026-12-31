@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Every branch of the MCU, on one timeline"
+summary: "Follow one character through a map of 2,406 moments across 360 realities."
 description: >-
   An interactive timeline of the Marvel Cinematic Universe: 150 films, series
   and shorts told in 2,406 moments, with all 360 realities they split into.
@@ -19,7 +20,9 @@ scripts:
 
 Until April 2019, the Marvel Studios films told one story on one line. Then the Avengers went back for the Infinity Stones in *Endgame* and the line split. Counting everything the films and shows have visited, created or wiped out, I get 360 realities, some of them on screen for a single second.
 
-I came out of *Avengers: Doomsday* this week wanting to see all of them at once, with the whole story attached. So this covers every film, series, special and short I could find, 150 in all, told in 2,406 moments. Each one says what happens, who is involved, why, and what it leads to.
+When I came out of *Avengers: Doomsday* this week, I wanted a map big enough to see all those worlds at once. I also wanted to be able to point at any moment and ask how we got there.
+
+I broke every film, series, special and short I could find, 150 titles in all, into 2,406 moments. Each one tells you what happened, who was involved, why it happened and what came of it.
 
 You don't need to have seen any of it. <a class="act" href="#mcu-timeline" data-mt="story:c1">The whole story is twelve short chapters</a>, about 20 minutes of reading from the Big Bang to this winter. The numbers in the text are the numbers on the map.
 
@@ -35,7 +38,7 @@ You don't need to have seen any of it. <a class="act" href="#mcu-timeline" data-
       <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4"/></svg>Left open, or not seen again</span>
       <span><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><text x="10" y="13.6" text-anchor="middle" style="font:700 10px sans-serif;fill:currentColor;stroke:none">21</text></svg>That many more branches: click to open them</span>
     </span>
-    The panel tells the story in chapters. Its numbered phrases are the gold dots on the line, and pressing one opens that moment. Drag to move and zoom with the buttons or a pinch. Open a card to read that moment, or open a title to read all of it in order. The axis is spaced by moments, not by years.
+    Pick a numbered phrase in a chapter to open the matching gold dot on the timeline. Open its card to read that moment, or a title to read every moment in order. Drag to move around. Pinch or use the buttons to zoom. The spacing follows the events, so a minute can take up as much room as a century.
   </figcaption>
 </figure>
 
@@ -45,7 +48,9 @@ You don't need to have seen any of it. <a class="act" href="#mcu-timeline" data-
 
 **From the beginning.** <a class="act" href="#mcu-timeline" data-mt="story:c1">Start with chapter 1</a> if you're new. Skip to <a class="act" href="#mcu-timeline" data-mt="story:c7">the war with Thanos</a> or <a class="act" href="#mcu-timeline" data-mt="story:c10">the point where one timeline becomes many</a> if you aren't.
 
-**By storyline.** 22 of them follow one thread through many titles, step by step, and say how each step leads to the next. <a class="act" href="#mcu-timeline" data-mt="tale:tour">Start with the backbone, 45 steps from the first stone to now</a>, if you've lost track. After that, pick <a class="act" href="#mcu-timeline" data-mt="tale:stones">the Infinity Stones</a>, <a class="act" href="#mcu-timeline" data-mt="tale:multiverse">how one timeline became hundreds</a>, <a class="act" href="#mcu-timeline" data-mt="tale:loki">Loki</a>, or <a class="act" href="#mcu-timeline" data-mt="tales">any of the others</a>. The arrow keys move between steps.
+**By storyline.** I traced 22 threads across the titles, showing how each step leads to the next. Lost track? <a class="act" href="#mcu-timeline" data-mt="tale:tour">Start with the backbone, 45 steps from the first stone to now</a>. Use the arrow keys to move between steps.
+
+Follow <a class="act" href="#mcu-timeline" data-mt="tale:stones">the Infinity Stones</a> or see <a class="act" href="#mcu-timeline" data-mt="tale:multiverse">how one timeline became hundreds</a>. If you’d rather follow a person, try <a class="act" href="#mcu-timeline" data-mt="tale:loki">Loki</a>. You can also browse <a class="act" href="#mcu-timeline" data-mt="tales">any of the others</a>.
 
 **By title.** <a class="act" href="#mcu-timeline" data-mt="titles">Open the list of titles</a> and pick one. The panel tells its whole story in order, from the first scene to the last one after the credits, and lists the titles it picks up from and carries on in. <a class="act" href="#mcu-timeline" data-mt="title:eg"><em>Endgame</em></a> alone has 35 moments in six realities.
 
@@ -55,7 +60,7 @@ You don't need to have seen any of it. <a class="act" href="#mcu-timeline" data-
 
 ## The branches
 
-52 realities have a line of their own, because whole stories take place in them. The other 308 are seen for a moment or only named, so they hang in groups from the scene that shows them. A circle with a number stands for that many worlds, and it opens when you click it.
+I gave 52 realities a line of their own because whole stories unfold there. The other 308 flash by or get a passing mention. I grouped them under the scenes where they appear. Click a numbered circle to open it and see that many worlds.
 
 The biggest groups are <a class="act" href="#mcu-timeline" data-mt="group:tvacases">branches the TVA cut</a> (37), <a class="act" href="#mcu-timeline" data-mt="group:tvamap">Earths on the TVA's map</a> (35) and <a class="act" href="#mcu-timeline" data-mt="group:prisoners">prisoners of Strange Supreme</a> (26). My favourite is <a class="act" href="#mcu-timeline" data-mt="group:falling">the fall in <em>Multiverse of Madness</em></a>, where Doctor Strange and America Chavez drop through about 20 worlds in 40 seconds. One of them is made of paint.
 
@@ -69,7 +74,9 @@ Start with <a class="act" href="#mcu-timeline" data-mt="follow:space">the Tesser
 
 There are 4,963 links between moments, and 346 of them cross from one reality to another. Open any card and its causes and effects are listed under it. 1,154 of the links run from one title to another, and <a class="act" href="#mcu-timeline" data-mt="web">you can see them all at once</a>.
 
-In 46 links the effect comes before its cause. The Avengers' trips for the Stones make up 11 of them, and the time travel in *Agents of S.H.I.E.L.D.* another 12. One pair goes in a full circle: <a class="act" href="#mcu-timeline" data-mt="go:kamala1">Kamala Khan puts on a bangle</a> in 2025, it sends her to 1947, and what she does there is the reason her family still has a bangle to give her.
+Follow 46 of those links and you go backwards in time, from a cause to an effect that happened earlier. The Avengers’ trips for the Stones account for 11 of them. The time travel in *Agents of S.H.I.E.L.D.* adds another 12.
+
+My favourite pair forms a loop. In 2025, <a class="act" href="#mcu-timeline" data-mt="go:kamala1">Kamala Khan puts on a bangle</a>. It sends her back to 1947. What she does there is the reason her family still has a bangle to give her.
 
 ## Dates nobody agrees on
 
@@ -79,7 +86,9 @@ Marvel's dates also disagree with each other. *Homecoming* opens with a card tha
 
 The TVA is the worst case, because it sits outside time and any position for it is wrong. I start its line in 2023, where its story begins to affect everyone else's.
 
-What stayed with me after drawing it was how much gets left behind. Of the 52 realities with their own line, 26 haven't been picked up again so far. A few, like the Spider-Verse and *Your Friendly Neighborhood Spider-Man*, have more on the way, but most were visited once and left, some of them after a single half-hour episode. *Avengers: Secret Wars* is due on December 17, 2027, and I've left some room on the right.
+Of the 52 realities with a line of their own, 26 haven’t been picked up again. That’s what stayed with me after drawing the map. A few, like the Spider-Verse and *Your Friendly Neighborhood Spider-Man*, have more on the way. Most got one visit, sometimes just a single half-hour episode.
+
+*Avengers: Secret Wars* is due on December 17, 2027. I’ve left some room on the right.
 
 <details class="methods">
   <summary>How it was made</summary>

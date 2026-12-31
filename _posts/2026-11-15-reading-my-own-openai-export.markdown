@@ -20,11 +20,13 @@ scripts:
   - /assets/js/openai.js
 ---
 
-ChatGPT's settings menu has an export button that promises an email link. Mine never showed up. After a week of waiting and two support tickets, an 837 MB zip finally landed in my inbox: 125 conversation shards, 961 workspace library files, 82 Codex tasks, Stripe invoices, and the support threads I opened asking where the zip was.
+I waited a week and opened two support tickets for the download link ChatGPT's export button promised me. The 837 MB zip that finally landed in my inbox included the support threads asking where the zip was.
+
+It also held 125 files of conversations, 961 workspace library files, 82 Codex tasks, and my Stripe invoices.
 
 My first prompt is from February 16, 2023. Over the forty-six months since, I opened 12,429 conversations and sent 24,278 prompts across 5,311 work sessions and 1,114 active days.
 
-Put end to end, the logs trace three distinct phases. In 2023 I treated the model like a search box that could do math. From mid-2024 through mid-2025 it was a copy-paste workbench where I dumped raw code and argued with stack traces across forty tabs a day. By 2026 I was barely typing: ten-word directives, whole repositories and PDFs uploaded, and a reasoning model that usually answers in seconds but sometimes works for the better part of an hour before I read its answer.
+Put end to end, the logs trace three distinct phases. In 2023 I treated the model like a search box that could do math. From mid-2024 through mid-2025 it was a copy-paste workbench where I dumped raw code and argued with stack traces across forty tabs a day. By 2026 I was barely typing. I'd attach a whole repository or a PDF and add ten words of instructions. Usually the reasoning model answered in seconds. Sometimes I waited the better part of an hour.
 
 ## Fewer prompts, more thinking
 
@@ -44,7 +46,7 @@ Switch to <a class="act" href="#oai-run" data-view="thinking" data-range="2026-0
 <figcaption>All 12,429 conversations on one topic map, sorted into nine topics by keyword. Ellipses show how far each topic’s chats spread; the trail follows each year’s average position from 2023 to 2026.</figcaption>
 </figure>
 
-Sorting conversations into nine topics by the keywords they use, and following where each year’s average conversation sits, shows how my attention moved. (The method is in the notes at the end.) In <a class="act" href="#oai-atlas" data-view="map" data-year="2023" data-cluster="2">2023</a>, a quarter of my chats sat in measure theory and probability proofs from my first semester in New York.
+Follow the line between the yearly averages and you can see what I was working on. I used keywords to sort the chats into nine topics. The notes at the end explain how. In <a class="act" href="#oai-atlas" data-view="map" data-year="2023" data-cluster="2">2023</a>, a quarter of my chats sat in measure theory and probability proofs from my first semester in New York.
 
 In <a class="act" href="#oai-atlas" data-view="map" data-year="2024" data-cluster="6">2024</a> and <a class="act" href="#oai-atlas" data-view="map" data-year="2025" data-cluster="0">2025</a>, the weight pulled toward job applications and deep-learning runs for my MRI segmentation thesis. Once I graduated, medical imaging vanished overnight and the <a class="act" href="#oai-atlas" data-view="map" data-year="2026" data-cluster="8">2026 centroid</a> shifted toward everyday life and career, while markets grew from 5.5% of my chats to 8.9%. The same shift plays out quarter by quarter on the <a class="act" href="#oai-atlas" data-view="stream" data-cluster="0">Quarterly topic stream</a>.
 
@@ -64,7 +66,7 @@ Reasoning models crossed half of my monthly replies in <a class="act" href="#oai
 <figcaption>Six of the longest reasoning turns, drawn node by node, and how long turns ran for each model and effort setting (log scale).</figcaption>
 </figure>
 
-In the export's tree structure, a single answer from a thinking model is a long chain of hidden nodes: internal thought blocks, mid-turn commentary updates, search calls, and a final reply. My <a class="act" href="#oai-thinking" data-view="xray" data-xray="0">longest single turn</a> ran for 76 minutes, while the <a class="act" href="#oai-thinking" data-view="xray" data-xray="1">densest turn</a> chained 187 assistant nodes in a row before printing its report.
+What looks like one reply in the chat can take up dozens of entries in the export. The log gives reasoning blocks, progress updates, search calls and the final answer their own entries, called nodes. My <a class="act" href="#oai-thinking" data-view="xray" data-xray="0">longest single turn</a> ran for 76 minutes, while the <a class="act" href="#oai-thinking" data-view="xray" data-xray="1">densest turn</a> chained 187 assistant nodes in a row before printing its report.
 
 Sometimes the visible reply is barely a receipt. On a <a class="act" href="#oai-thinking" data-view="xray" data-xray="5">36-minute poker solver run</a>, the model wrote 7,741 words of private reasoning and answered in 25 words handing over the finished deck. You can compare how those durations scale across <a class="act" href="#oai-thinking" data-view="models" data-model="gpt-6-pro">models</a> and <a class="act" href="#oai-thinking" data-view="effort" data-effort="extended">effort tiers</a>.
 
@@ -84,7 +86,7 @@ When an early turn goes sideways, I rarely argue with the model. I back up and r
 <figcaption>Quarterly linguistic drift across all 25,518 assistant replies and 24,278 user prompts from early 2023 to late 2026 (dashed segments mark early quarters with fewer than 300 messages).</figcaption>
 </figure>
 
-Tracking vocabulary across sixteen quarters catches OpenAI's post-training habits changing in real time. Between 2023 and 2026, classic <a class="act" href="#oai-drift" data-side="assistant" data-metric="aiIsms">GPT-isms</a> (*"delve"*, *"crucial"*, *"tapestry"*) and <a class="act" href="#oai-drift" data-side="assistant" data-metric="syco">sycophantic openers</a> (*"Certainly!"*, *"Great question"*) fell roughly tenfold, while <a class="act" href="#oai-drift" data-side="assistant" data-metric="emDashes">em-dashes</a> jumped 65-fold by the end of 2025 before falling back by half in 2026.
+I kept a tally of the phrases I associate with ChatGPT over sixteen quarters. Between 2023 and 2026, classic <a class="act" href="#oai-drift" data-side="assistant" data-metric="aiIsms">GPT-isms</a> (*"delve"*, *"crucial"*, *"tapestry"*) and <a class="act" href="#oai-drift" data-side="assistant" data-metric="syco">sycophantic openers</a> (*"Certainly!"*, *"Great question"*) fell roughly tenfold, while <a class="act" href="#oai-drift" data-side="assistant" data-metric="emDashes">em-dashes</a> jumped 65-fold by the end of 2025 before falling back by half in 2026.
 
 Flip to <a class="act" href="#oai-drift" data-side="user" data-metric="terse">My prompts</a> and the human side changes just as much. Once the model could read attached repositories and files directly, <a class="act" href="#oai-drift" data-side="user" data-metric="paste">500-word pastes</a> and <a class="act" href="#oai-drift" data-side="user" data-metric="polite">politeness</a> faded, apart from a partial return through most of 2026, and gave way to terse directives of ten words or fewer.
 
@@ -104,18 +106,24 @@ The <a class="act" href="#oai-rhythm" data-view="world">961 files, search & repo
 <figcaption>Charges by month ($784.47 in all) against an estimate of the same usage at API prices (about $1,100), and how much of each turn’s input is earlier turns sent again.</figcaption>
 </figure>
 
-In a multi-turn chat, every reply re-sends the prior conversation back into the context window. Reconstructing each turn's ancestor chain in <a class="act" href="#oai-arbitrage" data-view="context" data-k="6">Quadratic context tax</a> shows that roughly 34.0 million of my 48.6 million input tokens, about 70%, are old turns being read again. A ten-turn chat takes in 49 times as many input tokens in total as a single question does.
+How much does the model have to read again every time I ask a follow-up? I traced each reply back through the conversation in <a class="act" href="#oai-arbitrage" data-view="context" data-k="6">Quadratic context tax</a> to estimate that cost before caching or truncation. Roughly 34.0 million of my 48.6 million input tokens, about 70%, are old turns being read again. A ten-turn chat takes in 49 times as many input tokens in total as a single question does.
 
 Pricing all ~82.8 million estimated tokens at historical uncached API rates puts the archive at <a class="act" href="#oai-arbitrage" data-view="arbitrage" data-month="2026-10">roughly $1,100 in API compute</a> against the $784.47 I paid OpenAI, helped along by a <a class="act" href="#oai-arbitrage" data-view="arbitrage" data-month="2026-06">free month of Pro in June 2026</a> and a week of heavy reasoning runs in <a class="act" href="#oai-arbitrage" data-view="arbitrage" data-month="2026-11">autumn 2026</a>.
 
-Four years in, the export reads less like a chat log and more like a history of what I stopped doing by hand: first the boilerplate, then the debugging loop, and finally the typing itself.
+The odd thing about seeing four years of my own words laid out like this is how much of the story is in what disappears. First I stopped typing boilerplate. Then I handed over the debugging loop. By the end I was sending the whole repo and a sentence.
 
 <details class="oai-methods" markdown="1">
 <summary>Data, definitions, and what was left out</summary>
 
 The source is the OpenAI privacy export (`OpenAI-export.zip`, 837.3 MB) generated on November 13, 2026. `_tools/openai-demo/build_data.py` reads `conversations-*.json` (125 shards), `library_files.json`, `codex.json`, and `Financial/*.csv` and writes `assets/data/openai/overview.json`. Emails, street addresses, phone numbers, IPs, account IDs, and raw conversation text are never written to the published file. It does include daily prompt counts with times rounded down to the half hour, eleven chat titles drawn in the figures, and the date, amount, and billing state of each plan.
 
-Timestamps are converted from UTC to `America/New_York`. The Duolingo curve on the 24-hour clock counts the 88 Spanish path steps from September 9 to November 9, 2026, the only Duolingo records with a usable time of day. *Prompts* count user `text` and `multimodal_text` messages (`24,278`). *Final replies* count non-empty assistant messages outside `channel: "commentary"` (`25,518`), while mid-turn progress updates use `commentary` (`3,837`). *Token and API-value estimates* (`~82.8M` tokens, `~$1,102` uncached upper bound) are reconstructed from character counts (`chars / 3.8`) and timed reasoning durations (`35 tok/s`) walking each reply's `parent` chain in `mapping` prior to server-side prompt caching or context truncation. The nine topics are hand-written keyword lists, and chats that match no keyword are counted under Daily Life & Travel. Topic positions blend a hand-set layout (78%) with the top two eigenvectors of the topic and session co-occurrence matrix (22%), then are spread apart to avoid overlap. A chat’s offset inside its topic comes from a hash of its words, so distances there carry little meaning. Ellipses are drawn at $$1.85\sigma$$ of each topic’s chat positions.
+Timestamps are converted from UTC to `America/New_York`. The Duolingo curve on the 24-hour clock counts the 88 Spanish path steps from September 9 to November 9, 2026, the only Duolingo records with a usable time of day.
+
+*Prompts* count user `text` and `multimodal_text` messages (`24,278`). *Final replies* count non-empty assistant messages outside `channel: "commentary"` (`25,518`), while mid-turn progress updates use `commentary` (`3,837`).
+
+*Token and API-value estimates* (`~82.8M` tokens, `~$1,102` uncached upper bound) are reconstructed from character counts (`chars / 3.8`) and timed reasoning durations (`35 tok/s`) walking each reply's `parent` chain in `mapping` prior to server-side prompt caching or context truncation.
+
+The nine topics are hand-written keyword lists, and chats that match no keyword are counted under Daily Life & Travel. Topic positions blend a hand-set layout (78%) with the top two eigenvectors of the topic and session co-occurrence matrix (22%), then are spread apart to avoid overlap. A chat’s offset inside its topic comes from a hash of its words, so distances there carry little meaning. Ellipses are drawn at $$1.85\sigma$$ of each topic’s chat positions.
 
 [Aggregated data (JSON)]({{ '/assets/data/openai/overview.json' | relative_url }})
 

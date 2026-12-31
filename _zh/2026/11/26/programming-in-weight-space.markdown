@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "走进循环权重空间程序"
-summary: "审查 29 个 transformer：权重全靠手写，没有训练过。"
+summary: "一个只用 928 个权重的迷宫求解器，20 次测试全没过。问题出在舍入上。"
 description: >-
   审查 29 个手写权重的循环 transformer：float32 在哪里让它们出错，Adam 为什么容不下它们，还有一个实时运行、只有 338 个权重的生命游戏。
 image: /assets/social/programming-in-weight-space.png
@@ -21,9 +21,11 @@ scripts:
 words: [looped-wsp]
 ---
 
-这个月早些时候，MBZUAI 发布了 [LoopedWSP](https://github.com/mbzuai-oryx/LoopedWSP)：29 个 transformer，权重全部由 Claude Opus 推导后直接写出，没用过一步梯度下降。不需要训练数据，也不需要优化器，只有标准的注意力层和 ReLU 层。最小的迷宫求解器只用 928 个权重；另有四个较新的模型会下国际象棋，最高 3,009 Elo，每个约有 159,000 到 161,000 个活跃参数。
+MBZUAI 的 [LoopedWSP](https://github.com/mbzuai-oryx/LoopedWSP) 里，最小的迷宫求解器只用 928 个权重。我用 `float32` 一跑，测试的 20 个迷宫里，它连一条路都没画出来。原来有一步得分清两个整数，可在这个精度下，它们舍入后就变成了同一个数。
 
-手工编译的神经网络很难让人放心。里面常常藏着过大的常数，一到 `float32` 就出错；输入形状可能是写死的；余量也可能太薄，一步梯度就垮。我把 29 个网络全部克隆下来，想看清循环 transformer 到底怎样计算。我在 NumPy 和 PyTorch 里重跑了每一项审查，还自己搭了两个电路。
+这个月早些时候，MBZUAI 发布了 29 个 transformer。Claude Opus 用普通的注意力层和 ReLU 层推导出了权重，没用训练数据，也没做梯度下降。其中四个较新的模型会下国际象棋，每个约有 159,000 到 161,000 个活跃参数，最高能下到 3,009 Elo。
+
+换个精度，输入变长，或者让优化器走一步，还有哪些程序能照常工作？我把 29 个网络都克隆下来，用 NumPy 和 PyTorch 重做了检查，又自己搭了两个电路。
 
 ## 循环 transformer 怎样计算 {#how-a-looped-transformer-computes}
 
@@ -49,7 +51,11 @@ words: [looped-wsp]
   </figcaption>
 </figure>
 
-32 位浮点数有 24 位尾数。过了 $$2^{24} = 16{,}777{,}216$$，相邻两个可表示的浮点数之间的间隔（`ULP`）就变成 2，奇数从此消失。最大权重低于 $$2^{24}$$ 的网络，凡是测过的都能通过原生 `float32`：20 个算法模型全部通过，`chess_v16` 的偏差也只有 $$2.8\times 10^{-13}$$。超过 $$2^{24}$$ 的，<a class="act" href="#lt-audit" data-fig="lt-audit" data-cmd='{"view":"wall","filter":"fail"}'>五个里有四个失败</a>：`clrs_mst_prim`（$$2.0\times 10^{10}$$）、`web_of_lies`（BBEH 上 5 题全错）、`shuffled_objects`（200 个 token 的小题能过，3,000 个 token 的完整 BBEH 题目 5 道全错），以及 `maze_size_1k`（一个路径格都没输出）。只有 `dyck_languages` 活了下来：它只有一个权重超过 $$2^{24}$$，是注意力查询矩阵里的 $$-2\times 10^{8}$$，而这个数在 `float32` 里恰好能精确表示。
+32 位浮点数有 24 位尾数。过了 $$2^{24} = 16{,}777{,}216$$，相邻两个可表示的浮点数之间的间隔（`ULP`）就变成 2，奇数从此消失。
+
+最大权重低于 $$2^{24}$$ 的网络，凡是测过的都能通过原生 `float32`：20 个算法模型全部通过，`chess_v16` 的偏差也只有 $$2.8\times 10^{-13}$$。超过 $$2^{24}$$ 的，<a class="act" href="#lt-audit" data-fig="lt-audit" data-cmd='{"view":"wall","filter":"fail"}'>五个里有四个失败</a>：`clrs_mst_prim`（$$2.0\times 10^{10}$$）、`web_of_lies`（BBEH 上 5 题全错）、`shuffled_objects`（200 个 token 的小题能过，3,000 个 token 的完整 BBEH 题目 5 道全错），以及 `maze_size_1k`（一个路径格都没输出）。
+
+只有 `dyck_languages` 活了下来：它只有一个权重超过 $$2^{24}$$，是注意力查询矩阵里的 $$-2\times 10^{8}$$，而这个数在 `float32` 里恰好能精确表示。
 
 切换到 <a class="act" href="#lt-audit" data-fig="lt-audit" data-cmd='{"view":"floors"}'>精确尾数下限</a>，可以看到每个电路二分查找得到的极限：`maze_core_19k` 降到 9 位仍然精确（比 FP16 还低），`maze_size_1k` 却需要 38 位。
 
@@ -89,15 +95,25 @@ words: [looped-wsp]
 
 <figure class="fig wide lt-fig" id="lt-maze" style="--reserve: 690px;">
   <figcaption>
-    <strong>Float32 抢救手术、七种尺寸的泛化矩阵，以及蛇形迷宫的循环预算。</strong>你可以逐步查看抢救的四个阶段，拖动实时计算的 <code>Math.fround()</code> 梯形，查看泛化矩阵，或者比较 <code>snake_405</code> 在 1,415 轮和 1,850 轮下的结果。
+    <strong>迷宫求解器为什么会卡住？</strong>跟着四个步骤修好它。拖动滑块，看看 <code>Math.fround()</code> 会怎样改变梯形。你也可以试试七种尺寸的迷宫，或者比较 <code>snake_405</code> 在 1,415 轮和 1,850 轮下的结果。
   </figcaption>
 </figure>
 
-在<a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":false}'>泛化标签页</a>里，`maze_core_19k` 解出了从 10×10 到 40×40 的全部 21 个迷宫，所有模型都能正确处理并列路径和无解的网格。`maze_size_10k` 看上去只会 30×30，但打开<a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":true}'>屏蔽 `\n`</a> 就会发现，更小的 12 个网格它全都解对了，出错的只是换行符的读出。在 31×31 和 40×40 上，它仍然失败。在 <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"snake"}'>`snake_405`</a> 上，`maze_size_1k` 走到 403 格中的第 67 格就停了，原因只是预算不够：1,415 轮里，945 轮用来启动坐标，403 轮用来跑 BFS。权重一个不改，只把 $$R$$ 加到 1,850，403 格就全部走完。
+在<a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":false}'>泛化标签页</a>里，`maze_core_19k` 解出了从 10×10 到 40×40 的全部 21 个迷宫，所有模型都能正确处理并列路径和无解的网格。
 
-要让 `maze_size_1k` 在原生 `float32` 里工作，得先拆掉两个叠在一起的陷阱。第一个：启动用的偏置 −30,998,529 超过了 $$2^{24}$$（`ULP = 2`），所以回溯永远不会开始（20 个迷宫全部失败）。把这个门缩小 16 倍，启动就正常了。然而<a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"half_fix_f32"}'>只做修复 1</a> 的话，回溯在第 1057 轮起步（`o = 1`），然后就永远冻住了。在偏置 64,576 附近（`ULP = 1/256`），梯形的十进制折点 ±0.4 和 ±0.6 落不到格点上，舍入后把平台从 1.000000 抬到 1.015625（+1/64），下一轮又被 1000 倍的门放大成 +15.625。
+`maze_size_10k` 看上去只会 30×30，但打开<a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"matrix","masknl":true}'>屏蔽 `\n`</a> 就会发现，更小的 12 个网格它全都解对了，出错的只是换行符的读出。在 31×31 和 40×40 上，它仍然失败。
 
-换成二进制分数 ±0.25 和 ±0.75（配合 `W2 = ±2`），每个折点都落在 1/256 的格点上，尾数下限也从 38 位降到 20 位。有两行哈希没用到，删掉后得到 `maze_904_fp32`（仍符合原规格）；再删掉没用到的空字符串 logit，得到 <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"maze_891_f32"}'>`maze_891_fp32`</a>（稠密 891 个权重，非零 135 个）。两者在原生 PyTorch `float32` 里把 **20 个测试迷宫全部解出**。`maze_891_fp32` 还解出了 `open_room`、`unsolvable` 和 `snake_405`（$$R = 1{,}850$$），在我交叉检查的五个迷宫上，原生 NumPy `float32` 的结果也一致。
+在 <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"snake"}'>`snake_405`</a> 上，`maze_size_1k` 走到 403 格中的第 67 格就停了，原因只是预算不够：1,415 轮里，945 轮用来启动坐标，403 轮用来跑 BFS，留给回溯的恰好只剩 67 轮。权重一个不改，只把 $$R$$ 加到 1,850，403 格就全部走完。
+
+用原生 `float32` 跑 `maze_size_1k` 时，我发现了两处舍入误差。第一处在启动时。偏置是 −30,998,529，绝对值超过了 $$2^{24}$$。在这个范围内，相邻两个浮点数相差 2（`ULP = 2`）。偏置被舍入到了偶数，20 个迷宫里没有一个能开始回溯。
+
+把这个门缩小 16 倍，启动就正常了。试试<a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"half_fix_f32"}'>只做修复 1</a>，回溯在第 1057 轮起步（`o = 1`），随即就卡住了。
+
+这就是第二处误差。在偏置 64,576 附近（`ULP = 1/256`），梯形的十进制折点 ±0.4 和 ±0.6 落不到格点上，舍入后把平台从 1.000000 抬到 1.015625（+1/64），下一轮又被 1000 倍的门放大成 +15.625。
+
+换成二进制分数 ±0.25 和 ±0.75（配合 `W2 = ±2`），每个折点都落在 1/256 的格点上，尾数下限也从 38 位降到 20 位。
+
+有两行哈希没用到，删掉后得到 `maze_904_fp32`（仍符合原规格）；再删掉没用到的空字符串 logit，得到 <a class="act" href="#lt-maze" data-fig="lt-maze" data-cmd='{"tab":"rescue","stage":"maze_891_f32"}'>`maze_891_fp32`</a>（稠密 891 个权重，非零 135 个）。两者在原生 PyTorch `float32` 里把 **20 个测试迷宫全部解出**。`maze_891_fp32` 还解出了 `open_room`、`unsolvable` 和 `snake_405`（$$R = 1{,}850$$），在我交叉检查的五个迷宫上，原生 NumPy `float32` 的结果也一致。
 
 ## 338 个权重的生命游戏 {#game-of-life-in-338-weights}
 
@@ -119,7 +135,9 @@ $$
 
 所有阈值都是二进制分数，而且 $$\max\lvert w\rvert = 32.07$$，所以这些矩阵在 `FP64`、`FP32`、`FP16` 下都保持精确，连 <a class="act" href="#lt-gol" data-fig="lt-gol" data-cmd='{"preset":"r_pentomino_16x16","prec":"bf16","steps":20}'>8 位 BF16 下的 R-pentomino</a> 混沌演化 50 代也一格不差。切换到 <a class="act" href="#lt-gol" data-fig="lt-gol" data-cmd='{"preset":"r_pentomino_16x16","prec":"b10","steps":12}'>10 位截断</a>或<a class="act" href="#lt-gol" data-fig="lt-gol" data-cmd='{"preset":"glider_16x16","prec":"zleak","steps":10}'>零值泄漏</a>，就能亲眼看到舍入误差和跨通道泄漏怎样毁掉棋盘。
 
-看来，手写的循环 transformer 是真正的数字机器，而且很紧凑，并不是一离开 64 位就散架的稀罕玩意。最大权重低于 $$2^{24}$$ 的二十个模型全部通过原生 `float32`，`maze_core_19k` 只剩 9 位尾数也照样工作，338 个权重就能在浏览器标签页里用 BF16 运行一个图灵完备的自动机。它们与学出来的网络之间，还隔着那道零墙：干净的算法电路靠导线之间严格隔离，标准优化器却把更新抹到每一个坐标上。有没有优化器或路由先验能自己找到互相隔离的电路，仍然是个开放问题。
+最大权重低于 $$2^{24}$$ 的二十个模型都通过了原生 `float32` 测试。`maze_core_19k` 只留 9 位精度也能工作。那个只有 338 个权重的生命游戏电路，在浏览器里用 BF16 就能跑。
+
+难的是让优化器知道哪些连接不能碰。在这些电路里，零和其他权重一样重要。优化器能自己学会把哪些线隔开吗？
 
 <details class="lt-methods" markdown="1">
   <summary>可复现性与实验方法</summary>

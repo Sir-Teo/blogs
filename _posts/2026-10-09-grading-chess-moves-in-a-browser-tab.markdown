@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Grading chess moves for humans"
+summary: "Losing a pawn can cost you the game or change almost nothing. How should an engine grade it?"
 series: engines
 description: >-
   How web-chess runs Stockfish 18 in Web Workers, turns centipawn scores into
@@ -24,7 +25,9 @@ scripts:
   - /assets/js/web-chess.js
 ---
 
-Putting a chess engine in a Web Worker is the easy half of a browser chess app. The hard half starts once the engine talks. Stockfish reports positions in *centipawns*, hundredths of a pawn, which is the right unit for searching a tree and the wrong one for judging a person. And at full strength it plays at around 3,500 Elo, so a beginner opponent has to be weakened without turning into something that randomly gives away its queen.<span data-hunt="chess"></span>
+You just lost a pawn. Was that a blunder? Stockfish can tell you what it cost in *centipawns*, hundredths of a pawn. To tell you how much it mattered, I need to know whether you were level or already a rook up.<span data-hunt="chess"></span>
+
+Getting Stockfish to run in a Web Worker was the easy part. The hard part was turning a score that helps an engine search for moves into a useful verdict for a player. I also wanted to play against it. At full strength it plays at around 3,500 Elo. How do you make it weak enough for a beginner without having it give away its queen at random?
 
 **web-chess** runs Stockfish 18 in the tab for playing, importing, and reviewing games. The figures below run the app's own sizing and grading code, on evaluations recorded from the same Stockfish build in Node.
 
@@ -79,7 +82,9 @@ Putting a chess engine in a Web Worker is the easy half of a browser chess app. 
 <figcaption>Three kinds of Stockfish, each in its own worker. The review pool exists only while a review runs, and splits the game into one contiguous run of moves per engine.</figcaption>
 </figure>
 
-The app talks to each engine in UCI, the plain-text protocol chess engines speak. It keeps separate engines in separate workers instead of sharing one, because the jobs want different settings. Live analysis wants several candidate lines (`MultiPV`) and win/draw/loss estimates. The opponent wants `UCI_LimitStrength` and an Elo cap. And switching one engine between jobs isn't free: re-sending an option like `Hash`, even with the same value, clears Stockfish's transposition table, its memory of positions it has already searched.
+The app talks to each engine in UCI, the plain-text protocol chess engines speak. I gave each job its own worker because the settings differ. Live analysis needs several candidate lines (`MultiPV`) and estimates of the chances of a win, draw or loss. The opponent needs `UCI_LimitStrength` and an Elo cap.
+
+Switching settings can cost an engine its memory. Send Stockfish the `Hash` option again, even with the same value, and it clears its transposition table, the record of positions it has already searched.
 
 A full game review gets a temporary pool of two to four engines. Each one takes a contiguous stretch of the game, so its table stays warm from one move to the next. On the Opera Game at depth 18, that halves the review, from 16.5 seconds on one engine to 8.2 on four.
 
@@ -93,14 +98,14 @@ How many engines and threads the app starts depends on what the browser reports.
 
 Threads need shared memory, and browsers only allow it on cross-origin isolated pages, which GitHub Pages can't make on its own; the app's service worker adds the headers. <a class="act" href="#wc-device" data-device="pages">Without isolation</a>, every engine drops to one thread, but the review pool still runs at full width, because separate workers never shared memory anyway.
 
-That single-thread fallback was supposed to be rare. For a long time it was the only path analysis ever got: a missing bootstrap wrapper made the multithreaded build die at startup. Analysis fell back to one thread without a word, while the computer opponent, which had no fallback, never made a move. Fixing it took a depth-16 search from 443,000 to 3.5 million nodes a second.
+I expected the fallback to be rare. For a long time, every analysis ran on one thread. A missing startup script meant the multithreaded build crashed as soon as it loaded. Analysis carried on without a warning. The computer opponent had no fallback, so it never made a move. Once I fixed the startup wrapper, a depth-16 search went from 443,000 to 3.5 million nodes a second.
 
 This post describes web-chess as of October 2026. Since December, each review engine runs one thread with a 16 MB table cleared before every position, so the same engine at the same depth gives the same grades on any device. There is also a Learner level below Beginner.
 
 ## From a score to a verdict
 
 <figure class="fig" id="wc-grade" style="--reserve: 330px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>One move graded on both ladders, by web-chess's own functions, for any <em>before</em> and <em>after</em> score.</figcaption>
+<figcaption>Change the <em>before</em> and <em>after</em> scores. Find a move that web-chess calls a blunder on one scale and good on the other.</figcaption>
 </figure>
 
 Losing a pawn in a level endgame can cost you the game. Losing a pawn when you're already a rook up changes nothing. Centipawns can't tell those apart. Winning chances can.
@@ -112,7 +117,7 @@ Even <a class="act" href="#wc-grade" data-game="opera" data-ply="30">walking int
 ## One number for a game
 
 <figure class="fig" id="wc-accuracy" style="--reserve: 300px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>Per-move accuracy for one player, each move's weight in grey below it, and four ways to sum it up. Every bar can be moved.</figcaption>
+<figcaption>Drag one move’s accuracy down and watch the four scores change. The grey bars show how much each of this player’s moves counts.</figcaption>
 </figure>
 
 Turning forty per-move scores into one accuracy number looks like a job for an average, and for its first seven months web-chess used one. The trouble is that <a class="act" href="#wc-accuracy" data-set="one">one blunder in forty moves</a> barely dents a mean. Thirty-nine solid moves at 95 and one game-losing blunder at 9.5 still average 93, which reads like a near-perfect game.
@@ -129,7 +134,7 @@ Put the worker pool, the two grading ladders, and the opening book together and 
 
 Switch to <a class="act" href="#wc-review" data-game="opera" data-move="20">the Opera Game</a> and Black's worst moves (`6…Nf6` and `10…cxb5`) are only Inaccuracies. After `10…cxb5` the engine already has Black four pawns down, with about a 19% chance of winning. None of its moves in the famous fireworks that follow costs more than about 4 points of that.
 
-Not every speedup on this screen survived measurement. Stepping through a reviewed game redraws its evaluation graph on every key press, and splitting the graph's static half into its own memoized component read 68 ms a press down to 43 ms on one run: a 37% win. Run five times on each build, the version *without* the split had the lower median:
+One measurement almost persuaded me to keep a useless change. As you step through a game, the evaluation graph redraws on every key press. I put the half that never changes in a separate component so I could reuse it. In one run, time per key press fell from 68 ms to 43 ms, a 37% saving. Then I timed each build five times.
 
 <figure class="fig">
 <svg class="arch" viewBox="0 0 480 182" role="img" aria-label="Dot plot of five timed walks per build. With the split: 597, 789, 1,091, 1,152 and 2,958 milliseconds of long frames, median 1,091. Without it: 553, 553, 806, 1,347 and 2,919, median 806.">
@@ -151,7 +156,7 @@ Not every speedup on this screen survived measurement. Stepping through a review
 <figcaption>The same 20-ply walk, timed five times on each build. The spread inside either build is wider than the gap between them, and the build without the change has the lower median.</figcaption>
 </figure>
 
-The spread inside one build was larger than the gap between builds, so the 37% was noise, and the change was reverted. A single timing on a machine this noisy isn't a result yet.
+The 37% was noise. I reverted the change. On this machine, I need more than one run before I can call anything faster.
 
 ## Playing badly on purpose
 
@@ -165,6 +170,6 @@ No beginner chooses moves by rolling a die over every legal move on the board. <
 
 Now the opponent asks Stockfish for its top four lines and only varies among moves within 1.8 pawns of its first choice (0.9 for Novice). Here that means choosing between the two sensible recaptures, `Qxf3` and `gxf3`. Across all 90 positions in both games, scored at full strength, the old random rule threw away three or more pawns on one move in six; the new rule adds none of those. (Stockfish's own strength limit can still blunder.)
 
-Grading, accuracy, and the weak opponent are the same fix in three places. Stockfish's raw number is right for Stockfish and wrong for the person reading it, so the app translates: winning chances instead of centipawns, a volatility-weighted accuracy instead of a plain mean, and a weakened opponent that still picks between sensible moves.
+I can live with Beginner taking that bishop back with its second choice. I want it to take the bishop. That’s the distinction I kept coming back to, whether I was picking a reply, grading a move or scoring a whole game. Which mistakes actually change who has a chance to win?
 
 <p class="credit">Piece artwork: Colin M.L. Burnett's set, as drawn by react-chessboard in the app.</p>

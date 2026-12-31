@@ -24,7 +24,9 @@ scripts:
   - /assets/js/web-coc.js
 ---
 
-A replay of a 16-second raid in **Crown & Clan** is under 10 KB, and even a two-minute one is about 23 KB. It isn't a video, and it isn't a list of where every unit stood. It's the village, your taps, and the length of every simulation step, and the game plays the whole battle again from scratch. That only works if the simulation comes out identical every time, in every browser, down to the last bit of every number.
+A 16-second raid in **Crown & Clan** fits in a replay file smaller than 10 KB. Even a two-minute raid takes about 23 KB. How do I fit a whole battle in there?
+
+I save the village, your taps and the length of each simulation step. I can leave out the video and every troop’s position because the game fights the battle all over again. The catch is that every browser has to get the same answer, down to the last bit of every number.
 
 Crown & Clan is a village-building and raiding game in the mould of Clash of Clans, written in TypeScript and Phaser with no server behind it. Every battle in the figures below was simulated by the game's own engine in Node, on the twelve campaign villages the project designed. The figures draw plain shapes instead of game art.
 
@@ -72,7 +74,7 @@ During a battle, the Phaser scene steps `GameModel` forward in short time steps,
 ## Where you attack from
 
 <figure class="fig wide" id="coc-raid" style="--reserve: 560px" data-src="{{ '/assets/data/web-coc-demo.json' | relative_url }}">
-<figcaption>One army, twelve landing points around Ember Keep, each raid run by the game's engine. Troops can't land in the shaded zone.</figcaption>
+<figcaption>Move the landing point around Ember Keep and watch which defense the Giants reach first. The engine ran the same army from twelve points outside the shaded zone, where troops can land.</figcaption>
 </figure>
 
 Once deployed outside the shaded zone, every unit follows a greedy rule for choosing a target. Barbarians and Archers march to the nearest building of any kind. Giants ignore resource huts and head for the nearest defense. That makes your landing point decisive: it decides which defenses your Giants meet first and how long the damage dealers behind them survive.
@@ -88,7 +90,7 @@ b.stars = Number(b.destruction >= 50)
 ## Routes through walls
 
 <figure class="fig wide" id="coc-paths" style="--reserve: 480px" data-src="{{ '/assets/data/web-coc-demo.json' | relative_url }}">
-<figcaption>Routes from 64 points around the village, from the game's own <code>findPath</code>. Red: walls a route breaks through.</figcaption>
+<figcaption>Switch troops and watch for red walls. The game’s <code>findPath</code> traces routes from 64 starting points and marks each wall the troops break through.</figcaption>
 </figure>
 
 Ground units find their way across the 48×48 tile grid with A* search, moving in four directions. Buildings are solid. Walls are passable at a price: a step onto grass costs 1, and a step through a wall tile costs 7. So a troop will walk up to six extra tiles around a wall before deciding to stop and batter through it, and it plans again whenever a building or wall segment falls.
@@ -106,7 +108,7 @@ Because `GameModel` runs without a screen, balancing the twelve-stage campaign i
 ## Every step, recorded
 
 <figure class="fig wide" id="coc-det" style="--reserve: 520px" data-src="{{ '/assets/data/web-coc-demo.json' | relative_url }}">
-<figcaption>The same raid with the same taps, stepped every 0.05 s and every 0.1 s. Lines trace each troop.</figcaption>
+<figcaption>Follow one troop on both boards. The taps are identical. Only the time between steps changes, from 0.05 s to 0.1 s.</figcaption>
 </figure>
 
 Back to the replay. It saves the starting setup, your timestamped taps, and the size of every simulation step: 45 actions and 317 steps for the 16-second raid above, under 10 KB in all.
@@ -118,6 +120,6 @@ Steps are the easy part. The harder part is making each step produce the same nu
 - **No ambient randomness.** Combat never calls `Math.random`. When a rule needs chance, it hashes a fixed battle seed with a counter, so the "random" result is the same on every replay.
 - **No browser-dependent distances.** Distances are computed with explicit arithmetic instead of `Math.hypot`, which browsers are allowed to round differently in the last few bits. That's enough for a projectile in Safari to land one tick later than in Chrome, and from there the whole raid forks. A few cases still carry that risk: two units standing on the same spot, for one, are pushed apart using `Math.sin` and `Math.cos`.
 
-Get those right and a log of 10 to 25 KB is a complete battle. It's also why everything else on this page was cheap to make: the landing points, the 64 routes, and the campaign sweep are all the same simulation, run in a loop with no screen.
+That’s how a log of 10 to 25 KB can hold a whole battle. The same trick let me ask what would have happened if you’d tapped a little farther down the wall. To try every landing point, trace all 64 routes or test the whole campaign, I just run the simulation in a loop without drawing a frame.
 
 <p class="credit">Crown & Clan is an independent fan project. As its README notes, "Clash of Clans assets and trademarks belong to Supercell," so the figures here use plain shapes instead of game art.</p>

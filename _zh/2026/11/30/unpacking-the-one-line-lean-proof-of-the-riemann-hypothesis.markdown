@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "拆开黎曼猜想的一行 Lean 证明"
+summary: "一行代码有 7,279,198 个字符。我把里面的 807 个文件全拆开，看看证明究竟短在哪儿。"
 description: >-
   1,740 万行的黎曼猜想 Lean 证明先缩小到 1/228，又被塞进一行。六张交互图讲清它的原理。
 image: /assets/social/unpacking-the-one-line-lean-proof-of-the-riemann-hypothesis.png
@@ -23,9 +24,11 @@ scripts:
 words: [riemann-minimal]
 ---
 
-Levent Alpöge 和 Claude 发布了 1,740 万行的黎曼猜想 Lean 证明。六天后，Cinna Davis 放出了 [`OneLineRH.lean`](https://github.com/1337isnot1337/riemann-hypothesis-minimal)：一个文件，**高一行**，**宽 7,279,198 个字符**。
+Levent Alpöge 和 Claude 发布了 1,740 万行的黎曼猜想 Lean 证明。六天后，Cinna Davis 放出了 [`OneLineRH.lean`](https://github.com/1337isnot1337/riemann-hypothesis-minimal)。这个文件**高一行**，**宽 7,279,198 个字符**。
 
-这个标题其实把两件事混在了一起。一件是巧妙的自解压外壳。真正的飞跃发生在前一天：Anthropic 的 Luke Sernau 和同事与 Claude 一起（[`lsernau/grh-lean`](https://github.com/lsernau/grh-lean)）从头重写了整个证明，得到一个 299,902 行、方便阅读的库（`grh/`），以及一个 **76,149 行**的精简版（`grh-compact/`）。行数只剩原来的 **1/228**。
+证明到底短了多少？这一行代码会自己解压。要看证明本身短了多少，得往前看一天。
+
+Anthropic 的 Luke Sernau 和同事与 Claude 一起（[`lsernau/grh-lean`](https://github.com/lsernau/grh-lean)）从头重写了整个证明，得到一个 299,902 行、方便阅读的库（`grh/`），以及一个 **76,149 行**的精简版（`grh-compact/`）。行数只剩原来的 **1/228**。
 
 我从 `OneLineRH.lean` 里拆出全部 807 个文件，逐字节和 `grh-compact/` 核对，审查了 Anthropic 的两个版本，还用数值方法检验了证明里的不等式。下面六张交互图会展示它是怎么变小的，又是怎么把每个非平凡零点锁在 $$\operatorname{Re} s = \tfrac{1}{2}$$ 上的。
 
@@ -41,7 +44,9 @@ Levent Alpöge 和 Claude 发布了 1,740 万行的黎曼猜想 Lean 证明。�
   </figcaption>
 </figure>
 
-`grh-compact/` 的行数只有 `grh/` 的四分之一，`grind` 的总调用次数却**更多**（2,713 次对 1,779 次）。`aesop` 的密度是原来的 13 倍，`bound` 是 14 倍，定理和引理少了 11,141 条。`OneLineRH.lean` 再把 807 个文件存成转义过的字符串对，只多出 2.17% 的体积，807 个文件的 SHA-256 全部一致。文件按字母顺序排：`src/Lib/` 占前 67%，<a class="act" href="#rm-editions" data-fig="rm-editions" data-cmd='{"tab":"xray","cp":"main"}'>`src/Main.lean`</a> 正好在衔接处（第 4,967,428 列），`src/New/` 占最后三分之一。
+`grh-compact/` 的行数只有 `grh/` 的四分之一，`grind` 的总调用次数却**更多**（2,713 次对 1,779 次）。`aesop` 的密度是原来的 13 倍，`bound` 是 14 倍，定理和引理少了 11,141 条。
+
+`OneLineRH.lean` 再把 807 个文件存成转义过的字符串对，只多出 2.17% 的体积，807 个文件的 SHA-256 全部一致。文件按字母顺序排：`src/Lib/` 占前 67%，<a class="act" href="#rm-editions" data-fig="rm-editions" data-cmd='{"tab":"xray","cp":"main"}'>`src/Main.lean`</a> 正好在衔接处（第 4,967,428 列），`src/New/` 占最后三分之一。
 
 ## 数不分裂的素数，困住零点 {#counting-non-split-primes-to-trap-zeros}
 
@@ -65,13 +70,13 @@ $$
 
 ## 余体积虎钳：定理 A、B、C {#the-covolume-vise-theorems-a-b-and-c}
 
-最顶层的证明只占 `src/New/Main.lean` 的 204 行。它盯住一个量：归一化的对数余体积 $$(V + 2\delta)/D$$。取 $$D$$ 个自守的目标形式（叫作“行”），把它们连续做 $$m$$ 次 theta 提升，$$V$$ 控制欧氏体积，$$\delta$$ 控制素数分母。三条定理把这个量夹在中间：
+最顶层的证明只占 `src/New/Main.lean` 的 204 行。三条定理给同一个量定了上下界。这个量叫归一化的对数余体积 $$(V + 2\delta)/D$$。取 $$D$$ 个自守的目标形式（叫作“行”），把它们连续做 $$m$$ 次 theta 提升，$$V$$ 控制欧氏体积，$$\delta$$ 控制素数分母。
 
 - **定理 A（`short_forms`）：** $$m$$ 步跷跷板恒等式加上 $$p$$ 进 jet 的整除性，让提升变短，把上界压低 $$m\cdot\mathrm{rem}$$。
 - **定理 B（`enough_forms`）：** 这些短形式的平移散布在整个目标空间里，至少张成 $$(1 - 4/b^2)D$$ 个独立的行，分母上的代价不大。
 - **定理 C（`integral_forms_long`）：** 在每个素数 $$\ell$$ 处取合适的 $$m$$ 重扭，把提升和伽罗瓦表示、Selmer 界联系起来。**$$\mathbb{Q}$$ 上的乘积公式**（$$\log\lvert q\rvert_\infty + \sum_p \log\lvert q\rvert_p = 0$$）不允许总高度降到零以下，于是下界锁在 $$h_{\mathrm{main}} - 3L$$。
 
-按<a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"vise","animate":true}'>▶ 消去 4 个主项</a>，看两边共有的四个大项逐个剥落，只剩 $$(\star)$$。把链长指数 $$a$$ 从 $$0.50$$ 拖开，就能看出 $$\tfrac{1}{2}$$ 是从哪儿来的。也可以打开<a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"product","pf":1}'>乘积公式</a>，看阿基米德一侧和 $$p$$ 进一侧怎样精确平衡。
+按<a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"vise","animate":true}'>▶ 消去 4 个主项</a>，看两边共有的四个大项逐个消去，只剩 $$(\star)$$。把链长指数 $$a$$ 从 $$0.50$$ 拖开，就能看出 $$\tfrac{1}{2}$$ 是从哪儿来的。也可以打开<a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"product","pf":1}'>乘积公式</a>，看阿基米德一侧和 $$p$$ 进一侧怎样精确平衡。
 
 <figure class="fig wide rm-fig" id="rm-squeeze" style="--reserve: 530px">
   <figcaption>
@@ -89,7 +94,7 @@ $$
 
 ## Behrend 球面与贪心覆盖 {#behrends-sphere-and-greedy-covering}
 
-重写后的证明里，有两个初等构造挑起了结构上的重担。第一个和我 11 月的猜测相反：**Behrend 1946 年的数位球面**留了下来。证明需要挑出一些“厚”的无穷位，它们之间不能有短的乘法关系 $$\varphi(\tau/\sigma)^j = \varphi(\rho/\sigma)^i$$。`exists_three_term_free` 的办法是在立方体里取一个球面上的格点，再用很大的进制 $$B$$ 编码。一条直线和球面最多交于两点，所以任何三个向量都不共线；进制够大，就不会有进位。
+11 月我猜，等证明短一些，**Behrend 1946 年的数位球面**就用不上了。我猜错了。重写后的证明里有两个初等构造值得细看，这是头一个。证明需要挑出一些“厚”的无穷位，它们之间不能有短的乘法关系 $$\varphi(\tau/\sigma)^j = \varphi(\rho/\sigma)^i$$。`exists_three_term_free` 的办法是在立方体里取一个球面上的格点，再用很大的进制 $$B$$ 编码。一条直线和球面最多交于两点，所以任何三个向量都不共线；进制够大，就不会有进位。
 
 先转一转下面的 3D 球面，再试试<a class="act" href="#rm-geometry" data-fig="rm-geometry" data-cmd='{"tab":"behrend","lat":3,"addMid":true,"base":24}'>加入中点 (1,1,1)</a>，或者<a class="act" href="#rm-geometry" data-fig="rm-geometry" data-cmd='{"tab":"behrend","lat":3,"addMid":false,"base":3}'>把进制缩到 3</a>，都会引出 48 次不该有的碰撞。切到<a class="act" href="#rm-geometry" data-fig="rm-geometry" data-cmd='{"tab":"covering","eta":0.04}'>Wolsey 贪心覆盖</a>，可以看定理 B 怎样用一个 15 行的对数势函数证明覆盖。
 
@@ -111,7 +116,11 @@ $$
 
 想把 $$R_{N_0}(x)$$ 单独拿出来，就得控制 $$R_{N_0}(x_1) - X\, R_1(x_1)$$，其中 $$X = \#\mathrm{tops}/\#\mathrm{thick}$$。可读版 `grh/` 用四个文件（885 行代码）证明了完整的等差数列素数定理，误差指数在三个证明里最紧：**$$x^{-1/2 + 6\varepsilon}$$**。
 
-`grh-compact/` 把素数定理的 885 行全部删掉，换成一条 **25 行的 Gamma 核引理**（`IsPolar.exists_window_sub_mul_le`）。对任何足够大的 $$t$$ 和 $$X \le e^t$$，它保证存在一点 $$u = \log x_1 \in [t, t^2]$$，使 $$E(u) - X E'(u) \le e^{-t}$$。把 $$t$$ 从 <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":20}'>t = 20</a> 拖到 <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":500}'>t = 500</a>，聚光灯 $$v^k e^{-3v}$$ 会对准 $$[t, t^2]$$，把三个积分项都压到 $$\tfrac{1}{3}$$ 以下。也可以打开<a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"dips","xIdx":2}'>真实筛出的低谷</a>，看实际算出的曲线，以及 $$9\varepsilon \to 8\varepsilon \to 6\varepsilon$$ 的取舍。
+`grh-compact/` 把素数定理的 885 行全部删掉，换成一条 **25 行的 Gamma 核引理**（`IsPolar.exists_window_sub_mul_le`）。对任何足够大的 $$t$$ 和 $$X \le e^t$$，它保证存在一点 $$u = \log x_1 \in [t, t^2]$$，使 $$E(u) - X E'(u) \le e^{-t}$$。
+
+把 $$t$$ 从 <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":20}'>t = 20</a> 拖到 <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":500}'>t = 500</a>，权函数 $$v^k e^{-3v}$$ 会集中在 $$[t, t^2]$$，把三个积分项都压到 $$\tfrac{1}{3}$$ 以下。
+
+也可以打开<a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"dips","xIdx":2}'>真实筛出的低谷</a>，看实际算出的曲线，以及 $$9\varepsilon \to 8\varepsilon \to 6\varepsilon$$ 的取舍。
 
 <figure class="fig wide rm-fig" id="rm-window" style="--reserve: 510px">
   <figcaption>
@@ -133,9 +142,11 @@ $$
   </figcaption>
 </figure>
 
-审查信任边界时，很容易碰上一个误报。除去注释和文档，拆出来的文件里 `sorry` 出现了 5 次，全在顶层的 `Challenge.lean` 里。没有任何文件导入 `Challenge.lean`，它只是一份留空的规格文件，供 Comparator（`comparator.json`）拿 `src/Main.lean` 对照 `src/Statements.lean` 做验证。扫描 `src/` 的全部 794 个文件，结果是 **0 个 `sorry`**、**0 个 `axiom`**、**0 个 `native_decide`**、**0 个 `unsafe`**，也**没有任何 elaborator 捷径**（`kexactB`/`run_tac`）。对外给出的五条定理只依赖 `[propext, Classical.choice, Quot.sound]`。
+我查有没有漏掉的证明时，虚惊了一场。除去注释和文档，拆出来的文件里 `sorry` 出现了 5 次，全在顶层的 `Challenge.lean` 里。没有任何文件导入 `Challenge.lean`，它只是一份留空的规格文件，供 Comparator（`comparator.json`）拿 `src/Main.lean` 对照 `src/Statements.lean` 做验证。
 
-这六天里发生的事，比把代码压成一行重要得多。11 月 20 日，我们看到机器能搭出一座 1,740 万行的纪念碑，并且通过内核检查，但没有人读得了。五天后，同一个论证压缩成 76,149 行，没有一行死代码。它小到可以查看，可以做数值检验，可以从一个 204 行的文件开始顺着主干读下去。还没有哪位数学家用自然语言核实过每一条引理，但机器验证的真理和人的理解之间，距离刚刚缩短了两个数量级。
+扫描 `src/` 的全部 794 个文件，结果是 **0 个 `sorry`**、**0 个 `axiom`**、**0 个 `native_decide`**、**0 个 `unsafe`**，也**没有任何 elaborator 捷径**（`kexactB`/`run_tac`）。对外给出的五条定理只依赖 `[propext, Classical.choice, Quot.sound]`。
+
+11 月 20 日，机器能检查的那份证明长达 1,740 万行。五天后，就只剩 76,149 行。从入口文件出发，每个模块都能走到。我只要打开一个 204 行的文件，就能开始读主干论证。这是那六天里我最看重的变化。代码量少了两个数量级，我就能沿着主干读下去，动手检验里面的不等式。至今还没有数学家用自然语言逐条核实过所有引理。
 
 <details class="rm-methods" markdown="1">
   <summary>复现方法、审查脚本与数据集</summary>

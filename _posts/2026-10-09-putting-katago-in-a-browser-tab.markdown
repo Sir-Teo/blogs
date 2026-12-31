@@ -24,9 +24,11 @@ scripts:
   - /assets/js/web-katrain.js
 ---
 
-Reviewing a game of Go with an engine usually starts with system administration: download KataGo, match an OpenCL or CUDA build to your GPU, then wire a desktop client like KaTrain or Lizzie to a local process. **web-katrain** puts that whole loop (the neural network, the Monte Carlo tree search, and KaTrain-style game review) inside one browser tab, with no server behind it.
+I wanted to review a game of Go without spending the evening setting up KataGo. Usually you download it, find an OpenCL or CUDA build that matches your GPU and connect a desktop client like KaTrain or Lizzie to the local process. I built **web-katrain** to run the neural network, Monte Carlo tree search and KaTrain-style review in one browser tab, with no server.
 
-Running a network in a tab is the easier half. The bugs to fear in a port like this never crash the page. A transposed input plane or a flipped sign on komi just makes the engine play slightly worse Go, while every number on screen still looks plausible. So most of this post is about how the port stays honest. Every number in the figures comes from the app's engine code, run with the weights it bundles, except the playouts in Figure 4, which are simulated.
+What worried me was a port that worked and played slightly worse Go. Swap the rows and columns in one layer of input, or get the sign of komi (White’s point allowance) wrong, and every number on screen can still look plausible. How would I catch that?
+
+The figures use the app’s own engine code and bundled weights. The only exception is the simulated playouts in Figure 4.
 
 *Update, December 2026: web-katrain now also ships KataGo's own C++ engine compiled to WebAssembly, and new profiles use it by default where the browser allows. This post describes the TensorFlow.js engine, which is still available in Settings.*
 
@@ -83,7 +85,7 @@ Running a network in a tab is the easier half. The bugs to fear in a port like t
 
 A 200-visit search can take a couple of seconds. If tensor allocations or tree walks ran on the main thread, stones would stutter under your cursor. So the main thread owns only what you see and touch: the React views and one Zustand store holding the game tree. A dedicated Web Worker owns everything slow: parsing the model, encoding the board, running the network, and searching.
 
-What keeps that boundary clean is the analysis queue between them. Scrub quickly through a game and you don't want forty stale positions piling up in the worker. The queue orders requests by priority: the position on screen first, then the AI opponent's next reply, then any background review. Step to a new move and requests for the old one are cancelled. Finished evaluations are cached on their `GameNode`, so going back to a branch is instant.
+Drag through forty moves and you’ll want the engine to start on the position where you stop. The analysis queue cancels requests for positions you’ve left behind. It puts the board on screen first, the AI opponent’s next reply second and background review last. Finished evaluations stay on their `GameNode`, ready if you go back to that branch.
 
 ## Which backend
 
@@ -93,7 +95,11 @@ What keeps that boundary clean is the analysis queue between them. Scrub quickly
 
 A browser can't run KataGo's native binary, so the TensorFlow.js engine reads KataGo's raw `.bin` weight files (format versions 8 through 17), rebuilds the network from TensorFlow.js operations, and feeds it the same inputs KataGo uses: 22 planes over the board (stones, liberties, ko bans, ladders, the last five moves) plus 19 global values such as komi and the rules.
 
-At startup that engine probes the browser and takes the fastest path it can: WebGPU, then WebAssembly, then plain JavaScript. Each fallback exists because browsers fail in quiet, specific ways. Multithreaded WebAssembly needs `SharedArrayBuffer`, which browsers only expose when the host sends two cross-origin isolation headers. GitHub Pages can't send them, so the app's service worker adds them instead: the first visit runs WebAssembly on one thread, and later visits run it threaded. WebGPU needs no special headers and covers most recent desktops, but its shader warm-up can fail on unusual drivers, and browser storage throws in private windows. Every one of those failures drops to a slower path instead of breaking the app.
+At startup the engine tests the browser. It tries WebGPU first, then WebAssembly and finally plain JavaScript.
+
+Multithreaded WebAssembly needs `SharedArrayBuffer`, which browsers only expose when the host sends two cross-origin isolation headers. GitHub Pages can't send them, so the app's service worker adds them. When the app uses WebAssembly, it runs on one thread on the first visit and can use several on later visits.
+
+WebGPU needs no special headers and covers most recent desktops, but its shader warm-up can fail on unusual drivers, and browser storage throws in private windows. Every one of those failures drops to a slower path instead of breaking the app.
 
 ## Checking against KataGo
 
@@ -118,7 +124,9 @@ const explore = (scaling * prior) / (1.0 + childWeight);
 const score = explore + sign * childUtility; // the best score gets the playout
 ```
 
-One network evaluation is a first impression: a *policy* (where a strong player would look first) and a *value* (who seems to be ahead). Search turns that impression into calculation by spending *playouts*, walking down the tree one evaluation at a time. At each node, KataGo's PUCT rule scores every child as its observed utility plus an exploration bonus: the network's prior, scaled by a constant and divided by how much search that child has already had. The highest score gets the next playout.
+The network gives me a first impression of a position. Its *policy* tells me where a strong player might look first. Its *value* tells me who seems to be ahead. Each *playout* follows one path down the tree and adds another evaluation.
+
+Which move gets the next playout? At each fork, KataGo’s PUCT rule starts with how well each move has done so far. It adds a bonus for exploration. That bonus grows with the probability the network gave the move at first (its prior) and shrinks as the move gets more visits. A constant sets the strength of the bonus. The move with the highest total gets the next visit.
 
 Try it on the position after move 20 of the game further down. <a class="act" href="#wk-puct" data-c="1" data-playouts="100">At the default constant</a>, the network's favourite, F6, gets the first playout, comes back worse than its prior promised, and loses the search to H4, which takes 89 of the first 100 playouts. <a class="act" href="#wk-puct" data-c="0.1" data-playouts="100">With less exploration</a>, the search locks onto the early leader even harder. <a class="act" href="#wk-puct" data-c="4" data-playouts="100">With more</a>, the prior keeps pulling visits back to F6, which climbs to 26.
 

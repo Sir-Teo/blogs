@@ -3,7 +3,7 @@ layout: post
 title: "Why matrix multiplication stops at nine fourths"
 series: lean
 tags: [math, lean, matrix-multiplication, openai, algorithms]
-summary: OpenAI's proof that the matrix multiplication exponent is exactly 9/4, in six figures.
+summary: Six figures walk through OpenAI’s proposed proof that the exponent is exactly 9/4.
 description: >-
   A visual guide to OpenAI's November 24, 2026 preprint and Lean 4
   proof showing that the matrix multiplication exponent is exactly 9/4 over
@@ -29,7 +29,9 @@ scripts:
   - /assets/js/matrix-exponent.js
 ---
 
-For fifty-seven years, theoretical computer science bet that $$\omega = 2$$. On November 24, 2026, OpenAI released a 111-page preprint and companion Lean 4 proof closing the problem at **$$\omega_F = 9/4$$ over every field $$F$$**—even for formal arithmetic circuits with division—matching the Fall 2026 polynomial-degeneration upper bound.
+How much more work does it take to multiply two square matrices than to write down the answer? For fifty-seven years many researchers thought multiplication could have the same exponent as writing out the entries, $$\omega = 2$$.
+
+On November 24, 2026, OpenAI released a 111-page preprint claiming **$$\omega_F = 9/4$$ over every field $$F$$**. That matches the upper bound from polynomial degeneration in fall 2026. The paper allows division in formal arithmetic circuits. The companion Lean 4 proof covers circuits without division. Independent checks are just beginning.
 
 <div class="mm-hero-strip">
   <a class="mm-stat act" href="#mm-history" data-tab="race" data-zoom="1">
@@ -57,12 +59,14 @@ For fifty-seven years, theoretical computer science bet that $$\omega = 2$$. On 
 At every finite $$n \ge 2$$, the matrix multiplication tensor $$T_n$$ requires border rank $$\ge n^{9/4}$$ and $$\ge \lceil n^{9/4}/2\rceil$$ nonlinear gates. Press **▶ Replay 57 yrs**, toggle <a class="act" href="#mm-history" data-tab="race" data-zoom="1">Fall 2026 cliff</a>, or orbit the <a class="act" href="#mm-history" data-tab="finite" data-n="256">3D tensor wall at n = 256</a>.
 
 <figure class="fig wide mm" id="mm-history" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 440px">
-<figcaption>First tab: 57 years of bounds slamming shut at $$9/4$$. Second tab: an orbitable 3D tensor $$T_n$$ beside the finite-size $$n^{9/4}$$ rank &amp; gate wall.</figcaption>
+<figcaption>Replay 57 years of progress and watch the upper and lower bounds meet at $$9/4$$. Switch tabs to rotate the 3D tensor $$T_n$$ beside the $$n^{9/4}$$ lower bound on border rank and the corresponding bound on gates.</figcaption>
 </figure>
 
 ## 1. Why 9/4? A negatively curved tripod
 
-Place the three factors of $$T_n = \sum e_{ij}\otimes e_{jk}\otimes e_{ki}$$ at sites $$A, B, C$$ in a spectral metric space. The three matrix wires cost the triangle's perimeter, while a rank-$$r$$ algorithm broadcasts one shared label $$\ell \in [r]$$ at rate $$D$$, giving $$\omega \ge \text{perimeter}/D$$. Flat Euclidean geometry locks $$D = \frac{1}{2}\text{perimeter}$$ ($$\omega_{\text{lb}} = 2$$); a negatively curved **$$\operatorname{CAT}(0)$$ tripod** subtracts a parallel-resistor harmonic discount:
+Place the three factors of $$T_n = \sum e_{ij}\otimes e_{jk}\otimes e_{ki}$$ at sites $$A, B, C$$ in a spectral metric space. The three matrix wires cost the triangle's perimeter, while a rank-$$r$$ algorithm broadcasts one shared label $$\ell \in [r]$$ at rate $$D$$, giving $$\omega \ge \text{perimeter}/D$$.
+
+In flat Euclidean geometry, $$D = \frac{1}{2}\text{perimeter}$$ ($$\omega_{\text{lb}} = 2$$). A negatively curved **$$\operatorname{CAT}(0)$$ tripod** reduces the broadcast rate by a term you might recognise from the formula for resistors in parallel.
 
 $$
 D_*(a_1, a_2, a_3) \;=\; a_1 + a_2 + a_3 - \left(\frac{1}{a_1} + \frac{1}{a_2} + \frac{1}{a_3}\right)^{-1}
@@ -78,13 +82,13 @@ Compare <a class="act" href="#mm-tripod" data-preset="euclid">Euclidean flat (2.
 
 ## 2. Exact rectangular terrain & the α = 1/2 cliff
 
-While the paper's cyclic trick gives $$1/2 \le \alpha_F \le 2/3$$, the Lean proof (`ExactExponent.lean`) nails **$$\alpha_F = 1/2$$** and every rectangular triple $$x \ge y \ge z > 0$$ for division-free circuits:
+The paper’s cyclic trick gives $$1/2 \le \alpha_F \le 2/3$$. The Lean proof (`ExactExponent.lean`) gives **$$\alpha_F = 1/2$$** for division-free circuits. It also gives the exact exponent for every rectangular triple $$x \ge y \ge z > 0$$.
 
 $$
 \omega(F; a, b, c) \;=\; x + y + \frac{\bigl[\max\bigl(0,\,(x + y)z - xy\bigr)\bigr]^2}{4xyz}.
 $$
 
-Multiplying $$n \times n^t$$ by $$n^t \times n$$ stays completely free at $$\omega = 2$$ up to the <a class="act" href="#mm-rect" data-t="0.5">Dual knee (t = 1/2)</a>, then rises along $$1 + t + \frac{1}{4t}$$ across the <a class="act" href="#mm-rect" data-t="1.0">Square peak (t = 1)</a>.
+When you multiply $$n \times n^t$$ by $$n^t \times n$$, the exponent stays at $$\omega = 2$$ up to the <a class="act" href="#mm-rect" data-t="0.5">Dual knee (t = 1/2)</a>. Then it rises along $$1 + t + \frac{1}{4t}$$ across the <a class="act" href="#mm-rect" data-t="1.0">Square peak (t = 1)</a>.
 
 <figure class="fig wide mm" id="mm-rect" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 490px">
 <figcaption>Orbit the Phong-lit excess terrain $$\omega(1,b,c) - \text{I/O}$$ (left) and scrub $$\omega(1,1,t)$$ with live 3D dot-product matrix blocks (right).</figcaption>
@@ -108,10 +112,14 @@ $$
 h^{-a\bigl[(1-\delta) - (1+\delta)(p-1)\bigr]},
 $$
 
-which shaves a real power **iff $$p < 2$$**. Iterated on Batcher's $$O(w^2)$$ network for **list distinctness** $$D_w$$, volume per bit crashes under Theorem 2.2's unbreakable $$w^\sigma$$ wall (Zariski specialization then lifts $$\omega_k \ge 9/4$$ to every field $$F$$). Watch <a class="act" href="#mm-engine" data-p="1.72" data-run="1">Shaving at p = 1.72</a> shatter the wall, or flip to <a class="act" href="#mm-engine" data-p="2.02" data-run="1">Overload at p = 2.02</a>.
+so the cost falls by a power of the scale **if and only if $$p < 2$$**.
+
+Apply this repeatedly to Batcher's $$O(w^2)$$ network for **list distinctness** $$D_w$$. The volume per bit would fall below the lower bound in Theorem 2.2, $$w^\sigma$$. That’s the contradiction. Zariski specialization then lifts $$\omega_k \ge 9/4$$ to every field $$F$$.
+
+Watch <a class="act" href="#mm-engine" data-p="1.72" data-run="1">Shaving at p = 1.72</a> cross the bound, then compare it with <a class="act" href="#mm-engine" data-p="2.02" data-run="1">Overload at p = 2.02</a>.
 
 <figure class="fig wide mm" id="mm-engine" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 515px">
-<figcaption>Live 96-node reactor: drag $$p$$ across $$p = 2$$ or scrub rounds directly on the right-hand curve to watch the network collapse and shatter $$w^\sigma$$. This is a toy model: $$a = 1.65$$, $$\sigma = 0.44$$ and $$\eta = 0.24$$ are illustrative choices, because the paper only proves that some $$\sigma > 0$$ exists.</figcaption>
+<figcaption>In this 96-node example, drag $$p$$ across $$p = 2$$ or drag along the curve on the right to see when the network crosses $$w^\sigma$$. I chose $$a = 1.65$$, $$\sigma = 0.44$$ and $$\eta = 0.24$$ for the illustration. The paper only proves that some $$\sigma > 0$$ exists.</figcaption>
 </figure>
 
 ## 5. The 97-star proof observatory
@@ -133,7 +141,7 @@ All 28 `.tex` files and 48 parsed declarations, plus 21 highlighted milestones (
   </div>
   <div class="mm-cav">
     <h4>Asymptotic floor</h4>
-    <p>GPU matrix kernels won't change tomorrow; what changes is the theoretical limit beneath every future fast matrix multiplication algorithm.</p>
+    <p>I can still speed up matrix multiplication on a GPU. The bound limits how slowly the amount of work can grow as the matrices get larger. It says nothing about how many seconds I could save on a given matrix.</p>
   </div>
 </div>
 

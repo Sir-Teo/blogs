@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Forecasting five games on Christmas Day"
+summary: "How often does Curry hit six threes and still lose? Try your own questions on 3,000 simulations per game."
 description: >-
   Winners, scores, stars and odd events for all five NBA games on December 25,
   2026, from my engine StatsEye, with 3,000 simulated games of each to question.
@@ -19,9 +20,11 @@ scripts:
   - /assets/js/nba-christmas.js
 ---
 
-Tomorrow the NBA plays five games in a row, from noon in New York to past midnight. I have an engine called StatsEye that turns what is known before a game into chances. Tonight it gets the whole day: who wins, by how much, who scores, and the odd things people argue about over dinner.
+Can Stephen Curry hit six threes and still lose? How often do all five favourites win? Those are the kinds of questions I want to argue about over Christmas dinner.
 
-This is the final run, from the evening of December 24, after all ten teams had reported who is hurt. The biggest news is that Luka Dončić is out. From here it stays as it is, whatever the morning brings.
+Tomorrow's five NBA games start at noon in New York and run past midnight. I gave the whole slate to StatsEye, my forecasting engine, so we can try those questions on thousands of simulated Christmas Days.
+
+I froze the forecast on the evening of December 24, after all ten teams filed their injury reports. The biggest news was that Luka Dončić was out. Whatever we hear in the morning, the numbers here will stay as they are.
 
 ## The five games
 
@@ -49,7 +52,7 @@ Look at how wide the grey bands are. An average of 30 points means anything from
 
 ## Ask it something
 
-A chance for each player is not enough for most questions people have. "Will he score 30 *and* win?" needs both at once, and the two are tied together. So StatsEye plays whole games, possession by possession, with substitutions and box scores that add up. Below are 3,000 of each matchup, and your browser does the counting.
+A player’s scoring and his team’s chances of winning are linked. I can’t answer “Will he score 30 *and* win?” by multiplying two percentages. Instead, StatsEye plays each game possession by possession, keeping track of substitutions and the box score. Your browser counts how often both things happen in the same game, using 3,000 simulations per matchup.
 
 <figure class="fig wide quiet xm" id="xm-ask" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
@@ -72,7 +75,9 @@ Some to start with:
   <figcaption>Each row is one player and his team’s chance to win, with him and without him, the biggest changes first. Pick a row to see who scores more when he sits. Only one player sits at a time.</figcaption>
 </figure>
 
-Of the players on the floor tomorrow, <a class="act" href="#xm-what" data-game="NYK" data-p="1641705">Wembanyama</a> moves his game the most: without him the Knicks go from 42% to 58%. <a class="act" href="#xm-what" data-game="GSW" data-p="201939">Curry</a> matters nearly as much, and he is the one in doubt, with a sore elbow. With him the Warriors win 46% of the time, without him 31%. <a class="act" href="#xm-what" data-game="MIN" data-p="1628983">Gilgeous-Alexander</a> and <a class="act" href="#xm-what" data-game="GSW" data-p="203999">Jokić</a> are worth about 14 points of win chance each.
+Take <a class="act" href="#xm-what" data-game="NYK" data-p="1641705">Wembanyama</a> out of the lineup and the Knicks' chances jump from 42% to 58%. That's the biggest swing on the slate.
+
+<a class="act" href="#xm-what" data-game="GSW" data-p="201939">Curry</a> is the close call because of his sore elbow. The Warriors win 46% of simulations with him and 31% without him. Sitting <a class="act" href="#xm-what" data-game="MIN" data-p="1628983">Gilgeous-Alexander</a> or <a class="act" href="#xm-what" data-game="GSW" data-p="203999">Jokić</a> costs his team about 14 percentage points.
 
 Some of these look backwards. StatsEye thinks the Warriors are a touch better without Yaxel Lendeborg, one of their top scorers. I don't believe that. It judges a player by box scores and by how the team did with him on the floor, and for some players that is a noisy guide.
 
@@ -91,23 +96,31 @@ Before asking StatsEye about tomorrow, I ran this same recipe over the season so
 
 <figure class="fig wide quiet xm" id="xm-record" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>Dots on the dashed line mean the chances were right. Bigger dots hold more games, and the thin lines show the luck to expect. The tables below compare its misses with those of the last betting line before tip-off, and what the simulated games promised with what happened.</figcaption>
+  <figcaption>Look at the teams StatsEye gave a 70% chance. How often did they win? A dot on the dashed line means the two percentages match. Larger dots represent more games. The thin lines show how much variation to expect by chance.</figcaption>
 </figure>
 
-It is close to the betting line, and usually a little behind it. This season it has picked 306 of 452 winners, and the last line before tip-off picked 299. That is luck as much as anything: over the four seasons before, the line was ahead in three, and it was nearer the final margin in every one of the five. The settings were also chosen using those four earlier seasons, so only this season's row is a clean test.
+This season StatsEye picked 306 winners in 452 games. The closing line picked 299. I'd be careful about reading much into those seven games.
+
+The closing line picked more winners in three of the previous four seasons and came closer to the final margin in all five. I also used those first four seasons to choose the settings. Only this season tests them on fresh games.
 
 It has weak spots. It gives home teams too much credit this season, when they have won only half their games. It expects more close games than there have been, and too few double-doubles and triple-doubles. And a chance of 70% means it should be wrong three times in ten.
 
-The first version of this page was worse. Simulated games came out too wild: 29% of them were won by 20 or more, when 19% of real games are. Stars also scored too little, because the bench players' minutes added up to more than a game has. I fixed both before running Christmas. The one setting that needed tuning, how much a player varies from night to night, was fitted on games up to the end of November and checked on December.
+In the first version, 29% of simulated games ended with a margin of at least 20 points. In real games it was 19%. And my stars kept scoring too little. When I added up the minutes, I found I'd given the bench more time than there was to play.
+
+I fixed both problems before running the Christmas forecast. I used games through November to tune how much a player's scoring varies from night to night, then checked that setting on December games.
 
 ## Where it disagrees with the market
 
 <figure class="fig wide quiet xm" id="xm-market" data-src="{{ '/assets/data/nba-christmas/christmas.json' | relative_url }}">
   <div class="xm-body"></div><p class="xm-status" role="status"></p>
-  <figcaption>Each dot is one player reaching a number of points, such as 20 or 30, and picking a player joins up his. Above the line StatsEye thinks it likelier than the prediction market does, below it less likely.</figcaption>
+  <figcaption>Each dot compares the odds of a player scoring at least 20 points, 30 points or another target. Select a player to connect his dots. Above the diagonal, StatsEye gives him a better chance than the market does. Below it, the market is more optimistic.</figcaption>
 </figure>
 
-On four of the games they mostly agree. The fifth is the Lakers: without Dončić the market calls it even, and StatsEye still has them at 59%. On the stars they differ more. The market expects more from most of them, above all from Curry, Gilgeous-Alexander and Giannis Antetokounmpo. Curry's gap is mostly the chance that he sits out. I checked whether StatsEye is simply too low on stars. In the 144 cases this season where it expected 26 points or more, it said 29.2 on average and they scored 29.9. That is a small miss, not enough to explain the gap. The market may know something about these particular games that StatsEye doesn't. We'll see tomorrow.
+StatsEye and the market mostly agree on who wins four of the five games. The exception is the Lakers. With Dončić out, the market calls it a toss-up. StatsEye still gives the Lakers a 59% chance.
+
+The gap is wider for individual players. The market expects more from most stars, especially Curry, Gilgeous-Alexander and Giannis Antetokounmpo. For Curry, most of the gap comes down to the chance he sits out.
+
+Does StatsEye routinely underestimate stars? This season it projected at least 26 points for a player 144 times. Those forecasts averaged 29.2 points. The players averaged 29.9. That small miss doesn't explain the gap. The market may know something about these particular games that StatsEye doesn't. We'll see tomorrow.
 
 None of this is betting advice. A model that trails the closing line has nothing to sell you.
 

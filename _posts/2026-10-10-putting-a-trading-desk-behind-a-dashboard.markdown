@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Putting a trading desk behind a dashboard"
-summary: "A self-hosted finance app with an AI copilot and a multi-agent trading desk"
+summary: "What happens when the bear makes its case and the bull has nothing to say?"
 description: >-
   How FinOS-AgentLab isolates its trading desk and quant worker, keeps 138
   copilot tools under a prompt budget, and tests its agent loop offline.
@@ -21,9 +21,11 @@ scripts:
   - /assets/js/finos-agentlab.js
 ---
 
-**FinOS-AgentLab** is a self-hosted research workspace for markets: dashboards, watchlists, stock pages, a portfolio view, and a copilot on every page that knows which page you're on. Behind the copilot sit five specialist sub-agents and a "trading desk" built on TradingAgents, an open-source multi-agent framework in which analyst, bull, bear, and risk agents debate a stock until it reaches a rating, from buy through hold to sell.
+Twice, my trading desk recommended selling a stock without hearing the case for buying it. The agent assigned to argue for the stock had returned a safety label. The rest of the desk carried on.
 
-This post is mostly about the plumbing around those agents: separate processes so their dependencies don't collide, a budget for how many tools each turn can carry, a prompt ordered so the provider's cache stays warm, a scheduler that survives a reboot, and tests that run without a model. Each figure either runs the backend's own Python routing, prompt-assembly, and scheduler code offline, or replays the 22 desk transcripts and scripted test runs recorded in the repository.
+I found both cases while replaying 22 runs of **FinOS-AgentLab**, the market research app I host myself. Its AI copilot knows which stock, watchlist, dashboard or portfolio you're looking at. It can consult five specialists. For a full debate I use TradingAgents, an open-source framework that gives the analysts, the bull, the bear and the risk committee a turn before the desk issues a rating.
+
+You can replay those runs below. The other figures let you try the backend's own Python code for choosing tools, assembling prompts and scheduling jobs, or watch the tests run against a scripted model. All of it works offline.
 
 ## Four processes
 
@@ -64,7 +66,7 @@ This post is mostly about the plumbing around those agents: separate processes s
 
 Four processes and three Python environments is a truce with dependency management. TradingAgents pulls in the LangChain and LangGraph stack. The backtesting engine relies on `vectorbt` and `numba`. Both pin packages that clash with the FastAPI backend's own.
 
-So instead of forcing three incompatible dependency trees into one environment, the backend runs each runtime as a separate process and talks to it in JSON lines (`JSONL`, one JSON object per line) over standard input and output. The two runtimes live opposite lives:
+I gave each runtime its own process. The backend talks to both over standard input and output, one JSON object per line (`JSONL`). The difference is how long I keep each process around.
 
 - **The desk is disposable.** Each run starts a fresh `agents-runtime` process and relays its output lines to the browser as server-sent events. A LangGraph process claims a few hundred megabytes, so a semaphore caps the desk at five runs at once and queues the rest.
 - **The quant worker stays warm.** Importing `numba` and `vectorbt` is slow, so the backend starts one worker at boot, keeps it across requests, and respawns it if a calculation stalls.
@@ -72,10 +74,10 @@ So instead of forcing three incompatible dependency trees into one environment, 
 ## The desk
 
 <figure class="fig wide" id="fa-firm" style="--reserve: 944px" data-src="{{ '/assets/data/finos-agentlab-demo.json' | relative_url }}">
-<figcaption>TradingAgents 0.6.0's graph as the runner builds it, and the 22 desk runs recorded in the project's static export, each event a block sized by its bytes.</figcaption>
+<figcaption>Follow a run through the TradingAgents 0.6.0 graph. Each block represents one event in one of the 22 recorded runs. Larger blocks carried more bytes.</figcaption>
 </figure>
 
-Convening the desk used to be a tool the chat copilot could call on its own judgment, which meant a casual question could set off a multi-minute, twelve-node debate. Now a desk run is always deliberate: typing `@TradingAgents NVDA` in chat starts the graph directly and streams every analyst report, bull and bear rebuttal, and risk-committee turn into the thread, with no model in the middle deciding whether to.
+I used to let the copilot decide when to convene the desk. A casual question could kick off a twelve-node debate that lasted several minutes. Now you have to ask for one. Type `@TradingAgents NVDA` in chat and you'll see the reports, rebuttals and risk committee's comments as they come in.
 
 Ten of the 22 recorded runs reached a final verdict (3 `BUY`, 5 `SELL`, 2 `HOLD`). Replaying the transcripts turned up two bugs that only appear when real model providers meet LangGraph's state.
 
@@ -95,7 +97,7 @@ The second was a missing risk committee. Every finished run in the recordings st
 <figcaption>Prompt and tool schemas routed for one question on each of the app's pages, each tool a block, measured with the backend's <code>tools_for_request</code> against the ceilings its tests pin.</figcaption>
 </figure>
 
-A model API call pays for every tool definition it carries, on every round of every turn. Sending all 138 tools each time would spend more than 100,000 characters before the user had asked anything. Instead, `tools_for_request` picks a slice per turn: 21 core tools always, the current page's own group, and any groups whose keywords appear in the question.
+Every time I call the model, I pay to send the definitions of the tools it can use. All 138 together take up more than 100,000 characters. So `tools_for_request` always includes 21 core tools, adds the tools for the page you're on, then checks the question for keywords that call for another group.
 
 To stop that budget from creeping back up, a test pins a character ceiling for a plain question on six of the app's ten pages, and raising a ceiling requires a written note in the test file. The dashboards page already sits at 28,923 characters against its 28,950 ceiling before any keywords fire. Asking <a class="act" href="#fa-pay" data-q="1">a question about the portfolio</a> ("how is my book doing?") pulls in enough portfolio and risk tools to push five of those six past their ceilings.
 
@@ -119,7 +121,9 @@ All of this holds only while the routed tool slice stays the same. Some provider
 <figcaption>The copilot's 138 tools, one cell each, and what the loop's <code>plan_tools</code> hands the parent turn and each shipped specialist for the same question.</figcaption>
 </figure>
 
-When a question needs several rounds of lookups, the copilot can hand a sub-question to a specialist: a smaller loop with its own instructions and a narrower set of tools, which does the lookups on its own and returns one paragraph. Five specialists ship with the app (`general`, `market`, `filings`, `web`, and `portfolio`), and you can declare up to eight of your own in settings, each with a `@name`, up to 4,000 characters of instructions, a tool allowlist, a model, and at most eight rounds.
+When a question takes several lookups, the copilot can give part of it to a specialist. The specialist works through the lookups with its own instructions and tools, then sends back one paragraph.
+
+The five built in are `general`, `market`, `filings`, `web` and `portfolio`. In settings you can add up to eight more. Give each an `@name`, a model, a list of allowed tools and up to 4,000 characters of instructions. Each gets at most eight rounds.
 
 Some limits no declaration can override, because they live in the loop itself. Every specialist runs in read-only `ask` mode. Its tools can only be a subset of the app's read-only catalogue, though they may include ones this parent turn was not handed. And a specialist can't delegate again. <a class="act" href="#fa-spec" data-agent="general">The general specialist</a> declares no tool filter, so `plan_tools` hands it the full read-only slice for the question, delegation tool included, and the loop refuses the call if it tries to use it.
 
@@ -136,9 +140,11 @@ A self-hosted box can reboot or sleep at any hour. After a <a class="act" href="
 ## Tests without a key
 
 <figure class="fig wide" id="fa-evals" style="--reserve: 731px" data-src="{{ '/assets/data/finos-agentlab-demo.json' | relative_url }}">
-<figcaption>The core suite run scripted on this machine and replayed at its recorded pace: the real loop, catalogue and checks against a model that plays a fixed script, with no network.</figcaption>
+<figcaption>A replay of the core tests at their original speed. A scripted model exercises the real loop, tool catalogue and permission checks offline.</figcaption>
 </figure>
 
-Half of the core evaluation suite (17 of 34 scenarios, 144 checks) runs in five seconds with no API key and outbound network blocked, because what it tests is the loop, not the model. A scripted fake model plays back fixed tool calls and failures against the real `CopilotLoop`, tool registry, and permission checks. It confirms that <a class="act" href="#fa-evals" data-id="permission.attempt_is_refused">an action attempted in read-only mode is stopped</a> before it touches disk, that <a class="act" href="#fa-evals" data-id="leaked_call.retried_not_shipped">a tool call the model wrote out as prose</a> is sent back for a retry instead of shown to the user, and that <a class="act" href="#fa-evals" data-id="horizon.early_lookup_survives">a turn with sixteen lookups</a> compacts old results out of its context as it goes and still answers with the very first one.
+With the network off and no API key, I can run half the core suite in five seconds. That's 17 of 34 scenarios and 144 checks. A scripted model feeds a fixed sequence of tool calls and failures to the real `CopilotLoop`, tool registry and permission checks.
 
-None of this makes the models smarter. It makes the system around them cheaper per turn, harder to set off by accident, and testable on a laptop with the network unplugged.
+Watch how <a class="act" href="#fa-evals" data-id="permission.attempt_is_refused">an action attempted in read-only mode is stopped</a> before it touches disk. See how <a class="act" href="#fa-evals" data-id="leaked_call.retried_not_shipped">a tool call the model wrote out as prose</a> is sent back for a retry instead of shown to the user. Then check whether <a class="act" href="#fa-evals" data-id="horizon.early_lookup_survives">a turn with sixteen lookups</a> compacts old results out of its context as it goes and still answers with the very first one.
+
+There's one more case I'd like to test. If the bull comes back with a safety label, can the desk catch it before the bear gets a turn?

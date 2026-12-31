@@ -17,11 +17,13 @@ scripts:
   - /assets/js/openai.js
 ---
 
-ChatGPT 的设置菜单里有个导出按钮，说会把下载链接发到邮箱。我的那封迟迟没来。等了一周，提了两张工单，收件箱里才终于出现一个 837 MB 的 zip：125 个对话分片、961 个工作区文件、82 个 Codex 任务、Stripe 账单，还有我追问 zip 去向的客服记录。
+我按下 ChatGPT 的导出按钮，等了一周，提了两张工单，才等到说好的下载链接。收件箱里终于来了一个 837 MB 的 zip。打开一看，连我追问这个 zip 去向的客服记录也在里面。
+
+此外还有 125 份对话文件、961 个工作区文件、82 个 Codex 任务和我的 Stripe 账单。
 
 我的第一条提示词发于 2023 年 2 月 16 日。此后四十六个月，我开了 12,429 个对话，发了 24,278 条提示词，分布在 5,311 个工作时段和 1,114 个活跃日里。
 
-把记录从头到尾连起来，能看出三个分明的阶段。2023 年，我把模型当成会做数学的搜索框。2024 年年中到 2025 年年中，它是一个复制粘贴的工作台：我一天开四十个标签页，往里倒原始代码，跟报错堆栈较劲。到了 2026 年，我几乎不怎么打字了：指令只有十个词，代码仓库和 PDF 整个传上去。推理模型通常几秒就回答，有时却要干上大半个小时，我才读到答案。
+把记录从头到尾连起来，能看出三个分明的阶段。2023 年，我把模型当成会做数学的搜索框。2024 年年中到 2025 年年中，它是一个复制粘贴的工作台：我一天开四十个标签页，往里倒原始代码，跟报错堆栈较劲。到了 2026 年，我几乎不怎么打字了。整个代码仓库或一份 PDF 传上去，再补十个词的指令。推理模型通常几秒就回答，有时却要等上大半个小时。
 
 ## 提示词少了，思考多了 {#fewer-prompts-more-thinking}
 
@@ -41,7 +43,7 @@ ChatGPT 的设置菜单里有个导出按钮，说会把下载链接发到邮箱
 <figcaption>全部 12,429 个对话画在一张主题地图上，按关键词分成九个主题。椭圆表示每个主题的对话散得有多开，折线连起 2023 到 2026 每一年的平均位置。</figcaption>
 </figure>
 
-按关键词把对话分进九个主题，再看每年的平均位置落在哪里，就能看出我的注意力怎么转移。（方法写在文末的说明里。）<a class="act" href="#oai-atlas" data-view="map" data-year="2023" data-cluster="2">2023 年</a>，四分之一的对话是测度论和概率论证明，来自我在纽约的第一个学期。
+沿着各年平均位置之间的连线走，就能看出我当时在忙什么。我按关键词把对话分成九个主题，具体方法写在文末。<a class="act" href="#oai-atlas" data-view="map" data-year="2023" data-cluster="2">2023 年</a>，四分之一的对话是测度论和概率论证明，来自我在纽约的第一个学期。
 
 <a class="act" href="#oai-atlas" data-view="map" data-year="2024" data-cluster="6">2024</a> 和 <a class="act" href="#oai-atlas" data-view="map" data-year="2025" data-cluster="0">2025</a> 年，重心被拉向求职，以及我 MRI 分割毕业论文的深度学习实验。一毕业，医学影像一夜之间消失，<a class="act" href="#oai-atlas" data-view="map" data-year="2026" data-cluster="8">2026 年的重心</a>移向日常生活和职业，市场类话题的占比则从 5.5% 涨到 8.9%。想逐季度看同样的变化，可以打开<a class="act" href="#oai-atlas" data-view="stream" data-cluster="0">季度主题流</a>。
 
@@ -61,7 +63,7 @@ ChatGPT 的设置菜单里有个导出按钮，说会把下载链接发到邮箱
 <figcaption>最长的几轮推理里挑出六轮，逐个节点画出来；另一个视图是每个模型和思考强度的耗时分布（对数刻度）。</figcaption>
 </figure>
 
-在导出数据的树结构里，思考模型的一次回答是一长串隐藏节点：内部思考、中途的进度说明、搜索调用，最后才是回答。我<a class="act" href="#oai-thinking" data-view="xray" data-xray="0">最长的一轮</a>跑了 76 分钟；<a class="act" href="#oai-thinking" data-view="xray" data-xray="1">节点最密的一轮</a>连续串了 187 个模型节点，才把报告写出来。
+聊天窗口里的一条回复，在导出文件里可能占几十条记录。每段推理、每次进度更新、每次搜索调用，连同最后的回答，都各自占一条，叫作节点。我<a class="act" href="#oai-thinking" data-view="xray" data-xray="0">最长的一轮</a>跑了 76 分钟；<a class="act" href="#oai-thinking" data-view="xray" data-xray="1">节点最密的一轮</a>连续串了 187 个模型节点，才把报告写出来。
 
 有时候，你能看到的回答几乎只是一张收条。在一次 <a class="act" href="#oai-thinking" data-view="xray" data-xray="5">36 分钟的扑克求解器任务</a>里，模型在内部推理里写了 7,741 个词，最后只用 25 个词，就把做好的幻灯片交给我。你还可以比较不同<a class="act" href="#oai-thinking" data-view="models" data-model="gpt-6-pro">模型</a>和<a class="act" href="#oai-thinking" data-view="effort" data-effort="extended">思考强度</a>要花多长时间。
 
@@ -81,7 +83,7 @@ ChatGPT 的设置菜单里有个导出按钮，说会把下载链接发到邮箱
 <figcaption>2023 年初到 2026 年末，全部 25,518 条模型回答和 24,278 条用户提示词的语言习惯逐季变化（虚线是早期消息不足 300 条的季度）。</figcaption>
 </figure>
 
-跟踪十六个季度的用词，能看到 OpenAI 的后训练习惯在实时变化。从 2023 到 2026 年，经典的 <a class="act" href="#oai-drift" data-side="assistant" data-metric="aiIsms">GPT 腔</a>（“delve”“crucial”“tapestry”）和<a class="act" href="#oai-drift" data-side="assistant" data-metric="syco">讨好式开场白</a>（“Certainly!”“Great question”）都降到了原来的十分之一左右。<a class="act" href="#oai-drift" data-side="assistant" data-metric="emDashes">破折号</a>则到 2025 年底猛增到 65 倍，2026 年又回落了一半。
+我挑了些一看就会想到 ChatGPT 的说法，数了数它们在十六个季度里各出现了多少次。从 2023 到 2026 年，经典的 <a class="act" href="#oai-drift" data-side="assistant" data-metric="aiIsms">GPT 腔</a>（“delve”“crucial”“tapestry”）和<a class="act" href="#oai-drift" data-side="assistant" data-metric="syco">讨好式开场白</a>（“Certainly!”“Great question”）都降到了原来的十分之一左右。<a class="act" href="#oai-drift" data-side="assistant" data-metric="emDashes">破折号</a>则到 2025 年底猛增到 65 倍，2026 年又回落了一半。
 
 切到<a class="act" href="#oai-drift" data-side="user" data-metric="terse">我的提示词</a>，人这一边的变化一样大。模型能直接读附带的仓库和文件以后，<a class="act" href="#oai-drift" data-side="user" data-metric="paste">500 词以上的粘贴</a>和<a class="act" href="#oai-drift" data-side="user" data-metric="polite">客气话</a>都渐渐少了，只在 2026 年的大部分时间里回升过一些，取而代之的是十个词以内的短指令。
 
@@ -101,18 +103,24 @@ ChatGPT 的设置菜单里有个导出按钮，说会把下载链接发到邮箱
 <figcaption>每月扣款（合计 $784.47），对照同样用量按 API 价格的估算（约 $1,100）；另一个视图是每一轮的输入里，有多少是重新发送的旧内容。</figcaption>
 </figure>
 
-在多轮对话里，每次回答都要把前面的内容重新送进上下文窗口。我在<a class="act" href="#oai-arbitrage" data-view="context" data-k="6">平方级的上下文税</a>里还原了每一轮往上的整条对话链：4,860 万输入 token 里，大约有 3,400 万，也就是七成左右，是在重读旧对话。一个十轮的对话，总共吃进的输入 token 是只问一个问题的 49 倍。
+我每追问一句，模型要把多少内容再读一遍？我在<a class="act" href="#oai-arbitrage" data-view="context" data-k="6">平方级的上下文税</a>里从每条回答往回追，估算不考虑缓存和截断时要重读多少内容。4,860 万输入 token 里，大约有 3,400 万，也就是七成左右，是在重读旧对话。一个十轮的对话，总共吃进的输入 token 是只问一个问题的 49 倍。
 
 把估算的约 8,280 万 token 全部按当时不带缓存的 API 价格计费，这份记录值<a class="act" href="#oai-arbitrage" data-view="arbitrage" data-month="2026-10">大约 $1,100 的 API 算力</a>，而我付给 OpenAI 的是 $784.47。差价里有一部分来自 <a class="act" href="#oai-arbitrage" data-view="arbitrage" data-month="2026-06">2026 年 6 月免费的一个月 Pro</a>，还有一部分来自 <a class="act" href="#oai-arbitrage" data-view="arbitrage" data-month="2026-11">2026 年秋天</a>密集跑推理的一周。
 
-四年下来，这份导出数据读起来不太像聊天记录，更像一部历史，记着我陆续不再亲手做的事：先是样板代码，然后是反复调试，最后连打字也省了。
+把自己四年来写过的话摊开，最有意思的是看看哪些东西消失了。最先省掉的是样板代码，接着我把反复调试的活也交了出去。到最后，我发过去的就是整个代码仓库，再加一句话。
 
 <details class="oai-methods" markdown="1">
 <summary>数据、定义，以及没有放进来的内容</summary>
 
 数据来自 2026 年 11 月 13 日生成的 OpenAI 隐私导出文件（`OpenAI-export.zip`，837.3 MB）。`_tools/openai-demo/build_data.py` 读取 `conversations-*.json`（125 个分片）、`library_files.json`、`codex.json` 和 `Financial/*.csv`，写出 `assets/data/openai/overview.json`。邮箱、街道地址、电话号码、IP、账号 ID 和对话原文都不会写进公开的文件。公开的内容包括：每天的提示词数（时间向下取整到半小时）、图里画出的十一个对话标题，以及每个套餐的日期、金额和账单所在州。
 
-时间戳从 UTC 换算成 `America/New_York`。24 小时钟面上的多邻国曲线，统计的是 2026 年 9 月 9 日到 11 月 9 日的 88 个西班牙语学习路径步骤，多邻国的记录里只有这些带有可用的钟点。“提示词”统计用户的 `text` 和 `multimodal_text` 消息（`24,278`）。“最终回答”统计 `channel: "commentary"` 以外的非空模型消息（`25,518`），中途的进度说明则用 `commentary`（`3,837`）。“token 和 API 价值估算”（`~82.8M` token，不带缓存的上限 `~$1,102`）由字符数（`chars / 3.8`）和计时的推理时长（`35 tok/s`）推算：沿着 `mapping` 里每个回答的 `parent` 链往上走，不考虑服务器端的提示词缓存和上下文截断。九个主题用的是手写的关键词表，一个关键词都没命中的对话归入“日常生活与旅行”。主题的位置由两部分混合而成：手工布局占 78%，主题与会话共现矩阵的前两个特征向量占 22%，然后再推开，避免重叠。对话在主题内部的偏移来自用词的哈希值，所以那里的距离没有多少含义。椭圆画在每个主题对话位置的 $$1.85\sigma$$ 处。
+时间戳从 UTC 换算成 `America/New_York`。24 小时钟面上的多邻国曲线，统计的是 2026 年 9 月 9 日到 11 月 9 日的 88 个西班牙语学习路径步骤，多邻国的记录里只有这些带有可用的钟点。
+
+“提示词”统计用户的 `text` 和 `multimodal_text` 消息（`24,278`）。“最终回答”统计 `channel: "commentary"` 以外的非空模型消息（`25,518`），中途的进度说明则用 `commentary`（`3,837`）。
+
+“token 和 API 价值估算”（`~82.8M` token，不带缓存的上限 `~$1,102`）由字符数（`chars / 3.8`）和计时的推理时长（`35 tok/s`）推算：沿着 `mapping` 里每个回答的 `parent` 链往上走，不考虑服务器端的提示词缓存和上下文截断。
+
+九个主题用的是手写的关键词表，一个关键词都没命中的对话归入“日常生活与旅行”。主题的位置由两部分混合而成：手工布局占 78%，主题与会话共现矩阵的前两个特征向量占 22%，然后再推开，避免重叠。对话在主题内部的偏移来自用词的哈希值，所以那里的距离没有多少含义。椭圆画在每个主题对话位置的 $$1.85\sigma$$ 处。
 
 [汇总数据（JSON）]({{ '/assets/data/openai/overview.json' | relative_url }})
 

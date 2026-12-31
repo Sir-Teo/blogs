@@ -27,11 +27,11 @@ scripts:
   - /assets/js/minecraft-build.js
 ---
 
-I’ve always wondered how Minecraft actually works. A few swings of a pickaxe can open a doorway, change where you can walk, and let torchlight into the next room. I wanted to understand how the code connects those pieces.
+Swing a pickaxe a few times in Minecraft and you can walk through a wall. So can the light from a torch in the next room. I wanted to know how the game tells both your feet and the light that a block is gone.
 
 So I took the latest stable Java Edition JAR available when I started, **26.3**, decompiled the relevant classes, and read through the systems behind block storage, terrain generation, simulation, rendering, and saves.
 
-This post works through what I found by rebuilding the core ideas in a small JavaScript world you can play in your browser. At each step you’ll see what the game itself does, then a smaller version you can poke at. We’ll start with an empty grid and add one system at a time. It’s the same world throughout: a hole you dig in one view will still be there in the next. Follow the steps in order, or jump ahead and the example will build the pieces it needs.
+Let’s rebuild those systems one at a time in JavaScript. At each step I’ll show you what Minecraft does, then give you a smaller version to try in your browser. All the figures share one world. Dig a hole in one and you’ll find it in the next. Start with the empty grid below, or jump ahead and the example will build the pieces it needs.
 
 <figure class="fig wide" id="mc-grid" data-minecraft-build="true" data-build-stage="0" data-scene-label="An empty sixteen by sixteen ground grid, with no stored blocks. Drag or use arrow keys to rotate.">
 <div class="ms-figure-head"><span class="ms-figure-index">00 / 08</span><strong>Start with nothing</strong><span class="ms-figure-meta">Coordinates, then a world</span></div>
@@ -75,7 +75,11 @@ Generate the landscape below. Our amber block is now part of the cave wall. This
 <figcaption>One corner is cut away so you can see the cave. The gray view shows which cells are filled; their materials are already stored in the array.</figcaption>
 </figure>
 
-Minecraft takes terrain generation much further, with biomes, more noise fields, and rules for placing features. In 26.3 the recipe is data rather than code: `final_density.json` describes the Overworld as a tree of noise functions, and near its top sits a `min(...)` against the cave networks, much like ours. One difference: positive density means solid there too, but zero or below isn’t automatically air, because underground aquifers can fill it with water or lava. Our generator makes the same small hillside each time. Once it has filled the array, its job is done. Mining changes those stored blocks without asking the generator to put them back.
+Minecraft takes terrain generation much further, with biomes, more noise fields, and rules for placing features. In 26.3, `final_density.json` describes the Overworld as a tree of noise functions, and near its top sits a `min(...)` against the cave networks, much like ours.
+
+Positive density means solid there too, but zero or below isn’t automatically air, because underground aquifers can fill it with water or lava.
+
+Our generator makes the same small hillside each time. Once it has filled the array, its job is done. Mining changes those stored blocks without asking the generator to put them back.
 
 ## 3. Turn blocks into a mesh
 
@@ -97,7 +101,7 @@ Build the mesh and look at the cave wall. The grid lines mark the faces we kept.
 <figcaption>The hillside gets its colors and surface mesh. Drag to turn it and look inside the cave. Mining a block later will change these faces too.</figcaption>
 </figure>
 
-WebGL uploads the mesh into a vertex buffer. Each vertex carries a position, texture coordinates (UVs), and a color used for shading. A view-projection matrix maps its position into clip space; the fragment shader samples a texture atlas and applies the shading. The surface patterns here are generated for this example.
+WebGL stores the mesh in a vertex buffer. Each corner of a triangle carries its position, a pair of coordinates (UVs) that point into a sheet of textures, and a color for shading. A view-projection matrix transforms the position into clip space so the GPU can tell what’s in view. The fragment shader looks up the surface pattern on that sheet (the texture atlas) and applies the shading. I generated the patterns for this example.
 
 The game makes the same decision face by face: before drawing each side of a block, `ModelBlockRenderer` asks `Block.shouldRenderFace(state, neighborState, direction)`. It doesn’t merge neighboring faces into larger rectangles. Skipping hidden faces alone is a big saving: a solid 16 × 16 × 16 cube of stone has 24,576 block faces, but only 1,536 on its outside.
 
@@ -107,7 +111,9 @@ We still keep the block array. If the mesh gets out of date after an edit, we ca
 
 So far, we’ve been looking at the world from outside. To stand on the hillside, we need a player with a body that the ground can support.
 
-Ours is an **axis-aligned bounding box (AABB)**, **0.6 blocks wide** and **1.8 blocks tall**, with a camera near the top. Collision sweeps the box through nearby solid cells, clipping vertical movement first and then the horizontal axes. That lets the player slide along a wall while stopping the part of the movement that would enter it. Gravity pulls the body down; a jump gives it an upward push.
+Imagine a box **0.6 blocks wide** and **1.8 blocks tall**, with the camera near the top. Its edges stay parallel to the grid even when you turn your head. That’s an **axis-aligned bounding box (AABB)**.
+
+We move the box through the grid, checking for solid blocks first along the vertical axis, then along each horizontal axis. Walk diagonally into a wall and only the part of your movement that would take you through it stops. You slide along the wall. Gravity pulls the box down and a jump gives it an upward push.
 
 Add the player and take a walk. Try bumping into a tree or jumping up a block. You can also head back to the cave wall. The pickaxe comes next.
 
@@ -139,7 +145,11 @@ If you go back to steps 1 and 3, you can see the changed cell and mesh. Here in 
 
 Put a torch in one chamber and leave the other side of the wall dark. Now opening our doorway should let some light through.
 
-The torch on the pedestal emits block light at level **14**. A queue-based flood fill spreads that value through the six face-adjacent air cells, losing one level at each step. We keep block light and skylight in separate `Uint8Array` buffers. Minecraft also keeps the two apart, at four bits per cell (levels 0 to 15), in 2,048-byte arrays per section, and its block-light engine spreads light the same way: each step away loses at least one level. A solid wall blocks the direct route, though light can travel around it if there’s another opening. Skylight has its own set of values: an open column can receive level 15 straight from the sky.
+The torch on the pedestal emits block light at level **14**. A queue-based flood fill spreads that value through the six face-adjacent air cells, losing one level at each step. We keep block light and skylight in separate `Uint8Array` buffers.
+
+Minecraft also keeps the two apart, at four bits per cell (levels 0 to 15), in 2,048-byte arrays per section, and its block-light engine spreads light the same way. Each step away loses at least one level.
+
+A solid wall blocks the direct route, though light can travel around it if there’s another opening. Skylight has its own set of values. An open column can receive level 15 straight from the sky.
 
 Add lighting below. You’ll start in the second chamber. If you’ve already opened the wall, the torch can light a path to you. If you haven’t, mine through from this side and watch the room brighten. Press 3 to place a torch of your own.
 
@@ -182,4 +192,4 @@ This is an original Minecraft-style reconstruction running entirely in your brow
 
 There’s plenty left to add: recipes for crafting, creatures with bodies and behavior, redstone changes scheduled for future ticks. For now, try the doorway. The block array remembers the opening, collision lets you through, torchlight reaches the next room, and a save keeps it there for another visit.
 
-In [Part 2]({{ site.baseurl }}{% post_url 2026-10-26-one-world-two-players %}), another player joins. We follow multiplayer through the JAR and build the server that lets two browsers share this world.
+In [Part 2]({{ site.baseurl }}{% post_url 2026-10-26-one-world-two-players %}), another player joins. What happens when we both try to mine that same block? We’ll follow multiplayer through the JAR and build the server that lets two browsers share this world.

@@ -34,20 +34,25 @@ layout: default
 {%- endif %}
 <article class="post-article{% if page.article_class %} {{ page.article_class | escape }}{% endif %}">
   <header class="post-heading post-head">
-    {%- if page.kicker %}
-    <p class="post-kicker">{% if series %}<a href="#series-title">{{ page.kicker | escape }}</a>{% else %}{{ page.kicker | escape }}{% endif %}</p>
-    {%- elsif series %}
-    <p class="post-kicker"><a href="#series-title">{{ series_title | escape }}{% if parts.size > 1 %}{% if zh %} · 第 {{ part_num }} 篇，共 {{ parts.size }} 篇{% else %} · Part {{ part_num }} of {{ parts.size }}{% endif %}{% endif %}</a></p>
-    {%- endif %}
-    <h1 class="post-title">{{ page.title | escape }}</h1>
+    <div class="post-masthead">
+      <div>
+        {%- if page.kicker %}
+        <p class="post-kicker">{% if series %}<a href="#series-title">{{ page.kicker | escape }}</a>{% else %}{{ page.kicker | escape }}{% endif %}</p>
+        {%- elsif series %}
+        <p class="post-kicker"><a href="#series-title">{{ series_title | escape }}{% if parts.size > 1 %}{% if zh %} · 第 {{ part_num }} 篇，共 {{ parts.size }} 篇{% else %} · Part {{ part_num }} of {{ parts.size }}{% endif %}{% endif %}</a></p>
+        {%- endif %}
+        <h1 class="post-title">{{ page.title | escape }}</h1>
+      </div>
+      {%- unless page.neutral %}{% include post-thumb.html post=original %}{% endunless %}
+    </div>
     {%- if page.deck %}
     <p class="post-subtitle post-deck">{{ page.deck | escape }}</p>
     {%- endif %}
     <div class="publish-metadata">
-      {%- unless page.neutral %}
-      <p class="post-author">{{ site.author.name | default: "Teo" | escape }}</p>
-      {%- endunless %}
       <p class="meta post-date-meta">
+        {%- unless page.neutral %}
+        <span class="post-author">{{ site.author.name | default: "Teo" | escape }}</span>
+        {%- endunless %}
         <time datetime="{{ page.date | date_to_xmlschema }}">{% if zh %}{{ page.date | date: "%Y年%-m月%-d日" }}{% else %}{{ page.date | date: "%b %-d, %Y" }}{% endif %}</time>
         {%- if figs > 0 %}
         <span>{% if zh %}{{ figs }} 张图{% else %}{{ figs }} {% if figs == 1 %}figure{% else %}figures{% endif %}{% endif %}</span>
