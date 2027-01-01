@@ -3922,9 +3922,10 @@
         if (lm.minZ > 2.5) continue;
         const p = globeProj(...ll2xyz(lm.lat, lm.lon, 1.01));
         if (p.z < 0.20) continue;
-        const rightSide = p.sx >= ctr.sx;
         const txt = lm.sub ? `${lm.name} ${lm.sub}` : lm.name;
         const tw = ctx.measureText(txt).width;
+        // Labels point away from the middle, unless that runs off a narrow frame.
+        const rightSide = p.sx >= ctr.sx ? p.sx + tw + 9 <= W || p.sx - tw - 9 < 0 : p.sx - tw - 9 < 0;
         const tx = p.sx + (rightSide ? 7 : -7), ty = p.sy + 3;
         const bx0 = rightSide ? tx - 2 : tx - tw - 2, bx1 = rightSide ? tx + tw + 2 : tx + 2;
         const by0 = ty - 10, by1 = ty + 4;
@@ -3943,7 +3944,7 @@
 
     function drawBlindOverlay(ctx, T) {
       if (!showBlind) return;
-      const bw = Math.min(280, W - 20), bh = 60, bx = 10, by = 40;
+      const bw = Math.min(280, W - 20), bh = 60, bx = 10, by = Math.max(40, hint.offsetTop + hint.offsetHeight + 8); // clear of the status box, which wraps on a phone
       ctx.fillStyle = 'rgba(10, 14, 24, 0.94)'; ctx.strokeStyle = '#e05263'; ctx.lineWidth = 1.3;
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.fill(); ctx.stroke();
       ctx.textAlign = 'left';
@@ -5166,8 +5167,9 @@
             ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center';
             ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11,14,20,0.92)';
             const half = ctx.measureText(s.avg_aes.toFixed(3)).width / 2 + 2;
-            const ly = (i === 2 ? [16, -9, 30, -23, 44, -37] : [-9, 16, -23, 30, -37, 44]).map(o => cy + o)
-              .find(y => !valBoxes.some(b => cx - half < b[1] && cx + half > b[0] && Math.abs(y - b[2]) < 13)) ?? cy - 47;
+            // The curve climbs steeply between the second and fourth point: the low one is labeled below, the next ones above.
+            const ly = (i === 1 ? [16, 30, -9, -23] : i === 3 ? [-23, -9, 16, 30, -37, 44] : [-9, -23, 16, 30, -37, 44]).map(o => cy + o)
+              .find(y => !valBoxes.some(b => cx - half < b[1] && cx + half > b[0] && Math.abs(y - b[2]) < 14)) ?? cy - 47;
             valBoxes.push([cx - half, cx + half, ly]);
             ctx.strokeText(s.avg_aes.toFixed(3), cx, ly);
             ctx.fillStyle = '#fde68a'; ctx.fillText(s.avg_aes.toFixed(3), cx, ly);
@@ -5257,6 +5259,8 @@
     function setView(v) {
       view = v;
       seg.set(v);
+      // The key belongs to the two dot views; the third colors its bars by something else.
+      ui.actions.style.visibility = v === 'census' ? 'hidden' : '';
       draw();
     }
 
