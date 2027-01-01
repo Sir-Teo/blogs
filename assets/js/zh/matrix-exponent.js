@@ -1,33 +1,8 @@
 // Chinese words for the figures of “Why matrix multiplication stops at nine fourths”.
 zhWords({
   // Shared
-  'View': '视图', '🔇 Sound': '🔇 声音', '🔊 Sound': '🔊 声音', 'Reset': '重置',
+  'Reset': '重置',
 
-  // Figure 1: 57 years of bounds
-  '57-year race (1969–2026)': '57 年竞赛（1969–2026）', '3D Tensor Tₙ & finite wall': '3D 张量 Tₙ 与有限尺寸墙',
-  '▶ Replay 57 yrs': '▶ 重放 57 年', 'Zoom: Fall 2026': '放大：2026 年秋', 'n = 2 (Strassen 7)': 'n = 2（Strassen 7 次）', 'n = 256 (Sun)': 'n = 256（Sun）',
-  'Chart of the matrix multiplication exponent from 1969 to 2026: the best upper bound falls from 3 to 9/4 across 20 results, and the lower bound rises from 2 to meet it on November 24, 2026.':
-    '1969 年到 2026 年矩阵乘法指数的变化图：最好的上界经过 20 项结果从 3 降到 9/4，下界在 2026 年 11 月 24 日从 2 升上来，与它相遇。',
-  'A cube of index triples beside a log chart of matrix side n: the rank bound n to the 9/4 and the gate bound at half of it, above the older Bläser bound for large n.':
-    '左边是由下标三元组构成的立方体，右边是以矩阵边长 n 为横轴的对数图：秩的下界是 n 的 9/4 次方，门数下界是它的一半；n 较大时，两者都高于更早的 Bläser 下界。',
-  'Matrix side n': '矩阵边长 n',
-  'Upper bound ω (algorithms)': 'ω 的上界（算法）', 'Lower bound ω (Nov 24, 2026: 9/4)': 'ω 的下界（2026年11月24日：9/4）', 'Fall 2026 polynomial cliff': '2026 年秋的多项式断崖',
-  '3D Tensor Tₙ · rank ≥ ⌈n^(9/4)⌉': '3D 张量 Tₙ · 秩 ≥ ⌈n^(9/4)⌉', 'Circuit gates ≥ ⌈n^(9/4)/2⌉': '电路门数 ≥ ⌈n^(9/4)/2⌉', 'Sun\'s refuted 2¹⁷ claim (n=256)': 'Sun 提出的 2¹⁷，已被推翻（n=256）', 'Prior LB (Bläser)': '此前下界（Bläser）',
-  'Milestone': '里程碑', 'Upper ω': 'ω 上界', 'Lower ω': 'ω 下界', '2.250000 (EXACT)': '2.250000（精确）', '2.000000 (trivial)': '2.000000（平凡）',
-  'Side n': '边长 n', 'Rank ≥ ⌈n^(9/4)⌉': '秩 ≥ ⌈n^(9/4)⌉', 'Gates ≥ ⌈n^(9/4)/2⌉': '门数 ≥ ⌈n^(9/4)/2⌉', 'Naive n³': '朴素算法 n³',
-  'At n = 2⁸ = 256:': 'n = 2⁸ = 256 时：',
-  '<1> Corollary 1.2 forces geometric border rank ≥ <2> (and ≥ 131,072 nonlinear gates), refuting Sun\'s proposed 2¹⁷ = 131,072 border-rank bound and beating Strassen\'s tight-tensor prediction (n² = 65,536) by 4×.':
-    '<1>根据推论 1.2，几何边界秩 ≥ <2>（非线性门 ≥ 131,072 个）。这推翻了 Sun 提出的边界秩上界 2¹⁷ = 131,072，也是 Strassen 紧张量猜想预测值（n² = 65,536）的 4 倍。',
-  'Orbit the 3D tensor cube Tₙ on the left:': '转一转左边的 3D 张量立方体 Tₙ：',
-  '<1> every glowing node is one triple (i,j,k). Strassen covers the 2×2×2 cube in 7 rank-1 slices; Corollary 1.2 proves every n×n×n cube needs at least <2>.':
-    '<1>每个发光的节点是一个三元组 (i,j,k)。Strassen 用 7 个秩一切片盖住 2×2×2 的立方体；推论 1.2 证明，任何 n×n×n 的立方体至少需要 <2> 个。',
-  'Forbidden zone (ω < 9/4) — sealed Nov 24, 2026': '禁区（ω < 9/4）：2026年11月24日封死', 'Ruled out: ω < 9/4': '已排除：ω < 9/4',
-  'Ruled out Nov 24, 2026: no formal arithmetic circuit over any field F can enter ω < 9/4': '2026年11月24日排除：任何域 F 上的形式算术电路都进不了 ω < 9/4',
-  'Staggered 2.371055': '交错提取 2.371055', '< 2.258 (Sep 24)': '< 2.258（9月24日）', 'Polynomial < 2.258 (Sep 24)': '多项式 < 2.258（9月24日）', 'ω ≤ 9/4 (Oct 2)': 'ω ≤ 9/4（10月2日）', 'Exact (Nov 24)': '精确（11月24日）', 'EXACT ω = 9/4 (Nov 24)': '精确 ω = 9/4（11月24日）',
-  'Strassen 1969 (2.807)': 'Strassen 1969（2.807）', 'CW 1990 (2.3755)': 'CW 1990（2.3755）', '36-yr laser plateau → 2.371': '激光法 36 年平台期 → 2.371', '9/4 exact': '精确 9/4', 'Exponent ω': '指数 ω',
-  'Drag #D tensor T_# (#³ = # triples)': '拖动 #1D 张量 T_#2（#3³ = #4 个三元组）',
-  'Strassen: 7 slices · new wall ≥ ⌈2^(9/4)⌉ = 5': 'Strassen：7 个切片 · 新墙 ≥ ⌈2^(9/4)⌉ = 5', 'Rank wall ≥ ⌈#^(#/#)⌉ = # slices': '秩墙 ≥ ⌈#^(#/#)⌉ = # 个切片',
-  'n^(9/4) wall': 'n^(9/4) 墙', 'n^(9/4)/2 gates': 'n^(9/4)/2 门数', 'Sun 2¹⁷ (refuted)': 'Sun 2¹⁷（已推翻）', 'Rank / gates (log₂)': '秩 / 门数（log₂）',
   // The 20 results
   'Naive schoolbook': '课本上的朴素算法', 'Folklore': '众所周知', 'n³ scalar multiplications via direct dot products.': '直接算点积，要 n³ 次标量乘法。',
   '7 products for 2×2 blocks: log₂(7) ≈ 2.807355.': '2×2 分块只用 7 次乘法：log₂(7) ≈ 2.807355。',
@@ -49,78 +24,11 @@ zhWords({
 
   // Authors before a note
   'V. Strassen:': 'V. Strassen：', 'V. Pan:': 'V. Pan：', 'Bini, Capovani, Lotti, Romani:': 'Bini、Capovani、Lotti、Romani：', 'A. Schönhage:': 'A. Schönhage：', 'Coppersmith & Winograd:': 'Coppersmith 与 Winograd：', 'A. J. Stothers:': 'A. J. Stothers：', 'V. Vassilevska Williams:': 'V. Vassilevska Williams：', 'F. Le Gall:': 'F. Le Gall：', 'Alman & V. Williams:': 'Alman 与 V. Williams：', 'Duan, Wu, Zhou:': 'Duan、Wu、Zhou：', 'V. Williams, Xu, Xu, Zhou:': 'V. Williams、Xu、Xu、Zhou：', 'Alman, Duan, V. Williams, Xu, Xu, Zhou:': 'Alman、Duan、V. Williams、Xu、Xu、Zhou：', 'OpenAI:': 'OpenAI：',
-  // Figure 2: the tripod
-  'Geometry': '几何', '3D CAT(0) Saddle (9/4)': '3D CAT(0) 鞍面（9/4）', 'Euclidean Flat (2.00)': '欧氏平面（2.00）', 'Balanced (1,1,1)': '等臂 (1,1,1)', 'Long arm (1,1,4)': '一臂加长 (1,1,4)', '▶ Replay 4-tip collision': '▶ 重放四端点碰撞',
-  '3D matrix wires (i, j, k) + streaming bits': '3D 矩阵线 (i, j, k) 与流动的比特', 'Shared rank label ℓ (rate D*)': '共享的秩标签 ℓ（速率 D*）', 'Harmonic core (Σ aᵢ⁻¹)⁻¹': '调和核心 (Σ aᵢ⁻¹)⁻¹', 'Sculpted AM–HM peak at 9/4': 'AM–HM 地形的峰值 9/4',
-  'Three sites joined by a tripod, beside a triangular map of arm lengths. The bound on the exponent peaks at 9/4 when the three arms are equal and falls to 2 at the edges.': '左边是由三脚架连起来的三个位点，右边是臂长的三角形地图。三臂相等时，指数的下界达到峰值 9/4，到边缘降为 2。',
-  'Arm a₁ (A)': '臂 a₁（A）', 'Arm a₂ (B)': '臂 a₂（B）', 'Arm a₃ (C)': '臂 a₃（C）',
-  'Stage 1 (4-branch disk tree):': '第 1 阶段（四分支圆盘树）：', '<1> Four branches of length ℓ radiate from O. Tip 4 slides toward tip 3 while the central trunk stretches to 2ℓ − h.': '<1>从 O 伸出四条长度为 ℓ 的分支。端点 4 滑向端点 3，中间的主干拉长到 2ℓ − h。',
-  'Stage 2 (5-arm harmonic star):': '第 2 阶段（五臂调和星）：', '<1> Balancing all 4 depths across the 5 star arms gives 0 ≤ 3(1 − D̄) + D̄, capping the 4-site rate at <2>.': '<1>让星形的 5 条臂平衡 4 个深度，得到 0 ≤ 3(1 − D̄) + D̄，于是四位点速率的上限是 <2>。',
-  'Stage 3 (Contact at infinity):': '第 3 阶段（无穷远处的接触）：', '<1> Near collision, the sparse-row rectangular decoder forces D(1, 1, b) − D*(1, 1, b) → 0 as b → ∞.': '<1>接近碰撞时，稀疏行的矩形解码器迫使 D(1, 1, b) − D*(1, 1, b) 在 b → ∞ 时趋于 0。',
-  'Stage 4 (Polynomial propagation to 9/4):': '第 4 阶段（用多项式传到 9/4）：', '<1> Proposition 8.1 carries Δ = 0 straight down the simplex ridge into (1, 1, 1), locking D = 8/3 and <2>!': '<1>命题 8.1 把 Δ = 0 沿着单纯形的脊线一路传到 (1, 1, 1)，锁定 D = 8/3，于是 <2>！',
-  'Collision': '碰撞进度', '4-site cap D̄': '四位点上限 D̄', 'Balanced tripod': '等臂三脚架', 'Perimeter': '周长', 'Discount h': '折扣 h', 'Shared label D*': '共享标签 D*', 'Bound ω ≥': '下界 ω ≥', 'Scale-1 wires': '单位尺度线长',
-  'Euclidean flat limit:': '欧氏平面极限：', '<1> Flattening the saddle sets mean width D = ½ perimeter ({a}), collapsing h to 0 and pinning <2> identically.': '<1>把鞍面压平后，平均宽度 D = ½ 周长（{a}），h 归零，<2> 恒成立。',
-  'Exact AM–HM summit:': '正好在 AM–HM 峰顶：', '<1> Equal arms maximize the harmonic discount at h = (Σ aᵢ)/9, dropping D* to 8/3 and locking <2> with scale-one wires <3>.': '<1>三臂相等时，调和折扣最大，h = (Σ aᵢ)/9，D* 降到 8/3，锁定 <2>，单位尺度线长为 <3>。',
-  'Drag the 3D saddle to orbit, or click the simplex relief:': '拖动 3D 鞍面可以旋转，也可以点右边的单纯形地形：', '<1> unequal arms shrink the harmonic discount h and drop the bound to <2>.': '<1>三臂不等时，调和折扣 h 变小，下界降到 <2>。',
-  'Drag to orbit · Flattened Euclidean mean-width sheet (ω = 2.00)': '拖动旋转 · 压平的欧氏平均宽度面（ω = 2.00）', 'Drag to orbit · 3D CAT(0) negatively curved saddle-tripod': '拖动旋转 · 3D CAT(0) 负曲率鞍面三脚架',
-  'Lower bound ω ≥': '下界 ω ≥', '4-Tip Collision → Contact → Tripod (1,1,1)': '四端点碰撞 → 接触 → 三脚架 (1,1,1)', '4-Tip Disk Tree Collision → Contact at Infinity → Tripod (1,1,1)': '四端点圆盘树碰撞 → 无穷远接触 → 三脚架 (1,1,1)', 'trunk = 2ℓ − h': '主干 = 2ℓ − h', 'Sculpted AM–HM relief (click or drag)': 'AM–HM 地形（点击或拖动）',
-
-  // Figure 3: rectangles
-  'Inner dimension': '内维度', 'Free wing (t = 0.30)': '免费区（t = 0.30）', 'Dual knee (t = ½)': '对偶拐点（t = ½）', 'Square peak (t = 1)': '方阵顶点（t = 1）', 'Tall (t = 1.75)': '内维更大（t = 1.75）', '↻ Orbit': '↻ 自动旋转', 'Reset angle': '重置视角',
-  'Lean exact ω(1, 1, t)': 'Lean 精确值 ω(1, 1, t)', 'Paper cyclic LB ¾(2 + t)': '论文的循环下界 ¾(2 + t)', 'Free quadratic plains (α = ½)': '免费的二次平原（α = ½）', 'Sunlit +¼ summit at (1, 1, 1)': '(1, 1, 1) 处的 +¼ 顶峰',
-  'Two views of the rectangular exponent. The excess over the input and output size is zero up to t = 1/2, then rises to its peak of 1/4 at the square case.': '矩形指数的两种视图。超出输入输出规模的部分在 t = 1/2 之前为零，之后上升，在方阵处达到峰值 1/4。',
-  'Inner dimension exponent t (n×nᵗ by nᵗ×n)': '内维度指数 t（n×nᵗ 乘 nᵗ×n）', 'Weights': '权重', 'Exact ω': '精确 ω', 'I/O floor': 'I/O 下限', 'Excess': '超出', 'Cyclic LB': '循环下界',
-  'Free quadratic plain (t ≤ 1/2):': '免费的二次平原（t ≤ 1/2）：', '<1> (x + y)z − xy = {a} ≤ 0, so multiplication sits on the flat emerald floor <2>. Lean\'s <3> pins this knee at exact α = 1/2.': '<1>(x + y)z − xy = {a} ≤ 0，所以乘法就落在平坦的绿色地面上，<2>。Lean 的 <3> 证明这个拐点正好在 α = 1/2。',
-  'Square summit (t = 1):': '方阵顶峰（t = 1）：', '<1> Exact excess peaks at <2> (ω = 9/4), where the paper\'s cyclic bound ¾(2 + t) kisses the hyperbola 1 + t + 1/(4t) with identical value 2.25 and slope 3/4.': '<1>精确的超出值在这里达到峰值 <2>（ω = 9/4）。论文的循环下界 ¾(2 + t) 与双曲线 1 + t + 1/(4t) 在此相切，值同为 2.25，斜率同为 3/4。',
-  'Hyperbolic ridge (t > 1/2):': '双曲山脊（t > 1/2）：', '<1> Exact exponent follows <2>, rising strictly above both the I/O floor ({a}) and the cyclic bound ({b}).': '<1>精确指数为 <2>，严格高于 I/O 下限（{a}）和循环下界（{b}）。',
-  'Drag to orbit · 40×40 Phong-lit excess terrain ω(1,b,c) − I/O': '拖动旋转 · 40×40 Phong 光照的超额地形 ω(1,b,c) − I/O', 'Drag to orbit · excess terrain ω(1,b,c) − I/O': '拖动旋转 · 超额地形 ω(1,b,c) − I/O', '+¼ peak (1,1,1)': '+¼ 峰 (1,1,1)', 'Cross-section ω(1, 1, t) · Click or drag t': '截面 ω(1, 1, t) · 点击或拖动 t',
-
-  // Figure 4: fermions and seams
-  '3D Riemann sphere & Wick braids': '3D 黎曼球面与 Wick 辫', '3D seam portal & concentration': '3D 接缝通道与集中', '▶ Collide z₄ → z₁': '▶ 让 z₄ 撞向 z₁', '▶ Launch across seam': '▶ 送过接缝', '0 · Planted': '0 · 植入', '1 · Collide': '1 · 碰撞', '2 · Invert': '2 · 反演', '3 · Frozen': '3 · 冻结',
-  'A sphere with four marked points joined by weighted pairings, beside a chart in which the logarithm of the state count stays under its square-root bound.': '左边的球面上有四个标记点，由带权配对连起来；右边的图里，状态数的对数始终低于平方根型上界。',
-  'A table crossing the seam between two spheres in four steps, from planted to frozen, with bars for the arity budgets.': '一张表分四步穿过两个球面之间的接缝，从植入到冻结，另有条形图显示元数预算。',
-  'Fermion energy h (self-conjugate Young diagram size 2h)': '费米子能量 h（自共轭杨图大小为 2h）',
-  '3D Wick braid K₁₄·K₂₃ (pole u⁻¹)': '3D Wick 辫 K₁₄·K₂₃（极点 u⁻¹）', 'Braid K₁₂·K₃₄': '辫 K₁₂·K₃₄', 'Braid −K₁₃·K₂₄': '辫 −K₁₃·K₂₄', 'Extracted spectral wire (x₁ ↔ y_N)': '提取出的谱线（x₁ ↔ y_N）',
-  '3D sewn spheres A (wormhole seam e → e\')': '3D 缝合球面 A（虫洞接缝 e → e\'）', 'Private sphere B (thin residue wire)': '私有球面 B（很细的残留线）', 'Frozen collector station': '冻结的收集站',
-  'Energy h': '能量 h', 'Bound exp(c√h)': '上界 exp(c√h)', 'Collision supernova (u = #):': '碰撞爆发（u = #）：',
-  '<1> Internal contraction K₁₄ explodes as u⁻¹, fusing z₁ and z₄ to the vacuum while firing an explicit wire of dimension dim V_g between spectral sites x₁ and y_N.': '<1>内部缩并 K₁₄ 按 u⁻¹ 爆炸式增长，z₁ 和 z₄ 融合成真空态，同时在谱位点 x₁ 和 y_N 之间射出一根维数为 dim V_g 的线。',
-  'Spin the 3D Riemann sphere or drag any zᵢ:': '转动 3D 黎曼球面，或拖动任意一个 zᵢ：', '<1> 3D spherical Wick braids evaluate C = K₁₂K₃₄ − K₁₃K₂₄ + K₁₄K₂₃. Scrub energy h to build color-coded self-conjugate Young diagrams (width² ∝ energy).': '<1>球面上的 3D Wick 辫算出 C = K₁₂K₃₄ − K₁₃K₂₄ + K₁₄K₂₃。拖动能量 h，可以搭出按颜色区分的自共轭杨图（宽度的平方 ∝ 能量）。',
-  'Step 0 (Planted on paired 3D spheres):': '第 0 步（植入成对的 3D 球面）：', '<1> Each cell holds a translucent sewn sphere A joined by a glowing seam throat, plus private sphere B below.': '<1>每个单元里有一个半透明的缝合球面 A，由发光的接缝喉部连起来，下面还有一个私有球面 B。',
-  'Step 1 (Collide with seam throat):': '第 1 步（撞向接缝喉部）：', '<1> Movable station glides to the seam at Laurent order j ≤ −L, ready to cross to the neighboring cell.': '<1>可移动的站点以洛朗阶 j ≤ −L 滑到接缝处，准备进入相邻的单元。',
-  'Step 2 (Möbius inversion V = 1/U):': '第 2 步（莫比乌斯反演 V = 1/U）：', '<1> Lemma 19.2 transposes near and far fusion coefficients via S_j x, narrowing the seam throat (e: 24 → 14) while leaving a thin residue filament on sphere B.': '<1>引理 19.2 通过 S_j x 把近端和远端的融合系数转置，接缝喉部随之收窄（e：24 → 14），球面 B 上只留下一根很细的残留丝。',
-  'Step 3 (Docked at frozen collector):': '第 3 步（停进冻结的收集站）：', '<1> High-arity stations collect at O(W/(DT)) frozen sites (total arity O(W/√D)), keeping the squared budget Σ tᵢ² ≤ WT conserved.': '<1>元数高的站点汇集到 O(W/(DT)) 个冻结位点（总元数 O(W/√D)），平方预算 Σ tᵢ² ≤ WT 保持不变。',
-  'Seam energy e': '接缝能量 e', 'Drop Δe': '下降 Δe', 'Frozen budget': '冻结预算', 'Core max arity': '核心最大元数',
-  'Drag globe to orbit or drag zᵢ on 3D ℙ¹ (Wick Pfaffian)': '拖动球面旋转，或在 3D ℙ¹ 上拖动 zᵢ（Wick 普法夫式）', 'CAT(0) spectral barycenter · collision fires wire (x₁ ↔ y_N)': 'CAT(0) 谱重心 · 碰撞射出一根线（x₁ ↔ y_N）', 'wire dim V_g': '线维数 dim V_g',
-  'log(dim V_h) vs. (π/√3)√h & self-conjugate hooks': 'log(dim V_h) 对比 (π/√3)√h，以及自共轭钩形', '2h = # (# states)': '2h = #（# 个状态）', '#h = # (# states)': '#h = #（# 个状态）', 'vac': '真空', 'asymptotic ≈ #': '渐近值 ≈ #', '(scrub h ≤ # to draw hooks)': '（h ≤ # 时画出钩形）',
-  'Part III (Lemma 19.2) · 3D sewn-sphere seam portal & Möbius inversion V = 1/U': '第三部分（引理 19.2）· 3D 缝合球面的接缝通道与莫比乌斯反演 V = 1/U', 'Seam portal (Lemma 19.2) · V = 1/U': '接缝通道（引理 19.2）· V = 1/U',
-  'Near Sphere A': '近端球面 A', 'Far Sphere A': '远端球面 A', 'Private Sphere B': '私有球面 B', 'Seam energy e = #': '接缝能量 e = #', 'Col': '收集', 'Fused': '已融', 'Tab': '表',
-  'Frozen total arity': '冻结总元数', 'Frozen total': '冻结总元数', 'Core max': '核心最大元数', 'Squared budget Σ tᵢ²': '平方预算 Σ tᵢ²', 'Budget Σ tᵢ²': '预算 Σ tᵢ²', '≤ WT (conserved)': '≤ WT（守恒）',
-
-  // Figure 5: the reactor
-  'Sorting exponent': '排序指数', 'ω < 9/4 (p = 1.72 → Shatter)': 'ω < 9/4（p = 1.72 → 击穿）', 'Knife-edge (p ≈ 2)': '临界（p ≈ 2）', 'p = 2.08 (Overload)': 'p = 2.08（过载）', 'No ports': '无端口', 'With ports': '有端口', '▶ Run shaving': '▶ 开始削减',
-  'Core trivalent nodes & wires': '核心三价节点与连线', 'Frozen collector colonies': '冻结的收集站群', 'Unbreakable List-Distinctness barrier w^σ (Thm 2.2)': '不可突破的列表互异性屏障 w^σ（定理 2.2）', 'Batched lookup overhead when p ≥ 2': 'p ≥ 2 时的批量查表开销',
-  'A toy network that shrinks round by round, beside a log chart of its volume per bit against a wall. Volume crosses the wall only when p is well below 2.': '左边是一个逐轮缩小的玩具网络，右边的对数图把它的每比特体积和一道墙作比较。只有 p 明显小于 2 时，体积才会越过这道墙。',
-  'Sorting exponent p (critical knife-edge = 2.00)': '排序指数 p（临界值 = 2.00）', 'Word scale w (list size 2ʷ)': '字长 w（列表大小 2ʷ）',
-  'CONTRADICTION at round #': '第 # 轮出现矛盾', 'OVERLOAD (lookup ≥ saving)': '过载（查表开销 ≥ 节省）', 'Slow shaving (needs > 10 rounds)': '削减缓慢（要超过 10 轮）', 'Levels off above the wall': '停在墙的上方',
-  'Net exp / round': '每轮净指数', 'Wall w^σ': '墙 w^σ', 'Final x₁₀': '最终 x₁₀', 'Verdict': '结论',
-  'Reactor shatters the w^σ barrier (p = # < #):': '反应堆击穿 w^σ 屏障（p = # < #）：',
-  '<1> By round {a}, seam concentration + wire-halving beats crush the 96-node Batcher web down to <2> per bit—violating Theorem 2.2 (graph entropy Ω(√w)).': '<1>到第 {a} 轮，接缝集中和线宽减半已把 96 节点的 Batcher 网络压到每比特 <2>，违反定理 2.2（图熵 Ω(√w)）。',
-  '<1> By round {a}, seam concentration + wire-halving beats crush the 96-node Batcher web down to <2> per bit—violating Theorem 2.2 (universal signed-counting batch bound).': '<1>到第 {a} 轮，接缝集中和线宽减半已把 96 节点的 Batcher 网络压到每比特 <2>，违反定理 2.2（通用的带符号计数批量下界）。',
-  'Near the knife-edge (p = # < #):': '接近临界值（p = # < #）：',
-  '<1> Net shaving exponent is still positive ({a}), so more than ten rounds take this toy curve below w^σ.': '<1>每轮仍有净削减（指数 {a}），不过要超过十轮，这条玩具曲线才会降到 w^σ 以下。',
-  '<1> Net shaving exponent is still positive ({a}), so the asymptotic argument still works, but at this small w the toy curve levels off above w^σ.': '<1>每轮仍有净削减（指数 {a}），渐近论证依然成立；只是 w 这么小时，玩具曲线会停在 w^σ 上方。',
-  'Reactor overload (p = # ≥ #):': '反应堆过载（p = # ≥ #）：', '<1> Batched lookup wires explode faster than beats prune them, illustrating why Part II\'s subquadratic sort (p < 2) is essential.': '<1>批量查表的线增长得比每轮剪掉的还快。这就是第二部分的次二次排序（p < 2）必不可少的原因。',
-  'Live #-node tensor network · Round j = #': '#1 节点张量网络（实时）· 第 j = #2 轮', 'Initial Batcher web (x₀ = #)': '初始 Batcher 网络（x₀ = #）', 'w^σ wall (#)': 'w^σ 墙（#）', 'w^σ wall SHATTERED': 'w^σ 墙已击穿',
-  'BARRIER SHATTERED · Volume < w^σ (CONTRADICTION!)': '屏障已击穿 · 体积 < w^σ（矛盾！）', 'Compressing into 6 frozen colonies': '正在压缩成 6 个冻结站群', 'OVERLOAD · Batched lookup wires outrun compression!': '过载 · 批量查表加线太快，压缩赶不上！',
-  'Volume per bit xⱼ vs. w^σ floor (drag to scrub round j)': '每比特体积 xⱼ 对比 w^σ 下限（拖动选择轮数 j）', 'w^σ = # (toy)': 'w^σ = #（示意）', 'w^σ = # (toy σ = #)': 'w^σ = #（示意 σ = #）', 'CRASH! x_# < w^σ': '跌破！x_# < w^σ',
-  'No-ports regime: 2×D_w → Tag(h,h) → graph entropy forces Ω(√w)': '无端口情形：2×D_w → Tag(h,h) → 由图熵得到 Ω(√w)', 'No ports: graph entropy forces Ω(√w)': '无端口：由图熵得到 Ω(√w)',
-  'With-ports regime: cheap D_w^⊗t → oracle descent breaks (U_ℓ*)^⊗j LB': '有端口情形：廉价的 D_w^⊗t → 谕示下降打破 (U_ℓ*)^⊗j 的下界', 'With ports: oracle descent breaks (U_ℓ*)^⊗j LB': '有端口：谕示下降打破 (U_ℓ*)^⊗j 的下界',
-
   // Figure 6: the map
-  'Highlight': '高亮', 'Full cosmos (97)': '全部星体（97）', 'Spine': '主干', 'Part I · Spheres': '第一部分 · 球面', '▶ Cascade': '▶ 逐级点亮', '🌌 Cosmos': '🌌 星空', '☀ Paper': '☀ 纸面', '⛶ Fullscreen': '⛶ 全屏',
-  '97 stars': '97 颗星', '<1> · 28 .tex · 48 theorems/lemmas · 21 milestones → <2>': '<1> · 28 个 .tex · 48 条定理/引理 · 21 个里程碑 → <2>', '<1> · # .tex · # theorems/lemmas · # milestones → <2>': '<1> · # 个 .tex · # 条定理/引理 · # 个里程碑 → <2>',
-  'Search (/)': '搜索 (/)', 'Search theorems and files': '搜索定理和文件', 'No matching star': '没有匹配的星', 'milestone': '里程碑', 'decl': '声明', 'file': '文件',
-  'Map of the proof: files, declarations and milestones as 97 points in rings around the main theorem. The selected point is described below the map. With the map focused, Space plays the cascade and slash opens search.': '证明地图：文件、声明和里程碑共 97 个点，一圈圈围着主定理。选中的点在地图下方有说明。焦点在地图上时，按空格键逐级点亮，按斜杠键打开搜索。',
+  'Highlight': '高亮', 'All 97': '全部 97 个', 'The argument': '论证主线', 'Tripod and spheres': '三脚架与球面', 'Full screen': '全屏',
+  '21 milestones, 48 declarations, 28 files': '21 个里程碑，48 条命题，28 个文件',
+  'Search (/)': '搜索 (/)', 'Search theorems and files': '搜索定理和文件', 'No matching star': '没有匹配的点', 'milestone': '里程碑', 'decl': '声明', 'file': '文件',
+  'Map of the proof: files, declarations and milestones as 97 points in rings around the main theorem. The selected point is described below the map. With the map focused, Space goes to the next step of the argument and slash opens search.': '证明地图：文件、声明和里程碑共 97 个点，一圈圈围着主定理。选中的点在地图下方有说明。焦点在地图上时，按空格键走论证的下一步，按斜杠键打开搜索。',
   'Main & Corollaries': '主定理与推论', 'Lean 4 Exact Exponent': 'Lean 4 精确指数', 'Part I · Tripod & Spheres': '第一部分 · 三脚架与球面', 'Part II · Sorting (p < 2)': '第二部分 · 排序（p < 2）', 'Part III · Sewn Seams': '第三部分 · 缝合接缝', 'Part IV · Compression': '第四部分 · 压缩', 'Obstruction & Lists': '障碍与列表',
   'Main': '主文', 'Part I': '第一部分', 'Part II': '第二部分', 'Part III': '第三部分', 'Part IV': '第四部分', 'Obstruction': '障碍',
   '← Rect. & α ∈ [½,⅔]': '← 矩形与 α ∈ [½,⅔]', 'Rect. & α ∈ [½,⅔] →': '矩形与 α ∈ [½,⅔] →', '← Wires = (¾, ¾, ¾)': '← 线长 = (¾, ¾, ¾)', 'Wires = (¾, ¾, ¾) →': '线长 = (¾, ¾, ¾) →',
