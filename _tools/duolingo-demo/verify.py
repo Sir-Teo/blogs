@@ -102,6 +102,10 @@ seen = sum(x["seen"] for x in k)
 right = sum(x["right"] for x in k)
 assert seen == 432 and right == 375 and round(right / seen * 100) == 87
 
+# The four promotions from Obsidian into Diamond that the intro and the ladder name.
+assert [(w["week"], w["xp"]) for w in d["weeks"] if w.get("result") == "up" and w["tier"] == 8] == [
+    ("2024-03-04", 5272), ("2024-07-01", 5833), ("2025-12-28", 2637), ("2026-09-27", 266)]
+
 # 5. Prose action links resolve to real figures.
 fig_ids = set(re.findall(r'<figure[^>]+id="([^"]+)"', post))
 assert fig_ids == {
