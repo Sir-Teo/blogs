@@ -693,7 +693,7 @@
       canvas.setAttribute('aria-label', `${R.title}: cumulative flat-stake profit of three models over ${R.n.toLocaleString()} games, ending at ${sgn(pts[n - 1].up, 1)} units for T−6h and ${sgn(pts[n - 1].uc, 1)} for T−15m, with calibration and a scorecard against Vegas.`);
 
       if (calHighlight) {
-        const size = isDesk ? Math.min(h - 62, w * 0.42) : Math.min(210, w - 100);
+        const size = isDesk ? Math.min(h - 62, w * 0.42, w - 405) : Math.min(210, w - 100);
         drawCalibration(ctx, C, 40, 24, size, true);
         if (isDesk) drawScorecard(ctx, C, R, size + 76, 46, w - size - 80, 130, false);
         else drawScorecard(ctx, C, R, 0, size + 50, w, h - size - 54, true);
@@ -897,8 +897,9 @@
       const bestBrier = Math.min(...sumRows.map(r => r.brier));
       const bestAcc = Math.max(...sumRows.map(r => r.acc));
 
-      const colX = narrow ? [0, mw - 176, mw - 134, mw - 88, mw - 44, mw] : [0, mw * 0.44, mw * 0.56, mw * 0.68, mw * 0.83, mw];
-      const hdrs = narrow ? ['ATS on 2+ pt edges', 'MAE', 'Brier', 'Win', window.zhT ? window.zhT('ATS open') : 'Open', window.zhT ? window.zhT('ATS close') : 'Close'] : ['ATS on edges of 2+ points', 'MAE', 'Brier', 'Win', 'ATS open', 'ATS close'];
+      const tight = narrow || mw < 420;
+      const colX = tight ? [0, mw - 176, mw - 134, mw - 88, mw - 44, mw] : [0, mw * 0.44, mw * 0.56, mw * 0.68, mw * 0.83, mw];
+      const hdrs = tight ? ['ATS on 2+ pt edges', 'MAE', 'Brier', 'Win', window.zhT ? window.zhT('ATS open') : 'Open', window.zhT ? window.zhT('ATS close') : 'Close'] : ['ATS on edges of 2+ points', 'MAE', 'Brier', 'Win', 'ATS open', 'ATS close'];
       ctx.font = `600 11px ${C.mono}`; ctx.fillStyle = C.fg3; ctx.textBaseline = 'top';
       hdrs.forEach((hd, ci) => { ctx.textAlign = ci === 0 ? 'left' : 'right'; ctx.fillText(hd, mx0 + colX[ci], lowTop - 1); });
       ctx.beginPath(); ctx.moveTo(mx0, lowTop + 11); ctx.lineTo(mx0 + mw, lowTop + 11);
@@ -2118,9 +2119,27 @@
         hiPct: feat ? feat.high_series_pct : sim.hiPct,
         loPct: feat ? feat.low_series_pct : sim.loPct,
         pGameHi: sim.pGameHi, pGameLo: sim.pGameLo,
-        dist: sim.dist, ind: sim.ind,
+        dist: feat ? fitDist(sim.dist, feat) : sim.dist, ind: sim.ind,
         lens: feat ? feat.lengths : sim.lens,
       };
+    }
+
+    // Four pairs carry the full model's own forecast (30,000 series, each game with the model's own spread). The page's
+    // quicker simulation only splits it over the eight outcomes: scale its rows and columns in turn until the bars add up
+    // to the published chance of winning and of each length.
+    function fitDist(dist, feat) {
+      const d = { ...dist }, n = [4, 5, 6, 7], all4 = n.reduce((a, k) => a + feat.lengths[k], 0);
+      for (let i = 0; i < 60; i++) {
+        for (const [side, goal] of [['H', feat.high_series_pct], ['L', feat.low_series_pct]]) {
+          const f = goal / Math.max(1e-9, n.reduce((a, k) => a + d[side + k], 0));
+          n.forEach(k => { d[side + k] *= f; });
+        }
+        n.forEach(k => {
+          const f = (feat.lengths[k] / all4) * 100 / Math.max(1e-9, d['H' + k] + d['L' + k]);
+          d['H' + k] *= f; d['L' + k] *= f;
+        });
+      }
+      return d;
     }
 
     function drawField() {
@@ -2370,7 +2389,7 @@
 
       readout.innerHTML = `
         <span><strong>${S.hiAb} vs. ${S.loAb}</strong> · G1 ${fmtSpread(S.g1Margin, S.hiAb, S.loAb)} · G3 ${fmtSpread(S.g3Margin, S.loAb, S.hiAb)} · Playoff O/U <span class="mono">${S.poTot.toFixed(1)}</span> (Pace ${S.poPace.toFixed(1)})</span>
-        <span class="mono">4g ${Number(S.lens[4]).toFixed(0)}% · 5g ${Number(S.lens[5]).toFixed(0)}% · 6g ${Number(S.lens[6]).toFixed(0)}% · 7g ${Number(S.lens[7]).toFixed(0)}%</span>
+        <span class="mono">4g ${Number(S.lens[4]).toFixed(1)}% · 5g ${Number(S.lens[5]).toFixed(1)}% · 6g ${Number(S.lens[6]).toFixed(1)}% · 7g ${Number(S.lens[7]).toFixed(1)}%</span>
       `;
     }
 
