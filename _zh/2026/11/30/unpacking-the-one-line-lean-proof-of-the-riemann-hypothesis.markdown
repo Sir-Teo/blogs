@@ -82,7 +82,7 @@ $$
 - **定理 B** 说明这样的函数足够多。
 - **定理 C** 说明这样的函数不可能太小，把下钳口往上顶。
 
-定理 C 靠的是一个你早就知道的事实：不等于零的整数，大小至少是 1。<a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"product","pf":1}'>乘积公式</a>就是分数版的这件事：一个分数再小，它的分母也会分毫不差地补回来。
+定理 C 靠的是一个你早就知道的事实：不等于零的整数，大小至少是 1。<a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"product","pf":1}'>乘积公式</a>就是分数版的这件事：一个分数再小，分子和分母里的素数也会分毫不差地把它补平。
 
 按<a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"vise","animate":true}'>▶ 消去 4 个主项</a>，看两边共有的部分一项项消掉。然后把链长指数从 $$0.50$$ 拖开，就能看出黎曼猜想里的 $$\tfrac{1}{2}$$ 是从哪儿来的。
 
@@ -121,7 +121,7 @@ $$
 
 <figure class="fig wide rm-fig" id="rm-geometry" style="--reserve: 530px">
   <figcaption>
-    <strong>证明里的两个小构造。</strong>第一个标签是 Behrend 球面，可以拖动：进制取 24 时，1,440 次检验零碰撞。第二个标签是定理 B 的贪心覆盖（<code>exists_few_translates</code>）。
+    <strong>证明里的两个小构造。</strong>第一个标签是 Behrend 球面，可以拖动：进制取 24 时，1,440 次检验零碰撞。第二个标签是 Wolsey 的贪心覆盖，定理 B 用的就是它（<code>exists_few_translates</code>）。
   </figcaption>
 </figure>
 
@@ -139,7 +139,7 @@ $$
 \mathrm{rem} \;=\; a\Bigl(\#\mathrm{thick}\,\bigl(R_{N_0}(x) - R_{N_0}(x_1)\bigr) + \#\mathrm{tops}\, R_1(x_1)\Bigr).
 $$
 
-有了素数定理，就知道碍事的部分在每个足够大的 $$x_1$$ 处都很小。可是 $$x_1$$ 可以由证明自己来选，所以**只要有一个好的 $$x_1$$** 就够了。这条短引理（`IsPolar.exists_window_sub_mul_le`）保证的正是这一点：对任何足够大的 $$t$$ 和 $$X \le e^t$$，在窗口 $$u = \log x_1 \in [t, t^2]$$ 里总有一处，碍事的部分 $$E(u) - X E'(u)$$ 不超过 $$e^{-t}$$。
+有了素数定理，就知道碍事的部分在每个足够大的 $$x_1$$ 处都很小。可是 $$x_1$$ 可以由证明自己来选，所以**只要有一个好的 $$x_1$$** 就够了。这条短引理（`IsPolar.exists_window_sub_mul_le`）保证的正是这一点：碍事的部分是 $$R_{N_0}(x_1) - X\, R_1(x_1)$$，其中 $$X = \#\mathrm{tops}/\#\mathrm{thick}$$；令 $$u = \log x_1$$，简写成 $$E(u) - X E'(u)$$。对任何足够大的 $$t$$ 和 $$X \le e^t$$，窗口 $$[t, t^2]$$ 里总有一处，它不超过 $$e^{-t}$$。
 
 它用的是反证法。假设在整个窗口里，碍事的部分都大于 $$e^{-t}$$。乘上权重 $$v^k e^{-3v}$$，再全部加起来，就会有三项必须压过第四项；可是 $$t$$ 一大，这三项各自都不到第四项的三分之一。把 $$t$$ 从 <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":20}'>20</a>（论证不成立）拖到 <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":500}'>500</a>（论证成立）看看。
 
