@@ -136,7 +136,7 @@ Look at how each panel tilts, and put a marble on a board to mark that tilt. Sin
 
 There is one more rule. Neighbouring marbles are tied together: each copies its neighbour as often as its own odds allow. A faint crease separates two almost equal tilts, so its two marbles nearly always agree and it rarely survives. A sharp one usually does. The spacing of the holes then puts a cap on it all: on average, what you keep is at most $$2/\sqrt3$$ times the length of the roads. <a class="act" href="#st-dice" data-go='{"mode":"fair","roll":100}'>Roll a hundred times</a> and look at the average.
 
-The surprise is that the towns always stay joined. That isn't automatic. <a class="act" href="#st-dice" data-go='{"mode":"coins","towns":"four","roll":100}'>Toss a separate coin for each link</a>, with the very same odds, and with these four towns it goes wrong about one time in four. With marbles, two panels in the same hole can never form a corridor that cuts the map in two. Zeng's first draft calls proving that the main difficulty.
+The surprise is that the towns always stay joined. That isn't automatic. <a class="act" href="#st-dice" data-go='{"mode":"coins","towns":"four","roll":100}'>Toss a separate coin for each link</a>, with the same odds, and with these four towns it goes wrong about one time in four. With marbles, two panels in the same hole can never form a corridor that cuts the map in two. Zeng's first draft calls proving that the main difficulty.
 
 And then we are done. If the average is at most $$2/\sqrt3$$ times S, some roll is at most that long. It joins all the towns, so M is no longer than it either. Turn the inequality around and you have Gilbert and Pollak's guess.
 
