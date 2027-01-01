@@ -23,7 +23,7 @@
 "reading-my-own-mcdonalds-export": {"mcd-journey":[579,496],"mcd-rhythm":[913,501],"mcd-atlas":[570,680],"mcd-menu":[561,491],"mcd-deals":[687,547],"mcd-kiosk":[843,432],"mcd-mirror":[815,650]},
 "reading-my-own-openai-export": {"oai-run":[622,481],"oai-atlas":[651,510],"oai-models":[521,430],"oai-thinking":[670,536],"oai-trees":[668,492],"oai-drift":[653,489],"oai-rhythm":[788,666],"oai-arbitrage":[690,466]},
 "reading-the-whole-nba-in-2-76-million-rows": {"nba-guess":[607,467],"nba-league":[670,529],"nba-shots":[755,600],"nba-impact":[790,620],"nba-archetypes":[966,592],"nba-cap":[692,554]},
-"rendering-twenty-two-hours-of-math-from-code": {"ev-arch":[376,315],"ev-atlas":[1858,1096],"ev-score":[1380,925],"ev-palette":[863,1347],"ev-qa":[1401,795]},
+"rendering-twenty-two-hours-of-math-from-code": {"ev-arch":[376,315],"ev-atlas":[1882,1120],"ev-score":[1380,925],"ev-palette":[863,1347],"ev-qa":[1401,795]},
 "replaying-a-village-raid": {"coc-raid":[880,490],"coc-paths":[564,866],"coc-sweep":[726,574],"coc-det":[650,745]},
 "taking-minecraft-apart-one-block-at-a-time": {"mc-grid":[600,645],"mc-palette":[584,622],"mc-density":[603,641],"mc-mesh":[603,641],"mc-player":[630,668],"mc-ticks":[648,668],"mc-light":[648,668],"mc-region":[603,641],"mc-world":[749,728]},
 "telling-more-shoppers-from-earlier-shoppers": {"ts-input":[768,667],"ts-naive":[664,613],"ts-knobs":[781,710],"ts-fit":[571,554],"ts-future":[986,891],"ts-information":[694,650]},
