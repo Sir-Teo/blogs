@@ -22,7 +22,10 @@ python3 _tools/photos-demo/build_world_geo.py
 # 5. Build overview.json + Morton-ordered atlas25k.bin (34 B/photo) + geo16k.bin (14 B/GPS point)
 python3 _tools/photos-demo/build_data.py
 
-# 6. Verify data, binary atlases, WebP pyramid, privacy firewall, Jekyll build, Chrome WebGL2 layout, and social card
+# 6. Cut the sprite sheet of "Phone or camera?" from the finished tiles (choose PICKS again first, and look at them)
+python3 _tools/photos-demo/build_guess.py
+
+# 7. Verify data, binary atlases, WebP pyramid, privacy firewall, Jekyll build, Chrome WebGL2 layout, and social card
 python3 _tools/photos-demo/verify.py
 bundle exec jekyll build
 python3 _tools/photos-demo/verify_chrome.py --social

@@ -895,7 +895,7 @@ details.ph-methods p { margin: 0.65rem 0 0; }
   .ph-head { gap: 0.4rem 0.65rem; }
   .ph-legend { font-size: 0.71rem; gap: 0.24rem 0.65rem; }
   .ph-actions { margin-left: 0; }
-  .ph-obs-hint { font-size: 0.66rem; max-width: calc(100% - 104px); }
+  .ph-obs-hint { font-size: 0.66rem; max-width: calc(100% - 104px); white-space: normal; line-height: 1.35; }
   .ph-readout { font-size: 0.74rem; gap: 0.2rem 0.6rem; }
   .ph-app-body { padding: 0.2rem 0.6rem 0.7rem; }
   .ph-app-search { width: 100%; min-width: 0; }
@@ -948,4 +948,22 @@ details.ph-methods p { margin: 0.65rem 0 0; }
   .ph-obs-hud,
   .ph-app-bar { display: none !important; }
   .ph-body { break-inside: avoid; }
+}
+
+/* "Phone or camera?", the first figure: one thumbnail, two answers, three look-alikes. */
+.phg-body { max-width: 560px; margin: 0 auto; }
+.phg-top { display: flex; align-items: flex-end; gap: 28px; margin-bottom: 16px; }
+.phg-big { width: 260px; height: 260px; flex: none; border-radius: 3px; }
+.phg-like { flex: 1; min-width: 0; }
+.phg-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.phg-one canvas { width: 100%; aspect-ratio: 1; border-radius: 3px; }
+.phg-one canvas.empty { background: var(--wash); }
+.phg-one span { display: block; margin-top: 4px; color: var(--soft); font-size: 13px; text-align: center; }
+.phg .q-say { min-height: 3em; }
+.phg .q-btn { min-width: 112px; min-height: 44px; } .phg .q-go { min-width: 112px; min-height: 44px; }
+.phg [hidden] { display: none; }
+@media (max-width: 560px) {
+  .phg-top { flex-direction: column; align-items: stretch; gap: 14px; }
+  .phg-big { width: min(100%, 220px); height: auto; aspect-ratio: 1; margin: 0 auto; }
+  .phg-three { max-width: 252px; margin: 8px auto 0; } .phg-like .q-label { text-align: center; }
 }

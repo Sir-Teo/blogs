@@ -615,7 +615,7 @@
       if (raf) return;
       lastT = performance.now();
       const step = now => {
-        const dt = Math.min(0.05, (now - lastT) / 1000);
+        const dt = clamp((now - lastT) / 1000, 0, 0.05); // a slow computer can stamp a frame earlier than the press that asked for it
         lastT = now;
         const dy = tYaw - yaw, dp = tPitch - pitch, dz = tZoom - zoom;
         let active = false;
@@ -887,8 +887,8 @@
 
       curRects.forEach(r => {
         const gap = 2.2;
-        const rx = r.x + gap, ry = r.y + gap;
         const rw = Math.max(2, r.w - gap * 2), rh = Math.max(2, r.h - gap * 2);
+        const rx = Math.min(r.x + gap, r.x + r.w - rw), ry = Math.min(r.y + gap, r.y + r.h - rh); // four files are thinner than the gap
         const st = tileStyle(r.key, r.kind);
         const active = r.key === selKey;
 
@@ -1028,7 +1028,7 @@
       if (raf) return;
       lastT = performance.now();
       const step = now => {
-        const dt = Math.min(0.05, (now - lastT) / 1000);
+        const dt = clamp((now - lastT) / 1000, 0, 0.05);
         lastT = now;
         if (morphT < 1.0) {
           morphT = Math.min(1.0, morphT + dt * 2.2);
@@ -2092,7 +2092,8 @@
           }
           ctx.strokeStyle = col; ctx.globalAlpha = 0.22 * aH; ctx.lineWidth = 1; ctx.stroke();
           const lp = project3D(1.06 * Math.cos(yaw), yy, -1.06 * Math.sin(yaw), cam);
-          if (lp && lp.sx > 24 && lp.sx < W - 24 && lp.sy > 32 && lp.sy < H - 18) {
+          if (lp && lp.sy > 32 && lp.sy < H - 18) {
+            lp.sx = clamp(lp.sx, 8, W - 42);
             ctx.globalAlpha = 0.90 * aH;
             ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'left';
             ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,9,17,0.92)';
@@ -2217,7 +2218,7 @@
       if (raf) return;
       lastT = performance.now();
       const step = now => {
-        const dt = Math.min(0.05, (now - lastT) / 1000);
+        const dt = clamp((now - lastT) / 1000, 0, 0.05);
         lastT = now;
         pulseT = (pulseT + dt) % 1000;
         let active = false;
@@ -2633,7 +2634,7 @@
         ui.readout.innerHTML = `<span><strong>${esc(cl.name)}</strong> · ${fmtInt(cl.count)} photos · <span class="amber">${cl.ded_pct}% dedicated</span> · aesthetic ${cl.avg_aes.toFixed(2)}${swatchesHtml(cl.pal)}</span><span>Top Vision tags: ${esc(cl.top_tags.map(t => zhT(t)).join(window.zhT ? '、' : ', '))}</span>`;
       } else if (pinnedIdx >= 0 && nnArr) {
         const cl = clusters[BIN.cluster[pinnedIdx]] || clusters[0];
-        ui.readout.innerHTML = `<span><strong>512-d Visual Twin Web</strong> · ${esc(cl.name)} (${BIN.year[pinnedIdx]}) linked to 4 cross-day visual soulmates</span><span>${TAP} any twin thumbnail to fly across latent space</span>`;
+        ui.readout.innerHTML = `<span><strong>512-d Visual Twin Web</strong> · ${esc(cl.name)} (${BIN.year[pinnedIdx]}) linked to its 4 matches</span><span>${TAP} any twin thumbnail to fly across latent space</span>`;
       } else if (modeTo === 2) {
         ui.readout.innerHTML = `<span><strong>3D Color Sphere</strong> · Angle = Hue · Height = Luminance · Radius = Saturation</span><span>Vivid full-frame landscapes form the outer shell; screenshots collect inside</span>`;
       } else if (modeTo === 3) {
@@ -2644,7 +2645,7 @@
         const yr = Math.round(2019 + replayFrac * 7.9);
         ui.readout.innerHTML = `<span><strong>Chronological CLIP Rain</strong> · Through <strong>${yr}</strong></span><span>512-d CLIP ViT-B/32 · 3D orthogonal latent space</span>`;
       } else {
-        ui.readout.innerHTML = `<span><strong>${ly.label}</strong> · All ${fmtInt(E.n_embedded)} real photos · <span class="amber">${E.ded_nn_purity}% dedicated</span> / <span class="blue">${E.iph_nn_purity}% iPhone</span> 5-NN purity</span><span>${TAP} any photo for 4 cross-day 512-d visual twins · <strong>r = ${E.clip_vs_apple_r.toFixed(2)}</strong> vs Apple AI</span>`;
+        ui.readout.innerHTML = `<span><strong>${ly.label}</strong> · All ${fmtInt(E.n_embedded)} real photos · <span class="amber">${E.ded_nn_purity}% dedicated</span> / <span class="blue">${E.iph_nn_purity}% iPhone</span> 5-NN purity</span><span>${TAP} any photo for its 4 matches · <strong>r = ${E.clip_vs_apple_r.toFixed(2)}</strong> vs Apple AI</span>`;
       }
     }
 
@@ -3970,7 +3971,7 @@
       if (raf) return;
       lastT = performance.now();
       const step = now => {
-        const dt = Math.min(0.05, (now - lastT) / 1000);
+        const dt = clamp((now - lastT) / 1000, 0, 0.05);
         lastT = now;
         let act = false;
         const k = Math.min(1, dt * 8.5);
@@ -4428,7 +4429,7 @@
 
       // 1. Laser-traced 35mm Optical Ray Cone (top-left)
       const lensX = 64, lensY = 64;
-      const irisR = w < 340 ? 28 : 33, irisCX = w - irisR - 14, irisCY = 62;
+      const irisR = w < 340 ? 28 : 33, irisCX = w - Math.max(irisR + 14, 52), irisCY = 62;
       const coneLen = Math.max(66, irisCX - irisR - lensX - 16);
       const dy = Math.min(38, Math.tan(halfRad) * coneLen * 0.58);
 
@@ -4551,7 +4552,7 @@
       const T = readTheme(fig);
       const [GX, GY, SH_LO, SH_HI, AP_LO, AP_HI] = O.kde_dims;
       const kde = O.exp_kde[expMode] || { n: 0, cells: [] };
-      const padL = 40, padR = 10, padT = 22, padB = 28;
+      const padL = 40, padR = 10, padT = 22, padB = 34;
       const pw = w - padL - padR, ph = H - padT - padB;
       const dpr = rightCanvas.width / Math.max(1, w);
       const ctx = rightCanvas.getContext('2d');
@@ -4568,7 +4569,8 @@
       ctx.beginPath(); ctx.roundRect(padL, padT, pw, ph, 5); ctx.clip();
       ctx.fillStyle = 'rgba(8, 11, 18, 0.55)'; ctx.fillRect(padL, padT, pw, ph);
 
-      // Diagonal Iso-EV Physics Lines
+      // Diagonal Iso-EV Physics Lines. Their names are written last, on top of the dots.
+      const evNames = [];
       [
         [15, 'EV 15 Sunny', 1.85],
         [11, 'EV 11 Cloud', 3.15],
@@ -4584,8 +4586,7 @@
         const half = ctx.measureText(lbl).width / 2 + 5;
         const tx = clamp(xSh(2 * lapAnc - ev), padL + half, padL + pw - half);
         const ty = clamp(yAp(lapAnc), padT + 13, padT + ph - 6);
-        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11,15,24,0.88)'; ctx.strokeText(lbl, tx, ty - 3);
-        ctx.fillStyle = 'rgba(232,238,248,0.78)'; ctx.fillText(lbl, tx, ty - 3);
+        evNames.push([lbl, tx, ty - 3]);
       });
 
       // KDE thermal cloud
@@ -4624,6 +4625,9 @@
           ctx.fillRect(px - ptSz * 0.5, py - ptSz * 0.5, ptSz, ptSz);
         }
       }
+
+      ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(11,15,24,0.94)'; ctx.fillStyle = '#eef3fb';
+      evNames.forEach(([lbl, x, y]) => { ctx.strokeText(lbl, x, y); ctx.fillText(lbl, x, y); });
 
       // Live crosshair synced to mechanical iris on left!
       const hx = xSh(Math.log2(liveShutter)), hy = yAp(Math.log2(liveAperture));
@@ -4671,7 +4675,7 @@
       const r = rightCanvas.getBoundingClientRect();
       const mx = e.clientX - r.left, my = e.clientY - r.top;
       const [GX, GY, SH_LO, SH_HI, AP_LO, AP_HI] = O.kde_dims;
-      const padL = 40, padR = 10, padT = 22, padB = 28;
+      const padL = 40, padR = 10, padT = 22, padB = 34;
       const pw = rW - padL - padR, ph = PANEL_H - padT - padB;
       if (mx < padL || mx > padL + pw || my < padT || my > padT + ph) return;
       const lsh = SH_LO + ((mx - padL) / pw) * (SH_HI - SH_LO);
@@ -4731,7 +4735,7 @@
     function updateReadout() {
       const ev = (2 * Math.log2(liveAperture) - Math.log2(liveShutter)).toFixed(1);
       const fd = O.focal.find(x => x.mm === selMm) || O.focal[0];
-      ui.readout.innerHTML = `<span><strong>${fd.mm} mm</strong> (<span class="blue">${fmtInt(fd.iph)} iPhone</span> · <span class="amber">${fmtInt(fd.ded)} dedicated</span>) · Iris <strong>f/${liveAperture.toFixed(1)}</strong> · ${fmtShut(liveShutter)}</span><span><strong>EV₁₀₀ ${ev}</strong> · ISO ${fmtInt(liveIso)} · Top glass: ${esc(topGlass.name)} (${fmtInt(topGlass.count)})</span>`;
+      ui.readout.innerHTML = `<span><strong>${fd.mm} mm</strong> (<span class="blue">${fmtInt(fd.iph)} iPhone</span> · <span class="amber">${fmtInt(fd.ded)} dedicated</span>) · Iris <strong>f/${liveAperture.toFixed(1)}</strong> · ${fmtShut(liveShutter)}</span><span><strong>EV₁₀₀ ${ev}</strong> · ISO ${fmtInt(liveIso)} · Top camera lens: ${esc(topGlass.name)} (${fmtInt(topGlass.count)})</span>`;
     }
 
     observeWidth(ui.stage, resize);
@@ -5082,7 +5086,7 @@
         canvas.addEventListener('click', toggleFix);
         wrap.appendChild(canvas);
         ui.stage.appendChild(wrap);
-        ui.readout.innerHTML = `<span><strong>${esc(cs.title)}</strong> — ${esc(cs.note)}</span><span>${fixed ? '<span class="teal">Clock offset corrected: dial & bars lock onto daylight!</span>' : `${TAP} dial or <strong>Apply Clock Fix</strong> to rotate drifted camera into local time`}</span>`;
+        ui.readout.innerHTML = `<span><strong>${esc(cs.title)}</strong> — ${esc(cs.note)}</span><span>${fixed ? '<span class="teal">Clock offset corrected: dial & bars lock onto daylight!</span>' : `${TAP} ${compact ? 'the bars' : 'dial'} or <strong>Apply Clock Fix</strong> to rotate drifted camera into local time`}</span>`;
 
       } else {
         // Atmospheric Multi-Stop Sky Gradient Solar Elevation Scope (ALL 15,277 GPS photos + Real Photo Hover!)
@@ -5162,8 +5166,8 @@
             ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center';
             ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11,14,20,0.92)';
             const half = ctx.measureText(s.avg_aes.toFixed(3)).width / 2 + 2;
-            const ly = (i === 2 ? [14, -8, 27, -21, 40, -34] : [-8, 14, -21, 27, -34, 40]).map(o => cy + o)
-              .find(y => !valBoxes.some(b => cx - half < b[1] && cx + half > b[0] && Math.abs(y - b[2]) < 11)) ?? cy - 47;
+            const ly = (i === 2 ? [16, -9, 30, -23, 44, -37] : [-9, 16, -23, 30, -37, 44]).map(o => cy + o)
+              .find(y => !valBoxes.some(b => cx - half < b[1] && cx + half > b[0] && Math.abs(y - b[2]) < 13)) ?? cy - 47;
             valBoxes.push([cx - half, cx + half, ly]);
             ctx.strokeText(s.avg_aes.toFixed(3), cx, ly);
             ctx.fillStyle = '#fde68a'; ctx.fillText(s.avg_aes.toFixed(3), cx, ly);
@@ -5631,7 +5635,7 @@
     let view = 'ridge'; // 'ridge' | 'crossing' | 'manifold'
     let selGear = 1; // Sony Mirrorless
     let selDec = 8;
-    let orbit = null, focusFavs = false;
+    let orbit = null, focusFavs = ''; // 'fav' or 'top' while one of the two small groups is picked out
     let hover3dIdx = -1;
 
     const ui = makeShell(fig, [], []);
@@ -5776,7 +5780,7 @@
         paintCamStrip();
 
         ui.stage.append(svg, strip);
-        ui.readout.innerHTML = `<span><strong>${esc(curG.name)}</strong> (n=${fmtInt(curG.n)}) · Aesthetic <strong>${curG.aes.toFixed(3)}</strong> · Comp ${curG.comp >= 0 ? '+' : ''}${curG.comp.toFixed(3)} · Light ${curG.light >= 0 ? '+' : ''}${curG.light.toFixed(3)} · Bokeh ${curG.bokeh >= 0 ? '+' : ''}${curG.bokeh.toFixed(3)}</span><span>Dashed radar baseline: <span class="blue">iPhone 15 Pro Max (0.453)</span></span>`;
+        ui.readout.innerHTML = `<span><strong>${esc(curG.name)}</strong> (n=${fmtInt(curG.n)}) · Aesthetic <strong>${curG.aes.toFixed(3)}</strong> · Comp ${curG.comp >= 0 ? '+' : ''}${curG.comp.toFixed(3)} · Light ${curG.light >= 0 ? '+' : ''}${curG.light.toFixed(3)} · Bokeh ${curG.bokeh >= 0 ? '+' : ''}${curG.bokeh.toFixed(3)}</span><span>Dashed radar baseline: <span class="blue">iPhone 15 Pro Max (${AI.gear_profiles.find(g => g.name === 'iPhone 15 Pro Max').aes.toFixed(3)})</span></span>`;
 
       } else if (view === 'crossing') {
         const split = h('div', 'ph-split-2');
@@ -6019,13 +6023,13 @@
             }
 
             specialPts.forEach(sp => {
-              const isHov = sp.idx === hover3dIdx;
+              const isHov = sp.idx === hover3dIdx, picked = isHov || focusFavs === (sp.isFav ? 'fav' : 'top');
               if (sp.iv > 0) {
                 const base = box(sp.av, sp.cv, -1);
                 ctx.beginPath(); ctx.moveTo(base.sx, base.sy); ctx.lineTo(sp.sx, sp.sy);
                 ctx.strokeStyle = 'rgba(96, 182, 255, 0.62)'; ctx.lineWidth = 1.25; ctx.stroke();
               }
-              const rad = isHov ? 7.2 : 5.6;
+              const rad = picked ? 7.2 : 5.6;
               ctx.beginPath();
               if (sp.isFav) {
                 ctx.moveTo(sp.sx, sp.sy - rad); ctx.lineTo(sp.sx + rad, sp.sy);
@@ -6035,7 +6039,7 @@
                 ctx.arc(sp.sx, sp.sy, rad, 0, Math.PI * 2);
                 ctx.fillStyle = '#48e8ce';
               }
-              ctx.fill(); ctx.strokeStyle = isHov ? '#fde68a' : '#ffffff'; ctx.lineWidth = isHov ? 2.4 : 1.4; ctx.stroke();
+              ctx.fill(); ctx.strokeStyle = picked ? '#fde68a' : '#ffffff'; ctx.lineWidth = picked ? 2.4 : 1.4; ctx.stroke();
             });
 
             const favP = box(0.39, 0.75, 0.40);
@@ -6062,9 +6066,10 @@
         ui.stage.appendChild(obsHost);
 
         // If focused via Top 3 or Favorites action link, immediately display the hero real photo card!
-        if (focusFavs && AI.top3 && AI.top3.length && AI.top3[0].idx >= 0) {
-          hover3dIdx = AI.top3[0].idx;
-          show3dCard(hover3dIdx, 'Top ≥0.90 Masterpiece', '#48e8ce');
+        const group = focusFavs === 'fav' ? AI.favorites : focusFavs === 'top' ? AI.top3 : [];
+        if (group.length && group[0].idx >= 0) {
+          hover3dIdx = group[0].idx;
+          show3dCard(hover3dIdx, focusFavs === 'fav' ? 'Favorite' : 'Top ≥0.90 Masterpiece', focusFavs === 'fav' ? '#60a5fa' : '#48e8ce');
         }
         ui.readout.innerHTML = `<span><strong>All ${fmtInt(BIN.n)} photos plotted in 3D:</strong> <span class="amber">0 of 7,404 GPS-less dedicated-camera frames</span> leave the Iconic = −1 wall</span><span><span class="red">${AI.engagement.never_viewed_pct}%</span> (${fmtInt(AI.engagement.never_viewed)}) never opened once</span>`;
       }
@@ -6077,9 +6082,9 @@
       act(cmd) {
         if (cmd === 'ai-sony') { selGear = 1; setView('ridge'); }
         else if (cmd === 'ai-crossing') setView('crossing');
-        else if (cmd === 'ai-cliff') { focusFavs = false; setView('manifold'); if (orbit) orbit.flyTo(-0.56, 0.26, 1.0); }
-        else if (cmd === 'ai-favorites') { focusFavs = true; setView('manifold'); if (orbit) orbit.flyTo(-0.78, 0.24, 1.04); }
-        else if (cmd === 'ai-top3') { focusFavs = true; setView('manifold'); if (orbit) orbit.flyTo(-0.46, 0.34, 1.04); }
+        else if (cmd === 'ai-cliff') { focusFavs = ''; hover3dIdx = -1; setView('manifold'); if (orbit) orbit.flyTo(-0.56, 0.26, 1.0); }
+        else if (cmd === 'ai-favorites') { focusFavs = 'fav'; setView('manifold'); if (orbit) orbit.flyTo(-0.78, 0.24, 1.04); }
+        else if (cmd === 'ai-top3') { focusFavs = 'top'; setView('manifold'); if (orbit) orbit.flyTo(-0.46, 0.34, 1.04); }
       },
     };
   }
@@ -6328,6 +6333,26 @@
     const latSrc = jsonSrc.replace(/overview\.json$/, 'latent3d.bin');
     const worldSrc = jsonSrc.replace(/overview\.json$/, 'world_geo.json');
 
+    // A link pressed before the data is here still goes to its figure, and does its job once the figure can.
+    let apis = null, early = null;
+    const run = a => {
+      const id = (a.getAttribute('href') || '').slice(1);
+      const api = apis[id];
+      if (!api) return;
+      api.act(a.getAttribute('data-do'));
+      const target = document.getElementById(id);
+      if (announcers.has(target)) announcers.get(target)();
+    };
+    document.querySelectorAll('a.act[data-do]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.getElementById((a.getAttribute('href') || '').slice(1));
+        if (!target || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+        if (apis) run(a); else early = a;
+      });
+    });
+
     Promise.all([
       fetch(jsonSrc).then(r => { if (!r.ok) throw new Error(`JSON HTTP ${r.status}`); return r.json(); }),
       fetch(binSrc).then(r => { if (!r.ok) throw new Error(`BIN HTTP ${r.status}`); return r.arrayBuffer(); }),
@@ -6345,7 +6370,8 @@
       const WORLD = await window.inTurn(() => decodeWorldGeo(worldRaw));
       // Each figure is built the first time it is near the viewport or something calls its API,
       // so the thumbnail sheets load only for readers who get that far.
-      const built = {}, apis = {};
+      const built = {};
+      apis = {};
       const galaxy = figs.find(f => f.getAttribute('data-ph') === 'embedding');
       const build = fig => {
         if (fig.id in built) return built[fig.id];
@@ -6372,19 +6398,7 @@
       if (appHost) window.inTurn(() => buildAppendix(appHost, D, apis));
       window.__phApis = apis;
 
-      document.querySelectorAll('a.act[data-do]').forEach(a => {
-        a.addEventListener('click', e => {
-          const href = a.getAttribute('href') || '';
-          const id = href.startsWith('#') ? href.slice(1) : '';
-          const api = apis[id];
-          if (!api) return;
-          e.preventDefault();
-          const target = document.getElementById(id);
-          if (target) target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
-          api.act(a.getAttribute('data-do'));
-          if (announcers.has(target)) announcers.get(target)();
-        });
-      });
+      if (early) run(early);
     }).catch(err => {
       console.error('Failed to load Apple Photos data:', err);
       figs.forEach(f => window.figureFailed(f));
@@ -6393,4 +6407,83 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+// "Phone or camera?", the first figure. It has its own small files (guess.json and guess.webp, both cut from the public
+// tiles by _tools/photos-demo/build_guess.py), so it can be played before the rest of the data has arrived.
+(function () {
+  'use strict';
+  const fig = document.getElementById('ph-guess');
+  if (!fig) return;
+  const zh = /^zh/.test(document.documentElement.lang), L = (en, cn) => zh ? cn : en;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const src = fig.dataset.src, body = fig.querySelector('.phg-body');
+  const KIND = [L('phone', '手机'), L('camera', '相机'), L('neither', '都不是')];
+  const sheet = new Image();
+  const arrived = new Promise((yes, no) => { sheet.onload = yes; sheet.onerror = () => no(new Error('guess.webp')); });
+  sheet.src = src.replace(/json$/, 'webp');
+
+  Promise.all([fetch(src).then(r => { if (!r.ok) throw new Error('guess.json ' + r.status); return r.json(); }), arrived]).then(([D]) => {
+    const N = D.rows.length;
+    let at = 0, done = false, mine = 0, theirs = 0;
+    const big = el('canvas', 'phg-big'); big.setAttribute('role', 'img');
+    const like = el('div', 'phg-like'), likeTitle = el('p', 'q-label'), row = el('div', 'phg-three');
+    const small = [0, 1, 2].map(() => {
+      const box = el('div', 'phg-one'), c = el('canvas'), t = el('span', '', '?');
+      c.setAttribute('aria-hidden', 'true'); box.append(c, t); row.append(box); return { c, t };
+    });
+    like.append(likeTitle, row);
+    const top = el('div', 'phg-top'); top.append(big, like);
+    const say = el('p', 'q-say'); say.setAttribute('role', 'status');
+    const bar = el('div', 'q-bar');
+    const choice = [0, 1].map(k => { const b = el('button', 'q-btn', [L('My phone', '手机拍的'), L('A camera', '相机拍的')][k]); b.type = 'button'; b.addEventListener('click', () => answer(k)); return b; });
+    const next = el('button', 'q-go'); next.type = 'button';
+    const score = el('span', 'q-label phg-score');
+    bar.append(...choice, next, score);
+    body.replaceChildren(top, say, bar);
+
+    function paint(c, col) {
+      const d = Math.min(3, window.devicePixelRatio || 1), w = c.clientWidth, s = Math.round(w * d);
+      if (!s) return;
+      if (c.width !== s) c.width = c.height = s;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, s, s);
+      if (col < 0) return;
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(sheet, col * 40, at * 40, 40, 40, 0, 0, s, s);
+    }
+    const draw = () => { paint(big, 0); small.forEach((m, i) => paint(m.c, done ? i + 1 : -1)); };
+
+    function show() {
+      const kinds = D.rows[at];
+      choice.forEach(b => { b.hidden = done; }); next.hidden = !done;
+      small.forEach((m, i) => { m.t.textContent = done ? KIND[kinds[i + 1]] : '?'; m.c.classList.toggle('empty', !done); });
+      likeTitle.textContent = L('Its look-alikes', '和它相似的三张');
+      big.setAttribute('aria-label', done ? L(`Photo ${at + 1}, taken with ${kinds[0] ? 'a camera' : 'my phone'}`, `第 ${at + 1} 张，${kinds[0] ? '相机' : '手机'}拍的`) : L(`Photo ${at + 1} of ${N}, 40 pixels wide`, `第 ${at + 1} 张，共 ${N} 张，宽 40 像素`));
+      if (!done) say.textContent = L(`Photo ${at + 1} of ${N}. Did I take it with my phone or with a camera?`, `第 ${at + 1} 张，共 ${N} 张。是手机拍的，还是相机拍的？`);
+      const played = at + (done ? 1 : 0);
+      score.textContent = played ? L(`You ${mine} of ${played} · Look-alikes ${theirs} of ${played}`, `你答对 ${mine} / ${played} · 相似照片答对 ${theirs} / ${played}`) : '';
+      next.textContent = at + 1 < N ? L('Next photo', '下一张') : L('Start again', '从头再来');
+      draw();
+    }
+    function answer(k) {
+      if (done) return;
+      const kinds = D.rows[at], truth = kinds[0], votes = kinds.slice(1).filter(v => v === 1).length, phones = kinds.slice(1).filter(v => v === 0).length;
+      const they = votes > phones ? 1 : 0, ok = k === truth, fine = they === truth, tally = `${Math.max(votes, phones)}`, rest = `${Math.min(votes, phones)}`;
+      done = true; if (ok) mine++; if (fine) theirs++;
+      show();
+      const first = L(`${ok ? 'Right' : 'No'}, it was ${truth ? 'a camera' : 'my phone'}.`, `${ok ? '对了' : '不对'}，是${KIND[truth]}拍的。`);
+      const second = L(` The look-alikes say ${KIND[they]}, ${tally} to ${rest}, and they’re ${fine ? 'right' : 'wrong'}${ok === fine ? ' too' : ''}.`, `相似的三张以 ${tally} 比 ${rest} 猜${KIND[they]}，${ok === fine ? '也' : '却'}${fine ? '对了' : '错了'}。`);
+      const last = at + 1 === N ? L(` Over all ${D.all.toLocaleString('en-US')} phone and camera photos they are right ${Math.round(D.right_pct)}% of the time. Saying “phone” every time would get ${Math.round(D.phone_pct)}%.`, `在全部 ${D.all.toLocaleString('en-US')} 张手机和相机照片上，它们的正确率是 ${Math.round(D.right_pct)}%。每次都猜手机，能对 ${Math.round(D.phone_pct)}%。`) : '';
+      say.textContent = first + second + last;
+      next.focus({ preventScroll: true });
+    }
+    next.addEventListener('click', () => {
+      if (at + 1 < N) at++; else { at = 0; mine = theirs = 0; }
+      done = false; show(); choice[0].focus({ preventScroll: true });
+    });
+    fig.classList.add('ready');
+    show();
+    if (window.ResizeObserver) { let w = 0; new ResizeObserver(() => { if (big.clientWidth !== w) { w = big.clientWidth; draw(); } }).observe(big); }
+  }).catch(err => { console.error(err); window.figureFailed(fig); });
 })();
