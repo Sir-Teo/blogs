@@ -173,3 +173,8 @@ in light and dark. Screenshots go to `/tmp/minecraft-multiplayer-qa` by default.
 Server tests additionally restart the server from disk, hold a save write while
 a later edit commits, reject malformed traffic, test origin admission, validate
 placement/player collision, and check grounded versus airborne mining progress.
+
+The demo swings wait for eight ticks of the server's own clock before they claim a
+finished break. They used to wait 460 ms, which the server refused whenever its
+clock ran slow. The race figure lets the reader choose who swings first, in steps
+of 100 ms (two ticks), and names the winner.

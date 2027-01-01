@@ -40,7 +40,9 @@
 
     // 5. Race
     'Reset the target and race': '重置目标，开始争抢', 'committed edits': '已提交的编辑', 'cobblestone awarded': '发放的圆石', 'Agreed': '一致', 'client revisions': '两边的修订号',
-    'Both requested the same block. # edit committed; # cobblestone awarded.': '两边都请求挖同一个方块。提交了 #1 次编辑，发放了 #2 块圆石。',
+    'got the cobblestone': '拿到了圆石', 'You': '你', 'Nobody': '没有人', 'You swing': '你挥镐', 'Your head start': '你提前多少', '# ms earlier': '早 # 毫秒', '# ms later': '晚 # 毫秒', 'at the same time': '同时',
+    'Both are mining the same block…': '两边都在挖同一个方块……', 'You got the cobblestone. The second client asked for a block that was already gone.': '圆石归你。第二个客户端请求时，那个方块已经不在了。',
+    'The second client got the cobblestone. You asked for a block that was already gone.': '圆石归第二个客户端。你请求时，那个方块已经不在了。', 'The server refused both. Try again.': '服务器两边都拒绝了。再试一次。',
 
     // 6 and 7. The shared world
     'Your name': '你的名字', 'Your player name': '你的玩家名字', 'Player 1': '玩家 1', 'Player 2': '玩家 2', 'Room code': '房间号', 'Create a new world': '创建新世界',
@@ -51,6 +53,7 @@
     'Drag to walk': '拖动行走', 'Mine': '挖掘', 'Place': '放置', 'Jump': '跳跃',
     'Cutaway view': '剖面视图', 'First-person view': '第一人称视图', 'Walk the hillside': '去山坡走走', 'Back to the cave': '回到洞穴',
     'Move the second client': '移动第二个客户端', 'The second client has walked across the same hillside.': '第二个客户端刚走过了同一片山坡。',
+    'First-person play needs WebGL, which this browser doesn’t offer. The dots on the hill are the players.': '第一人称视图需要 WebGL，这个浏览器没有。山坡上的圆点就是玩家。',
     'Save world': '保存世界', 'Disconnect': '断开连接', 'Create a world first': '先创建一个世界', 'Copy invite': '复制邀请链接', 'Open in another tab ↗': '在另一个标签页打开 ↗', 'Open a second browser ↗': '在第二个浏览器打开 ↗', 'Invite address': '邀请地址',
     'Drag to look · use the stick to walk · hold Mine · Place · Jump': '拖动转视角 · 用摇杆走路 · 按住“挖掘” · 点“放置” · 点“跳跃”',
     'WASD walk · arrows or drag look · Space jump · hold click/F mine · right-click/E place · 1–3 tools': 'WASD 走路 · 方向键或拖动转视角 · 空格跳跃 · 按住左键或 F 挖掘 · 右键或 E 放置 · 1–3 选工具',

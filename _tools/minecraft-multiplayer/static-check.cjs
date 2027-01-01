@@ -47,7 +47,7 @@ const files=http.createServer((req,res)=>{let name=decodeURIComponent(new URL(re
   await p.waitForTimeout(2300);const rtt=await p.locator('#mn-prediction .mb-metrics').innerText();const ms=+(/(\d+) ms/.exec(rtt)||[])[1];assert.ok(ms>=590,'round trip reflects the 600 ms delay: '+rtt);log('04 measured round trip '+ms+' ms with the 600 ms slider');
   await p.locator('#mn-prediction').getByRole('slider',{name:'Reply delay',exact:true}).evaluate(n=>{n.value='0';n.dispatchEvent(new Event('input',{bubbles:true}));});
   // 05 race
-  await press('mn-race','Reset the target and race');s=await S();assert.deepEqual(s.lastRace,{accepted:1,awarded:1});assert.equal(s.primary.revision,s.companion.revision);await p.locator('#mn-race').screenshot({path:out+'/05-race.png'});log('05 race: '+JSON.stringify(s.lastRace));
+  await press('mn-race','Reset the target and race');s=await S();assert.deepEqual(s.lastRace,{accepted:1,awarded:1,winner:'You'});assert.equal(s.primary.revision,s.companion.revision);await p.locator('#mn-race').screenshot({path:out+'/05-race.png'});log('05 race: '+JSON.stringify(s.lastRace));
   // 06 movement
   await p.locator('#mn-movement').getByRole('button',{name:'Add movement',exact:true}).evaluate(n=>n.click());await p.waitForFunction(()=>MinecraftMultiplayer.snapshot().stage===6);await p.keyboard.press('Escape');
   s=await S();const cid=s.companion.id,before=s.primary.players.find(q=>q.id===cid);
