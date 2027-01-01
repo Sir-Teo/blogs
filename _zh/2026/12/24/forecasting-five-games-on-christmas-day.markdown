@@ -53,14 +53,14 @@ scripts:
   <figcaption>每个点是 3,000 场模拟里的一场。满足全部条件的会移到左边，变成蓝色，蓝色部分有多宽，概率就有多大。只有 3,000 场，接近 50% 的概率光因为数数就可能偏差约 2 个百分点。</figcaption>
 </figure>
 
-可以从这些开始：
+可以从这些开始。先猜，再看它怎么说：
 
-- <a class="act" href="#xm-ask" data-game="NYK" data-q='[{"k": "win", "v": "SAS"}, {"k": "player", "p": "1641705", "s": "pts", "n": 30}]'>文班亚马得到 30 分，而且马刺赢球</a>
-- <a class="act" href="#xm-ask" data-game="NYK" data-q='[{"k": "player", "p": "1641705", "s": "pts", "n": 30}, {"k": "player", "p": "1628973", "s": "pts", "n": 30}]'>文班亚马和布伦森都得到 30 分</a>
-- <a class="act" href="#xm-ask" data-game="LAL" data-q='[{"k": "player", "p": "1630559", "s": "pts", "n": 20}, {"k": "player", "p": "2544", "s": "pts", "n": 20}, {"k": "margin", "d": "<", "n": 5}]'>里夫斯和詹姆斯都得到 20 分，而且分差不超过五分</a>
-- <a class="act" href="#xm-ask" data-game="GSW" data-q='[{"k": "player", "p": "203999", "s": "pts", "n": 10}, {"k": "player", "p": "203999", "s": "reb", "n": 10}, {"k": "player", "p": "203999", "s": "ast", "n": 10}]'>约基奇拿到三双</a>
-- <a class="act" href="#xm-ask" data-game="GSW" data-q='[{"k": "player", "p": "201939", "s": "fg3", "n": 6}, {"k": "win", "v": "DEN"}]'>库里投进六个三分，勇士还是输了</a>
-- <a class="act" href="#xm-ask" data-game="MIN" data-q='[{"k": "player", "p": "1628983", "s": "pts", "n": 35}, {"k": "win", "v": "MIN"}]'>吉尔杰斯-亚历山大得到 35 分，雷霆输球</a>
+- <a class="act" href="#xm-ask" data-guess data-game="NYK" data-q='[{"k": "win", "v": "SAS"}, {"k": "player", "p": "1641705", "s": "pts", "n": 30}]'>文班亚马得到 30 分，而且马刺赢球</a>
+- <a class="act" href="#xm-ask" data-guess data-game="NYK" data-q='[{"k": "player", "p": "1641705", "s": "pts", "n": 30}, {"k": "player", "p": "1628973", "s": "pts", "n": 30}]'>文班亚马和布伦森都得到 30 分</a>
+- <a class="act" href="#xm-ask" data-guess data-game="LAL" data-q='[{"k": "player", "p": "1630559", "s": "pts", "n": 20}, {"k": "player", "p": "2544", "s": "pts", "n": 20}, {"k": "margin", "d": "<", "n": 5}]'>里夫斯和詹姆斯都得到 20 分，而且分差不超过五分</a>
+- <a class="act" href="#xm-ask" data-guess data-game="GSW" data-q='[{"k": "player", "p": "203999", "s": "pts", "n": 10}, {"k": "player", "p": "203999", "s": "reb", "n": 10}, {"k": "player", "p": "203999", "s": "ast", "n": 10}]'>约基奇拿到三双</a>
+- <a class="act" href="#xm-ask" data-guess data-game="GSW" data-q='[{"k": "player", "p": "201939", "s": "fg3", "n": 6}, {"k": "win", "v": "DEN"}]'>库里投进六个三分，勇士还是输了</a>
+- <a class="act" href="#xm-ask" data-guess data-game="MIN" data-q='[{"k": "player", "p": "1628983", "s": "pts", "n": 35}, {"k": "win", "v": "MIN"}]'>吉尔杰斯-亚历山大得到 35 分，雷霆输球</a>
 
 ## 出战还是缺阵 {#in-or-out}
 

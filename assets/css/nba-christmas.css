@@ -25,6 +25,7 @@
 /* 3. a question, written as a sentence */
 .post-content .xm p.xm-line.xm-line, .xm-conds, .xm-add { font-size: 15px; } .xm-cond { display: flex; align-items: center; gap: 0 8px; min-height: 44px; } .xm-cond > button { flex: none; } .xm-cond em { color: var(--soft); font-style: normal; } .xm-cond .q-pick { font-weight: 500; }
 .xm-cond .drop { width: 40px; height: 40px; border: 0; background: none; color: var(--faint); font-size: 18px; } .xm-cond .drop:hover { color: var(--ink); } .xm-add { display: flex; gap: 8px; color: var(--soft); } .xm-add > span { line-height: 40px; } .xm-add .q-tabs button { color: var(--ink); text-decoration: underline; text-decoration-color: #a5a29e; text-underline-offset: 4px; }
+.post-content .xm .q-bar .q-label { margin: 0; } .xm-block.asks { cursor: col-resize; }
 .post-content .xm .xm-count { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; } .xm-count b { color: var(--one); } .xm-count[hidden] { display: none; } .xm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 /* 4. with him and without him */

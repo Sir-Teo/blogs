@@ -56,14 +56,14 @@ A chance for each player is not enough for most questions people have. "Will he 
   <figcaption>Every dot is one of the 3,000 simulated games. The ones that meet all your conditions move to the left and turn blue, so the width of the blue part is the chance. With 3,000 games, a chance near 50% can be off by about 2 points from counting alone.</figcaption>
 </figure>
 
-Some to start with:
+Some to start with. Guess first, then see what it says:
 
-- <a class="act" href="#xm-ask" data-game="NYK" data-q='[{"k": "win", "v": "SAS"}, {"k": "player", "p": "1641705", "s": "pts", "n": 30}]'>Wembanyama scores 30 and the Spurs win</a>
-- <a class="act" href="#xm-ask" data-game="NYK" data-q='[{"k": "player", "p": "1641705", "s": "pts", "n": 30}, {"k": "player", "p": "1628973", "s": "pts", "n": 30}]'>Wembanyama and Brunson both score 30</a>
-- <a class="act" href="#xm-ask" data-game="LAL" data-q='[{"k": "player", "p": "1630559", "s": "pts", "n": 20}, {"k": "player", "p": "2544", "s": "pts", "n": 20}, {"k": "margin", "d": "<", "n": 5}]'>Reaves and James both reach 20, and it is decided by five or fewer</a>
-- <a class="act" href="#xm-ask" data-game="GSW" data-q='[{"k": "player", "p": "203999", "s": "pts", "n": 10}, {"k": "player", "p": "203999", "s": "reb", "n": 10}, {"k": "player", "p": "203999", "s": "ast", "n": 10}]'>Jokić has a triple-double</a>
-- <a class="act" href="#xm-ask" data-game="GSW" data-q='[{"k": "player", "p": "201939", "s": "fg3", "n": 6}, {"k": "win", "v": "DEN"}]'>Curry hits six threes and the Warriors still lose</a>
-- <a class="act" href="#xm-ask" data-game="MIN" data-q='[{"k": "player", "p": "1628983", "s": "pts", "n": 35}, {"k": "win", "v": "MIN"}]'>Gilgeous-Alexander scores 35 and the Thunder lose</a>
+- <a class="act" href="#xm-ask" data-guess data-game="NYK" data-q='[{"k": "win", "v": "SAS"}, {"k": "player", "p": "1641705", "s": "pts", "n": 30}]'>Wembanyama scores 30 and the Spurs win</a>
+- <a class="act" href="#xm-ask" data-guess data-game="NYK" data-q='[{"k": "player", "p": "1641705", "s": "pts", "n": 30}, {"k": "player", "p": "1628973", "s": "pts", "n": 30}]'>Wembanyama and Brunson both score 30</a>
+- <a class="act" href="#xm-ask" data-guess data-game="LAL" data-q='[{"k": "player", "p": "1630559", "s": "pts", "n": 20}, {"k": "player", "p": "2544", "s": "pts", "n": 20}, {"k": "margin", "d": "<", "n": 5}]'>Reaves and James both reach 20, and it is decided by five or fewer</a>
+- <a class="act" href="#xm-ask" data-guess data-game="GSW" data-q='[{"k": "player", "p": "203999", "s": "pts", "n": 10}, {"k": "player", "p": "203999", "s": "reb", "n": 10}, {"k": "player", "p": "203999", "s": "ast", "n": 10}]'>Jokić has a triple-double</a>
+- <a class="act" href="#xm-ask" data-guess data-game="GSW" data-q='[{"k": "player", "p": "201939", "s": "fg3", "n": 6}, {"k": "win", "v": "DEN"}]'>Curry hits six threes and the Warriors still lose</a>
+- <a class="act" href="#xm-ask" data-guess data-game="MIN" data-q='[{"k": "player", "p": "1628983", "s": "pts", "n": 35}, {"k": "win", "v": "MIN"}]'>Gilgeous-Alexander scores 35 and the Thunder lose</a>
 
 ## In or out
 
