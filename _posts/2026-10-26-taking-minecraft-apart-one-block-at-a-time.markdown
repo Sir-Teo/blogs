@@ -27,16 +27,16 @@ scripts:
   - /assets/js/minecraft-build.js
 ---
 
-Swing a pickaxe a few times in Minecraft and you can walk through a wall. So can the light from a torch in the next room. I wanted to know how the game tells both your feet and the light that a block is gone.
+Swing a pickaxe a few times in Minecraft and you can walk through a wall. So can the light from a torch in the next room. Try it here: tap the two amber blocks, or <a class="act" href="#mc-grid" data-go="open">open the wall</a>, then <a class="act" href="#mc-grid" data-go="walk">send the blue player through</a>.
 
-So I took the latest stable Java Edition JAR available when I started, **26.3**, decompiled the relevant classes, and read through the systems behind block storage, terrain generation, simulation, rendering, and saves.
-
-Let’s rebuild those systems one at a time in JavaScript. At each step I’ll show you what Minecraft does, then give you a smaller version to try in your browser. All the figures share one world. Dig a hole in one and you’ll find it in the next. Start with the empty grid below, or jump ahead and the example will build the pieces it needs.
-
-<figure class="fig wide" id="mc-grid" data-minecraft-build="true" data-build-stage="0" data-scene-label="An empty sixteen by sixteen ground grid, with no stored blocks. Drag or use arrow keys to rotate.">
-<div class="ms-figure-head"><span class="ms-figure-index">00 / 08</span><strong>Start with nothing</strong><span class="ms-figure-meta">Coordinates, then a world</span></div>
-<figcaption>Our starting point: an empty grid, with air in every cell.</figcaption>
+<figure class="fig wide" id="mc-grid" data-minecraft-build="true" data-build-stage="0">
+<div class="ms-figure-head"><span class="ms-figure-index">00 / 08</span><strong>Two rooms and a wall</strong><span class="ms-figure-meta">Tap a block to dig it out</span></div>
+<figcaption>The hill is cut open so you can see both rooms. Any block will come out, not only the amber ones. Drag sideways to turn the hill. I wrote this small world for the post. It isn't Minecraft itself.</figcaption>
 </figure>
+
+I wanted to know how the game tells both your feet and the light that a block is gone. So I took the latest stable Java Edition JAR available when I started, **26.3**, decompiled the relevant classes, and read through the systems behind block storage, terrain generation, simulation, rendering, and saves.
+
+Let’s rebuild those systems one at a time in JavaScript. At each step I’ll show you what Minecraft does, then give you a smaller version to try in your browser. All the figures share one world. Dig a hole in one and you’ll find it in the next. Start with an empty grid, or jump ahead and the example will build the pieces it needs.
 
 ## 1. Store a world of blocks
 
@@ -53,7 +53,7 @@ blocks[index(8, 7, 7)] = STONE;
 
 Minecraft orders its cells the same way. Inside a section, the game’s own index (in `Strategy.java`) is `(y << 8) | (z << 4) | x`: x changes fastest, then z, then y.
 
-Write the first block below. Its address is **(8, 7, 7)**, which lands at index **1,912** in the array. Keep an eye on the amber marker. The world will grow around this block, and eventually we’ll mine it out of a cave wall.
+<a class="act" href="#mc-palette" data-go="1">Write the first block</a>. Its address is **(8, 7, 7)**, which lands at index **1,912** in the array. Keep an eye on the amber marker. The world will grow around this block, and eventually we’ll mine it out of a cave wall.
 
 <figure class="fig wide" id="mc-palette" data-build-stage="1">
 <div class="ms-figure-head"><span class="ms-figure-index">01 / 08</span><strong>One address. One block.</strong><span class="ms-figure-meta">Air → stone</span></div>
@@ -68,7 +68,7 @@ Placing every block by hand would take a while, even in this little world. A gen
 
 Start with a function that gives the ground height at `(x, z)`. Then `height(x, z) − y` is positive below the surface and negative above it. Smooth changes in height give us hills. We combine the terrain and cave fields with `density = min(height − y, caveField(x, y, z))`. Positive density becomes solid; zero or negative density leaves air. A few material rules put grass on top, dirt beneath it, and stone farther down; trees and a small pool finish the scene.
 
-Generate the landscape below. Our amber block is now part of the cave wall. This is the terrain we’ll keep working with, so any holes you dig from here on belong to you.
+<a class="act" href="#mc-density" data-go="2">Generate the landscape</a>. Our amber block is now part of the cave wall. This is the terrain we’ll keep working with, so any holes you dig from here on belong to you.
 
 <figure class="fig wide" id="mc-density" data-build-stage="2">
 <div class="ms-figure-head"><span class="ms-figure-index">02 / 08</span><strong>Fill the grid with a landscape</strong><span class="ms-figure-meta">Coordinates → block states</span></div>
@@ -94,7 +94,7 @@ for each block:
             append four vertices and two triangles
 ```
 
-Build the mesh and look at the cave wall. The grid lines mark the faces we kept. The counts below are for this cutaway, including the surfaces revealed by removing its corner.
+<a class="act" href="#mc-mesh" data-go="3">Build the mesh</a> and look at the cave wall. The grid lines mark the faces we kept. The counts below are for this cutaway, including the surfaces revealed by removing its corner.
 
 <figure class="fig wide" id="mc-mesh" data-build-stage="3">
 <div class="ms-figure-head"><span class="ms-figure-index">03 / 08</span><strong>Keep the surfaces you can see</strong><span class="ms-figure-meta">Blocks → faces → triangles</span></div>
@@ -115,7 +115,7 @@ Imagine a box **0.6 blocks wide** and **1.8 blocks tall**, with the camera near 
 
 We move the box through the grid, checking for solid blocks first along the vertical axis, then along each horizontal axis. Walk diagonally into a wall and only the part of your movement that would take you through it stops. You slide along the wall. Gravity pulls the box down and a jump gives it an upward push.
 
-Add the player and take a walk. Try bumping into a tree or jumping up a block. You can also head back to the cave wall. The pickaxe comes next.
+<a class="act" href="#mc-player" data-go="4">Add the player</a> and take a walk. Try bumping into a tree or jumping up a block. You can also head back to the cave wall. The pickaxe comes next.
 
 <figure class="fig wide" id="mc-player" data-build-stage="4" data-gameplay="cave" data-spawn="surface">
 <div class="ms-figure-head"><span class="ms-figure-index">04 / 08</span><strong>Step into the landscape</strong><span class="ms-figure-meta">Camera + body + collision</span></div>
@@ -151,7 +151,7 @@ Minecraft also keeps the two apart, at four bits per cell (levels 0 to 15), in 2
 
 A solid wall blocks the direct route, though light can travel around it if there’s another opening. Skylight has its own set of values. An open column can receive level 15 straight from the sky.
 
-Add lighting below. You’ll start in the second chamber. If you’ve already opened the wall, the torch can light a path to you. If you haven’t, mine through from this side and watch the room brighten. Press 3 to place a torch of your own.
+<a class="act" href="#mc-light" data-go="6">Add lighting</a>. You’ll start in the second chamber. If you’ve already opened the wall, the torch can light a path to you. If you haven’t, mine through from this side and watch the room brighten. Press 3 to place a torch of your own.
 
 <figure class="fig wide" id="mc-light" data-build-stage="6" data-gameplay="light">
 <div class="ms-figure-head"><span class="ms-figure-index">06 / 08</span><strong>Give the cave a source of light</strong><span class="ms-figure-meta">Emission + propagation + shading</span></div>
@@ -166,7 +166,7 @@ We’ve made a doorway, but so far it only exists in this page’s memory. Reloa
 
 Saving serializes the world’s dimensions, blocks, inventory, and viewpoints into a versioned JSON record in `localStorage`. Before copying anything into the live array, the loader checks the format, dimensions, all 8,192 block-state values, and the saved inventory and viewpoints. Light and meshes are derived data, so we rebuild them from the restored blocks.
 
-Try saving, changing a few blocks, and restoring. Or reload the page and choose **Restore saved world**. The save buttons are manual, so you can experiment and still return to the version you kept.
+Try <a class="act" href="#mc-region" data-go="save">saving</a>, changing a few blocks, and <a class="act" href="#mc-region" data-go="restore">restoring</a>. Or reload the page and choose **Restore saved world**. The save buttons are manual, so you can experiment and still return to the version you kept.
 
 <figure class="fig wide" id="mc-region" data-build-stage="7">
 <div class="ms-figure-head"><span class="ms-figure-index">07 / 08</span><strong>Keep the world you built</strong><span class="ms-figure-meta">Blocks + inventory + viewpoints</span></div>
@@ -181,7 +181,7 @@ A click tells us what the player wants to do. Before changing a block, we’ll h
 
 That function validates the request against the current world before any block or inventory value changes. It checks that the camera belongs at the player’s eye position, raycasts the target again, and verifies reach and mining progress. Placement needs an item in your inventory, an empty cell, and room for the player. Keeping these checks together gives every edit a consistent set of rules.
 
-Finish the build below and play with what you’ve made. Your earlier edits are still here. The counters show which edits this final scene has accepted or refused.
+<a class="act" href="#mc-world" data-go="8">Finish the build</a> and play with what you’ve made. Your earlier edits are still here. The counters show which edits this final scene has accepted or refused.
 
 <figure class="fig wide" id="mc-world" data-build-stage="8" data-gameplay="cave">
 <div class="ms-figure-head"><span class="ms-figure-index">08 / 08</span><strong>A world you can play</strong><span class="ms-figure-meta">Everything, together</span></div>

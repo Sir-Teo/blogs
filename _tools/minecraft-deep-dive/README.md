@@ -4,7 +4,9 @@ Research and verification for the October 26, 2026 article. Everything here is
 original explanation or tooling; downloaded game files stay outside the repository.
 
 The article builds one shared 16 × 32 × 16 block world through nine figures,
-numbered 00–08. It starts with an actually empty Uint16Array. A first cell,
+numbered 00–08. Figure 00 is a preview with a small world of its own: two rooms,
+a torch and a wall to open. It uses the same collision and light functions.
+From figure 01 on, the shared world starts as an actually empty Uint16Array. A first cell,
 terrain, surface mesh, player movement, mining/inventory, two-channel lighting,
 browser persistence, and local edit authority are added in order. Skipping to a
 later step constructs its prerequisites. The last figure is a playable original

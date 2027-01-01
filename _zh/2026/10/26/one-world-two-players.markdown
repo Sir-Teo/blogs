@@ -29,16 +29,18 @@ words: [minecraft-multiplayer]
 
 你和我几乎同时朝同一个方块挥镐。两个人都看见它碎了。圆石归谁？
 
+麻烦在这里。下面是同一片山坡的两份副本，中间没有任何连接。<a class="act" href="#mn-copies" data-go="copies">在第一份里挖掉琥珀色的方块</a>，另一份根本无从知道。
+
+<figure class="fig wide" id="mn-copies" data-minecraft-build="true" data-multi-stage="0">
+<div class="ms-figure-head"><span class="ms-figure-index">00 / 07</span><strong>同一片山坡，两份</strong><span class="ms-figure-meta">两份副本，两个答案</span></div>
+<figcaption>两个各自独立的数组，一开始一模一样。在第一份里挖掉琥珀色的方块，只有这一份会变。</figcaption>
+</figure>
+
 我们在[第一篇]({{ site.baseurl }}/zh{% post_url 2026-10-26-taking-minecraft-apart-one-block-at-a-time %})里搭的世界记得挖过的洞，能让人穿过去，也能让火把的光照进隔壁。现在，它还得给我们俩同一个答案。
 
 我又回到 **Java 版 26.3 的 JAR**，看这个答案怎样产生，一路读了连接监听器、方块动作处理、预测记录、远程玩家的更新和存档代码。这一次，除了客户端，我们还要写一个服务器。示例用的是一套自创的 JSON 协议，地形还是第一篇里那片小山坡。在这个页面上，服务器就跑在你的标签页里，每个客户端通过套接字跟它通信，发的消息和发给联网服务器的一样。你也可以让这些图连到一台正在运行的服务器。凡是重建版自己拿主意、没有照搬游戏的地方，我都会说明。
 
-先看这个世界的两份副本。请在第一份里挖一下。另一份根本无从知道有什么东西变了。
-
-<figure class="fig wide" id="mn-copies" data-minecraft-build="true" data-multi-stage="0">
-<div class="ms-figure-head"><span class="ms-figure-index">00 / 07</span><strong>同一片山坡，两份</strong><span class="ms-figure-meta">两份副本，两个答案</span></div>
-<figcaption>最开始的这两个数组互不相干。挖掉参照方块，只会改变第一份。要让另一名玩家看到这次编辑，得先有一条连接。</figcaption>
-</figure>
+想先看答案，可以<a class="act" href="#mn-race" data-go="race">现在就去抢那个方块</a>，前面的步骤会自动补齐。
 
 ## 1. 让浏览器进入世界
 {: id="1-get-a-browser-into-the-world"}
@@ -47,7 +49,7 @@ words: [minecraft-multiplayer]
 
 在 JAR 里，握手时会先选定意图，比如登录或查询状态。`ServerLoginPacketListenerImpl` 负责身份和登录规则，服务器有要求时还包括账号验证。接着是配置阶段：功能开关、注册表同步、准备出生点。这些步骤都做完，连接才进入 PLAY 状态。
 
-我们的浏览器版要简单些。先打开一个套接字：它可能是连到洞穴服务器的 WebSocket，也可能是回环套接字，连到在这个页面里运行的同一份服务器代码。然后浏览器请求加入一个房间，服务器回复玩家 ID、当前的方块数组、物品栏和玩家记录。我们先检查这份快照，再开放操作。每个房间一开始都是同一片山坡，之后各自保留自己的编辑。
+我们的浏览器版要简单些。先打开一个套接字：它可能是连到洞穴服务器的 WebSocket，也可能是回环套接字，连到在这个页面里运行的同一份服务器代码。然后浏览器请求加入一个房间，服务器回复玩家 ID、当前的方块数组、物品栏和玩家记录。我们先检查这份快照，再开放操作。每个房间一开始都是同一片山坡，之后各自保留自己的编辑。<a class="act" href="#mn-connect" data-go="connect">连接服务器</a>，整个世界就会随一条消息送来。
 
 <figure class="fig wide" id="mn-connect" data-multi-stage="1">
 <div class="ms-figure-head"><span class="ms-figure-index">01 / 07</span><strong>先加入，再开始玩</strong><span class="ms-figure-meta">连接 → 快照 → 就绪</span></div>
@@ -61,7 +63,7 @@ Minecraft 发送的东西比这多得多。`PlayerList.placeNewPlayer` 初始化
 
 新加入的玩家需要世界此刻的样子。如果从头重放一串旧编辑，我们就得决定历史从哪里算起，哪些改动现在还有意义。有了快照，新来的人就有了起点，之后的更新接着这个起点往下走。
 
-在下面连上第二个客户端。它会打开第二条连接，连到同一个服务器，有自己的身份和物品栏。两个客户端都放在这个页面上，方便我们对照着看。到了最后，你可以用邀请链接在另一个标签页里打开同一个世界；如果有正在运行的洞穴服务器，还可以让另一个人在另一个浏览器里打开。
+<a class="act" href="#mn-second" data-go="second">连上第二个客户端</a>。它会打开第二条连接，连到同一个服务器，有自己的身份和物品栏。两个客户端都放在这个页面上，方便我们对照着看。到了最后，你可以用邀请链接在另一个标签页里打开同一个世界；如果有正在运行的洞穴服务器，还可以让另一个人在另一个浏览器里打开。
 
 <figure class="fig wide" id="mn-second" data-multi-stage="2">
 <div class="ms-figure-head"><span class="ms-figure-index">02 / 07</span><strong>两个客户端，一个房间</strong><span class="ms-figure-meta">先给当前状态，再给实时更新</span></div>
@@ -77,7 +79,7 @@ Minecraft 发送的东西比这多得多。`PlayerList.placeNewPlayer` 初始化
 
 这条界线在 `ServerGamePacketListenerImpl.handlePlayerAction` 和 `ServerPlayerGameMode.handleBlockBreakAction` 里看得很清楚。游戏会检查玩家的触及距离、世界边界、保护区域、游戏模式和挖掘进度。放置方块另有一套检查：手持物品、点击位置和交互规则。
 
-在我们这里，破坏一个方块有开始，也有结束。服务器记下从哪个 tick 开始，用自己的 **20 Hz 时钟**计算进度。它从服务器记录的玩家位置投射光线，再核对一遍目标，然后才改动格子和物品栏。我们的规则很少，只有挖完才算数；真正的游戏还要处理延迟破坏，对完成的时刻也留了容差。接下来几张图都会拉近，看同一个门洞。
+在我们这里，破坏一个方块有开始，也有结束。服务器记下从哪个 tick 开始，用自己的 **20 Hz 时钟**计算进度。它从服务器记录的玩家位置投射光线，再核对一遍目标，然后才改动格子和物品栏。我们的规则很少，只有挖完才算数；真正的游戏还要处理延迟破坏，对完成的时刻也留了容差。接下来几张图都会拉近，看同一个门洞。<a class="act" href="#mn-authority" data-go="mine">通过服务器挖一次</a>，两边都会打开。
 
 <figure class="fig wide" id="mn-authority" data-multi-stage="3">
 <div class="ms-figure-head"><span class="ms-figure-index">03 / 07</span><strong>一个动作变成共享的编辑</strong><span class="ms-figure-meta">请求 → 验证 → 提交</span></div>
@@ -95,9 +97,11 @@ Minecraft 的 `BlockStatePredictionHandler` 会记住服务器上次确认的方
 
 我们的客户端保存的是**已确认的方块 + 待定的预测**。收到回复，就更新已确认的状态，并撤掉处理过的那条预测。屏幕上显示的方块数组，由已确认的状态加上还在等待的预测重新拼出来。我们的确认消息为了好读，除了序列号，还直接写明结果，没有照搬游戏的数据包格式。
 
+<a class="act" href="#mn-prediction" data-go="prediction">挖掉这个方块</a>，你这边马上打开，待定的预测会显示 1，直到回复送来。再<a class="act" href="#mn-prediction" data-go="reject">刚开始挖就说挖完了</a>：洞先出现，服务器拒绝，墙又补上了。
+
 <figure class="fig wide" id="mn-prediction" data-multi-stage="4">
 <div class="ms-figure-head"><span class="ms-figure-index">04 / 07</span><strong>回复还没到，先把洞画出来</strong><span class="ms-figure-meta">预测 → 确认或更正</span></div>
-<figcaption>用滑块推迟服务器的回复。先把方块挖完，再试试刚开始就发出完成请求。墙上会先出现一个洞，等服务器拒绝后，墙又补上了。每次实验只重置示范用的门洞和视角。</figcaption>
+<figcaption>滑块可以推迟服务器给你的回复。每次实验只重置示范用的门洞和视角。</figcaption>
 </figure>
 
 不管结果如何，待定的计数最后都应该回到零。一条预测撤掉了，说明我们收到了答复，但答复不一定是“可以”。这里显示的延迟是实验里的设置，不代表 Minecraft 网络的实测值。
@@ -109,9 +113,11 @@ Minecraft 的 `BlockStatePredictionHandler` 会记住服务器上次确认的方
 
 第一个有效的完成请求把服务器上的格子变成空气，并发放圆石。晚到的那个请求发现，自己挖的目标已经变了。服务器拒绝这次编辑，把当前状态发回去。最后，两个客户端看到同一个缺口，整个房间只发出了**一块**圆石。
 
+<a class="act" href="#mn-race" data-go="race" data-head="100">比第二个客户端早挥镐十分之一秒</a>，圆石归你。<a class="act" href="#mn-race" data-go="race" data-head="-100">晚十分之一秒</a>，就不归你了，虽然方块碎的时候你已经在挖。
+
 <figure class="fig wide" id="mn-race" data-multi-stage="5">
 <div class="ms-figure-head"><span class="ms-figure-index">05 / 07</span><strong>一个方块不能碎两次</strong><span class="ms-figure-meta">请求冲突，只提交一次</span></div>
-<figcaption>重置门洞，发出两次真实的挖掘。结果取决于服务器排好队逐个处理的请求。在这个重建版里，抢先的玩家直接得到物品；Minecraft 完整的掉落和拾取模拟是一套更大的系统。</figcaption>
+<figcaption>先选谁先挥镐，再发出两次真实的挖掘。服务器逐个处理请求，胜负就由这个顺序决定。在这个重建版里，抢先的玩家直接得到物品；Minecraft 完整的掉落和拾取模拟是一套更大的系统。</figcaption>
 </figure>
 
 所以，验证要放在编辑发生的那一刻。玩家按下按键时目标还有效，等完成请求送到，它可能已经不在了。

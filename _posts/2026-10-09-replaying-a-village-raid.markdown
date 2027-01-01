@@ -24,11 +24,17 @@ scripts:
   - /assets/js/web-coc.js
 ---
 
-A 16-second raid in **Crown & Clan** fits in a replay file smaller than 10 KB. Even a two-minute raid takes about 23 KB. How do I fit a whole battle in there?
+Here is a village, and you have 42 troops. Tap a question mark to land them there. Half of the twelve places win all three stars. Can you find one?
+
+<figure class="fig wide" id="coc-raid" style="--reserve: 620px" data-src="{{ '/assets/data/web-coc-demo.json' | relative_url }}">
+<figcaption>The same army lands at twelve places around Ember Keep. Troops can't land in the shaded zone. The curve shows how much of the village has been destroyed.</figcaption>
+</figure>
+
+The village comes from **Crown & Clan**, a game I wrote for the browser. The longest of these twelve raids lasts more than two minutes, and its replay file is about 23 KB. A 16-second raid fits in less than 10 KB. How do I fit a whole battle in there?
 
 I save the village, your taps and the length of each simulation step. I can leave out the video and every troop’s position because the game fights the battle all over again. The catch is that every browser has to get the same answer, down to the last bit of every number.
 
-Crown & Clan is a village-building and raiding game in the mould of Clash of Clans, written in TypeScript and Phaser with no server behind it. Every battle in the figures below was simulated by the game's own engine in Node, on the twelve campaign villages the project designed. The figures draw plain shapes instead of game art.
+Crown & Clan is a village-building and raiding game in the mould of Clash of Clans, written in TypeScript and Phaser with no server behind it. Every battle on this page was simulated by the game's own engine in Node, on the twelve campaign villages the project designed. The page plays back positions saved from those runs, drawn as plain shapes instead of game art.
 
 ## A simulation with no screen
 
@@ -73,13 +79,9 @@ During a battle, the Phaser scene steps `GameModel` forward in short time steps,
 
 ## Where you attack from
 
-<figure class="fig wide" id="coc-raid" style="--reserve: 560px" data-src="{{ '/assets/data/web-coc-demo.json' | relative_url }}">
-<figcaption>Move the landing point around Ember Keep and watch which defense the Giants reach first. The engine ran the same army from twelve points outside the shaded zone, where troops can land.</figcaption>
-</figure>
+In the raid at the top, you choose only the landing point. After that every troop picks its own target by a simple rule. Barbarians and Archers march to the nearest building of any kind. Giants pass other buildings by and head for the nearest defense. So the landing point decides which defenses your Giants meet first, and how long the troops behind them survive.
 
-Once deployed outside the shaded zone, every unit follows a greedy rule for choosing a target. Barbarians and Archers march to the nearest building of any kind. Giants ignore resource huts and head for the nearest defense. That makes your landing point decisive: it decides which defenses your Giants meet first and how long the damage dealers behind them survive.
-
-Deploy the same 42-troop army (6 Giants, 4 Wall Breakers, 16 Barbarians, 16 Archers) from twelve points around Ember Keep and the outcomes split completely. <a class="act" href="#coc-raid" data-point="3">From the northeast</a>, the army strings out into the defenses one at a time and dies at 37% destruction with no stars. <a class="act" href="#coc-raid" data-point="5">From lower down the same side</a>, four of the six Giants survive into the core and the raid takes all three stars in 42 seconds. The stars are scored like this:
+The army is always the same: 6 Giants, 4 Wall Breakers, 16 Barbarians and 16 Archers. <a class="act" href="#coc-raid" data-point="3">From the northeast</a>, the army strings out into the defenses one at a time and dies at 37% destruction with no stars. <a class="act" href="#coc-raid" data-point="5">From lower down the same side</a>, four of the six Giants survive into the core and the raid takes all three stars in 42 seconds. <a class="act" href="#coc-raid" data-reveal="1">Show all twelve results</a> and the good places often turn out to sit right next to bad ones. The stars are scored like this:
 
 ```ts
 b.stars = Number(b.destruction >= 50)
@@ -108,18 +110,18 @@ Because `GameModel` runs without a screen, balancing the twelve-stage campaign i
 ## Every step, recorded
 
 <figure class="fig wide" id="coc-det" style="--reserve: 520px" data-src="{{ '/assets/data/web-coc-demo.json' | relative_url }}">
-<figcaption>Follow one troop on both boards. The taps are identical. Only the time between steps changes, from 0.05 s to 0.1 s.</figcaption>
+<figcaption>The same raid, stepped every 0.05 s and every 0.1 s. Under the boards is everything the recording holds apart from the starting setup: a colored mark for each tap and a thin line for each step. Drag along it to move through the raid.</figcaption>
 </figure>
 
-Back to the replay. It saves the starting setup, your timestamped taps, and the size of every simulation step: 45 actions and 317 steps for the 16-second raid above, under 10 KB in all.
+Back to the replay. It saves the starting setup, your timestamped taps, and the size of every simulation step. For the 16-second raid above, that's 45 actions (44 landings and the end of the raid) and 317 steps, under 10 KB in all.
 
-Why record step sizes, if the scene normally steps 0.05 seconds? Because they aren't always the same (a practice tutorial, for one, slows a battle down by shrinking them), and a different step size gives a different battle. The two boards above run the same taps at 0.05 s and 0.1 s steps. <a class="act" href="#coc-det" data-time="10.4">Two thirds of the way through the raid</a>, one battle is at 40% destruction and the other at 50%.
+Why record step sizes, if the scene normally steps 0.05 seconds? Because they aren't always the same (a practice tutorial, for one, slows a battle down by shrinking them), and a different step size gives a different battle. The two boards above run the same taps at 0.05 s and 0.1 s steps. Follow the first Giant. <a class="act" href="#coc-det" data-unit="42" data-time="2">After two seconds</a> it's in almost the same spot on both. <a class="act" href="#coc-det" data-unit="42" data-time="10.4">Two thirds of the way through</a> the two copies stand three tiles apart, and one battle is at 40% destruction while the other is at 50%. Both raids still win three stars, but a replay has to show the battle you fought.
 
 Steps are the easy part. The harder part is making each step produce the same numbers on every machine:
 
 - **No ambient randomness.** Combat never calls `Math.random`. When a rule needs chance, it hashes a fixed battle seed with a counter, so the "random" result is the same on every replay.
 - **No browser-dependent distances.** Distances are computed with explicit arithmetic instead of `Math.hypot`, which browsers are allowed to round differently in the last few bits. That's enough for a projectile in Safari to land one tick later than in Chrome, and from there the whole raid forks. A few cases still carry that risk: two units standing on the same spot, for one, are pushed apart using `Math.sin` and `Math.cos`.
 
-That’s how a log of 10 to 25 KB can hold a whole battle. The same trick let me ask what would have happened if you’d tapped a little farther down the wall. To try every landing point, trace all 64 routes or test the whole campaign, I just run the simulation in a loop without drawing a frame.
+That’s how a log of 10 to 25 KB can hold a whole battle. The same trick let me ask what would have happened if you’d tapped a little farther down the wall. To try all twelve landing points, trace 64 routes or test the whole campaign, I run the simulation in a loop without drawing a frame.
 
 <p class="credit">Crown & Clan is an independent fan project. As its README notes, "Clash of Clans assets and trademarks belong to Supercell," so the figures here use plain shapes instead of game art.</p>

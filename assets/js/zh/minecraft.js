@@ -1,14 +1,18 @@
 // Chinese words for the figures of “从一张空网格到一个能玩的世界”.
 zhWords({
   // Scene descriptions
-  'An empty sixteen by sixteen ground grid, with no stored blocks. Drag or use arrow keys to rotate.': '一张 16 × 16 的空地面网格，还没有存任何方块。拖动或用方向键旋转。',
+  'Two rooms inside a hill, with a wall between them and a torch in the left one. Tap a block to dig it out. Drag or use arrow keys to rotate.': '山坡里的两间洞室，中间隔着一面墙，左边那间有一支火把。点一个方块就能挖掉它。拖动或用方向键旋转。',
   'The same voxel world at this build stage. Drag or use arrow keys to rotate.': '同一个方块世界在这一步的样子。拖动或用方向键旋转。',
   'Playable cave. Press Enter to play. W A S D walk; arrows look; Space jumps; hold F to mine; E places; 1, 2, 3 choose tools; Escape releases controls.': '可以玩的洞穴。按回车键开始。W A S D 走路；方向键转视角；空格键跳跃；按住 F 挖掘；E 放置；1、2、3 选工具；Esc 键退出操作。',
   'Cutaway of the same editable hillside. Drag or use left and right arrows to rotate.': '同一片可编辑山坡的剖面。拖动或用左右方向键旋转。',
   'same cell': '同一个格子',
 
-  // 0. Empty grid
-  'Replay from an empty grid': '从空网格重新开始', 'The starting point: coordinates, air, and no blocks.': '起点：有坐标，有空气，没有方块。',
+  // 0. Two rooms and a wall
+  'Open the wall': '打开墙', 'Put the wall back': '把墙补回去', 'Walk to the other room': '走到另一间', 'Walking…': '正在走……',
+  'The torch can’t light the room on the right. Dig out the two amber blocks.': '火把照不到右边那间。把两个琥珀色的方块挖掉。', 'Light gets through the gap. A player needs both amber blocks gone.': '光从缺口透过去了。玩家要过去，两个琥珀色的方块都得挖掉。',
+  'Two cells are air now. The light is already in the next room.': '两个格子变成了空气。光已经照进隔壁。', 'Blocked. A player needs both amber blocks gone.': '被挡住了。两个琥珀色的方块都挖掉，玩家才过得去。', 'Through. The player and the light read the same grid of blocks.': '过去了。玩家和光读的是同一张方块网格。',
+  'light in the right room': '右边洞室的光照', 'to a player': '玩家通行', 'Blocked': '不通', 'Open': '畅通', 'block dug out': '挖掉的方块', 'blocks dug out': '挖掉的方块',
+  'Replay from an empty grid': '从空网格重新开始',
   'blocks': '方块', 'ground grid': '地面网格', 'Air': '空气', 'every cell': '每个格子',
 
   // 1. First block

@@ -69,8 +69,9 @@
 .vil .zone rect { fill: var(--held, #dc2626); stroke: none; }
 .vil .zone { opacity: 0.09; }
 .vil .walker { stroke: var(--v-ground); stroke-width: 0.08; }
-.vil .pt { transition: r 0.15s; }
-.vil .pt:hover { stroke: var(--fg); stroke-width: 0.16; }
+.vil .trail.on { stroke-width: 0.2; opacity: 1; }
+.vil .trail.off { opacity: 0.16; }
+.vil .ring { fill: none; stroke: var(--fg); stroke-width: 0.16; }
 
 /* --------------------------------------------------------- figure frame */
 .post-content .fig table { margin: 0; font-size: 14px; }
@@ -88,6 +89,16 @@
 .two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 @media (max-width: 700px) { .two { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 .col { display: grid; gap: 12px; min-width: 0; }
+
+/* One sentence that says what is on show. */
+.post-content .fig .coc-say { min-height: 3em; margin: 0 0 10px; font: 400 15px/1.5 var(--sans); color: var(--fg); }
+@media (min-width: 701px) { .post-content .fig .coc-say { min-height: 1.5em; } }
+.tape { display: block; width: 100%; height: auto; margin-top: 6px; cursor: ew-resize; touch-action: pan-y; }
+.tape text { fill: var(--fg-3); font: 11px var(--sans); }
+.tape .steps { stroke: var(--line-2); stroke-width: 0.7; }
+.tape .end { fill: var(--fg); }
+.tape .head { stroke: var(--fg); stroke-width: 1.2; }
+@media (max-width: 560px) { .tape text { font-size: 20px; } }
 
 /* ------------------------------------------------------------------ raid */
 .score { display: flex; align-items: baseline; gap: 14px; font-variant-numeric: tabular-nums; }

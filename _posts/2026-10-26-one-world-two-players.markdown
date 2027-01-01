@@ -30,16 +30,18 @@ scripts:
 
 You and I swing our pickaxes at the same block, almost at the same time. We both see it break. Who gets the cobblestone?
 
+Here is the trouble. These are two copies of one hillside, with nothing connecting them. <a class="act" href="#mn-copies" data-go="copies">Mine the amber block in the first</a>. The other copy has no way to know.
+
+<figure class="fig wide" id="mn-copies" data-minecraft-build="true" data-multi-stage="0">
+<div class="ms-figure-head"><span class="ms-figure-index">00 / 07</span><strong>The same hillside, twice</strong><span class="ms-figure-meta">Two copies, two answers</span></div>
+<figcaption>Two separate arrays that start out the same. Mine the amber block in the first and only that one changes.</figcaption>
+</figure>
+
 The world we built in [Part 1]({{ site.baseurl }}{% post_url 2026-10-26-taking-minecraft-apart-one-block-at-a-time %}) remembers the holes we dig, lets us walk through them and carries torchlight into the next room. Now it has to give both of us the same answer.
 
 I went back into the **Java Edition 26.3 JAR** to follow that answer through the connection listeners, block-action handlers, prediction records, remote-player updates, and save code. This time we’ll build a server as well as a client. The examples use an original JSON protocol and the same small landscape from Part 1. On this page the server runs inside your tab, and each client talks to it over a socket with the same messages a networked server would get. You can also point the figures at a running server. Where the reconstruction makes its own choices rather than copying the game, I’ll say so.
 
-Start with two copies of that world. Mine in the first one. The other copy has no way to know anything changed yet.
-
-<figure class="fig wide" id="mn-copies" data-minecraft-build="true" data-multi-stage="0">
-<div class="ms-figure-head"><span class="ms-figure-index">00 / 07</span><strong>The same hillside, twice</strong><span class="ms-figure-meta">Two copies, two answers</span></div>
-<figcaption>These first two arrays are independent. Removing the reference block changes the first copy. We need a connection before another player can see that edit.</figcaption>
-</figure>
+If you'd rather have the answer first, <a class="act" href="#mn-race" data-go="race">race for the block now</a>. The steps before it will set themselves up.
 
 ## 1. Get a browser into the world
 
@@ -47,7 +49,7 @@ Opening a connection only gives us a way to exchange bytes. The client still nee
 
 In the JAR, the handshake chooses an intention such as login or status. `ServerLoginPacketListenerImpl` handles identity and login policy, including authentication when the server requires it. Configuration follows: feature flags, registry synchronization, and spawn preparation. The connection enters PLAY after those steps finish.
 
-Our browser build has a smaller setup. A socket opens (a WebSocket to a cave server, or a loopback to the same server code running in this page), the browser asks to join a room, and the server replies with a player ID, the current block array, inventory, and player records. We validate that snapshot before enabling play. Each room begins with the same hillside; it then keeps its own edits.
+Our browser build has a smaller setup. A socket opens (a WebSocket to a cave server, or a loopback to the same server code running in this page), the browser asks to join a room, and the server replies with a player ID, the current block array, inventory, and player records. We validate that snapshot before enabling play. Each room begins with the same hillside; it then keeps its own edits. <a class="act" href="#mn-connect" data-go="connect">Connect</a>, and the world arrives in one message.
 
 <figure class="fig wide" id="mn-connect" data-multi-stage="1">
 <div class="ms-figure-head"><span class="ms-figure-index">01 / 07</span><strong>Join before you play</strong><span class="ms-figure-meta">Connection → snapshot → ready</span></div>
@@ -60,7 +62,7 @@ Minecraft sends much more than this. `PlayerList.placeNewPlayer` initializes the
 
 A joining player needs the world as it is now. Replaying an old list of edits would leave us deciding where that history begins and which changes still matter. A snapshot gives the newcomer a starting point; later updates carry it forward.
 
-Connect the second client below. It opens a second connection to the same server, with its own identity and inventory. These two clients live on this page so we can inspect them together. At the end, the invitation opens the same world in another tab, or, with a running cave server, in another browser for another person.
+<a class="act" href="#mn-second" data-go="second">Connect the second client</a>. It opens a second connection to the same server, with its own identity and inventory. These two clients live on this page so we can inspect them together. At the end, the invitation opens the same world in another tab, or, with a running cave server, in another browser for another person.
 
 <figure class="fig wide" id="mn-second" data-multi-stage="2">
 <div class="ms-figure-head"><span class="ms-figure-index">02 / 07</span><strong>Two clients, one room</strong><span class="ms-figure-meta">Current state, then live updates</span></div>
@@ -75,7 +77,7 @@ The server owns the block array. A client can ask to mine a coordinate, but it c
 
 That boundary is visible in `ServerGamePacketListenerImpl.handlePlayerAction` and `ServerPlayerGameMode.handleBlockBreakAction`. The game checks the player’s reach, world limits, protection, game mode, and mining progress. Placement goes through its own checks of the held item, hit location, and interaction rules.
 
-Here, a break has a start and a finish. The server records the start tick and measures progress on its own **20 Hz clock**. It raycasts from the server’s player position, checks the target again, and only then changes the cell and inventory. Our small ruleset requires completed mining; the actual game also has delayed-destruction handling and finish tolerances. The next few diagrams zoom in on the same doorway.
+Here, a break has a start and a finish. The server records the start tick and measures progress on its own **20 Hz clock**. It raycasts from the server’s player position, checks the target again, and only then changes the cell and inventory. Our small ruleset requires completed mining; the actual game also has delayed-destruction handling and finish tolerances. The next few diagrams zoom in on the same doorway. <a class="act" href="#mn-authority" data-go="mine">Mine through the server</a> and both sides open.
 
 <figure class="fig wide" id="mn-authority" data-multi-stage="3">
 <div class="ms-figure-head"><span class="ms-figure-index">03 / 07</span><strong>An action becomes a shared edit</strong><span class="ms-figure-meta">Request → validate → commit</span></div>
@@ -92,9 +94,11 @@ Minecraft’s `BlockStatePredictionHandler` remembers the last block state the s
 
 Our client keeps **confirmed blocks + pending predictions**. A reply updates confirmed state and retires the processed prediction. We rebuild the visible array from that confirmed state plus any predictions still waiting. Our readable acknowledgment includes an explicit result as well as the sequence, instead of copying the game’s packet layout.
 
+<a class="act" href="#mn-prediction" data-go="prediction">Mine the block</a> and your side opens at once, with one prediction pending until the reply comes in. Then <a class="act" href="#mn-prediction" data-go="reject">say you’re done the instant you start</a>. The hole appears, the server refuses, and the wall comes back.
+
 <figure class="fig wide" id="mn-prediction" data-multi-stage="4">
 <div class="ms-figure-head"><span class="ms-figure-index">04 / 07</span><strong>Show the hole before the reply</strong><span class="ms-figure-meta">Predict → confirm or correct</span></div>
-<figcaption>Use the slider to delay the replies. Mine a block to completion. Then try to finish the instant you start. A hole appears and the server’s refusal puts the wall back. Each experiment resets only the reference doorway and the demo viewpoints.</figcaption>
+<figcaption>The slider delays the server’s replies to you. Each experiment resets only the reference doorway and the demo viewpoints.</figcaption>
 </figure>
 
 The pending counter should return to zero after either outcome. Clearing a prediction means we received an answer; it doesn’t mean the answer was yes. The displayed delay is an experiment setting, not a measurement of Minecraft’s networking.
@@ -105,9 +109,11 @@ Now both clients start mining the same stone. Each request is plausible when it 
 
 The first valid finish changes the server’s cell to air and awards cobblestone. The later finish finds that its mining target has changed. The server refuses that edit and returns the current state. Both clients settle on the same opening, and the room has awarded **one** piece of cobblestone.
 
+<a class="act" href="#mn-race" data-go="race" data-head="100">Swing a tenth of a second before the second client</a> and it’s yours. <a class="act" href="#mn-race" data-go="race" data-head="-100">Swing a tenth of a second after</a> and it isn’t, though you were already mining when the block broke.
+
 <figure class="fig wide" id="mn-race" data-multi-stage="5">
 <div class="ms-figure-head"><span class="ms-figure-index">05 / 07</span><strong>One block cannot break twice</strong><span class="ms-figure-meta">Conflicting requests, one commit</span></div>
-<figcaption>Reset the doorway and send two real mining attempts. The result comes from the server’s serialized requests. This reconstruction grants the winning player an inventory item directly; Minecraft’s full drop and pickup simulation is a larger system.</figcaption>
+<figcaption>Choose who swings first, then send two real mining attempts. The server takes the requests one at a time, and that decides the winner. This reconstruction grants the winning player an inventory item directly; Minecraft’s full drop and pickup simulation is a larger system.</figcaption>
 </figure>
 
 This is why validation happens at the moment of the edit. A target that was valid when the player pressed the button may already be gone when the finish arrives.
