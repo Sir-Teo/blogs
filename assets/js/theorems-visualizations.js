@@ -563,12 +563,13 @@
       ]),
     ]);
 
+    var hudEl = h('div', { class: 'tv-map-hud' }, [
+      hudBadge,
+      h('div', { class: 'tv-map-tools' }, [zoomInBtn, zoomOutBtn, fitConeBtn, resetBtn]),
+    ]);
     var canvasWrap = h('div', { class: 'tv-canvas-wrap' }, [
       mapCanvas,
-      h('div', { class: 'tv-map-hud' }, [
-        hudBadge,
-        h('div', { class: 'tv-map-tools' }, [zoomInBtn, zoomOutBtn, fitConeBtn, resetBtn]),
-      ]),
+      hudEl,
       legendEl,
     ]);
     atlasPane.appendChild(canvasWrap);
@@ -587,16 +588,25 @@
     });
     var cam = { x: (worldX0 + worldX1) / 2, y: (worldY0 + worldY1) / 2, k: 0.052 };
 
+    var fitW = 0; // the canvas width the whole-map view was last fitted to
     function fitFullAtlas() {
       var W = mapCanvas.clientWidth || 760;
       var H = mapCanvas.clientHeight || 440;
-      var padX = 16, padTop = 52, padBottom = 34;
+      var padX = 16, padTop = Math.max(52, hudEl.offsetHeight + 30), padBottom = Math.max(34, legendEl.offsetHeight + 16);
+      fitW = mapCanvas.clientWidth;
       var kx = (W - 2 * padX) / (worldX1 - worldX0);
       var ky = (H - padTop - padBottom) / (worldY1 - worldY0);
       cam.k = Math.min(kx, ky);
       cam.x = (worldX0 + worldX1) / 2;
       cam.y = (worldY0 + worldY1) / 2 - ((padTop - padBottom) / 2) / cam.k;
       drawAtlas();
+    }
+
+    // A link names one idea, so its dot has to be on screen, clear of the edges.
+    function bringIntoView() {
+      var W = mapCanvas.clientWidth || 760, H = mapCanvas.clientHeight || 440;
+      var px = W / 2 + (nodeX[selectedIdx] - cam.x) * cam.k, py = H / 2 + (nodeY[selectedIdx] - cam.y) * cam.k;
+      if (px < 14 || px > W - 14 || py < hudEl.offsetHeight + 14 || py > H - legendEl.offsetHeight - 14) fitFullAtlas();
     }
 
     function fitToCone() {
@@ -1266,7 +1276,8 @@
     function renderViewMode() {
       atlasPane.style.display = viewMode === 'atlas' ? '' : 'none';
       flowsPane.style.display = viewMode === 'flows' ? '' : 'none';
-      if (viewMode === 'atlas') drawAtlas();
+      // The window may have changed size while the other view was showing.
+      if (viewMode === 'atlas') { if (mapCanvas.clientWidth !== fitW) fitFullAtlas(); else drawAtlas(); }
       else renderFlowsPane();
     }
 
@@ -1291,6 +1302,7 @@
         modeTabs.set(v);
         if (el.dataset.node && indexById[el.dataset.node] !== undefined) {
           selectNode(indexById[el.dataset.node], false);
+          bringIntoView();
         }
         if (el.dataset.field) {
           activeFlowField = el.dataset.field;
