@@ -24,6 +24,13 @@ scripts:
   - /assets/js/proof-isp.js
 ---
 
+先看平面上的一台机器。给它一个箭头，它还你另一个。拖动蓝点。你能找到一个它不会转动的箭头吗？
+
+<figure class="fig wide quiet isp isp-hoop" id="isp-hoop">
+  <div class="isp-body"></div>
+  <figcaption>蓝色箭头是你选的，黑色箭头是机器把它送到的地方，网格显示平面上其余的部分怎样跟着动。拖动蓝点，或者选中它以后用方向键。</figcaption>
+</figure>
+
 2023 年 5 月，年近 80 岁的佩尔·恩弗洛（Per Enflo）[贴出一篇论文](https://arxiv.org/abs/2305.15442)，说某一类机器无论怎么造，总会把什么东西留在原位。三年半以后，一个 AI 用五页纸写出了一台不会的。
 
 我想带你看看这台机器：什么叫“留在原位”，为什么一代代高手总是站到对立的两边，以及一个很小的主意怎样被无限次重复，最后把事情定了下来。
@@ -32,14 +39,7 @@ scripts:
 
 这里说的机器，是一条规则，它会移动空间里的每一个箭头。它讲道理：先移动两个箭头再相加，和先相加再移动，结果一样。它也有分寸：任何箭头被拉长的倍数，都不会超过一个固定的上限。
 
-下面这台作用在一个平面上。转动蓝色箭头，看看机器把它送到哪里。
-
-<figure class="fig wide quiet isp isp-hoop" id="isp-hoop">
-  <div class="isp-body"></div>
-  <figcaption>蓝色箭头是你选的，黑色箭头是机器把它送到的地方，网格显示平面上其余的部分怎样跟着动。拖动蓝点，或者选中它以后用方向键。</figcaption>
-</figure>
-
-大多数箭头会指向新的方向。<a class="act" href="#isp-hoop" data-go='{"kind":"stretch","twist":12,"found":true}'>有几个不会</a>。在这种线上的箭头，会变长或变短，但永远不离开这条线。我把这样的线叫作**房间**：从里面出发的东西，不管机器运行多少次，都还在里面。
+在开头那张图里，大多数箭头会指向新的方向。<a class="act" href="#isp-hoop" data-go='{"kind":"stretch","twist":12,"found":true}'>有几个不会</a>。在这种线上的箭头，会变长或变短，但永远不离开这条线。我把这样的线叫作**房间**：从里面出发的东西，不管机器运行多少次，都还在里面。
 
 扭得再狠一点，刚过 25°，<a class="act" href="#isp-hoop" data-go='{"kind":"stretch","twist":40,"angle":35}'>最后一条线就消失了</a>。就算这样，还是有东西留了下来。<a class="act" href="#isp-hoop" data-go='{"kind":"stretch","twist":40,"loop":true}'>这个椭圆</a>会正好落在它自己的缩放版上。在数学家眼里，这个椭圆也是一条线，只不过坐标用的是复数。只要允许复数，在方向有限（至少两个）的空间里，每台机器都有一个房间。
 
@@ -94,7 +94,7 @@ scripts:
 
 换成小机器里别的出发点和目标也一样。出发点有一半在第一行，目标有一半在最后一行，线从前者通到后者。
 
-起作用的全是接头。<a class="act" href="#isp-loom" data-go='{"view":"ten","cut":4,"play":true}'>只剪断一个</a>，线就散成两段，每一段都是一个房间。再接上，接得多弱都行，前一段就不再是房间了，因为从那里出发的东西会漏到后一段去。后一段<a class="act" href="#isp-loom" data-go='{"view":"ten","from":15}'>仍然是房间</a>，就像墙后面那样。
+起作用的全是接头。<a class="act" href="#isp-loom" data-go='{"view":"ten","cut":4,"play":true}'>只剪断一个</a>，线就散成两段，每一段都是一个房间。<a class="act" href="#isp-loom" data-go='{"view":"ten","cut":4,"flip":4}'>再接上</a>，接得多弱都行，前一段就不再是房间了，因为从那里出发的东西会漏到后一段去。后一段<a class="act" href="#isp-loom" data-go='{"view":"ten","from":15}'>仍然是房间</a>，就像墙后面那样。
 
 所以只做一轮还不够。长链里靠后的点也到不了靠前的点，和短链一模一样。不过我们已经知道该怎么办。<a class="act" href="#isp-loom" data-go='{"view":"next"}'>再来一遍</a>：把整根线当成新的小机器，复制它，每样东西都存在第一份和最后一份里，再把各份接起来。每一轮都会修好上一轮所有碰不上的配对，也会产生新的，留给下一轮去修。永远不停。
 
@@ -126,7 +126,7 @@ scripts:
   <figcaption>六轮，所以读数可能落在 64 个角落。竖条表示在那个角落读会偏多少，橙色、标着 × 的偏差达到四分之一或更多。噪声总量有限，所以到了一定程度，一条要变长，别的就得变短。在角落下方拖动，可以移动噪声。这里把信息画成一个数，比真实情形简单。</figcaption>
 </figure>
 
-如果总是读左边，<a class="act" href="#isp-coins" data-go='{"ink":"drop","read":"left"}'>噪声落错了角落</a>就全毁了。那就每层抛一次硬币。这样，噪声有限的对手<a class="act" href="#isp-coins" data-go='{"ink":"best"}'>最多只能毁掉四分之一的角落</a>。你可以试试打破这个上限。
+如果总是读左边，<a class="act" href="#isp-coins" data-go='{"ink":"drop","read":"left"}'>噪声落错了角落</a>就全毁了。那就每层抛一次硬币。这样，噪声有限的对手<a class="act" href="#isp-coins" data-go='{"ink":"best"}'>最多只能毁掉四分之一的角落</a>。你可以<a class="act" href="#isp-coins" data-go='{"ink":"clear"}'>试试打破这个上限</a>。
 
 出发点的读数，至少四分之三没问题；目标的读数，也至少四分之三没问题。所以至少有一半，两边都没问题。
 

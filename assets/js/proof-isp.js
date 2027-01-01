@@ -77,24 +77,26 @@
 
   // ---- 1. Which line does the machine keep? ---------------------------------
   make['isp-hoop'] = body => {
-    const S = { kind: 'stretch', twist: 12, a: -0.62, oval: false, found: false, M: C.machine('stretch', 12) }, out = speaker();
+    const S = { kind: 'stretch', twist: 12, a: -0.62, oval: false, found: false, seen: [], M: C.machine('stretch', 12) }, out = speaker();
     const kinds = tabs(L('What the machine does first', '机器先做什么'), [['stretch', L('Stretch', '拉伸')], ['shear', L('Shear', '错切')], ['grow', L('Grow', '放大')]], k => change({ kind: k }, true));
     const twist = range(L('Then twist', '再扭转'), 0, 90, v => v + '°', v => change({ twist: v }));
-    const show = button('', () => { if (lines().length) { S.found = true; aim(lines()[0].at); } else { S.oval = true; tell(); } }, 'q-go'), numbers = el('p');
+    const show = button('', () => { const k = lines(); if (k.length) aim((k.find((l, i) => !S.seen[i]) || k[0]).at);  else { S.oval = true; tell(); } }, 'q-go'), numbers = el('p');
     const every = () => C.kept(S.M) === 'all', lines = () => every() ? [] : C.kept(S.M);
-    const off = () => { let best = null; for (const l of lines()) { const d = Math.abs(Math.atan(Math.tan(S.a - l.at))); if (!best || d < best.d) best = { ...l, d }; } return best; };
+    const off = () => { let best = null; lines().forEach((l, i) => { const d = Math.abs(Math.atan(Math.tan(S.a - l.at))); if (!best || d < best.d) best = { ...l, d, i }; }); return best; };
     const sent = (x, y, m = S.M) => [m[0] * x + m[1] * y, m[2] * x + m[3] * y];
     const turned = () => { const v = [Math.cos(S.a), Math.sin(S.a)], w = sent(...v); return Math.atan2(v[0] * w[1] - v[1] * w[0], v[0] * w[0] + v[1] * w[1]) * 180 / Math.PI; };
-    function aim(a) { const from = S.a, to = a + Math.round((S.a - a) / Math.PI) * Math.PI; pic.move(400, t => { S.a = mix(from, to, ease(t)); tell(); }); }
-    function change(o, slow) { const from = S.M; Object.assign(S, { oval: false, found: false }, o); const to = C.machine(S.kind, S.twist); kinds.set(S.kind); twist.set(S.twist); pic.move(slow ? 450 : 0, t => { S.M = t < 1 ? from.map((v, i) => mix(v, to[i], ease(t))) : to; tell(); }); }
-    function tell() {
-      const k = lines(), b = off(), t = Math.round(Math.abs(turned())), hit = b && b.d < 0.02, o = C.loop(S.M); if (hit) S.found = true;
+    function aim(a) { const from = S.a, to = a + Math.round((S.a - a) / Math.PI) * Math.PI; pic.move(400, t => { S.a = mix(from, to, ease(t)); tell(t < 1); }); }
+    function change(o, slow) { const from = S.M; Object.assign(S, { oval: false, found: false, seen: [] }, o); const to = C.machine(S.kind, S.twist); kinds.set(S.kind); twist.set(S.twist); pic.move(slow ? 450 : 0, t => { S.M = t < 1 ? from.map((v, i) => mix(v, to[i], ease(t))) : to; tell(t < 1); }); }
+    // passing: the arrow or the machine is still on its way, so a line it happens to cross doesn't count as found
+    function tell(passing) {
+      const k = lines(), b = off(), t = Math.round(Math.abs(turned())), hit = b && b.d < 0.02, o = C.loop(S.M); if (hit && !passing) S.seen[b.i] = true;
+      const other = !hit || k.length < 2 || S.found ? '' : S.seen[1 - b.i] ? L(' That’s both of them.', '两条都找到了。') : L(' There is one more. Can you find it?', '这样的线还有一条，你能找到吗？');
       out.set(every() ? L('This machine keeps every line. Each arrow gets longer, and none of them turns.', '这台机器把每条线都留在原位：箭头都变长，没有一个转向。')
         : S.oval && o ? L(`No straight line stays, but this oval does. The machine lands it exactly on a copy of itself, ${num(o.factor)} times the size. Drag the point around it.`, `直线一条都留不下，但这个椭圆可以。机器把它正好送到它自己的缩放版上，大小是 ${num(o.factor)} 倍。可以拖着点绕一圈。`)
           : !k.length ? L(`Twisted this far, the machine turns every arrow. This one turns by ${t}°. Is anything left?`, `扭到这个程度，每个箭头都会转向，这一个转了 ${t}°。还有什么能留下吗？`)
-            : hit ? L(`This arrow doesn’t turn. The machine makes it ${num(b.factor)} times as long and leaves it on its own line.`, `这个箭头没有转向。机器把它变成 ${num(b.factor)} 倍长，它还在自己那条线上。`)
+            : hit ? L(`This arrow doesn’t turn. The machine makes it ${num(b.factor)} times as long and leaves it on its own line.`, `这个箭头没有转向。机器把它变成 ${num(b.factor)} 倍长，它还在自己那条线上。`) + other
               : L(`The machine turns your arrow by ${Math.max(1, t)}°. Drag the blue dot until it doesn’t turn at all.`, `机器把你的箭头转了 ${Math.max(1, t)}°。拖动蓝点，直到箭头一点也不转。`));
-      show.textContent = k.length ? L('Show me a line that stays', '找一条留下的线') : L('Show me what stays', '看看什么留下了'); show.disabled = every();
+      show.textContent = k.length ? S.seen.filter(Boolean).length === 1 && k.length > 1 ? L('Show me the other one', '看看另一条') : L('Show me a line that stays', '找一条留下的线') : L('Show me what stays', '看看什么留下了'); show.disabled = every();
       const [p, q, r, s] = S.M, term = (v, x) => (v < -0.004 ? ' − ' : ' + ') + num(Math.abs(v)) + x;
       numbers.innerHTML = L('The arrow (x, y) goes to ', '箭头 (x, y) 被送到 ') + `<b>(${num(p)}x${term(q, 'y')}, ${num(r)}x${term(s, 'y')})</b>` + L('. ', '。') + (every() ? '' : k.length ? L('Lines that stay: ', '留下的线：') + k.map(l => L(`at ${num(l.at * 180 / Math.PI, 1)}°, stretched ×${num(l.factor)}`, `${num(l.at * 180 / Math.PI, 1)}° 方向，伸缩 ×${num(l.factor)}`)).join(L('; ', '；')) + L('.', '。') : o ? L(`No line stays. The oval is scaled by ${num(o.factor)} and moved ${Math.round(Math.abs(o.phase) * 180 / Math.PI)}° around itself: together, one complex number.`, `没有直线留下。椭圆放大 ${num(o.factor)} 倍，并沿自身转过 ${Math.round(Math.abs(o.phase) * 180 / Math.PI)}°，合起来就是一个复数。`) : '');
       grip.now(Math.round(((S.a * 180 / Math.PI) % 360 + 360) % 360), out.say.textContent); pic.kick();
@@ -105,7 +107,7 @@
       for (let i = -14; i <= 14; i++) { const p = i / 5, ink = i ? HAIR : '#cfccc7'; g += line(...on(p, -3), ...on(p, 3), ink) + line(...on(-3, p), ...on(3, p), ink); }
       let s = `<clipPath id="isp-disc"><circle cx="${X}" cy="${Y}" r="${R}"/></clipPath><g clip-path="url(#isp-disc)">${g}</g>`;
       const k = lines(), o = S.oval && !k.length && !every() && C.loop(S.M);
-      if (S.found) for (const l of k) { const c = Math.cos(l.at) * R, q = Math.sin(l.at) * R; s += line(X - c, Y + q, X + c, Y - q, BLUE, 1.5, 'stroke-dasharray="2 4"'); }
+      k.forEach((l, i) => { if (!S.found && !S.seen[i]) return; const c = Math.cos(l.at) * R, q = Math.sin(l.at) * R; s += line(X - c, Y + q, X + c, Y - q, BLUE, 1.5, 'stroke-dasharray="2 4"'); });
       if (o) {
         const z = Math.min(0.72, 0.94 / o.factor), ring = f => { let d = ''; for (let i = 0; i <= 72; i++) { const [a, b] = o.at(i * TAU / 72); d += (i ? 'L' : 'M') + r1(X + a * f * R) + ' ' + r1(Y - b * f * R); } return d; }, a = o.at(S.a), b = o.at(S.a + o.phase), p = [X + a[0] * z * R, Y - a[1] * z * R], q = [X + b[0] * z * o.factor * R, Y - b[1] * z * o.factor * R];
         s += path(ring(z * o.factor), INK, 1.5) + path(ring(z), BLUE, 2) + arrow(...p, ...q, GREY, 1, 5) + dot(...q, 4.5, INK) + dot(...p, 8, BLUE) + word(L('yours', '你的'), p[0] + (p[0] < X ? -14 : 14), p[1] + 4, 'one', p[0] < X ? 'end' : 'start') + word(L('after', '之后'), q[0] + (q[0] < X ? 14 : -14), q[1] - (q[1] > Y ? 8 : -16), 'k', q[0] < X ? 'start' : 'end'); grip.put(...p);
@@ -118,7 +120,7 @@
       }
       return [h, s + dot(X, Y, 3, INK)];
     });
-    const grip = handle(pic, L('Direction of your arrow, in degrees', '你的箭头的方向，单位为度'), [0, 359], (x, y) => { pic.stop(); let a = Math.atan2(G.Y - y, x - G.X); const o = S.oval && C.loop(S.M); if (o) { let best = 9; for (let i = 0; i < 180; i++) { const p = o.at(i * TAU / 180), d = Math.cos(a) * p[1] - Math.sin(a) * p[0], n = Math.cos(a) * p[0] + Math.sin(a) * p[1]; const m = Math.abs(Math.atan2(d, n)); if (m < best) { best = m; S.a = i * TAU / 180; } } } else S.a = a; tell(); }, d => { pic.stop(); S.a += d * Math.PI / 180; tell(); }, () => { const b = off(); if (b && b.d < 0.07 && !S.oval) aim(b.at); });
+    const grip = handle(pic, L('Direction of your arrow, in degrees', '你的箭头的方向，单位为度'), [0, 359], (x, y) => { pic.stop(); let a = Math.atan2(G.Y - y, x - G.X); const o = S.oval && C.loop(S.M); if (o) { let best = 9; for (let i = 0; i < 180; i++) { const p = o.at(i * TAU / 180), d = Math.cos(a) * p[1] - Math.sin(a) * p[0], n = Math.cos(a) * p[0] + Math.sin(a) * p[1]; const m = Math.abs(Math.atan2(d, n)); if (m < best) { best = m; S.a = i * TAU / 180; } } } else S.a = a; tell(true); }, d => { pic.stop(); S.a += d * Math.PI / 180; tell(); }, () => { const b = off(); if (b && b.d < 0.07 && !S.oval) aim(b.at); else tell(); });
     body.append(el('div', { class: 'isp-two' }, pic.host, el('div', { class: 'isp-side' }, out.say, out.heard, kinds, twist, bar(show))), more(L('The numbers', '具体数字'), numbers)); change({});
     return o => { change({ kind: o.kind || S.kind, twist: o.twist ?? S.twist, oval: !!o.loop }); if (o.found && lines().length) { S.found = true; aim(lines()[0].at); } if (o.angle !== undefined) aim(o.angle * Math.PI / 180); };
   };
@@ -320,7 +322,7 @@
     function tell() {
       const R = C.readings(S.noise), bad = C.spoiled(S.noise), left = Math.round(100 * clamp(1 - (C.used(S.noise) / C.INK) ** 2)); let t;
       if (S.path && S.t >= DEEP) { const e = R[leaf()], ok = e < C.LIMIT - 1e-9; t = S.by === 'left' ? L(`Always left ends at corner 1, off by ${num(e)}. ${ok ? 'Fine this time. Now put all the noise there.' : 'The message itself has size 1, so this reading is ruined.'}`, `总读左边会到第 1 个角落，偏差 ${num(e)}。${ok ? '这次没事。现在把噪声全放到那里试试。' : '信息本身的大小是 1，所以这次读数毁了。'}`) : L(`The coins led to corner ${leaf() + 1}, off by ${num(e)}: ${ok ? 'a good reading' : 'ruined'}. So far ${S.good} of ${S.all} good.`, `硬币带到第 ${leaf() + 1} 个角落，偏差 ${num(e)}：${ok ? '读数没问题' : '毁了'}。到现在 ${S.all} 次里有 ${S.good} 次没问题。`); }
-      else t = left === 100 ? L('The same message sits in all 64 corners, with no noise. Every way of reading gets it right.', '同一条信息存在全部 64 个角落里，没有噪声。怎么读都对。') : bad >= N / 4 ? L(`${bad} of 64 corners ruined. That is the most this much noise can do: one quarter. Three readings in four still come out right.`, `64 个角落毁了 ${bad} 个。这么多噪声最多只能做到四分之一。四次读数里仍有三次是对的。`) : L(`${bad} of 64 corners ruined, ${left}% of the noise unused. Drag under the corners to add some. Can you ruin more than 16?`, `64 个角落毁了 ${bad} 个，噪声还剩 ${left}% 没用。在角落下方拖动可以加噪声。你能毁掉超过 16 个吗？`);
+      else t = left === 100 ? L('No noise, so all 64 readings come out right. Drag under the corners to add some. Can you ruin more than 16?', '没有噪声，64 个读数全对。在角落下方拖动可以加噪声。你能毁掉超过 16 个吗？') : bad >= N / 4 ? L(`${bad} of 64 corners ruined. That is the most this much noise can do: one quarter. Three readings in four still come out right.`, `64 个角落毁了 ${bad} 个。这么多噪声最多只能做到四分之一。四次读数里仍有三次是对的。`) : L(`${bad} of 64 corners ruined, ${left}% of the noise unused. Drag under the corners to add some. Can you ruin more than 16?`, `64 个角落毁了 ${bad} 个，噪声还剩 ${left}% 没用。在角落下方拖动可以加噪声。你能毁掉超过 16 个吗？`);
       out.set(t); kinds.set(S.set); area.setAttribute('aria-valuenow', S.pick + 1); area.setAttribute('aria-valuetext', L(`corner ${S.pick + 1}, off by ${num(R[S.pick])}, ${bad} ruined in all`, `第 ${S.pick + 1} 个角落，偏差 ${num(R[S.pick])}，一共毁了 ${bad} 个`)); pic.kick();
     }
     let G = {};
