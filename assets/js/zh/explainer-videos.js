@@ -11,6 +11,7 @@ zhWords({
   'Position in the film': '影片播放位置',
 
   // One scene in two languages
+  'Race both languages': '两种语言赛跑', 'Race again': '再跑一次', 'Same drawing, two voices, four times as fast.': '同一段画面，两种配音，四倍速。', 'English, # s': '英文，# 秒', 'Chinese, # s': '中文，# 秒', 'English, # s, done': '英文，# 秒，完', 'Chinese, # s, done': '中文，# 秒，完', 'drawing': '作画', 'waiting': '等待', 'The drawing took # s in both. The waiting took # s in English and # s in Chinese.': '作画都用了 #1 秒。等待，英文用了 #2 秒，中文用了 #3 秒。', 'The scene at the pace of the English voice': '按英文配音节奏播放的场景', 'The scene at the pace of the Chinese voice': '按中文配音节奏播放的场景',
   'Play / pause scene': '播放 / 暂停', 'Scene beat': '分幕', '1 · Cobweb': '1 · 蛛网图', '2 · Banach': '2 · 巴拿赫', '3 · √2 hole': '3 · √2 的洞', '4 · Newton': '4 · 牛顿法',
   'Chapter card': '章节卡片', '1 · Cobweb cos x = x': '1 · 蛛网图 cos x = x', '2 · Banach proof & Cauchy discs': '2 · 巴拿赫的证明与柯西圆盘', '3 · Why completeness matters (√2 ∉ ℚ)': '3 · 为什么需要完备性（√2 ∉ ℚ）', "4 · Newton's method (×575)": '4 · 牛顿法（×575）',
   '{a}, at #:#': '{a}，#:#', 'Narration language': '旁白语言', 'EN #:#': '英文 #:#', 'English narration, at #:#': '英文旁白，#:#', 'Chinese narration, at #:#': '中文旁白，#:#',
@@ -32,15 +33,15 @@ zhWords({
   'quadratic rate': '二次收敛', 'start at x₀ = 1': '从 x₀ = 1 出发', '# digit': '# 位正确', '# digits': '# 位正确', '5 digits (577/408)': '5 位正确（577/408）', 'Error squares each step · correct digits double': '每步误差平方 · 正确位数翻倍',
 
   // Colours and pronunciation
-  'View mode': '查看方式', 'Semantic colors (# of #)': '语义颜色（#2 个里的 #1 个）', 'IPA lexicon (# of #)': 'IPA 词典（#2 条里的 #1 条）', 'Domain group': '领域', 'All domains': '全部领域',
+  'View mode': '查看方式', 'Colors (# of #)': '颜色（#2 个里的 #1 个）', 'Pronunciation (# of #)': '发音（#2 条里的 #1 条）', 'Domain group': '领域', 'All domains': '全部领域',
   'Analysis': '分析学', 'Analysis, Built': '从头搭建分析学', 'AI, Built': '从头搭建 AI', 'LLMs & RL': '大模型与强化学习', 'Language Models & RL': '语言模型与强化学习', 'Physics & Fluids': '物理与流体', 'Math & Stochastics': '数学与随机', 'Number Theory & Stochastics': '数论与随机过程', 'Markets': '市场', 'Markets & Trading': '市场与交易',
   'Manim dark stage preview for C.{a}': 'C.{a} 在 Manim 深色画面上的预览', '{b}:1 vs {c} (AA Large)': '与 {c} 的对比度 {b}:1（大字 AA）', '{b}:1 vs {c} ({a})': '与 {c} 的对比度 {b}:1（{a}）',
   'Defined in <1>; referenced <2> across <3> video packages.': '定义在 <1>，在 <3> 个视频包里一共引用了 <2>。', '# times': '# 次',
-  'G2P to IPA override preview': '默认读音与 IPA 规则的对比', 'Default G2P: "{a}"': '默认读音：“{a}”', 'IPA override: "{a}"': 'IPA 规则：“{a}”', 'regex: {a}': '正则：{a}', '# match': '匹配 # 次', '# matches': '匹配 # 次', 'In <1>: “{a}”': '出自 <1>：“{a}”',
+  'G2P to IPA override preview': '默认读音与 IPA 规则的对比', 'Without it: "{a}"': '没有规则：“{a}”', 'With the rule: "{a}"': '有规则：“{a}”', 'regex: {a}': '正则：{a}', '# match': '匹配 # 次', '# matches': '匹配 # 次', 'In <1>: “{a}”': '出自 <1>：“{a}”',
   '{a}: "{b}" becomes "{c}"': '{a}：读音从“{b}”改成“{c}”', 'C.{a}: {b}': 'C.{a}：{b}',
 
   // Before and after
-  'Visual pass commit': '画面检查的提交', '#×# diff mask': '#×# 差异掩码', '{a}: the old code waited # seconds before drawing': '{a}：旧代码等了 # 秒才开始画',
+  'Visual pass commit': '画面检查的提交', 'Show only the lit pixels': '只看亮起的像素', '{a}: the old code waited # seconds before drawing': '{a}：旧代码等了 # 秒才开始画',
   'Before the fix, reconstructed: what was on screen until <bookmark/>': '修复前（还原）：到 <bookmark/> 为止屏幕上的内容', 'After the fix, measured': '修复后（实测）', 'Before · reconstructed': '修复前 · 还原', '#% drawn': '画了 #%', 'After {a} · frame at #:#': '修复后 {a} · #:# 的画面',
   'Reconstructed screen before the fix: only the title, labels, or citation': '还原的修复前画面：只有标题、标签或引用', 'Frame at #:# after the fix, with the drawing on screen': '修复后 #:# 的画面，图已经画出来了', '#:#, #% of the screen drawn after the fix': '#1:#2，修复后屏幕上画了 #3%',
   '# s waiting for <{a}/>': '等 <{a}/> 等了 # 秒', '# s wait': '等 # 秒', '#% threshold': '#% 阈值', 'Before {a} (abridged)': '修复前 {a}（节选）', 'After {a} (abridged)': '修复后 {a}（节选）', '<1> (<2>, <3>): {a}': '<1>（<2>，<3>）：{a}',

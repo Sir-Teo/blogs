@@ -22,11 +22,33 @@ scripts:
 words: [explainer-videos]
 ---
 
-同一幕，英文版长 144.8 秒，中文版长 151.3 秒。两版里每段动画的时长都一样。差别全在停顿里。
+同一幕，英文版长 144.8 秒，中文版长 151.3 秒。两版里每段动画的时长都一样。差别全在停顿里。<a class="act" href="#ev-score" data-race="2">让两版赛跑</a>，看看哪一版等得更久。
+
+<figure class="fig wide" id="ev-score" style="--reserve: 940px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
+<figcaption>场景 <code>Contraction</code>，按成片的时间在你的浏览器里重新画出来。蓝色是作画：57 段动画，两种语言都是 58.6 秒。琥珀色是等待：25 段停顿，其中 16 段随语音伸缩，另外 9 段是固定的短停顿。沿着两条时间带拖动，可以看任何一刻。</figcaption>
+</figure>
 
 我用 **explainer-videos** 制作长片，题材是数学、物理、机器学习和市场。目前做了 24 部，英文版共 16.4 小时，另有 5.6 小时的中文版。其中 13 部放在[我的 YouTube 频道](https://www.youtube.com/@teozeng3999)上，从[纳维–斯托克斯方程](https://youtu.be/ULc5slvLoew)到[大语言模型的工作原理](https://youtu.be/o0ENWGEVJm0)都有。
 
 Git 里只存源码，不存视频。每一帧画面、每个公式、每段模拟和字幕都由 Python 配合 [Manim Community](https://www.manim.community/) 生成，旁白在本地合成。改一句旁白，再构建一次，时间就对上了。
+
+## 配音就是时钟 {#the-voice-is-the-clock}
+
+我不在场景里写时间。旁白文本里带着 `<bookmark mark='...'/>` 标签。`VoiceoverScene` 在合成语音之前去掉这些标签，并记下标签后面那个词开始的时刻：
+
+```py
+with self.voiceover(
+    "<bookmark mark='a'/> To solve cosine of x equals x, just iterate ... "
+    "<bookmark mark='b'/> On the graph, bounce between the curve and the diagonal ..."
+) as vo:
+    self.play(FadeIn(head[0]), Create(ax), Create(dg), FadeIn(dl))
+    vo.wait_until("a")
+    self.play(Create(cg), FadeIn(cl))
+    vo.wait_until("b")
+    self.play(Create(web), run_time=4.0, rate_func=linear)
+```
+
+对比一下<a class="act" href="#ev-score" data-beat="1" data-lang="en">英文版的蛛网图</a>和<a class="act" href="#ev-score" data-beat="1" data-lang="zh">中文版的渲染</a>。每次 `self.play()` 画的时间都一样，每次 `vo.wait_until()` 都在等配音。中文版就这样沿用了原来的场景代码，不用再剪一遍。在<a class="act" href="#ev-score" data-race="2">证明</a>那一段，中文配音多用了 6.5 秒；到了<a class="act" href="#ev-score" data-race="4">牛顿法</a>，反而是中文先讲完。
 
 ## 一部影片就是一个包 {#a-film-is-a-package}
 
@@ -79,37 +101,15 @@ Git 里只存源码，不存视频。每一帧画面、每个公式、每段模�
 
 上面每条色带都把一整部影片压成了 300 条细细的色条，还没播放就能看出它的结构。可以找找《纳维–斯托克斯》里 <a class="act" href="#ev-atlas" data-film="navier_stokes" data-sample="5">Re = 40 时圆柱后面蓝橙两色的尾流</a>，[《黎曼猜想》](https://youtu.be/1vG6NoYvbN4)里<a class="act" href="#ev-atlas" data-film="riemann" data-sample="5">六次剩余符号的彩虹箭头</a>，或者《大语言模型的工作原理》里 <a class="act" href="#ev-atlas" data-film="llm" data-sample="2">GPT-2 的橙色注意力矩阵</a>。
 
-## 配音就是时钟 {#the-voice-is-the-clock}
-
-<figure class="fig wide" id="ev-score" style="--reserve: 910px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
-<figcaption>同一个场景类 <code>Contraction</code>（<code>videos/analysis/analysis4/s05_contraction.py</code>）渲染出的英文版（144.8 秒）和中文版（151.3 秒）。57 段 <code>self.play()</code> 加起来，在两种语言里都是 58.6 秒。中间的 25 段等待里，有 16 段随语音伸缩（11 段是 <code>vo.wait_until()</code>，5 段在等一句话说完），另外 9 段是固定的短停顿。</figcaption>
-</figure>
-
-场景代码里不写死旁白的时间，旁白文本里直接带着 `<bookmark mark='...'/>` 标签。`VoiceoverScene` 在合成语音之前去掉这些标签，并记下标签后面那个词开始的时刻：
-
-```py
-with self.voiceover(
-    "<bookmark mark='a'/> To solve cosine of x equals x, just iterate ... "
-    "<bookmark mark='b'/> On the graph, bounce between the curve and the diagonal ..."
-) as vo:
-    self.play(FadeIn(head[0]), Create(ax), Create(dg), FadeIn(dl))
-    vo.wait_until("a")
-    self.play(Create(cg), FadeIn(cl))
-    vo.wait_until("b")
-    self.play(Create(web), run_time=4.0, rate_func=linear)
-```
-
-对比一下<a class="act" href="#ev-score" data-beat="1" data-lang="en">英文版的蛛网图</a>和<a class="act" href="#ev-score" data-beat="1" data-lang="zh">中文版的渲染</a>。留意两笔之间的停顿。每次 `self.play()` 的时长都一样，`vo.wait_until()` 会根据配音调整等待时间。中文版就这样沿用了原来的场景代码，不用再剪一遍。
-
 ## 一个概念一种颜色，一个词一条规则 {#one-color-per-concept-one-rule-per-word}
 
 <figure class="fig wide" id="ev-palette" style="--reserve: 1340px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
-<figcaption><code>explainer/style.py</code> 里有 222 个语义颜色变量（705 个 Python 文件一共引用了 11,085 次），<code>explainer/tts.py</code> 里有 513 条从正则表达式到 IPA 的发音规则（在全部旁白里触发了 2,808 次）。图里列出每组最常用的颜色，以及一部分规则。</figcaption>
+<figcaption>点一种颜色，看它代表什么，也可以切换到发音。一共有 222 种起了名字的颜色，在 705 个 Python 文件里用了 11,085 次；发音规则有 513 条，在全部旁白里触发了 2,808 次。图里列出每组最常用的颜色，以及一部分规则。</figcaption>
 </figure>
 
 场景代码很少直接写十六进制颜色。反复出现的概念，在 `explainer/style.py` 里有自己的名字，于是整个系列里它始终是同一种颜色。比如在《从头搭建分析学》里，<a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built" data-token="EPS">容差带一直是金色（`C.EPS`），洞一直是珊瑚色（`C.HOLE`）</a>；在机器学习影片里，<a class="act" href="#ev-palette" data-mode="palette" data-group="Language Models & RL" data-token="QUERY">查询、键、值和注意力</a>也各有固定的颜色。
 
-发音也是同样的办法。一部 513 条规则的词典把音标交给 Kokoro 的英文配音，这样 <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="Poisson">`Poisson`</a>（泊松）不会读成“poison”（毒药），微分 <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="dy">`dy`</a> 不会读成“die”（死），<a class="act" href="#ev-palette" data-mode="lexicon" data-rule="F = m a">`F = m a`</a> 里的 m 和 a 也还是两个字母，不会连成人名“Emma”。
+发音也是同样的办法。一份有 513 条规则的发音表把音标交给 Kokoro 的英文配音，这样 <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="Poisson">`Poisson`</a>（泊松）不会读成“poison”（毒药），微分 <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="dy">`dy`</a> 不会读成“die”（死），<a class="act" href="#ev-palette" data-mode="lexicon" data-rule="F = m a">`F = m a`</a> 里的 m 和 a 也还是两个字母，不会连成人名“Emma”。
 
 ## 揪出冷场 {#hunting-dead-air}
 
@@ -117,7 +117,7 @@ with self.voiceover(
 <figcaption>四个场景，毛病都一样：<code>vo.wait_until()</code> 本该写在绘图调用后面，却写在了前面。实线是在修复后的渲染上实测的：每秒取两帧，缩到 <code>320×180</code>，数出和 <code>#0E1117</code> 不同的像素。虚线和“修复前”的画面是根据旧代码和书签时间还原的，没有重新渲染。</figcaption>
 </figure>
 
-二十二小时的 4K 画面，靠人眼看一遍是看不过来的。`tools/dead_air.py` 用 `ffmpeg` 把每份渲染结果从头读到尾，每秒取四帧，缩到 320×180，量出每一帧有多少像素和深色背景不同。只要连续 1.5 秒以上、亮起的像素都不到 0.30%，就会标记出来。在《从头搭建分析学》第 3 部里，它抓到了某一节开头 3.5 秒的空白画面。
+二十二小时的 4K 画面，用眼睛查一遍就要二十二小时。`tools/dead_air.py` 用 `ffmpeg` 把每份渲染结果从头读到尾，每秒取四帧，缩到 320×180，量出每一帧有多少像素和深色背景不同。只要连续 1.5 秒以上、亮起的像素都不到 0.30%，就会标记出来。在《从头搭建分析学》第 3 部里，它抓到了某一节开头 3.5 秒的空白画面。
 
 原因通常只是一行代码放错了位置：`vo.wait_until()` 应该跟在 `self.play()` 之后，却写到了它前面。结果绘图要等好几句话之后的书签，屏幕就一直几乎空着。《从头搭建 AI》后面几部还在制作，也犯过同样的错。旧代码里，<a class="act" href="#ev-qa" data-case="balance">一个光秃秃的标题停了 12.4 秒，才开始回放路由器负载</a>；<a class="act" href="#ev-qa" data-case="width">两行标签停了 14.5 秒，才出现缩放规则卡片</a>；<a class="act" href="#ev-qa" data-case="steering">一个标题停了 8.0 秒，才出现思维链示意图</a>。
 

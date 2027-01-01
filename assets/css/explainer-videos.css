@@ -253,8 +253,15 @@
   color: #cbd5e1;
   font: 500 12px/1.2 var(--sans);
 }
+.score-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+.score-pair[hidden], .score-stage[hidden] { display: none; }
+.score-pair > div > svg { border-radius: 6px; background: var(--manim-bg); }
+.post-content .score-pair p { margin: 5px 0 0; color: var(--fg); font: 500 13.5px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+.btn.score-race { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+.btn.score-race:hover { background: #000; color: #fff; }
 .score-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
 @media (max-width: 700px) {
+  .score-pair { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .score-scroll > .score-canvas { width: 760px; max-width: none; }
   .score-pip { position: relative; right: auto; bottom: auto; width: 176px; margin: 8px; box-shadow: none; }
 }
