@@ -44,7 +44,7 @@ Mixpanel 也想画这张图。它根据手机连的网络来猜我在哪儿。�
   <figcaption>横线上面，浅色是第一餐以前收到的营销推送，之后是本地（蓝）和路上（琥珀）吃的每一餐。横线下面是每月花费，还有一路累计到 $667.85 的曲线。<span class="only-hover">拖过任意几个月</span><span class="only-touch">点一下，或拖过几个月</span>，就能算出这段时间的合计。</figcaption>
 </figure>
 
-头两年是空的。我在 2022 年 8 月 27 日开了账号，之后<a class="act" href="#mcd-journey" data-do="era-dormant">休眠了 663 天</a>，什么也没买。麦当劳却发来 **83 次营销推送**：25 次是 `FreeFriesFriday`，还有绿湾包装工队和费尔蒙特州立大学篮球队的促销，有几条的标签是 `SAUCEBOSS_GENZ_HYPEBEAST`。
+头两年是空的。我在 2022 年 8 月 27 日开了账号，之后<a class="act" href="#mcd-journey" data-do="era-dormant">休眠了 663 天</a>，什么也没买。麦当劳却发来 **83 次营销推送**：25 次是 `FreeFriesFriday`，还有绿湾包装工队和费尔蒙特州立大学篮球队的促销，有两条的标签是 `SAUCEBOSS_GENZ_HYPEBEAST`。
 
 2024 年 6 月 20 日，我第一次在曼哈顿的自助机上买东西（$9.99），<a class="act" href="#mcd-journey" data-do="replay-17s">17 秒后</a>就关掉了推送。从那以后，我再没收到过营销推送。日志却没停：64 条标着 `OAS`，五次应用内弹窗，四次取餐提醒，还有一条漏出来的工程师测试（`Random_bucket_number_test_AK`）。
 

@@ -46,7 +46,7 @@ Mixpanel tried to draw this map too. It guesses where a phone is from its networ
   <figcaption>Above the line: marketing pushes before my first meal (pale), then meals at home (blue) and on the road (amber). Below it: what I spent each month, and the running total up to $667.85. <span class="only-hover">Drag across any span of months</span><span class="only-touch">Tap or drag across months</span> to add them up.</figcaption>
 </figure>
 
-The first two years are empty. I opened the account on August 27, 2022 and bought nothing for <a class="act" href="#mcd-journey" data-do="era-dormant">663 dormant days</a> while McDonald’s sent me **83 marketing pushes**. There were 25 for `FreeFriesFriday`, others for the Packers and for Fairmont State basketball, and some were labeled `SAUCEBOSS_GENZ_HYPEBEAST`.
+The first two years are empty. I opened the account on August 27, 2022 and bought nothing for <a class="act" href="#mcd-journey" data-do="era-dormant">663 dormant days</a> while McDonald’s sent me **83 marketing pushes**. There were 25 for `FreeFriesFriday`, others for the Packers and for Fairmont State basketball, and two were labeled `SAUCEBOSS_GENZ_HYPEBEAST`.
 
 After my first Manhattan kiosk purchase on June 20, 2024 ($9.99), I turned pushes off <a class="act" href="#mcd-journey" data-do="replay-17s">17 seconds later</a>. I haven’t had a marketing push since. The log kept going without them: 64 entries marked `OAS`, five pop-ups inside the app, four order-ready pings, and one engineer’s test that got out (`Random_bucket_number_test_AK`).
 
@@ -125,7 +125,7 @@ The guess for the next 90 days is 99%, which can’t be right either. If I buy a
 
 The chance that I <a class="act" href="#mcd-mirror" data-do="ml-churn">stop coming</a> reads 6% and then 3%, also backwards if it means leaving within that time. And the model for occasions gives my most common one, `Dinner on the go` (9 visits), 51%, while `Casual breakfast` (3 visits) gets 94%.
 
-The accounting, meanwhile, doesn’t miss a nickel. Every cent I spend should earn a point, so I checked the 69 orders that have both a price and points. On 48 they match. The other **21 are all short by a local fee** that earns nothing. All 15 Philadelphia orders are off by 39, 60 or 78 points, the city’s drink tax of 1.5¢ an ounce. Three near LAX are off by 10, California’s 10¢ bag. Three in Boston are off by 5, a 5¢ bag.
+The accounting, meanwhile, doesn’t miss a nickel. Every cent I spend before tax should earn a point, so I checked the 69 orders that have both a price and points. On 48 they match. The other **21 are all short by a local fee** that earns nothing. All 15 Philadelphia orders are off by 39, 60 or 78 points, the city’s drink tax of 1.5¢ an ounce. Three near LAX are off by 10, California’s 10¢ bag. Three in Boston are off by 5, a 5¢ bag.
 
 I can recognize my week in four years of orders. Wednesday is nuggets and fries near home. Sunday is breakfast on the interstate. I remember to use a coupon 70% of the time. The same system that can account for a five-cent bag is certain I’ll buy cake.
 

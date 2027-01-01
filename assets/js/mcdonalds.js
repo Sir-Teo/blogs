@@ -1346,7 +1346,7 @@
      by its score cake comes first, by what I bought it drops out of sight.
      ============================================================================ */
   const ML_NAME = {
-    'Cakes': ['Cake', '蛋糕'], 'Potato Sides': ['Fries', '薯条'], 'Burgers / Sandwiches': ['Burgers', '汉堡'], 'Sharing and Bundles': ['Bundles', '套餐'], 'Ice Cream': ['Ice cream', '冰淇淋'],
+    'Cakes': ['Cake', '蛋糕'], 'Potato Sides': ['Fries, hash browns', '薯条和薯饼'], 'Burgers / Sandwiches': ['Burgers', '汉堡'], 'Sharing and Bundles': ['Bundles', '套餐'], 'Ice Cream': ['Ice cream', '冰淇淋'],
     'Carbonated Beverages': ['Soda', '汽水'], 'Nuggets': ['Nuggets', '麦乐鸡'], 'Coffee': ['Coffee', '咖啡'], 'Other Breakfast': ['Other breakfast', '其他早餐'], 'Breakfast Multiple Product Bundles': ['Breakfast bundles', '早餐套餐'],
     'Dessert Pies': ['Pies', '派'], 'Breakfast Sandwiches': ['Breakfast sandwiches', '早餐汉堡'], 'Non-Food Products': ['Not food', '非食品'], 'Teas': ['Tea', '茶'], 'Non-Carbonated Beverages': ['Other drinks', '其他饮料'], 'Wraps': ['Wraps', '卷饼'], 'Other Sides': ['Other sides', '其他小食'],
   };
