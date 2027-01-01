@@ -4,6 +4,16 @@ zhWords({
   'Loading archived career…': '正在加载生涯数据…', 'The figure could not load.': '这张图没能加载。', 'Retry': '重试',
   'Loading #–#…': '正在加载 #–# 赛季…', 'Shot locations failed to load.': '投篮位置没能加载。',
 
+  // Opening: his shots, one line at a time
+  'Finals game': '总决赛场次', 'Game 6, 2013': '2013 年第六场', 'Game 7, 2013': '2013 年第七场', 'Game 5, 2016': '2016 年第五场', 'Game 1, 2018': '2018 年第一场', 'Game 4, 2011': '2011 年第四场',
+  'Where he shot from': '出手位置', 'Play-by-play': '文字直播', 'Next line': '下一行', 'Show every line': '全部显示', 'Start again': '重新开始', 'Loading…': '正在加载…',
+  'Good': '进了', 'Miss': '没进', '#st #:#': '第 # 节 #:#', '#nd #:#': '第 # 节 #:#', '#rd #:#': '第 # 节 #:#', '#th #:#': '第 # 节 #:#', 'OT #:#': '加时 #:#',
+  'Bosh rebounds. Allen hits a three from the right corner. Overtime.': '波什抢到篮板，阿伦右侧底角三分命中，加时。',
+  'Shot # of #. # in so far.': '第 # 投，共 # 投，进了 # 个。',
+  '# of # shots and # free throws made # points. Miami won.': '#2 投 #1 中，加上 #3 个罚球，共 #4 分。迈阿密赢了。', '# of # shots and # free throws made # points. Miami lost.': '#2 投 #1 中，加上 #3 个罚球，共 #4 分。迈阿密输了。',
+  '# of # shots and # free throws made # points. Cleveland won.': '#2 投 #1 中，加上 #3 个罚球，共 #4 分。克利夫兰赢了。', '# of # shots and # free throws made # points. Cleveland lost.': '#2 投 #1 中，加上 #3 个罚球，共 #4 分。克利夫兰输了。',
+  'These shots could not load. Pick a game to try again.': '这场的出手没能加载。再点一次场次试试。',
+
   // Season bar
   'Shared season controls': '赛季联动控制', 'Shared season': '联动赛季', 'Previous season': '上一个赛季', 'Next season': '下一个赛季',
   'Age #': '# 岁', 'Yr #/#': '第 #/# 季', '#–#, {t}, age #, season # of #': '#–# 赛季，{t}，#3 岁，第 #4 个赛季，共 #5 个',
@@ -20,60 +30,60 @@ zhWords({
   '10k': '1 万', '20k': '2 万', '30k': '3 万', '40k': '4 万', '5k': '5,000', '15k': '1.5 万', '25k': '2.5 万',
   '# pts': '# 分', '<1> · Yr {n} · {d} vs <2>': '<1> · 第 {n} 季 · 较<2> {d}', '<1> · {d} vs <2>': '<1> · <2> · 相差 {d}',
   'Cumulative regular-season points through # seasons. LeBron has # points.': '前 # 个赛季的常规赛累计得分。詹姆斯有 # 分。',
-  '# ahead of LeBron · # PPG · # GP · # seasons played.': '比詹姆斯多 # 分 · 场均 # 分 · 出场 # 场 · 打了 # 个赛季。',
-  '# behind LeBron · # PPG · # GP · # seasons played.': '比詹姆斯少 # 分 · 场均 # 分 · 出场 # 场 · 打了 # 个赛季。',
-  '# PPG · # GP · # seasons played.': '场均 # 分 · 出场 # 场 · 打了 # 个赛季。',
+  '# ahead of LeBron · # points a game · # games · # seasons.': '比詹姆斯多 # 分 · 场均 # 分 · 出场 # 场 · 打了 # 个赛季。',
+  '# behind LeBron · # points a game · # games · # seasons.': '比詹姆斯少 # 分 · 场均 # 分 · 出场 # 场 · 打了 # 个赛季。',
+  '# points a game · # games · # season.': '场均 # 分 · 出场 # 场 · 打了 # 个赛季。', '# ahead of LeBron · # points a game · # games · # season.': '比詹姆斯多 # 分 · 场均 # 分 · 出场 # 场 · 打了 # 个赛季。', '# behind LeBron · # points a game · # games · # season.': '比詹姆斯少 # 分 · 场均 # 分 · 出场 # 场 · 打了 # 个赛季。', '# points a game · # games · # seasons.': '场均 # 分 · 出场 # 场 · 打了 # 个赛季。',
   'Player': '球员', 'Each block = 1 season (chronological)': '每格是一个赛季，按时间排列', 'PTS': '得分', 'PPG': '场均',
-  '# PTS · # PPG across # peak season ({y}).': '共 # 分 · 场均 # 分 · 得分最高的 # 个赛季（{y}）。', '# PTS · # PPG across # peak seasons ({y}).': '共 # 分 · 场均 # 分 · 得分最高的 # 个赛季（{y}）。',
+  '# points · # a game in his best season ({y}).': '共 # 分 · 场均 # 分 · 得分最高的赛季（{y}）。', '# points · # a game in his best # seasons ({y}).': '共 # 分 · 场均 # 分 · 得分最高的 # 个赛季（{y}）。',
 
   // Figure 2: shot mix and true shooting
-  'Shot location shares': '各区域出手占比', 'At the rim': '篮下', 'Other paint': '油漆区其余', 'Mid-range': '中距离', '3pt + heaves': '三分（含后场远投）', '# FGA': '# 次出手',
-  'Explore shooting evolution season': '选择赛季，看投篮的变化', 'Share of located attempts': '各区域出手占比（有坐标的出手）', 'True shooting vs NBA (percentage points)': '真实命中率与 NBA 平均之差（百分点）', '# pp': '#',
-  '#–#: At the rim #%, Other paint #%, Mid-range #%, #pt + heaves #%. True shooting # pp vs NBA.': '#1–#2 赛季：篮下 #3%，油漆区其余 #4%，中距离 #5%，三分（含后场远投）#7%。真实命中率较 NBA 平均 #8 个百分点。',
+  'Shot location shares': '各区域出手占比', 'At the rim': '篮下', 'Other paint': '油漆区其余', 'Mid-range': '中距离', 'Threes': '三分', '# shots': '# 次出手',
+  'Explore shooting evolution season': '选择赛季，看投篮的变化', 'Share of his shots': '各区域出手占比', 'True shooting vs NBA (percentage points)': '真实命中率与 NBA 平均之差（百分点）', '# pp': '#',
+  '#–#: At the rim #%, Other paint #%, Mid-range #%, Threes #%. True shooting # pp vs NBA.': '#1–#2 赛季：篮下 #3%，油漆区其余 #4%，中距离 #5%，三分 #6%。真实命中率较 NBA 平均 #7 个百分点。',
 
   // Figure 2: half-court map
-  'Half-court shot map': '半场投篮图', 'LeBron half-court shot map': '詹姆斯的半场投篮图', 'Court display mode': '球场图显示方式', 'Shot profile': '投篮画像', 'Share': '出手占比', 'Every shot': '每次出手',
+  'Half-court shot map': '半场投篮图', 'LeBron half-court shot map': '詹姆斯的半场投篮图', 'Court display mode': '球场图显示方式', 'How well': '准不准', 'How often': '多不多', 'Every shot': '每次出手',
   'Season phase': '赛季阶段', 'Regular': '常规赛', 'Playoffs': '季后赛', 'Milestone seasons': '关键赛季', 'Rookie ’04': '新秀 ’04', 'Miami ’13': '热火 ’13', 'Lakers ’20': '湖人 ’20', 'Age 41': '41 岁',
-  'Zone FG% · click to isolate': '各区命中率 · 点一下单独看', 'NBA avg': 'NBA 平均', '<1> · {g} GP · {f} FGA · <2> ({l}% NBA)': '<1> · {g} 场 · {f} 次出手 · <2>（NBA {l}%）', '#% TS': '真实命中率 #%', '# GP': '# 场',
+  'Percent made · tap a zone to see it alone': '各区命中率 · 点一下单独看', 'One zone shown · tap it again for all': '只看这一区 · 再点一下看全部', 'NBA average': 'NBA 平均', '<1> · {g} games · {f} shots · true shooting <2> (NBA {l}%)': '<1> · {g} 场 · {f} 次出手 · 真实命中率 <2>（NBA {l}%）', '# games': '# 场',
   'Restricted area': '合理冲撞区', 'Three-pointer': '三分', 'Backcourt': '后场',
   'Restricted area: # of #, #%': '合理冲撞区：#2 投 #1 中，#3%', 'Other paint: # of #, #%': '油漆区其余：#2 投 #1 中，#3%', 'Mid-range: # of #, #%': '中距离：#2 投 #1 中，#3%', 'Three-pointer: # of #, #%': '三分：#2 投 #1 中，#3%', 'Backcourt: # of #, #%': '后场：#2 投 #1 中，#3%',
-  'Hex size: attempts': '六边形大小：出手数', '+10% vs NBA': '+10%（较 NBA）', '% of season shots': '占本季出手的比例', 'Made field goal': '命中', 'Missed attempt': '未中',
+  'Hex size: attempts': '六边形大小：出手数', '−10 pp': '−10', '+10 pp vs NBA': '+10 个百分点（较 NBA）', '% of season shots': '占本季出手的比例', 'Made field goal': '命中', 'Missed attempt': '未中',
   'No playoff appearances in #–#.': '#–# 赛季没有打季后赛。', '#–# playoffs.': '#–# 赛季季后赛', 'LeBron did not appear in this postseason.': '詹姆斯没有打这一年的季后赛。', 'No attempts in this zone.': '这个区域没有出手。',
-  '# / # (#% FG)': '#2 投 #1 中（命中率 #3%）', '#% vs NBA zone avg · #% of season shots.': '较 NBA 同区平均 #% · 占本季出手的 #%。',
+  '# / # (#%)': '#2 投 #1 中（命中率 #3%）', '# percentage points above the NBA average there · #% of his shots.': '比 NBA 同区平均高 # 个百分点 · 占他出手的 #%。', '# percentage points below the NBA average there · #% of his shots.': '比 NBA 同区平均低 # 个百分点 · 占他出手的 #%。',
   '20{d}-{e} vs {t}': '20{d}-{e} 主场对{t}', '20{d}-{e} @{t}': '20{d}-{e} 客场对{t}',
   'Made 2PT': '两分命中', 'Missed 2PT': '两分未中', 'Made 3PT': '三分命中', 'Missed 3PT': '三分未中',
   '<1>{a} · {z} · Q5 #:#.': '<1>{a} · {z} · 加时剩 #:#。', '<1>{a} · {z} · Q6 #:#.': '<1>{a} · {z} · 第二个加时剩 #:#。', '<1>{a} · {z} · Q7 #:#.': '<1>{a} · {z} · 第三个加时剩 #:#。',
   '<1>{a} · {z} · Q# #:#.': '<1>{a} · {z} · 第 # 节剩 #:#。', // after Q5 to Q7: of two patterns of one length, the first wins
 
   // Figure 3: seasons by age, scoring and creation
-  'Career evolution view': '生涯变化视图', 'Season trends': '赛季走势', 'Scoring + creation': '得分与组织', 'Peer at same age': '同龄对比', 'Age 35+': '35 岁起',
+  'Career evolution view': '生涯变化视图', 'Season trends': '赛季走势', 'Points + assists': '得分与助攻', 'Peer at same age': '同龄对比', 'Age 35+': '35 岁起',
   'Points / game': '场均得分', 'Assists / game': '场均助攻', 'Rebounds / game': '场均篮板', 'Games played': '出场数', 'Explore career season by age': '按年龄选择赛季',
   '<1>{p} (Age #)': '<1>{p}（# 岁）', '<1>{p} (not in the NBA yet at #)': '<1>{p}（# 岁时还没进 NBA）', '<1>{p} (retired before #)': '<1>{p}（# 岁前已经退役）', '<1>{p} (did not play at #)': '<1>{p}（# 岁时没有出赛）',
   'Age # (#–# · {t})': '# 岁（#–# · {t}）',
-  '# PPG · # APG · # RPG · # GP vs {p} (# PPG · # APG · # GP).': '场均 # 分 · # 次助攻 · # 个篮板 · 出场 # 场。同龄的{p}：场均 # 分 · # 次助攻 · 出场 # 场。',
-  '# PPG · # APG · # RPG · # GP ({p} had not entered the NBA by age #).': '场均 # 分 · # 次助攻 · # 个篮板 · 出场 # 场（{p} # 岁时还没进 NBA）。',
-  '# PPG · # APG · # RPG · # GP ({p} had retired before age #).': '场均 # 分 · # 次助攻 · # 个篮板 · 出场 # 场（{p} # 岁前已经退役）。',
-  '# PPG · # APG · # RPG · # GP ({p} did not play at age #).': '场均 # 分 · # 次助攻 · # 个篮板 · 出场 # 场（{p} # 岁时没有出赛）。',
+  '# points · # assists · # rebounds · # games. {p}: # points · # assists · # games.': '场均 # 分 · # 次助攻 · # 个篮板 · 出场 # 场。同龄的{p}：场均 # 分 · # 次助攻 · 出场 # 场。',
+  '# points · # assists · # rebounds · # games. {p} had not entered the NBA by age #.': '场均 # 分 · # 次助攻 · # 个篮板 · 出场 # 场（{p} # 岁时还没进 NBA）。',
+  '# points · # assists · # rebounds · # games. {p} had retired before age #.': '场均 # 分 · # 次助攻 · # 个篮板 · 出场 # 场（{p} # 岁前已经退役）。',
+  '# points · # assists · # rebounds · # games. {p} did not play at age #.': '场均 # 分 · # 次助攻 · # 个篮板 · 出场 # 场（{p} # 岁时没有出赛）。',
   'Cleveland #–#': '克利夫兰 #–#', 'Miami #–#': '迈阿密 #–#', 'Los Angeles #–#': '洛杉矶 #–#',
-  'Points per game': '每场得分', 'Assists per game': '每场助攻', 'Rebounds per game': '每场篮板', 'Scoring and creation across # seasons; #–# highlighted.': '# 个赛季的得分与组织，标出的是 #–# 赛季。', 'Career avg (# / #)': '生涯平均（# / #）',
-  'Explore scoring and creation season': '选择赛季，看得分与组织', '#–# · {t} (Age #)': '#–# · {t}（# 岁）', '# PPG · # APG · # RPG · #% TS (# GP).': '场均 # 分 · # 次助攻 · # 个篮板 · 真实命中率 #%（# 场）。',
+  'Points per game': '场均得分', 'Assists per game': '场均助攻', 'Points in each game': '每场得分', 'Assists in each game': '每场助攻', 'Rebounds in each game': '每场篮板', 'Scoring and creation across # seasons; #–# highlighted.': '# 个赛季的得分与助攻，标出的是 #–# 赛季。', 'Career avg (# / #)': '生涯平均（# / #）',
+  'Explore scoring and creation season': '选择赛季，看得分与助攻', '#–# · {t} (Age #)': '#–# · {t}（# 岁）', '# points · # assists · # rebounds · #% true shooting · # games.': '场均 # 分 · # 次助攻 · # 个篮板 · 真实命中率 #%（# 场）。',
 
   // Figure 4: career scatter
-  '10k+ AST': '1 万助攻以上', '10k+ REB': '1 万篮板以上', 'Under 10k in both': '两项都不到 1 万', 'Highlight historical leader': '突出一位历史名将', 'Points and assists': '得分与助攻', 'Points and rebounds': '得分与篮板',
+  '10k+ assists': '1 万助攻以上', '10k+ rebounds': '1 万篮板以上', 'Under 10k in both': '两项都不到 1 万', 'Highlight historical leader': '突出一位历史名将', 'Points and assists': '得分与助攻', 'Points and rebounds': '得分与篮板',
   'Career points': '生涯总得分', 'Career assists': '生涯总助攻', 'Career rebounds': '生涯总篮板', 'Career points vs assists for # leaders.': '# 位名将的生涯总得分与总助攻。', 'Career points vs rebounds for # leaders.': '# 位名将的生涯总得分与总篮板。',
-  '30k+10k': '3 万 + 1 万', '# PTS · # AST · # REB · # GP.': '# 分 · # 次助攻 · # 个篮板 · 出场 # 场。',
-  '# PTS · # AST · # REB · # GP (pre#–# rebounds unrecorded).': '# 分 · # 次助攻 · # 个篮板 · 出场 # 场（1950–51 赛季以前没有记录篮板）。',
+  '30k+10k': '3 万 + 1 万', '# points · # assists · # rebounds · # games.': '# 分 · # 次助攻 · # 个篮板 · 出场 # 场。',
+  '# points · # assists · # rebounds · # games (pre#–# rebounds unrecorded).': '# 分 · # 次助攻 · # 个篮板 · 出场 # 场（1950–51 赛季以前没有记录篮板）。',
 
   // Figure 5: playoffs
   'Featured playoff runs': '精选季后赛', '# Finals': '# 总决赛', '# run': '# 季后赛', 'All years': '全部', 'Statistic': '数据项', 'REB': '篮板', 'AST': '助攻', 'Playoff year': '季后赛年份', 'Round scope': '轮次范围', 'Finals only': '只看总决赛', 'Whole run': '整个季后赛',
   'No NBA Finals appearance in #. Switch to “Whole run” above to inspect this postseason.': '# 年没有打进总决赛。在上面切换到“整个季后赛”，可以看这一年的比赛。',
-  '# PTS/G': '场均 # 分', '# TRB/G': '场均 # 板', '# AST/G': '场均 # 助', 'Won #–#': '#–# 夺冠', 'Lost #–#': '#–# 落败', '# Playoffs': '# 季后赛',
+  '# points a game': '场均 # 分', '# rebounds a game': '场均 # 板', '# assists a game': '场均 # 助', 'Won #–#': '#–# 夺冠', 'Lost #–#': '#–# 落败', '# Playoffs': '# 季后赛',
   'Win': '胜', 'Loss': '负', 'Regular season (#)': '常规赛场均（#）', 'Facing elimination': '输了就淘汰', 'Postseason games in chronological order': '季后赛各场，按时间排列',
   '# postseason points game log.': '# 年季后赛逐场得分。', '# postseason rebounds game log.': '# 年季后赛逐场篮板。', '# postseason assists game log.': '# 年季后赛逐场助攻。', 'Inspect playoff game': '选择季后赛的一场',
   'G#': '第 # 场', 'Game #': '第 # 场', 'vs SAS': '主 马刺', '@SAS': '客 马刺', 'vs DAL': '主 独行侠', '@DAL': '客 独行侠', 'vs OKC': '主 雷霆', '@OKC': '客 雷霆', 'vs GSW': '主 勇士', '@GSW': '客 勇士', 'vs MIA': '主 热火', '@MIA': '客 热火',
   '{g} · W vs {t}': '{g} · 主场胜{t}', '{g} · L vs {t}': '{g} · 主场负{t}', '{g} · W @ {t}': '{g} · 客场胜{t}', '{g} · L @ {t}': '{g} · 客场负{t}',
-  '# PTS · # REB · # AST · # STL · # BLK (#/# FG).': '# 分 · # 个篮板 · # 次助攻 · # 次抢断 · # 次盖帽（#7 投 #6 中）。',
-  '# PTS · # REB · # AST · # STL · # BLK (#/# FG) · facing elimination.': '# 分 · # 个篮板 · # 次助攻 · # 次抢断 · # 次盖帽（#7 投 #6 中）· 输了就淘汰。',
+  '# points · # rebounds · # assists · # steals · # blocks · made # of #.': '# 分 · # 个篮板 · # 次助攻 · # 次抢断 · # 次盖帽（#7 投 #6 中）。',
+  '# points · # rebounds · # assists · # steals · # blocks · made # of # · facing elimination.': '# 分 · # 个篮板 · # 次助攻 · # 次抢断 · # 次盖帽（#7 投 #6 中）· 输了就淘汰。',
   'Full-series totals (both teams)': '系列赛总数（两队比较）', 'Best other': '其他人最高', 'Margin': '差距', 'Points': '得分', 'Rebounds': '篮板', 'Assists': '助攻', 'Steals': '抢断', 'Blocks': '盖帽',
 
   // Short names on the charts
@@ -103,6 +113,14 @@ zhWords({
   'Draymond Green': '德雷蒙德·格林', 'Jimmy Butler': '吉米·巴特勒', 'Kawhi Leonard': '科怀·伦纳德', 'Kevin Love': '凯文·乐福', 'Kyrie Irving': '凯里·欧文', 'Mario Chalmers': '马里奥·查尔莫斯', 'Serge Ibaka': '塞尔吉·伊巴卡',
   'Stephen Curry / Kevin Love': '斯蒂芬·库里 / 凯文·乐福', 'Timofey Mozgov': '季莫费·莫兹戈夫', 'Tristan Thompson': '特里斯坦·汤普森'
 });
+
+// How far out he shot from, in metres.
+(function (words) {
+  for (var n = 0; n <= 94; n++) [['In the paint', '油漆区'], ['Mid-range', '中距离'], ['Three-pointer', '三分']].forEach(function (k) {
+    words[k[0] + ', ' + n + ' feet'] = k[1] + '，' + (n * 0.3048).toFixed(1) + ' 米';
+  });
+  zhWords(words);
+})({});
 
 // Labels with a name and a total: "LeBron 43.4k" is 詹姆斯 4.34 万, and "Kareem 18,000" keeps its number.
 (function (names, words) {

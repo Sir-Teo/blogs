@@ -21,11 +21,15 @@ scripts:
 
 I became a LeBron James fan reading a screenful of text. I was in elementary school, following Game 6 of the 2013 Finals on a play-by-play feed. I couldn't watch the game. I had to wait for the next line to appear.
 
-Miami was down late in the fourth. LeBron finished with 32 points, 10 rebounds and 11 assists. With seconds left, Chris Bosh grabbed the rebound and Ray Allen backed into the right corner. His three sent the game to overtime.
+Miami was down late in the fourth. LeBron finished with 32 points, 10 rebounds and 11 assists. <a class="act" href="#lbj-feed" data-shot="23">With seconds left</a>, LeBron missed a three. Chris Bosh grabbed the rebound and Ray Allen backed into the right corner. His three sent the game to overtime.
+
+<figure class="fig wide lbj" id="lbj-feed" data-src="{{ '/assets/data/lebron/overview.json' | relative_url }}">
+<figcaption>LeBron’s shots from Game 6, one line at a time, in the order the NBA logged them. Press Next line and wait for it, or pick another Finals game. Dots went in and crosses missed.</figcaption>
+</figure>
 
 I went back through old footage and box scores to catch up on the years I'd missed, from LeBron's first stint in Cleveland to the collapse against Dallas in 2011. For thirteen years now I've checked his box scores every morning. After half a lifetime arguing about the GOAT in classrooms and group chats, I wanted to put his whole career in one place.
 
-Drag the season bar from his rookie year in 2003–04 to year 23. All the regular-season charts move together. I built them from 1,924 regular-season and playoff box scores and 37,667 mapped shots through 2025–26. I pulled the data from public NBA archives ahead of time, so the figures run in your browser without a chart library or a live API.
+Drag the season bar from his rookie year in 2003–04 to year 23. The scoring, shooting and age charts below move with it. I built them from 1,924 regular-season and playoff box scores and 37,667 mapped shots through 2025–26. I pulled the data from public NBA archives ahead of time, so the figures run in your browser without a chart library or a live API.
 
 <div class="lbj-timeline" id="lbj-timeline" role="group" aria-label="Shared season controls" hidden></div>
 <p class="lbj-timeline-help lbj-visually-hidden" id="lbj-timeline-help">Scrub through the seasons to link the scoring curves, shot evolution, career roles, and age comparisons.</p>
@@ -45,22 +49,22 @@ If we're arguing about those seven seasons, I'll take Jordan over LeBron too. It
 ## Rebuilding the jumper in public
 
 <figure class="fig wide lbj" id="lbj-shots" data-src="{{ '/assets/data/lebron/overview.json' | relative_url }}">
-<figcaption>See where LeBron took 31,500 regular-season shots and compare his true shooting with the NBA average each year. On the half-court map, bigger hexagons mean more attempts. Color compares his shooting percentage with the rest of the league in that zone. Switch to the playoffs for another 6,167 shots.</figcaption>
+<figcaption>See where LeBron took 31,500 regular-season shots and compare his true shooting with the NBA average each year. On the half-court map, bigger hexagons mean more attempts. Color compares his shooting percentage with the rest of the league in that zone: red is better, blue is worse. Tap a zone to see it alone, or switch to the playoffs for another 6,167 shots.</figcaption>
 </figure>
 
-Watch how teams guarded <a class="act" href="#lbj-shots" data-year="2004">rookie LeBron in 2003–04</a>. They’d back off to the foul line and dare him to shoot. More than a third of his attempts (36.9%) were mid-range twos. He was still learning to use his shoulders in traffic and made 57.5% in the restricted area. His true shooting was 48.8%, 2.8 percentage points below the league average. In twenty-three seasons it’s the only time he finished below that line.
+Watch how teams guarded <a class="act" href="#lbj-shots" data-year="2004">rookie LeBron in 2003–04</a>. They’d back off to the foul line and dare him to shoot. More than a third of his attempts (36.9%) were mid-range twos. He was still learning to use his shoulders in traffic and made 57.5% in the restricted area, right under the basket. His true shooting, which counts threes and free throws along with twos, was 48.8%, 2.8 percentage points below the league average. In twenty-three seasons it’s the only time he finished below that line.
 
-The losses to San Antonio in 2007 and Dallas in 2011 made the gaps in his game hard to miss. By <a class="act" href="#lbj-shots" data-year="2013">2012–13 in Miami</a> he was working out of the low post and looking for threes in the corners. He made 76.0% at the rim and 40.6% from deep. His true shooting beat the league average by 10.6 percentage points, then by +10.8 the following year.
+The losses to San Antonio in 2007 and Dallas in 2011 made the gaps in his game hard to miss. By <a class="act" href="#lbj-shots" data-year="2013">2012–13 in Miami</a> he was working out of the low post and looking for threes in the corners. He made 76.0% at the rim and 40.6% from deep. His true shooting beat the league average by 10.6 percentage points, then by 10.8 the following year.
 
 As the floor opened up, he changed his game again in Los Angeles. By <a class="act" href="#lbj-shots" data-year="2024">2023–24</a>, mid-range jumpers were down to 13.0% of his shots. At thirty-nine he shot a career-high 41.0% from three. In <a class="act" href="#lbj-shots" data-year="2026">2025–26</a>, threes fell to 26.4% of his attempts, mid-range shots climbed back to 17.2% and he hit 31.7% from deep.
 
-Now <a class="act" href="#lbj-court-time" data-year="2026" data-zone="0">isolate the restricted area in year twenty-three</a>. At forty-one he made 75.6% at the rim, almost exactly what he’d made at his best in Miami.
+Now <a class="act" href="#lbj-court-time" data-year="2026" data-zone="0">isolate the restricted area in year twenty-three</a>. At forty-one he made 75.6% at the rim, almost exactly the 76.0% he’d made in Miami in 2012–13.
 
 ## Handing himself the keys at thirty-five
 
 <div id="lbj-age" class="lbj-anchor" aria-hidden="true"></div>
 <figure class="fig wide lbj" id="lbj-career" data-src="{{ '/assets/data/lebron/overview.json' | relative_url }}">
-<figcaption>Compare four regular-season trends at the same age, measured on February 1. The dates are LeBron’s. Hollow dots mark seasons with fewer than 40 games. Switch to scoring and creation to trace five seasons at a time.</figcaption>
+<figcaption>Compare four regular-season trends at the same age, measured on February 1. The dates are LeBron’s. Hollow dots mark seasons with fewer than 40 games. Pick another player to compare, or switch to Points + assists to trace five seasons at a time.</figcaption>
 </figure>
 
 Box-score debates still talk about LeBron like a wing scorer who happens to pass, mostly because he averaged <a class="act" href="#lbj-career" data-year="2006" data-view="role">31.4 points a night at twenty-one</a>. When I watched him every week, I saw a point guard in Karl Malone's frame. He averaged 5.9 assists as a teenager and caught grief on talk radio whenever he trusted a skip pass to an open shooter in the final seconds over a forced jumper.
@@ -74,7 +78,7 @@ Compare players at the same age. At <a class="act" href="#lbj-career" data-age="
 ## The only one in both corners
 
 <figure class="fig wide lbj" id="lbj-two-jobs" data-src="{{ '/assets/data/lebron/overview.json' | relative_url }}">
-<figcaption>Regular-season NBA/BAA career totals through 2025–26 for 94 all-time leaders—the union of the top 40 in points, assists, and rebounds. Shaded corners mark 30,000 points paired with 10,000 assists or rebounds. Pre-1950–51 rebounds were not recorded.</figcaption>
+<figcaption>Regular-season NBA/BAA career totals through 2025–26 for 94 all-time leaders, everyone in the top 40 for points, assists or rebounds. Tap a dot to find the same player on both sides. Shaded corners mark 30,000 points paired with 10,000 assists or rebounds. Pre-1950–51 rebounds were not recorded.</figcaption>
 </figure>
 
 Only eight players have scored 30,000 career points. The shaded corner on the left pairs 30,000 points with 10,000 assists. On the right, it takes 30,000 points and 10,000 rebounds. Look for a player in both.
@@ -86,7 +90,7 @@ Four other frontcourt scorers join him in the rebounds corner. They’re <a clas
 ## Seven nights in June
 
 <figure class="fig wide lbj" id="lbj-playoffs" data-src="{{ '/assets/data/lebron/overview.json' | relative_url }}">
-<figcaption>Postseason game logs against that year's regular-season average (dashed line), with games where his team faced elimination shaded. On Finals views, paired bars below compare full-series totals against the next highest player from either team.</figcaption>
+<figcaption>Each bar is a playoff game and the dashed line is his regular-season average that year. Shading marks games his team had to win. Tap a bar for the full line. In the Finals, paired bars below compare full-series totals against the next highest player from either team.</figcaption>
 </figure>
 
 Of all the dots in these charts, I keep coming back to <a class="act" href="#lbj-playoffs" data-year="2013" data-scope="finals" data-game="6">Game 6 in 2013</a>. That's the 32-10-11 line I followed one play at a time. LeBron followed it up with a <a class="act" href="#lbj-playoffs" data-year="2013" data-scope="finals" data-game="7">37-point Game 7</a>.
@@ -114,9 +118,9 @@ I keep thinking about how much changed between the kid who came into the league 
 
 **Shot locations.** I grouped all 37,667 mapped attempts (31,500 regular season, 6,167 playoffs) by NBA zone. I counted the few backcourt heaves with the threes. Two misses, one in 2015–16 and one in 2016–17, had no coordinates in the NBA log. They count toward true shooting but drop out of the location shares.
 
-**Half-court map.** In Shot profile, hexagon area grows on a logarithmic scale with the number of attempts. Color shows my empirical Bayes estimate of the difference between LeBron’s shooting percentage and the rest of the NBA’s in that zone.
+**Half-court map.** Under How well, hexagon area grows on a logarithmic scale with the number of attempts. Color shows my empirical Bayes estimate of the difference between LeBron’s shooting percentage and the rest of the NBA’s in that zone.
 
-Share uses equal-sized hexagons and a fixed scale for the share of that season’s shots. Every shot plots each make and miss.
+How often uses equal-sized hexagons and a fixed scale for the share of that season’s shots. Every shot plots each make and miss.
 
 [Source manifest]({{ '/assets/data/lebron/sources.json' | relative_url }}) · [LeBron game log (CSV)]({{ '/assets/data/lebron/games.csv' | relative_url }}) · [Historical player-seasons (CSV)]({{ '/assets/data/lebron/player-seasons.csv' | relative_url }}) · [Cross-source audit]({{ '/assets/data/lebron/audit.json' | relative_url }})
 
