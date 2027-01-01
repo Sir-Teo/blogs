@@ -4,6 +4,8 @@ zhWords({
   'Coordinates': '坐标', 'Notation': '记谱方式', 'Pieces': '棋子样式', 'Characters': '汉字', 'Letters': '字母', 'Undo': '悔棋', 'Start position': '初始局面',
   'Play or pause': '播放或暂停', 'First move': '回到开头', 'Previous move': '上一步', 'Next move': '下一步', 'Last move': '跳到最后', 'Move number': '步数',
 
+  'Green arrow: the best move now, for Red': '绿色箭头：红方接下来的最佳着法', 'Green arrow: the best move now, for Black': '绿色箭头：黑方接下来的最佳着法',
+
   // The rules
   'Where can this horse jump?': '这匹马能跳到哪里？', 'Press every ? you think it can reach. # of the # are legal.': '你觉得它能到的“?”，都点一下。#2 个里有 #1 个合法。',
   '# of # moves found': '#2 种走法，找到了 #1 种', '# of # moves found, # refused': '#2 种走法，找到了 #1 种，另有 #3 处不能走',

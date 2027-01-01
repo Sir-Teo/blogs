@@ -53,7 +53,7 @@ web-chess 现在学 Lichess，改成对另外两个汇总值求平均。第一�
 ## 复盘一局棋 {#reviewing-a-game}
 
 <figure class="fig wide" id="wc-review" style="--reserve: 640px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>web-chess 复盘的两局棋，用的是 Stockfish 18，深度 16。棋子上的标记是刚走那步棋的评级，绿色箭头是引擎的选择。</figcaption>
+<figcaption>web-chess 复盘的两局棋，用的是 Stockfish 18，深度 16。棋子上的标记是刚走那步棋的评级，绿色箭头是引擎为下一步选的走法。</figcaption>
 </figure>
 
 把两把评级的尺子和开局库放到一起，就是上面的复盘界面。默认显示的这局棋，是应用自己的两个等级之间下的：俱乐部级（Club）执白，中级（Intermediate）执黑。前十步势均力敌，之后局势倒向黑方，白方走 `19.Nxf6+` 时，黑方已经领先三个半兵。黑方本该吃回来，却走了 <a class="act" href="#wc-review" data-game="club" data-move="38">19…Kf8</a> 躲开，一步就丢掉 8.6 个兵和 66 个百分点的赢棋机会。两局棋里，只有这一步是严重失误。

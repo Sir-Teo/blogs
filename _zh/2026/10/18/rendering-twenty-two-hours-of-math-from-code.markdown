@@ -34,7 +34,7 @@ Git 里只存源码，不存视频。每一帧画面、每个公式、每段模�
 
 ## 配音就是时钟 {#the-voice-is-the-clock}
 
-我不在场景里写时间。旁白文本里带着 `<bookmark mark='...'/>` 标签。`VoiceoverScene` 在合成语音之前去掉这些标签，并记下标签后面那个词开始的时刻：
+场景代码里不写死旁白的时间。旁白文本里带着 `<bookmark mark='...'/>` 标签。`VoiceoverScene` 在合成语音之前去掉这些标签，并记下标签后面那个词开始的时刻：
 
 ```py
 with self.voiceover(
@@ -107,7 +107,7 @@ with self.voiceover(
 <figcaption>点一种颜色，看它代表什么，也可以切换到发音。一共有 222 种起了名字的颜色，在 705 个 Python 文件里用了 11,085 次；发音规则有 513 条，在全部旁白里触发了 2,808 次。图里列出每组最常用的颜色，以及一部分规则。</figcaption>
 </figure>
 
-场景代码很少直接写十六进制颜色。反复出现的概念，在 `explainer/style.py` 里有自己的名字，于是整个系列里它始终是同一种颜色。比如在《从头搭建分析学》里，<a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built" data-token="EPS">容差带一直是金色（`C.EPS`），洞一直是珊瑚色（`C.HOLE`）</a>；在机器学习影片里，<a class="act" href="#ev-palette" data-mode="palette" data-group="Language Models & RL" data-token="QUERY">查询、键、值和注意力</a>也各有固定的颜色。
+场景代码很少直接写十六进制颜色。反复出现的概念，在 `explainer/style.py` 里有自己的名字，于是整个系列里它始终是同一种颜色。比如在《从头搭建分析学》里，<a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built" data-token="EPS">容差带一直是金色（`C.EPS`）</a>，<a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built" data-token="HOLE">洞一直是珊瑚色（`C.HOLE`）</a>；在机器学习影片里，<a class="act" href="#ev-palette" data-mode="palette" data-group="Language Models & RL" data-token="QUERY">查询、键、值和注意力</a>也各有固定的颜色。
 
 发音也是同样的办法。一份有 513 条规则的发音表把音标交给 Kokoro 的英文配音，这样 <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="Poisson">`Poisson`</a>（泊松）不会读成“poison”（毒药），微分 <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="dy">`dy`</a> 不会读成“die”（死），<a class="act" href="#ev-palette" data-mode="lexicon" data-rule="F = m a">`F = m a`</a> 里的 m 和 a 也还是两个字母，不会连成人名“Emma”。
 

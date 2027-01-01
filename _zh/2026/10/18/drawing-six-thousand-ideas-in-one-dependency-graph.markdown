@@ -42,7 +42,7 @@ Rudin 的定义 1.5，也就是集合上的序，是许多条链的起点。<a c
 <figcaption>已写成的全部 6,684 个想法和 11,541 条依赖边，分属 85 个合集、13 个领域。<span class="only-hover">拖动和滚动</span><span class="only-touch">用两根手指</span>可以平移和缩放图集。选一个圆点，就能看出要先学会什么（琥珀色），学会后又能用在哪些地方。切换到领域之间的连线，可以看全局。</figcaption>
 </figure>
 
-连线会跨章、跨书、跨领域，所以点一下就能看出一个想法走了多远。<a class="act" href="#tv-map" data-view="atlas" data-node="pma-1.5">集合上的序</a>不依赖任何想法，却撑着另外 3,286 个，将近半本图集。<a class="act" href="#tv-map" data-view="atlas" data-node="ladr-7.29">实谱定理</a>撑着 664 个，其中最多的竟是音乐理论，量子力学以两个之差排第二。
+连线会跨章、跨书、跨领域，所以点一下就能看出一个想法走了多远。<a class="act" href="#tv-map" data-view="atlas" data-node="pma-1.5">集合上的序</a>不依赖任何想法，却撑着另外 3,286 个，将近半本图集。<a class="act" href="#tv-map" data-view="atlas" data-node="ladr-7.29">实谱定理</a>撑着 664 个，其中最多的是音乐理论，量子力学以两个之差排第二。
 
 退一步，以领域为单位看，<a class="act" href="#tv-map" data-view="flows" data-field="math">有 804 条连线从一个领域跨到另一个领域</a>。其中大多数（514 条）是数学向外输出，主要去往物理、经济、统计、工程和计算机科学。
 
@@ -124,6 +124,6 @@ Rudin 的定义 1.5，也就是集合上的序，是许多条链的起点。<a c
 
 第一级是机械检查。`scripts/check.mjs` 在不开窗口的 Chromium 里打开每个条目，确认每块可见的画布都画出了东西。它还会揪出写坏的 TeX 转义和缺失的实时读数。另有一遍可选的检查，会把所有分段按钮和开关都点一遍，报告出现的错误。<a class="act" href="#tv-audit" data-case="harness">覆盖率视图</a>列出了这些检查，旁边是每个领域写成了多少。
 
-第二级是数值检查，能抓到截图永远看不出来的错误。161 个测试文件在 Node 里运行，拿独立计算和已发表的数据核对模拟里的求解器。在傅里叶 CT 模拟（`imaging-3.4`）里，它们发现<a class="act" href="#tv-audit" data-case="radon">重建时丢掉了负 <span class="math-inline" data-tex="k_x">kₓ</span> 处的虚部，探测器的采样也太粗</a>。在群体遗传学（`popgen-4.2`）里，有一个测试文件<a class="act" href="#tv-audit" data-case="popgen">把精确的选择模型和弱选择近似分开：前者每代是 <span class="math-inline" data-tex="\ln(1+s)">ln(1 + s)</span>，后者是 <span class="math-inline" data-tex="s">s</span></a>，近似只在 <span class="math-inline" data-tex="s">s</span> 很小时才成立。
+第二级是数值检查，能抓到截图永远看不出来的错误。161 个测试文件在 Node 里运行，拿独立计算和已发表的数据核对模拟里的求解器。在傅里叶 CT 模拟（`imaging-3.4`）里，它们发现<a class="act" href="#tv-audit" data-case="radon">重建时丢掉了负 <span class="math-inline" data-tex="k_x">kₓ</span> 处的虚部，探测器的采样也太粗，低于奈奎斯特频率</a>。在群体遗传学（`popgen-4.2`）里，有一个测试文件<a class="act" href="#tv-audit" data-case="popgen">把精确的选择模型和弱选择近似分开：前者每代是 <span class="math-inline" data-tex="\ln(1+s)">ln(1 + s)</span>，后者是 <span class="math-inline" data-tex="s">s</span></a>，近似只在 <span class="math-inline" data-tex="s">s</span> 很小时才成立。
 
 画布上有没有东西，数字跟独立计算的结果合不合，都能写测试。至于读者看完图有没有弄懂，还得问读者。

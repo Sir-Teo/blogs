@@ -35,7 +35,7 @@ I keep the source code in Git and leave the video files out. Python generates ev
 
 ## The voice is the clock
 
-I don't write timings into a scene. The narration carries inline `<bookmark mark='...'/>` tags. `VoiceoverScene` takes them out before the speech is made, and notes the moment the next word starts:
+I don't write the narration's timing into a scene. The narration carries inline `<bookmark mark='...'/>` tags. `VoiceoverScene` takes them out before the speech is made, and notes the moment the next word starts:
 
 ```py
 with self.voiceover(
@@ -108,7 +108,7 @@ Each strip above squeezes a whole film into 300 thin slices of color, so you can
 <figcaption>Press a color to see what it stands for, or switch to pronunciation. There are 222 named colors, used 11,085 times across 705 Python files, and 513 pronunciation rules, which fire 2,808 times across all the narration. The figure shows the most-used colors in each group and a sample of the rules.</figcaption>
 </figure>
 
-Scenes rarely write a raw hex color. A concept that recurs gets a named role in `explainer/style.py`, so it keeps one color across a whole series: <a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built" data-token="EPS">tolerance bands in gold (`C.EPS`) and holes in coral (`C.HOLE`)</a> throughout *Analysis, Built*, or <a class="act" href="#ev-palette" data-mode="palette" data-group="Language Models & RL" data-token="QUERY">queries, keys, values, and attention</a> throughout the machine learning films.
+Scenes rarely write a raw hex color. A concept that recurs gets a named role in `explainer/style.py`, so it keeps one color across a whole series: <a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built" data-token="EPS">tolerance bands in gold (`C.EPS`)</a> and <a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built" data-token="HOLE">holes in coral (`C.HOLE`)</a> throughout *Analysis, Built*, or <a class="act" href="#ev-palette" data-mode="palette" data-group="Language Models & RL" data-token="QUERY">queries, keys, values, and attention</a> throughout the machine learning films.
 
 Pronunciation works the same way. A list of 513 rules gives the Kokoro voice phonetic spellings, so that <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="Poisson">`Poisson`</a> is never read as "poison", the differential <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="dy">`dy`</a> never becomes "die", and <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="F = m a">`F = m a`</a> stays two letters instead of "Emma".
 

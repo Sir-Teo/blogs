@@ -33,6 +33,8 @@ If you play chess, xiangqi (Chinese chess) looks familiar for about a minute. Th
 
 I built **web-xiangqi** to analyze positions and review games with Pikafish, the strongest open-source xiangqi engine. It’s a C++ fork of Stockfish for a nine-by-ten board with a river across the middle and a palace at each end. I compiled it to WebAssembly and serve its 53.7 MB neural network from a static host. The boards below run the app’s own rules and notation code. The evaluations come from the same build of Pikafish that ships with the app.
 
+This post describes the app as of October 2026. Since December it has run a newer Pikafish with a 50.3 MB network, six cores and Emscripten 7.0.5, and it asks the engine to rule on repetitions.
+
 ## The rules
 
 Four rules can trip you up even if you play chess every day. Press one to set it up on the board above.
@@ -122,8 +124,6 @@ The rest of the patch stubs out native threads for the single-threaded builds an
 With Emscripten `6.0.2`, Pikafish would answer `uci` and then hang. I never got `readyok`. The compiler had dropped a flag that told each worker where to find the engine script, so every new thread started with `new Worker(undefined)`. I pinned the compiler to `6.0.1` just as I’d pinned the C++ source.
 
 Beside the 700 KB core sits `pikafish.nnue`, a 53.7 MB weight file that makes up 97.6% of a first visit's download. It's already Zstandard-compressed, so gzipping it on the server makes it 8.8 KB *larger*. Browsers won't keep a response that big in their ordinary HTTP cache, so the app's service worker stores the network in Cache Storage itself. The same service worker attaches the two cross-origin isolation headers GitHub Pages can't send, which is what unlocks threads: an eight-thread search runs at 3.7 million nodes a second, against 414,000 on one.
-
-This post describes the app as of October 2026. Since December it has run a newer Pikafish with a 50.3 MB network, six cores and Emscripten 7.0.5, and it asks the engine to rule on repetitions.
 
 ## The halfmove clock
 

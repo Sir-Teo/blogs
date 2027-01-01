@@ -31,6 +31,8 @@ words: [web-xiangqi]
 
 我写了 **web-xiangqi**，用最强的开源象棋引擎 Pikafish 分析局面、复盘对局。Pikafish 用 C++ 写成，是 Stockfish 的一个分支，棋盘换成了九路十线，中间一条河，两端各有一个九宫。我把它编译成 WebAssembly，53.7 MB 的神经网络就放在静态托管上。下面的棋盘运行的是应用自己的规则和记谱代码，评估数据则来自应用实际发布的那一版 Pikafish。
 
+这篇文章写的是 2026 年 10 月时的应用。从 12 月起，它换上了更新的 Pikafish，配 50.3 MB 的网络、六个核心和 Emscripten 7.0.5，循环局面也改由引擎来裁决。
+
 ## 规则 {#the-rules}
 
 就算你天天下国际象棋，碰上这四条规则也容易栽跟头。点一条，就会摆到上面的棋盘上。
@@ -120,8 +122,6 @@ extern "C" void command(const char* cmd) {
 用 Emscripten `6.0.2` 编译时，引擎会回应 `uci`，然后就卡住了。我怎么也等不到 `readyok`。原来编译器丢了一个标志，worker 全靠它才知道引擎脚本在哪儿。于是每个线程启动时跑的都是 `new Worker(undefined)`。和 C++ 源码一样，我也给编译器固定了版本，用 `6.0.1`。
 
 700 KB 的核心旁边是 `pikafish.nnue`，一个 53.7 MB 的权重文件，占首次访问下载量的 97.6%。它已经用 Zstandard 压缩过，服务器再用 gzip 压一遍，反而大了 8.8 KB。这么大的响应，浏览器不会留在普通的 HTTP 缓存里，所以应用的 service worker 自己把网络存进 Cache Storage。GitHub Pages 发不了那两个跨源隔离响应头，也由这个 service worker 补上，多线程就是靠它们解锁的：八个线程每秒能搜索 370 万个节点，单线程只有 41.4 万。
-
-这篇文章写的是 2026 年 10 月时的应用。从 12 月起，它换上了更新的 Pikafish，配 50.3 MB 的网络、六个核心和 Emscripten 7.0.5，循环局面也改由引擎来裁决。
 
 ## 半回合计数 {#the-halfmove-clock}
 
