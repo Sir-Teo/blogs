@@ -10,7 +10,7 @@
 .hw-event { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) auto; gap: 0 14px; align-items: start; min-height: 84px; margin-top: 10px; } .hw-event .q-num { font-size: 22px; } .hw-event .q-bar { margin: 0; gap: 8px; } .hw-event .q-btn { width: 40px; padding: 0; } .post-content .hw-event .q-say { min-height: 0; margin: 0; }
 #hw-years { --h: 300px; } #hw-shortcut { --h: 330px; } #hw-reach { --h: 430px; } #hw-rim, #hw-aims { --h: 470px; } #hw-years .q-table td:first-child { white-space: nowrap; }
 @media (max-width: 620px) {
-  .hw { --h: 330px; } #hw-years { --h: 250px; } #hw-shortcut { --h: 420px; } #hw-reach { --h: 350px; } #hw-rim { --h: 390px; } #hw-aims { --h: 370px; }
+  .hw { --h: 330px; } #hw-years { --h: 250px; } #hw-shortcut { --h: 420px; } #hw-reach { --h: 362px; } #hw-rim { --h: 390px; } #hw-aims { --h: 370px; }
   .post-content .hw .q-say { min-height: 4.5em; }
   .hw-event { grid-template-columns: minmax(0, 1fr) auto; align-content: start; row-gap: 6px; min-height: 162px; } .hw-event .hw-what { grid-column: 1 / -1; grid-row: 2; } .hw-event .q-bar { grid-column: 2; grid-row: 1; }
 }

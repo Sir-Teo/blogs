@@ -27,6 +27,13 @@ scripts:
   - /assets/js/proof-isp.js
 ---
 
+Here is a machine on a flat plane. Give it an arrow and it gives you back another. Drag the blue dot. Can you find an arrow that it doesn't turn?
+
+<figure class="fig wide quiet isp isp-hoop" id="isp-hoop">
+  <div class="isp-body"></div>
+  <figcaption>The blue arrow is the one you choose, and the black one is where the machine sends it. The grid shows what happens to the rest of the plane. Drag the blue dot, or focus it and use the arrow keys.</figcaption>
+</figure>
+
 In May 2023 Per Enflo, close to 80, [posted a paper](https://arxiv.org/abs/2305.15442) saying that every machine of a certain kind must leave something in place. Three and a half years later, an AI wrote five pages describing one that doesn't.
 
 I want to show you that machine: what "in place" means, why good people kept landing on opposite sides, and how a very small idea, repeated for ever, settled it.
@@ -35,14 +42,7 @@ I want to show you that machine: what "in place" means, why good people kept lan
 
 A machine here is a rule that moves every arrow in a space. It plays fair, so moving two arrows and then adding them gives the same result as adding them first. And it never stretches any arrow by more than some fixed factor.
 
-Here is one on a flat plane. Turn the blue arrow and see where the machine sends it.
-
-<figure class="fig wide quiet isp isp-hoop" id="isp-hoop">
-  <div class="isp-body"></div>
-  <figcaption>The blue arrow is the one you choose, and the black one is where the machine sends it. The grid shows what happens to the rest of the plane. Drag the blue dot, or focus it and use the arrow keys.</figcaption>
-</figure>
-
-Most arrows end up pointing somewhere new. <a class="act" href="#isp-hoop" data-go='{"kind":"stretch","twist":12,"found":true}'>A few don't</a>. An arrow on one of those lines gets longer or shorter, but it never leaves the line. I'll call such a line a *room*: whatever starts inside stays inside, however often you run the machine.
+In the figure at the top, most arrows end up pointing somewhere new. <a class="act" href="#isp-hoop" data-go='{"kind":"stretch","twist":12,"found":true}'>A few don't</a>. An arrow on one of those lines gets longer or shorter, but it never leaves the line. I'll call such a line a *room*: whatever starts inside stays inside, however often you run the machine.
 
 Twist harder, and just past 25° <a class="act" href="#isp-hoop" data-go='{"kind":"stretch","twist":40,"angle":35}'>the last line disappears</a>. Even then something survives. <a class="act" href="#isp-hoop" data-go='{"kind":"stretch","twist":40,"loop":true}'>This oval</a> lands exactly on a scaled copy of itself. To a mathematician the oval is a line too, one whose coordinates are complex numbers. Once those are allowed, every machine on a space with finitely many directions, from two up, has a room.
 
@@ -97,7 +97,7 @@ Now tie the end of each row to the beginning of the next with a weak link. The t
 
 Any other start and goal in the small machine would do as well. The start has a half in the first row, the goal has a half in the last, and the thread leads from one to the other.
 
-The ties do all of this. <a class="act" href="#isp-loom" data-go='{"view":"ten","cut":4,"play":true}'>Cut a single one</a> and the thread falls into two pieces, each of them a room. Tie it again, as weakly as you like, and the first piece is no longer a room, because whatever starts there leaks into the second. The second piece <a class="act" href="#isp-loom" data-go='{"view":"ten","from":15}'>is still a room</a>, just like the space past the wall.
+The ties do all of this. <a class="act" href="#isp-loom" data-go='{"view":"ten","cut":4,"play":true}'>Cut a single one</a> and the thread falls into two pieces, each of them a room. <a class="act" href="#isp-loom" data-go='{"view":"ten","cut":4,"flip":4}'>Tie it again</a>, as weakly as you like, and the first piece is no longer a room, because whatever starts there leaks into the second. The second piece <a class="act" href="#isp-loom" data-go='{"view":"ten","from":15}'>is still a room</a>, just like the space past the wall.
 
 So one round isn't enough. The long chain has late dots that can't reach early ones, exactly as the short one did. But we know what to do about that. <a class="act" href="#isp-loom" data-go='{"view":"next"}'>Do it again</a>: call the whole thread the new small machine, copy it, keep every load in the first copy and the last, and tie the copies together. Each round repairs every hopeless pair from the round before. It also makes new ones, and the next round repairs those. Never stop.
 
@@ -129,7 +129,7 @@ At every round the load was stored in two places, so on the way down there are t
   <figcaption>Six rounds, so 64 corners where a reading can end. A bar shows how far off the reading at that corner would be, and an orange one marked × is off by a quarter or more. The noise is limited, so past a point one bar grows only if others shrink. Drag under the corners to move it. The message is drawn as a single number, which simplifies the real thing.</figcaption>
 </figure>
 
-If you always read left, <a class="act" href="#isp-coins" data-go='{"ink":"drop","read":"left"}'>noise in the wrong corner</a> ruins you. So toss a coin at each step. Then an enemy with a limited supply of noise can spoil <a class="act" href="#isp-coins" data-go='{"ink":"best"}'>at most a quarter of the corners</a>. Try to beat it.
+If you always read left, <a class="act" href="#isp-coins" data-go='{"ink":"drop","read":"left"}'>noise in the wrong corner</a> ruins you. So toss a coin at each step. Then an enemy with a limited supply of noise can spoil <a class="act" href="#isp-coins" data-go='{"ink":"best"}'>at most a quarter of the corners</a>. <a class="act" href="#isp-coins" data-go='{"ink":"clear"}'>Try to beat it</a>.
 
 At least three quarters of the readings of the start are good, and at least three quarters of the readings of the goal. So at least half are good for both.
 
