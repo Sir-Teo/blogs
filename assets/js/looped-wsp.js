@@ -482,6 +482,9 @@
   // =========================================================================
   // FIGURE 1 (#lt-how): 3D Looped Transformer Machine & 3D Voxel Maze
   // =========================================================================
+  // The repository calls its 19k-parameter solver just “maze”; the post uses the longer name.
+  const fullName = n => n === 'maze' ? 'maze_core_19k' : n;
+
   function mountFig1(fig, D) {
     const shell = mountShell(fig);
     const anat = D.parity_anatomy;
@@ -1048,7 +1051,7 @@
       const distMap = wf.dist_from_g;
       const grid = frame.grid;
 
-      const cam = lay.nar ? makeCam(state.mazeYaw, state.mazePitch, 186, 176, 91, 8.4) : makeCam(state.mazeYaw, state.mazePitch, 266, 274, 130, 8.4);
+      const cam = lay.nar ? makeCam(state.mazeYaw, state.mazePitch, 186, 176, 78, 8.4) : makeCam(state.mazeYaw, state.mazePitch, 262, 274, 112, 8.4);
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       ctx.font = `600 10.5px ${T.mono}`; ctx.fillStyle = T.fg3;
       ctx.fillText(lay.nar ? 'maze_core_19k (922 NONZERO · 4 HEADS)' : '3D VOXEL MAZE · maze_core_19k (922 NONZERO · 4 COMPASS HEADS)', 16, 22);
@@ -1641,13 +1644,13 @@
         { name: 'maze_891_fp32', dx: 9, dy: 2, align: 'left', col: T.blue },
         { name: 'gol_338_core', dx: 9, dy: -3, align: 'left', col: T.blue },
         { name: 'parity', dx: 9, dy: 4, align: 'left', col: T.fg2 },
-        { name: 'maze', dx: -9, dy: -6, align: 'right', col: T.fg2, suffix: ' (19k)' },
+        { name: 'maze', dx: -9, dy: -6, align: 'right', col: T.fg2 },
         { name: 'chess_v16', dx: -9, dy: lay.nar ? 13 : -8, align: 'right', col: T.purple },
       ];
       labels.forEach(lb => {
         const hit = plotted.find(p => p.n.name === lb.name);
         if (!hit || (lay.nar && lb.name === 'parity')) return;
-        haloText(ctx, lb.name + (lb.suffix || ''), hit.x + lb.dx, hit.y + lb.dy, lb.col, T.bg, lb.align, `600 10px ${T.mono}`);
+        haloText(ctx, fullName(lb.name) + (lb.suffix || ''), hit.x + lb.dx, hit.y + lb.dy, lb.col, T.bg, lb.align, `600 10px ${T.mono}`);
       });
 
       legendEl.innerHTML = `
@@ -1672,9 +1675,9 @@
       // Hatched FP32 dead-zone (> 24 bits)
       const x24 = sx(24);
       drawHatchRect(ctx, x24, pad.t, pad.l + pw - x24, ph, rgba(T.red, 0.095), rgba(T.red, 0.048), 11);
-      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
       ctx.font = `700 10px ${T.mono}`; ctx.fillStyle = T.red;
-      ctx.fillText(lay.nar ? 'FAILS FP32' : 'NEEDS > 24 BITS (FAILS FP32)', pad.l + pw - 8, pad.t + 6);
+      ctx.fillText(lay.nar ? 'FAILS FP32' : 'NEEDS > 24 BITS (FAILS FP32)', pad.l + pw, pad.t - 15);
 
       // Reference hardware precision lines cleanly staggered
       const refs = [
@@ -1726,7 +1729,7 @@
         ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
         ctx.font = `${f.group === 'ours' ? 700 : 600} 11px ${T.mono}`;
         ctx.fillStyle = f.group === 'ours' ? T.blue : (b > 24 ? T.red : T.fg);
-        ctx.fillText(f.name, pad.l - 10, cy);
+        ctx.fillText(fullName(f.name), pad.l - 10, cy);
 
         // Value tag right of capsule
         const extra = f.name === 'gol_338_core' ? '8b BF16 (11b mono)' : `${b}b`;
@@ -1794,7 +1797,7 @@
         const fpTag = n.group === 'chess'
           ? (n.chess_check ? '<span class="lt-tag blue">5-loop ✓</span>' : '<span class="lt-tag muted">not run</span>')
           : n.f32_ok ? '<span class="lt-tag good">PASS</span>' : '<span class="lt-tag bad">FAIL</span>';
-        const nameTag = n.group === 'ours' ? `${esc(n.name)} <span class="lt-tag blue">ours</span>` : esc(n.name);
+        const nameTag = n.group === 'ours' ? `${esc(n.name)} <span class="lt-tag blue">ours</span>` : esc(fullName(n.name));
         return `<tr>
           <td>${nameTag}</td>
           <td>${fmtInt(n.nonzero_params)}</td>
@@ -1816,7 +1819,7 @@
       });
       legendEl.innerHTML = `<span>${CLICK} any column header to sort all 31 audited networks (29 MBZUAI LoopedWSP + 2 our constructions).</span>`;
       statusEl.innerHTML = `<b>31 networks</b> · up to 99.97% exact zeros`;
-      voiceEl.innerHTML = `<b>Full 31-row census:</b> Every MBZUAI network is mostly exact zeros, from <b>59.90%</b> on <code>clrs_lcs_length</code> to <b>99.97%</b> on <code>chess_v16</code> (160,878 active weights inside 470.6M parameters).`;
+      voiceEl.innerHTML = `<b>Full 31-row census:</b> Every MBZUAI network is mostly exact zeros, from <b>59.90%</b> on <code>clrs_lcs_length</code> to <b>99.97%</b> on <code>chess_v16</code> (160,878 active weights inside 470.6M parameters). These counts include position and word tables. In <code>parity</code> those hold all but 33 of the 8,227 nonzero weights.`;
     }
 
     function update() {
@@ -2069,6 +2072,33 @@
 
       // 6x8 Beveled W1 Dielectric Crossbar
       const sparkIntensity = puncturing ? clamp((Math.log10(Math.max(1e-11, sigma)) + 9.5) / 6.5, 0.12, 1) : 0;
+      // Live Jagged Electric Arcs leaping up from c5 (i²) rail into XOR gates g0..g3 when zeros are punctured!
+      if (puncturing && sparkIntensity > 0.05) {
+        const yFrom = matY + 5.5 * ch;
+        for (let c = 0; c < 4; c++) {
+          const cx = matX + (c + 0.5) * cw;
+          const yTo = matY + 1.5 * ch;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx, yFrom);
+          const segs = 10;
+          const phase = Math.floor(ambientTime * 14) + c * 7;
+          for (let s = 1; s < segs; s++) {
+            const u = s / segs;
+            const jitter = Math.sin(phase * 1.7 + s * 4.3 + c * 2.1) * (4 + sparkIntensity * 6.5);
+            ctx.lineTo(cx + jitter, lerp(yFrom, yTo, u));
+          }
+          ctx.lineTo(cx, yTo);
+          ctx.strokeStyle = rgba(T.red, 0.28 + sparkIntensity * 0.55);
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+          ctx.strokeStyle = rgba(T.gold, 0.75 * sparkIntensity);
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       for (let r = 0; r < 6; r++) {
         for (let c = 0; c < 8; c++) {
           const v = W1[r][c];
@@ -2080,7 +2110,9 @@
           const isZero = v === 0;
           const isHVZero = r === 5 && isZero && c < 4;
 
+          // A nearly solid base, so the rail and the arcs pass behind the numbers.
           rrect(ctx, x, y, w, h, 5);
+          ctx.fillStyle = rgba(T.bg, 0.86); ctx.fill();
           if (!isZero) {
             // Active copper weight jumper
             ctx.fillStyle = jittering ? rgba(T.azure, 0.25) : rgba(T.blue, 0.16);
@@ -2114,33 +2146,6 @@
         }
       }
 
-      // Live Jagged Electric Arcs leaping up from c5 (i²) rail into XOR gates g0..g3 when zeros are punctured!
-      if (puncturing && sparkIntensity > 0.05) {
-        const yFrom = matY + 5.5 * ch;
-        for (let c = 0; c < 4; c++) {
-          const cx = matX + (c + 0.5) * cw;
-          const yTo = matY + 1.5 * ch;
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(cx, yFrom);
-          const segs = 10;
-          const phase = Math.floor(ambientTime * 14) + c * 7;
-          for (let s = 1; s < segs; s++) {
-            const u = s / segs;
-            const jitter = Math.sin(phase * 1.7 + s * 4.3 + c * 2.1) * (4 + sparkIntensity * 6.5);
-            ctx.lineTo(cx + jitter, lerp(yFrom, yTo, u));
-          }
-          ctx.lineTo(cx, yTo);
-          ctx.strokeStyle = rgba(T.red, 0.28 + sparkIntensity * 0.55);
-          ctx.lineWidth = 3.5;
-          ctx.stroke();
-          ctx.strokeStyle = rgba(T.gold, 0.75 * sparkIntensity);
-          ctx.lineWidth = 1.25;
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-
       // Bottom 8 Gate Status LEDs (y = 352..386)
       for (let c = 0; c < 8; c++) {
         const cx = matX + (c + 0.5) * cw;
@@ -2158,7 +2163,7 @@
 
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       ctx.font = `400 10.5px ${T.sans}`; ctx.fillStyle = T.fg4;
-      ctx.fillText(`${HOVER} any W₁ cell for weight & |∂L/∂W₁|. Toggle attack mode above.`, 18, 404);
+      ctx.fillText(`${HOVER} any W₁ cell for weight & |∂L/∂W₁|.${state.mode === 'sweep' ? ' Toggle attack mode above.' : ''}`, 18, 404);
     }
 
     function drawRightSweep(ctx, T) {
@@ -2379,7 +2384,7 @@
         <span class="bad"><i></i>Zeros punctured (insulation broken)</span>
         <span class="blue"><i></i>Active weights jittered (zeros intact)</span>
         <span class="amber"><i></i>High-voltage c5 (i²) rail</span>
-        <span style="margin-left:auto;color:var(--fg4)">Scrub σ below to stress the dielectric</span>
+        ${state.mode === 'sweep' ? '<span style="margin-left:auto;color:var(--fg4)">Scrub σ below to stress the dielectric</span>' : ''}
       `;
     }
 
@@ -2618,8 +2623,9 @@
       const w0 = toWorldCanyon(0, 0, sampleLoss(0, 0));
       const pW0 = proj3D(w0[0], w0[1], w0[2] + 0.06, cam);
       haloText(ctx, 'W*', pW0.sx - 12, pW0.sy - 10, T.fg, T.bg, 'center', `700 11px ${T.mono}`);
-      haloText(ctx, 'Masked (valley)', pMask.sx + 8, pMask.sy + 14, T.good, T.bg, 'left', `700 10px ${T.mono}`);
-      haloText(ctx, 'Dense (cliff!)', pDense.sx, pDense.sy - 14, T.red, T.bg, 'center', `700 10px ${T.mono}`);
+      const near = Math.hypot(pMask.sx - pDense.sx, pMask.sy - pDense.sy) < 60;
+      if (!near) haloText(ctx, 'Masked (valley)', pMask.sx + 8, pMask.sy + 14, T.good, T.bg, 'left', `700 10px ${T.mono}`);
+      if (!near) haloText(ctx, 'Dense (cliff)', pDense.sx, pDense.sy - 14, T.red, T.bg, 'center', `700 10px ${T.mono}`);
 
       // Axis labels placed cleanly on outer edges of the canyon plinth
       const pAxA = proj3D(1.18, -1.24, -0.35, cam);
@@ -2724,8 +2730,8 @@
 
       const dp = L2.dense_path[maxIdx], mp = L2.masked_path[maxIdx];
       legendEl.innerHTML = `
-        <span class="good"><i></i>Masked Adam (glides along β = 0 emerald valley)</span>
-        <span class="bad"><i></i>Dense Adam (hurled up zero-wall cliff on step 1)</span>
+        <span class="good"><i></i>Masked Adam (stays in the valley, β = 0)</span>
+        <span class="bad"><i></i>Dense Adam (climbs the cliff on step 1)</span>
         <span class="amber"><i></i>Dense lr=1e-4 (breaks OOD n=32)</span>
         <span style="margin-left:auto;color:var(--fg4)">Drag 3D canyon to orbit</span>
       `;
@@ -2735,7 +2741,7 @@
         <span class="bad">Dense loss <b>${dp.loss.toFixed(3)}</b> (β = ${dp.b.toFixed(4)})</span>
         <span>Zero-wall grad share <b>99.995%</b></span>
       `;
-      voiceEl.innerHTML = `<b>Real 29×29 PyTorch BPTT landscape:</b> Along the active direction <code>α</code> (with exact zeros frozen at <code>β = 0</code>), loss slopes smoothly down an emerald canyon (<code>0.313 → 0.200</code>, 100% accuracy on <code>n = 16, 32, 64</code>). Stepping off <code>β = 0</code> hurls Dense Adam straight up the crimson zero-wall cliff on Step 1.`;
+      voiceEl.innerHTML = `<b>Real 29×29 PyTorch BPTT landscape:</b> Along the active direction <code>α</code> (with exact zeros frozen at <code>β = 0</code>), loss slopes down a valley (<code>0.313 → 0.200</code>, 100% accuracy on <code>n = 16, 32, 64</code>). Stepping off <code>β = 0</code> sends dense Adam up the cliff on step 1.`;
     }
 
     function draw3DGradSkyscrapers(ctx, T) {
@@ -3345,7 +3351,7 @@
       const voices = {
         orig_f64: `<b>Original 928w (FP64):</b> Runs cleanly in 64-bit precision, climbing +1 traced cell per loop starting at loop 1057.`,
         orig_f32: `<b>Trap 1 — Boot-up overflow:</b> Bias <code>−30,998,529</code> sits past <code>2²⁴</code> (<code>ULP = 2</code>). The boot clock never trips, solving <b>0/20</b> mazes.`,
-        half_fix_f32: `<b>Trap 2 — Decimal-knot deadlock:</b> Shrinking the boot gate 16× starts traceback at loop 1057 (<code>o = 1</code>) — then freezes forever! Decimal knots <code>±0.4, ±0.6</code> near 64,576 lift the plateau by <code>+1/64</code>, which the ×1000 amplifier blows into <code>+15.625</code>.`,
+        half_fix_f32: `<b>Trap 2 — Decimal-knot deadlock:</b> Shrinking the boot gate 16× starts traceback at loop 1057 (<code>o = 1</code>) and then stops. Decimal knots <code>±0.4, ±0.6</code> near 64,576 lift the plateau by <code>+1/64</code>, which the ×1000 amplifier blows into <code>+15.625</code>.`,
         maze_891_f32: `<b>Fix 1 + 2 (maze_891_fp32):</b> Binary dyadic knots <code>±0.25, ±0.75</code> snap onto the <code>1/256</code> grid with <code>0.000</code> overshoot and trim 928 → <b>891 weights</b> — solving <b>20/20</b> mazes + open room + unsolvable + snake@1850 in native float32.`,
       };
       voiceEl.innerHTML = voices[state.stageKey];
@@ -3603,6 +3609,7 @@
       Wk: makeNoiseMat(WT.Wk, 2e-4, 211),
     };
 
+    const PREC_NAMES = { fp64: 'FP64', fp32: 'FP32', fp16: 'FP16', bf16: 'BF16', b10: '10-bit clip', zleak: 'Zero leak' };
     const precBits = { fp64: 53, fp32: 24, fp16: 11, bf16: 8, b10: 10, zleak: 53 };
     const qVal = v => {
       const b = precBits[state.prec] || 53;
@@ -4087,8 +4094,8 @@
       `;
       statusEl.innerHTML = `gen <b>${state.gen}</b> · alive <b>${alive}</b> · <span class="${okAll ? 'good' : 'bad'}">${exact}/${N} ${okAll ? 'EXACT' : 'DRIFT'}</span>`;
       voiceEl.innerHTML = okAll
-        ? `<b>Live 338-core-weight transformer (${state.prec.toUpperCase()}):</b> Every cell on the 3D torus matches exact Conway’s Game of Life (<b>256/256</b>). Try <code>BF16 (8b)</code> (stays exact!) vs <code>${(window.zhT || String)('10-bit clip')}</code> or <code>${(window.zhT || String)('Zero leak')}</code> to watch errors bloom in red.`
-        : `<b>Circuit drift detected (${exact}/256 exact):</b> Crimson tiles disagree with exact Conway’s Game of Life under <code>${state.prec}</code>. Reset or switch back to <code>BF16</code> / <code>FP16</code> / <code>FP32</code> to restore exact execution.`;
+        ? `<b>Live 338-core-weight transformer (${PREC_NAMES[state.prec]}):</b> Every cell on the 3D torus matches exact Conway’s Game of Life (<b>256/256</b>). Try <code>BF16 (8b)</code> (stays exact) vs <code>${(window.zhT || String)('10-bit clip')}</code> or <code>${(window.zhT || String)('Zero leak')}</code> to watch errors bloom in red.`
+        : `<b>Circuit drift detected (${exact}/256 exact):</b> Crimson tiles disagree with exact Conway’s Game of Life under <code>${(window.zhT || String)(PREC_NAMES[state.prec])}</code>. Reset or switch back to <code>BF16</code> / <code>FP16</code> / <code>FP32</code> to restore exact execution.`;
     }
 
     bTor.onclick = () => { state.view = 'torus'; draw(); };
@@ -4165,6 +4172,12 @@
   const srcFig = figs.find(f => f.dataset.src);
   if (!srcFig) return;
 
+  // A phrase pressed before the data arrives is kept, and played when it does.
+  let early = null;
+  const plain = ev => !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey;
+  const keep = ev => { const a = ev.target.closest && ev.target.closest('a.act[data-fig]'); if (a && plain(ev)) early = a; };
+  document.addEventListener('click', keep);
+
   fetch(srcFig.dataset.src)
     .then(r => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -4188,8 +4201,10 @@
       startAmbient();
 
       // Wire inline .act links
+      document.removeEventListener('click', keep);
       all('a.act[data-fig]').forEach(a => {
         a.addEventListener('click', ev => {
+          if (!plain(ev)) return;
           ev.preventDefault();
           const fid = a.dataset.fig;
           const target = document.getElementById(fid);
@@ -4199,12 +4214,15 @@
           const fn = controllers.get(fid);
           if (fn) fn(cmd);
           target.dispatchEvent(new Event('lt-command'));
-          target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+          // A figure taller than the window starts at its tabs, so the one just pressed is in sight.
+          target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: target.offsetHeight > innerHeight - 80 ? 'start' : 'center' });
           target.classList.remove('lt-flash');
           void target.offsetWidth;
           target.classList.add('lt-flash');
         });
       });
+
+      if (early) early.click();
 
       // Instant Light/Dark theme canvas repaint
       new MutationObserver(() => redrawFns.forEach(fn => fn())).observe(document.documentElement, {
@@ -4216,4 +4234,58 @@
       console.error('LoopedWSP figures failed to load:', err);
       figs.filter(f => !f.classList.contains('ready')).forEach(f => window.figureFailed && window.figureFailed(f));
     });
+})();
+
+/* The opening figure: two counters, one exact and one kept in float32. Math.fround() does the rounding. */
+(function () {
+  'use strict';
+  const fig = document.getElementById('lt-stick');
+  if (!fig) return;
+  const WALL = 16777216, START = WALL - 3, END = WALL + 9, BIAS = -30998529;
+  const fmt = n => (n < 0 ? '\u2212' : '') + Math.abs(n).toLocaleString('en-US');
+  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const body = fig.querySelector('.lt-stick-body');
+  const row = (cls, name) => { const r = make('div', 'lt-stick-row ' + cls), v = make('b'); r.append(make('span', '', name), v); return [r, v]; };
+  const [exactRow, exactV] = row('exact', 'Exact'), [floatRow, floatV] = row('float', 'In float32');
+  const line = make('div', 'lt-stick-line'), say = make('p', 'q-say'), bar = make('div', 'q-bar');
+  line.setAttribute('aria-hidden', 'true'); say.setAttribute('role', 'status');
+  const add = make('button', 'q-go', '+1'), bias = make('button', 'q-btn', 'The solver\u2019s number'), again = make('button', 'q-btn', 'Start over');
+  [add, bias, again].forEach(b => { b.type = 'button'; bar.append(b); });
+  add.setAttribute('aria-label', 'Add 1 to both');
+  body.append(exactRow, floatRow, line, say, bar);
+  let exact = START, float = START, solver = false;
+  function draw() {
+    exactV.textContent = fmt(exact); floatV.textContent = fmt(float);
+    floatV.classList.toggle('off', float !== exact);
+    // Every mark is a whole number. The tall ones are those float32 can hold.
+    const from = solver ? BIAS - 7 : WALL - 6, span = 16, at = v => (v - from + 0.5) / span * 100;
+    line.replaceChildren();
+    for (let v = from; v < from + span; v++) {
+      const i = make('i', Math.fround(v) === v ? 'held' : ''); i.style.left = at(v) + '%'; line.append(i);
+    }
+    const mark = (cls, v) => { const m = make('em', cls); m.style.left = at(v) + '%'; line.append(m); };
+    mark('exact', exact); mark(float === exact ? 'float' : 'float off', float);
+    const lost = exact - float;
+    say.textContent = solver ? 'This number starts the last stage of the maze solver. float32 cannot hold it and keeps the even number beside it, so the stage never starts.'
+      : exact === START ? 'Press +1 and watch both counters. Tall marks are the numbers float32 can hold.'
+      : lost === 0 ? (exact === WALL ? 'Still together. Press it once more.' : 'Both counters agree.')
+      : lost === 1 ? 'The float32 counter did not move. It has no 16,777,217, so it rounds back to 16,777,216.'
+      : `Stuck. It has now lost ${lost} presses in a row.`;
+    add.disabled = solver || exact >= END;
+    bias.setAttribute('aria-pressed', String(solver));
+  }
+  const press = () => { if (solver || exact >= END) return; exact += 1; float = Math.fround(float + 1); draw(); };
+  const show = on => { solver = on; exact = on ? BIAS : START; float = Math.fround(exact); draw(); };
+  add.addEventListener('click', press);
+  bias.addEventListener('click', () => show(true));
+  again.addEventListener('click', () => show(false));
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a.act[href="#lt-stick"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (a.dataset.stick === 'solver') show(true); else { if (solver) show(false); press(); }
+    const r = fig.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) fig.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  });
+  draw();
 })();

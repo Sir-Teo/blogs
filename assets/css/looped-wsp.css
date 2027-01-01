@@ -499,3 +499,16 @@
 }
 
 @media (max-width: 620px) { .lt-bit { width: 12px; font-size: 10px; } }
+
+/* The opening counters. */
+.lt-stick-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; max-width: 520px; }
+.lt-stick-row span { color: var(--soft); font-size: 14px; }
+.lt-stick-row b { font: 500 32px/1.35 var(--font-sans); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.lt-stick-row.float b { color: var(--one); } .lt-stick-row.float b.off { color: var(--two); }
+.lt-stick-line { position: relative; height: 62px; margin: 14px 0 10px; border-bottom: 1px solid var(--line); }
+.lt-stick-line i { position: absolute; bottom: 0; width: 1px; height: 8px; background: #a5a29e; } .lt-stick-line i.held { width: 2px; height: 22px; margin-left: -.5px; background: var(--ink); }
+.lt-stick-line em { position: absolute; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; transition: left .2s; }
+.lt-stick-line em.exact { bottom: 48px; box-sizing: border-box; border: 2px solid var(--ink); background: #fff; } .lt-stick-line em.float { bottom: 29px; background: var(--one); } .lt-stick-line em.off { background: var(--two); }
+.lt-stick .q-say { min-height: 46px; }
+@media (max-width: 600px) { .lt-stick-row b { font-size: 25px; } .lt-stick .q-say { min-height: 68px; } }
+@media (prefers-reduced-motion: reduce) { .lt-stick-line em { transition: none; } }
