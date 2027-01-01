@@ -923,7 +923,7 @@
           ['line', 'Deepest active thread'],
           ['dash', 'Edited / forked sibling branch'],
           ['blue', 'My prompt (U)'],
-          ['ink', 'Assistant reply (A)'],
+          ['ink node', 'Assistant reply (A)'],
         ]);
 
         const cur = sampleTrees[selTree], nodes = cur.nodes;

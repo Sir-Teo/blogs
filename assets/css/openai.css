@@ -115,6 +115,7 @@
 .oai-legend .mid i { background: var(--oai-bar); }
 .oai-legend .amber i { background: var(--oai-amber); }
 .oai-legend .ink i { background: var(--oai-fill-strong); }
+.oai-legend .ink.node i { background: var(--fg-2); border-radius: 50%; }
 .oai-legend .f0 i { background: var(--c-fam-0); }
 .oai-legend .f1 i { background: var(--c-fam-1); }
 .oai-legend .f2 i { background: var(--c-fam-2); }

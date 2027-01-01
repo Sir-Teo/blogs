@@ -60,7 +60,7 @@ scripts:
 ## 一轮 76 分钟的回答里有什么 {#inside-a-76-minute-turn}
 
 <figure class="fig wide oai" id="oai-thinking" data-src="{{ '/assets/data/openai/overview.json' | relative_url }}" style="--reserve: 400px">
-<figcaption>最长的几轮里挑出六轮，一条记录一格：蓝色是模型在想，琥珀色是进度说明，黑色是最后的回答。选一轮可以放大看。另一个视图是每个模型和思考强度要花多久，用对数刻度。</figcaption>
+<figcaption>最长的几轮里挑出六轮，一条记录一格：蓝色是模型在想，琥珀色是进度说明，深灰色是最后的回答。选一轮可以放大看。另一个视图是每个模型和思考强度要花多久，用对数刻度。</figcaption>
 </figure>
 
 聊天窗口里的一条回复，在导出文件里可能占几十条记录。每段推理、每次进度更新、每次搜索调用，连同最后的回答，都各自占一条，叫作节点。我<a class="act" href="#oai-thinking" data-view="xray" data-xray="0">最长的一轮</a>跑了 76 分钟；<a class="act" href="#oai-thinking" data-view="xray" data-xray="1">最忙的一轮</a>一连记了 187 条，才把报告写出来。

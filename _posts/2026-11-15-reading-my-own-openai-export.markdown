@@ -63,7 +63,7 @@ Reasoning models crossed half of my monthly replies in <a class="act" href="#oai
 ## Inside a 76-minute turn
 
 <figure class="fig wide oai" id="oai-thinking" data-src="{{ '/assets/data/openai/overview.json' | relative_url }}" style="--reserve: 400px">
-<figcaption>Six of the longest turns, entry by entry: blue is the model thinking, amber is a progress note, and black is the reply. Pick a turn to see it larger. The second view shows how long turns ran for each model and effort setting, on a log scale.</figcaption>
+<figcaption>Six of the longest turns, entry by entry: blue is the model thinking, amber is a progress note, and dark grey is the reply. Pick a turn to see it larger. The second view shows how long turns ran for each model and effort setting, on a log scale.</figcaption>
 </figure>
 
 What looks like one reply in the chat can take up dozens of entries in the export. The log gives reasoning blocks, progress updates, search calls and the final answer their own entries, called nodes. My <a class="act" href="#oai-thinking" data-view="xray" data-xray="0">longest single turn</a> ran for 76 minutes, while the <a class="act" href="#oai-thinking" data-view="xray" data-xray="1">busiest one</a> made 187 entries in a row on the way to its report.
