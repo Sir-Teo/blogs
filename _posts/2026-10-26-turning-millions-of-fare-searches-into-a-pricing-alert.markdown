@@ -17,7 +17,7 @@ styles:
   - /assets/css/fare-system.css?v=20270101.1
 scripts:
   - /assets/js/fare-anomaly.js?v=20261027.2
-  - /assets/js/fare-system-dashboard.js?v=20261224.1
+  - /assets/js/fare-system-dashboard.js?v=20270101.2
   - /assets/js/fare-system-live.js?v=20270101.1
 ---
 
