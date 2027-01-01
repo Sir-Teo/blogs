@@ -782,7 +782,7 @@
       if (mode === 'seeds') {
         atlas.seeds.forEach((s, i) => {
           const idx = promptIdx * 8 + i;
-          grid.appendChild(makeTile(idx, `Seed ${s}`, i === seedIdx, () => { seedIdx = i; render(true); }));
+          grid.appendChild(makeTile(idx, String(s), i === seedIdx, () => { seedIdx = i; render(true); }));
         });
         // Companion strip: same seed across all 4 camera instructions!
         subbar.innerHTML = `<div class="pl-gal-subbar-hd"><span>Same Noise (Seed ${atlas.seeds[seedIdx]}) · 4 Camera Instructions</span><span>click to switch camera</span></div><div class="pl-gal-subbar-row"></div>`;
