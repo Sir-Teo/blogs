@@ -57,7 +57,8 @@
     return sum;
   }
 
-  let basis, lastKey, weights;
+  let basis;
+  const weights = new Map();
   // Row-major pixels, 0–255. The six planes are interleaved per pixel.
   window.mnistFeatures = function (pixels) {
     if (!basis) basis = makeBasis();
@@ -71,16 +72,15 @@
     return { planes: a, features };
   };
 
-  // Scores are divided by 2^63 and the smallest wins.
-  window.mnistScores = function (pixels, key) {
-    if (key !== lastKey) {
-      weights = Array.from({ length: 10 }, (_, d) => Float64Array.from(key, c => {
+  // Ten totals from the 57 measurements, divided by 2^63. The smallest wins.
+  window.mnistTotals = function (features, key) {
+    if (!weights.has(key)) {
+      weights.set(key, Array.from({ length: 10 }, (_, d) => Float64Array.from(key, c => {
         const power = BigInt(c.charCodeAt(0)) ** BigInt(11 + d);
         return Number(BigInt.asIntN(64, power)) / 2 ** 63;
-      }));
-      lastKey = key;
+      })));
     }
-    const { features } = window.mnistFeatures(pixels);
-    return weights.map(row => dot(row, features));
+    return weights.get(key).map(row => dot(row, features));
   };
+  window.mnistScores = (pixels, key) => window.mnistTotals(window.mnistFeatures(pixels).features, key);
 })();

@@ -15,12 +15,16 @@
 .mn .mn-glyphs span { padding: 0 2px 3px; font-size: clamp(12px, 2.7vw, 14px); border-bottom: 2px solid transparent; }
 .mn .mn-glyphs button:hover span { border-color: var(--line); }
 .mn .mn-glyphs button[aria-pressed=true] span { color: var(--ink); font-weight: 500; border-color: currentColor; }
-.mn .mn-inspect, .mn .mn-example { display: flex; align-items: center; justify-content: center; gap: 12px; }
-.mn .mn-inspect { margin-top: 16px; border-top: 1px solid var(--hair); padding-top: 8px; gap: clamp(12px, 4vw, 32px); }
-.mn .mn-example { color: var(--faint); font-size: 22px; gap: 6px; }
-.mn .mn-example strong { color: var(--one); font-weight: 500; font-size: 29px; }
-.mn .mn-example strong.mn-changed, .mn .mn-miss { color: var(--two); }
-.mn .mn-example canvas { width: 64px; }
+.mn .mn-inspect { display: grid; grid-template-columns: 148px minmax(0, 300px); justify-content: center; align-items: start; gap: clamp(16px, 5vw, 40px); margin-top: 16px; border-top: 1px solid var(--hair); padding-top: 18px; }
+.mn .mn-example { position: relative; }
+.mn .mn-example canvas { width: 100%; aspect-ratio: 1; outline: 1px solid var(--line); touch-action: none; cursor: crosshair; }
+.mn .mn-clear { width: 100%; min-height: 36px; padding: 0; border: 0; background: none; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
+.mn .mn-reads { margin: 6px 0; }
+.mn .mn-reads div { display: flex; justify-content: space-between; align-items: baseline; max-width: 190px; color: var(--soft); }
+.mn .mn-reads strong { color: var(--one); font-weight: 500; font-size: 17px; }
+.mn .mn-reads .mn-now { color: var(--ink); font-weight: 500; }
+.mn .mn-reads .mn-now strong { font-size: 21px; }
+.mn .mn-reads strong.mn-changed, .mn .mn-miss { color: var(--two); }
 .mn .mn-digits { justify-content: space-between; gap: 0; }
 .mn .mn-digits button { flex: 1; max-width: 45px; }
 .mn .mn-digits button[aria-pressed=true] { color: var(--one); box-shadow: inset 0 -2px var(--one); }
@@ -39,14 +43,38 @@
 .mn .mn-values i::before { width: 1px; height: 34px; top: -10px; background: var(--line); }
 .mn .mn-values i::after { width: var(--extent); height: 100%; background: var(--one); }
 .mn .mn-values .mn-negative i::after { left: auto; right: 50%; background: var(--two); }
+.mn .mn-values .mn-point { box-shadow: -3px 0 var(--ink), -12px 0 #fff; }
+.mn .mn-values .mn-point > :first-child { color: var(--ink); font-weight: 600; }
+
+/* ten totals as lanes: an open dot where a total began, a full one where it is now */
+#mn-race .mn-body { max-width: 560px; }
+.post-content #mn-race .q-say { min-height: 3em; margin: 12px 0 8px; }
+.mn .mn-lanes > div { display: grid; grid-template-columns: 22px 1fr; align-items: center; height: 24px; color: var(--soft); }
+.mn .mn-lanes b { font-weight: 400; }
+.mn .mn-lanes i { position: relative; height: 1px; background: var(--hair); }
+.mn .mn-lanes :is(u, s) { position: absolute; top: -5px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; }
+.mn .mn-lanes u { left: var(--was); border: 1px solid #a5a29e; background: #fff; }
+.mn .mn-lanes s { left: var(--is); background: #a5a29e; }
+.mn .mn-lanes .mn-wins { color: var(--one); } .mn .mn-lanes .mn-wins b { font-weight: 600; } .mn .mn-lanes .mn-wins s { background: currentColor; }
+.mn .mn-lanes .mn-wrong { color: var(--two); }
+.post-content .mn .mn-ends { display: flex; justify-content: space-between; margin: 4px 0 0 22px; }
 
 #mn-features .mn-body { max-width: 780px; }
 #mn-edits .mn-body { max-width: 816px; }
-#mn-edits .q-bar { justify-content: space-between; }
-.mn .mn-plot { width: 100%; height: clamp(280px, 38vw, 340px); cursor: pointer; touch-action: pan-y; image-rendering: auto; }
-.mn .mn-counts { margin-top: 0; }
+.mn .mn-plot { width: 100%; height: clamp(230px, 34vw, 300px); margin-top: 14px; cursor: pointer; touch-action: pan-y; image-rendering: auto; }
+.mn .mn-counts { align-items: flex-start; justify-content: flex-start; gap: 20px; min-height: 48px; margin-top: 0; text-align: left; }
+.post-content #mn-edits .q-say { flex: 1; font-size: 14px; overflow-wrap: anywhere; }
+#mn-edits .q-say b { font-family: var(--font-mono); font-weight: 600; white-space: nowrap; }
+.mn .mn-code, .mn .mn-keys { display: grid; gap: 2px; margin: 6px 0 14px; font-family: var(--font-mono); }
+.mn .mn-code { grid-template-columns: repeat(29, 1fr); } .mn .mn-keys { grid-template-columns: repeat(31, 1fr); }
+.mn :is(.mn-code, .mn-keys) button { min-width: 0; height: 32px; padding: 0; border: 1px solid var(--hair); border-radius: 3px; background: var(--loss, #fff); font: 500 15px/1 var(--font-mono); }
+.mn .mn-keys button { height: 30px; font-size: 14px; }
+.mn :is(.mn-code, .mn-keys) button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: -1px; z-index: 1; }
+.mn .mn-code button[aria-pressed=true] { background: #fff; color: var(--two); }
+.mn .mn-keys button:disabled { background: none; color: var(--line); cursor: default; }
+.mn .mn-keys .mn-better { border-color: var(--one); background: var(--one-wash); color: var(--one); font-weight: 600; }
+@media (hover: hover) { .mn :is(.mn-code, .mn-keys) button:enabled:hover { border-color: var(--ink); } }
 .mn label { cursor: pointer; }
-.mn .q-pick { cursor: pointer; font-family: var(--font-mono); }
 #mn-draw .mn-body { max-width: 700px; }
 .mn .mn-pad { display: grid; grid-template-columns: 46% 46%; gap: 8%; margin: 22px 0; }
 .mn .mn-pad canvas {
@@ -69,12 +97,13 @@
   display: flex; align-items: center; justify-content: center; gap: 12px;
   min-height: 44px; margin-top: 12px; text-align: center;
 }
-.mn .mn-offset { color: var(--soft); font: 13px var(--font-mono); }
+.mn .mn-offset { color: var(--soft); }
 #mn-draw .q-bar { justify-content: center; }
 .mn input[type=checkbox] { accent-color: var(--one); }
 @media (prefers-reduced-motion: no-preference) {
   .mn .mn-map button { transition: background-color .24s, color .24s; }
   .mn .mn-values i::after { transition: width .25s ease-out; }
+  .mn .mn-lanes s { transition: left .42s ease-in-out, background-color .2s; }
 }
 @media (max-width: 600px) {
   .mn .mn-pad { display: flex; flex-direction: column; gap: 16px; align-items: center; }
@@ -91,4 +120,8 @@
   .mn .mn-process > span:last-of-type { display: none; }
   .mn .mn-values { grid-column: 1 / -1; margin-top: 16px; }
   .mn .q-bar { gap: 10px 16px; }
+  .mn .mn-inspect { grid-template-columns: 132px minmax(0, 1fr); }
+  .mn .mn-code { grid-template-columns: repeat(15, 1fr); } .mn .mn-keys { grid-template-columns: repeat(12, 1fr); }
+  .mn .mn-counts { gap: 14px; min-height: 84px; }
+  #mn-edits .q-num { font-size: 27px; }
 }

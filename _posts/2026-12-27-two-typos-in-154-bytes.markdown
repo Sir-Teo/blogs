@@ -31,14 +31,14 @@ I changed a `0` to a `G` in [Miles Cranmer’s digit reader](https://x.com/Miles
 
 I left the typo in and changed the next `G` to a `0`. Every original answer came back, including all 489 mistakes.
 
-Try **One typo**. Watch how far the orange climbs up the 7. Then look at 0, 1, 2 and 3. The program actually got better at reading all four.
+Make <a class="act" href="#mn-typos" data-go='{"edit":1}'>one typo</a>. Watch how far the orange climbs up the 7. Then look at 0, 1, 2 and 3. The program got better at reading all four. Draw in the small square to put your own digit through the same typos.
 
 <figure class="fig wide quiet mn" id="mn-typos" data-src="{{ '/assets/data/mnist.json' | relative_url }}">
   <div class="mn-body"></div>
-  <figcaption>One dot per test image, blue for a correct guess and orange for a mistake. Pick a digit to see its most common mix-up and one example of the reader at work.</figcaption>
+  <figcaption>One dot per test image, blue for a correct guess and orange for a mistake. Pick a digit to see its most common mix-up and how each version of the program reads one example.</figcaption>
 </figure>
 
-The program went from reading 958 sevens correctly to just 177. It called 421 of them threes. Try **Two typos** to see the orange retreat.
+The program went from reading 958 sevens correctly to just 177. It called 421 of them threes. Make <a class="act" href="#mn-typos" data-go='{"edit":2}'>the second typo</a> to see the orange retreat.
 
 Here’s the whole program. Give it a 28 × 28 array of ink intensities called `X` and it leaves its guess in `p`.
 
@@ -58,7 +58,7 @@ So where are the ten weights for that second character? The character `0` has th
 
 That last one is worth doing by hand. Since $$48 = 3 \times 2^4$$, raising it to the sixteenth power gives $$3^{16} \times 2^{64}$$. The bottom 64 bits are all zero. [NumPy keeps just those bits](https://numpy.org/doc/stable/user/basics.types.html#overflow-errors), reading the highest of those bits as the sign. Every higher power of 48 has the same fate.
 
-Move the power from 15 to 16. Watch the last blue marks cross the line.
+Move the power <a class="act" href="#mn-bits" data-go='{"from":15,"power":16}'>from 15 to 16</a>. Watch the last blue marks cross the line.
 
 <figure class="fig wide quiet mn" id="mn-bits">
   <div class="mn-body"></div>
@@ -73,7 +73,7 @@ On the image side, `gradient(X)` measures changes in ink going down and going ri
 
 That makes six pictures. Multiplying each by the original ink erases everything outside the strokes. Then `irfftn`, an inverse Fourier transform, mixes the six pictures into a list of numbers. The program keeps 57.
 
-Pick another digit below. Watch measurements 2 and 3. They move together, down to the last decimal place.
+<a class="act" href="#mn-features" data-go='{"next":1,"rows":[2,3]}'>Pick another digit</a> below. Watch measurements 2 and 3. They move together, down to the last decimal place.
 
 <figure class="fig wide quiet mn" id="mn-features">
   <div class="mn-body"></div>
@@ -90,18 +90,25 @@ $$
 
 Writing `GG` counts the same weight twice. Writing `G0` puts the missing weight back. I checked all 1,578 ways to swap two different characters in the string. Only two swaps preserved every prediction. The other one was `e` with `1`, sitting over measurements 5 and 6.
 
+Here are the ten totals for one picture of a 7. Make <a class="act" href="#mn-race" data-go='{"digit":7,"edit":1}'>the first typo</a> and five of them slide left, which puts 3 just ahead of 2. Make <a class="act" href="#mn-race" data-go='{"digit":7,"edit":2}'>the second</a> and they all slide back.
+
+<figure class="fig wide quiet mn" id="mn-race">
+  <div class="mn-body"></div>
+  <figcaption>One lane for each possible answer, and the lowest total wins. An open dot marks the total in the original program, a full dot the total now. Each picture has its own scale.</figcaption>
+</figure>
+
 ## How bad can one typo be? {#how-bad-can-one-typo-be}
 
 I replaced each character in the string with every other printable ASCII character that fits inside the quotes without an escape. That gave me 5,244 versions of the program, each still 154 bytes long.
 
-Try replacing the first `+` with `>`. Then try replacing the space at position 42 with a comma.
+Try replacing <a class="act" href="#mn-edits" data-go='{"position":1,"to":">"}'>the first <code>+</code> with <code>&gt;</code></a>. Then try replacing <a class="act" href="#mn-edits" data-go='{"position":42,"to":","}'>the space at position 42 with a comma</a>. Or pick any character and type over it.
 
 <figure class="fig wide quiet mn" id="mn-edits">
   <div class="mn-body"></div>
-  <figcaption>Each column holds 92 replacements at one position. Each dot is one run over 10,000 images. Orange marks the selected edit. Choose a column to see its worst edit, then pick any replacement to inspect it.</figcaption>
+  <figcaption>A deeper orange means more digits lost. In the program it shows the median of that position’s 92 replacements. A blue key beats the original. On the chart each column is one position, and each dot is one run over 10,000 images. Tap a dot to load it.</figcaption>
 </figure>
 
-With `>` the program guessed **8 on 9,197 images**. Look back at the first bar in [the six measurements](#mn-features). It points left for every digit you can pick. In fact, it was negative on all 10,000 images. The edit flips the weight on that bar for 8 from negative to positive. That big negative contribution gives 8 a head start in a race to the lowest score. Only 1,772 guesses were right.
+With `>` the program guessed **8 on 9,197 images**. Look back at the first bar in <a class="act" href="#mn-features" data-go='{"rows":[1]}'>the six measurements</a>. It points left for every digit you can pick. In fact, it was negative on all 10,000 images. The edit flips the weight on that bar for 8 from negative to positive. That big negative contribution gives 8 a head start in a race to the lowest score. Only 1,772 guesses were right.
 
 The comma got 9,520 right, nine more than the original. It fixed 48 mistakes and introduced 39 new ones.
 
@@ -119,7 +126,7 @@ Then I removed the multiplication by `X` and fitted the weights again from scrat
 
 MNIST does the program a favor. I checked the center of mass of every test digit. All of them were within half a pixel of (14, 14) on each axis. I moved every digit down three pixels, filling the top with blank paper. Accuracy fell to 53.56%.
 
-Pick the square three steps below the center. The 2 turns into a 0 without losing a single pixel of ink. Turn on **Recenter** to get the 2 back, or draw your own digit and see where it gets misread.
+Pick the square <a class="act" href="#mn-draw" data-go='{"digit":2,"at":[0,3]}'>three steps below the center</a>. The 2 turns into a 0 without losing a single pixel of ink. Turn on <a class="act" href="#mn-draw" data-go='{"digit":2,"at":[0,3],"center":true}'>Recenter</a> to get the 2 back, or draw your own digit and see where it gets misread.
 
 <figure class="fig wide quiet mn" id="mn-draw" data-src="{{ '/assets/data/mnist-shifts.json' | relative_url }}">
   <div class="mn-body"></div>
@@ -128,7 +135,7 @@ Pick the square three steps below the center. The 2 turns into a 0 without losin
 
 I worried that I’d just chopped the bottoms off the digits. So I checked the 7,630 images that lost no ink at all. On those, accuracy went from 95.09% to 53.55%. Moving the ink back to the center, using only what was still visible, brought the full set back to 94.83%.
 
-I tried all 81 positions on every image. The worst spot was the top left, four pixels up and four left. The reader got just 5.62% right there. Recenter those same images and it gets 94.97%.
+I tried all 81 positions on every image. The worst spot was the top left, <a class="act" href="#mn-draw" data-go='{"at":[-4,-4]}'>four pixels up and four left</a>. The reader got just 5.62% right there. Recenter those same images and it gets 94.97%.
 
 I can move the `0` one place to the right in the program and get away with it, as long as the `G` moves left. Move the 2 three places down on the page and I lose it. Some of the work that makes 154 bytes enough happened when someone centered the handwriting.
 

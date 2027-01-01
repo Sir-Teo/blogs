@@ -13,3 +13,4 @@
 .mn .mn-bit-heading > span:first-child { color: var(--ink); }
 .mn .mn-bit-heading sup { font-size: .75em; vertical-align: super; line-height: 0; }
 .mn .mn-bit-row svg { width: 100%; height: 36px; margin-top: 5px; }
+.post-content #mn-bits .q-say { margin-top: 12px; }
