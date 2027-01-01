@@ -173,6 +173,7 @@
     ], filterMode, function (v) {
       filterMode = v;
       renderRows();
+      if (v !== 'all' && films[activeIdx].group !== v) selectFilmSample(films.findIndex(function (f) { return f.group === v; }), 2);
     });
 
     var widthCheck = h('label', { class: 'check' }, [
@@ -206,8 +207,8 @@
     var screenCol = h('div', {}, [
       h('div', { class: 'atlas-screen-wrap' }, [
         screenCanvas,
-        h('div', { class: 'atlas-hud' }, [badgeEl, timeEl]),
       ]),
+      h('div', { class: 'atlas-hud' }, [badgeEl, timeEl]),
       samplesBar,
       cueEl,
     ]);
@@ -329,6 +330,9 @@
         var show = filterMode === 'all' || f.group === filterMode;
         r.row.style.display = show ? '' : 'none';
       });
+      var shown = films.filter(function (f) { return filterMode === 'all' || f.group === filterMode; });
+      summaryNum.textContent = shown.length + ' films · ' + shown.reduce(function (n, f) { return n + f.scenes; }, 0) + ' scenes' +
+        (filterMode === 'all' ? ' · ' + data.totals.cues.toLocaleString() + ' cues' : '');
     }
 
     function chapterOf(f, s) {
@@ -358,7 +362,7 @@
         ctx.drawImage(framesImg, bestS * 384, activeIdx * 216, 384, 216, 0, 0, 384, 216);
       }
 
-      // The overlay describes the frame shown, which can be minutes from the scrub position
+      // The line under it describes the frame shown, which can be minutes from the scrub position
       badgeEl.textContent = chapterOf(f, samp);
       timeEl.textContent = 'Frame at ' + fmtClock(samp[0]);
       screenCanvas.setAttribute('aria-label', 'Frame at ' + fmtClock(samp[0]) + ' of ' + f.title + ', chapter: ' + chapterOf(f, samp));
@@ -512,7 +516,7 @@
   }
 
   // =========================================================================
-  // Figure 3: Bilingual Scene Conductor & Live Manim Stage (#ev-score)
+  // Figure 1: Bilingual Scene Conductor & Live Manim Stage (#ev-score)
   // =========================================================================
   function initScore(fig, data) {
     var body = mount(fig);
@@ -529,6 +533,7 @@
     };
     function beatStart(beat) { return segs[score.beats[beat].seg_range[0]][0] + 0.05; }
     var tCur = langMode === 'en' ? BEAT_SHOWCASE_EN[1] : mapTimeEnToZh(BEAT_SHOWCASE_EN[1]);
+    var tOpen = tCur; // Nobody has touched it yet: a race then runs the proof, where the voices differ most
     var playing = false;
     var rafId = null, lastTs = 0;
 
@@ -542,6 +547,7 @@
       ['3', '3 · √2 hole'],
       ['4', '4 · Newton'],
     ], '1', function (v) {
+      tOpen = -1;
       if (racing) { race(Number(v)); return; }
       stopPlay();
       var baseT = BEAT_SHOWCASE_EN[Number(v)];
@@ -565,7 +571,7 @@
 
     var readoutEl = h('span', { class: 'fig-num' });
     var raceBtn = h('button', { type: 'button', class: 'btn score-race', text: 'Race both languages', onclick: function () {
-      race(Math.max(1, segs[currentSegIndex(tCur, langMode)][5]));
+      race(racing ? racing.beat : tCur === tOpen ? 2 : Math.max(1, segs[currentSegIndex(tCur, langMode)][5]));
     } });
 
     body.appendChild(h('div', { class: 'fig-controls' }, [
@@ -1101,6 +1107,7 @@
         if (tCur >= lines[i].start - 0.2) activeLine = lines[i];
       }
       clear(karaokeEl);
+      karaokeEl.classList.toggle('han', langMode === 'zh');
       var markAtWord = {};
       Object.keys(activeLine.marks).forEach(function (mk) {
         markAtWord[activeLine.marks[mk][0]] = mk;
