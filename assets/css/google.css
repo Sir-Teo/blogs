@@ -135,6 +135,7 @@
 .goog :is(.goog-rows, .goog-dots) { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
 .goog-chart .sleepband { fill: rgba(24, 24, 23, 0.05); }
 .goog-chart .ping { opacity: 0.72; }
+.goog-chart .ping.off { opacity: 0.1; }
 .goog-chart .ping.on { fill: var(--g-blue); }
 .goog-chart .ping.amber { fill: var(--g-amber); }
 .goog-chart .ping.soft { fill: var(--fg-2); }

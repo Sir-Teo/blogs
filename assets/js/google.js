@@ -452,6 +452,7 @@
         s += line(x19, top - 2, x19, mid + downH, 'bench');
         s += text(x19 + 4, top - 6, w < 440 ? 'Oct 19: Music starts' : 'Oct 19: YouTube Music begins', 'teal small');
       }
+      s += line(X(selD), top, X(selD), mid + downH, 'cursor');
       if (i11 >= 0 && w >= 420) s += text(X(i11) + 5, dy(106) - 2, 'Oct 11: 106 ads', 'amber small halo');
       if (i23 >= 0 && w >= 520) s += text(X(i23) + 5, dy(7) + 14, L('Oct 23: 7 ads while Google One had lapsed', '10月23日：Google One 中断时漏进 7 条广告'), 'amber small halo');
 
@@ -465,13 +466,12 @@
           s += text(X(idx), mid + downH + 15, fmtDate(lblD, false), 'small', anc);
         }
       });
-      s += line(X(selD), top, X(selD), mid + downH, 'cursor');
 
       // Scrubbable 200-second micro-timeline (23:48:00 -> 23:51:20 EDT)
       const bX = sec => x0 + (clamp(sec, 0, 200) / 200) * pw;
       const trackY = stripY + 21;
       s += rect(x0, stripY, pw, stripH, 'panel-box', 'rx="4"');
-      s += text(x0 + 8, stripY + 13, w < 480 ? 'Oct 23 · 23:48:00 → 23:51:18 (+149s)' : 'Zoom · Oct 23 final 39-second burst (23:48:10–49) → Google One restored 149s later', 'small ink');
+      s += text(x0 + 8, stripY + 13, w < 480 ? 'Oct 23 · 6 ads, then Google One back 149s later' : 'Zoom · Oct 23 final 39-second burst (23:48:10–49) → Google One restored 149s later', 'small ink');
       s += line(x0 + 8, trackY + 6, x0 + pw - 8, trackY + 6, 'axis');
       const x49 = bX(49), x198 = bX(198);
       s += rect(x49, trackY + 3, Math.max(0, Math.min(bX(burstSec), x198) - x49), 6, 'brush-band', 'rx="2"');
@@ -663,6 +663,7 @@
     draw();
 
     fig._setAct = ds => {
+      stopVinyl();
       if (ds.ch !== undefined) selOrb = clamp(Number(ds.ch), 0, chs.length - 1);
       if (ds.song !== undefined) selSong = clamp(Number(ds.song), 0, songs.length - 1);
       draw();
@@ -822,7 +823,7 @@
       geo = { hits };
       ui.view.innerHTML = svg(w, H, `Arc replay diagram of ${xr.label}`, s);
       const it = xr.items[selItem] || xr.items[0];
-      ui.out.innerHTML = `<span><strong>+${num(it.t, 1)}m</strong> (#${selItem + 1}/${xr.n}): <span class="${it.ytm ? 'teal' : 'blue'}">${esc(it.ch)}</span> — ${esc(it.title)}${it.title.length >= 58 ? '…' : ''}</span><span>${xr.queries.length} searches · ${num(xr.durMin, 0)}m</span>`;
+      ui.out.innerHTML = `<span><strong>+${xr.durMin < 5 ? `${Math.round(it.t * 60)}s` : `${num(it.t, 1)}m`}</strong> (#${selItem + 1}/${xr.n}): <span class="${it.ytm ? 'teal' : 'blue'}">${esc(it.ch)}</span> — ${esc(it.title)}${it.title.length >= 58 ? '…' : ''}</span><span>${xr.queries.length} searches · ${num(xr.durMin, 0)}m</span>`;
     }
 
     hover(ui.view, (x, y, ev) => {
@@ -1077,7 +1078,7 @@
       for (const [q, l] of HOURS.slice(0, 4)) s += text(x0 - 6, y0 + (q + .5) * rh + 4, l, '', 'end');
       daily.forEach((d, i) => { if (i === 0 || i === 5 || i === 15 || i === 27) s += text(x0 + (i + .5) * cw, H - 5, fmtDate(d.d, false), '', i === 27 ? 'end' : i ? 'middle' : 'start'); });
       const dots = []; grid.forEach((day, i) => day.forEach((c, q) => { if (c[0]) dots.push([c[0], i, q, c]); })); dots.sort((a, b) => b[0] - a[0]);
-      for (const [n, i, q, c] of dots) { const k = c[2] > n * .4 ? 'amber' : c[1] > n * .6 ? 'soft' : 'on', off = sleep && (q < 2 || q > 6); s += circle(x0 + (i + .5) * cw, y0 + (q + .5) * rh, Math.max(.9, Math.sqrt(n / top) * big), 'ping ' + k, off ? 'opacity="0.1"' : ''); }
+      for (const [n, i, q, c] of dots) { const k = c[2] > n * .4 ? 'amber' : c[1] > n * .6 ? 'soft' : 'on', off = sleep && (q < 2 || q > 6); s += circle(x0 + (i + .5) * cw, y0 + (q + .5) * rh, Math.max(.9, Math.sqrt(n / top) * big), 'ping ' + k + (off ? ' off' : '')); }
       const [i, q] = sel, [n] = grid[i][q]; if (!sleep) s += circle(x0 + (i + .5) * cw, y0 + (q + .5) * rh, Math.max(4, Math.sqrt(n / top) * big + 2.5), 'pingsel');
       if (!sleep) { s += text(x0 + 5.5 * cw, 12, L('Nov 1: Linux', '11月1日：Linux'), 'amber', 'middle'); s += text(x0 + 9 * cw, 12, L('Nov 4–5: no name', '11月4–5日：没署名'), 'ink', 'start'); }
       geo = { x0, cw, y0, rh }; ui.view.innerHTML = svg(w, H, L('Requests in each hour of 28 days. Two bursts stand out, November 1 and November 4 to 5', '28 天里每小时的请求数。两处最突出：11月1日，11月4日到5日'), s); say();

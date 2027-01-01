@@ -11,7 +11,7 @@ zhWords({
   'YouTube video (up)': 'YouTube 视频（向上）', 'YouTube Music (up)': 'YouTube Music（向上）', 'Google Ads (down)': 'Google Ads（向下）', 'Replay Oct 23 23:48': '重放 10月23日 23:48', 'Pause burst': '暂停重放',
   '18m ad load: 0.10× → 3.76× → 0': '18 个月广告量：0.10 倍 → 3.76 倍 → 0', '18-month ad load (ads per video): 0.10× on Mar 3 (“Good”) → 3.76× in Sep → 0 in Nov': '18 个月广告量（每个视频的广告数）：3月3日 0.10 倍（“好”）→ 9月 3.76 倍 → 11月 0',
   '0 ads logged across 31 days · pace jumps 7.8×': '31 天 0 条广告 · 播放量升到 7.8 倍', 'Oct 19: Music starts': '10月19日：Music 开始', 'Oct 19: YouTube Music begins': '10月19日：YouTube Music 开始', 'Oct 11: 106 ads': '10月11日：106 条广告',
-  'Oct 23 · 23:48:00 → 23:51:18 (+149s)': '10月23日 · 23:48:00 → 23:51:18（+149 秒）', 'Zoom · Oct 23 final 39-second burst (23:48:10–49) → Google One restored 149s later': '放大 · 10月23日最后 39 秒连发（23:48:10–49）→ 149 秒后 Google One 恢复',
+  'Oct 23 · 6 ads, then Google One back 149s later': '10月23日 · 6 条广告，再过 149 秒 Google One 恢复', 'Zoom · Oct 23 final 39-second burst (23:48:10–49) → Google One restored 149s later': '放大 · 10月23日最后 39 秒连发（23:48:10–49）→ 149 秒后 Google One 恢复',
   '23:51:18 restored': '23:51:18 恢复', '6 ads in 39s': '39 秒 6 条广告',
   'Daily organic YouTube plays versus Google Ads with 18-month sparkline and October 23 burst replay': '每天的 YouTube 自然播放与 Google Ads 对比，附 18 个月走势线和 10月23日广告连发重放', 'Daily YouTube plays and ads': '每天的 YouTube 播放和广告',
   '23:51:18 EDT — Google One restored. Zero ads for the next 31 days.': '23:51:18 EDT：Google One 恢复，之后 31 天零广告。', '<1> — Ad fired: <2>': '<1> 播出广告：<2>', '23:48:00 EDT — inside 3h 41m Google One lapse…': '23:48:00 EDT：Google One 中断的 3 小时 41 分里……', '#:#:# EDT': '#:#:# EDT',
