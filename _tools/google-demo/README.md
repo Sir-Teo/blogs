@@ -6,6 +6,7 @@ and Google Account subscriber/change history), stripping all PII before writing.
 
 ```sh
 python3 _tools/google-demo/build_data.py --src /path/to/Takeout
+python3 _tools/google-demo/build_land.py   # the land on the login globe, from the Apple Photos post’s outlines
 python3 _tools/google-demo/verify.py
 node _tools/google-demo/verify-browser.cjs
 ```
