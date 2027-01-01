@@ -85,7 +85,7 @@ Where does the ceiling come from? From measuring one quantity in two ways. One w
 - **Theorem B** shows that there are enough of them.
 - **Theorem C** shows that such functions can’t be too small. It holds the bottom jaw up.
 
-Theorem C rests on a fact you already know: a whole number that isn’t zero is at least 1 in size. The <a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"product","pf":1}'>product formula</a> is that fact for fractions. However small a fraction is, its denominator makes up for it exactly.
+Theorem C rests on a fact you already know: a whole number that isn’t zero is at least 1 in size. The <a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"product","pf":1}'>product formula</a> is that fact for fractions. However small a fraction is, the primes in its numerator and denominator make up for it exactly.
 
 Press <a class="act" href="#rm-squeeze" data-fig="rm-squeeze" data-cmd='{"tab":"vise","animate":true}'>▶ Cancel 4 main terms</a> to watch the shared parts go. Then drag the chain exponent away from $$0.50$$ to see where the $$\tfrac{1}{2}$$ in the Riemann Hypothesis enters.
 
@@ -124,7 +124,7 @@ Turn the sphere below. Then break it: <a class="act" href="#rm-geometry" data-fi
 
 <figure class="fig wide rm-fig" id="rm-geometry" style="--reserve: 530px">
   <figcaption>
-    <strong>Two small constructions inside the proof.</strong> The first tab is Behrend’s sphere, which you can drag: 0 collisions in 1,440 checks at base 24. The second tab is Theorem B’s greedy covering (<code>exists_few_translates</code>).
+    <strong>Two small constructions inside the proof.</strong> The first tab is Behrend’s sphere, which you can drag: 0 collisions in 1,440 checks at base 24. The second tab is Theorem B’s version of Wolsey’s greedy covering (<code>exists_few_translates</code>).
   </figcaption>
 </figure>
 
@@ -142,7 +142,7 @@ $$
 \mathrm{rem} \;=\; a\Bigl(\#\mathrm{thick}\,\bigl(R_{N_0}(x) - R_{N_0}(x_1)\bigr) + \#\mathrm{tops}\, R_1(x_1)\Bigr).
 $$
 
-With the theorem, you know that the unwanted part is small at every large $$x_1$$. But the proof is free to choose $$x_1$$, so it’s enough that **one good $$x_1$$ exists**. The short lemma (`IsPolar.exists_window_sub_mul_le`) promises just that. For any large $$t$$ and any $$X \le e^t$$, somewhere in the window $$u = \log x_1 \in [t, t^2]$$ the unwanted part $$E(u) - X E'(u)$$ is at most $$e^{-t}$$.
+With the theorem, you know that the unwanted part is small at every large $$x_1$$. But the proof is free to choose $$x_1$$, so it’s enough that **one good $$x_1$$ exists**. The short lemma (`IsPolar.exists_window_sub_mul_le`) promises just that. The unwanted part is $$R_{N_0}(x_1) - X\, R_1(x_1)$$ with $$X = \#\mathrm{tops}/\#\mathrm{thick}$$, or $$E(u) - X E'(u)$$ for short, where $$u = \log x_1$$. For any large $$t$$ and any $$X \le e^t$$, it is at most $$e^{-t}$$ somewhere in the window $$[t, t^2]$$.
 
 It works by contradiction. Suppose the unwanted part were larger than $$e^{-t}$$ on the whole window. Multiply it by the weight $$v^k e^{-3v}$$ and add it all up. Three terms then have to outweigh a fourth, and for large $$t$$ each of the three is less than a third of it. Move $$t$$ from <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":20}'>20</a>, where the argument fails, to <a class="act" href="#rm-window" data-fig="rm-window" data-cmd='{"tab":"kernel","t":500}'>500</a>, where it works.
 

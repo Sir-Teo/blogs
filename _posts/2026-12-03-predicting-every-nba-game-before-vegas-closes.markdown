@@ -97,7 +97,7 @@ Try <a class="act" href="#apex-lab" data-do="phi-all-in">All 4 Sixers IN</a>. At
 
 <figure class="fig wide ax" id="apex-playoffs" data-src="{{ '/assets/data/apex/playoffs_title.json' | relative_url }}" style="--reserve: 463px; --reserve-narrow: 529px">
   <div class="ax-body"></div>
-  <figcaption>Switch between Regular season and Eight-man playoffs to see what each of the 30 teams gains or loses. <span class="only-hover">Click</span><span class="only-touch">Tap</span> a team to play a best-of-seven series. In Best of seven, the solid bars let one game affect the next and the dashed ones don’t. The bracket shows all 15 series of the 2025–26 playoffs.</figcaption>
+  <figcaption>Switch between Regular season and Eight-man playoffs to see what each of the 30 teams gains or loses. <span class="only-hover">Click</span><span class="only-touch">Tap</span> a team to play a best-of-seven series. In Best of seven, the solid bars carry one matchup edge through the whole series, and the dashed ones treat every game as independent. The bracket shows all 15 series of the 2025–26 playoffs.</figcaption>
 </figure>
 
 What changes when a coach shortens the rotation? In the 2025–26 playoffs the #1 star played +3.4 minutes, the top five gained +2.6 and the eighth man lost a quarter of his minutes. Pace fell by 2.6 possessions and totals by roughly 15 points.

@@ -45,7 +45,7 @@ words: [matrix-exponent]
 
 ## 两条线碰到了一起 {#two-lines-that-met}
 
-新方法把已知最好的指数往下拉。证明“某件事做不到”，则把下限往上推。11 月以前，下限一直停在 2，毕竟 $$n^2$$ 个数总得写出来。
+新方法把已知最好的指数往下拉。证明“某件事做不到”，则把下限往上推。$$n^2$$ 个数总得写出来，所以下限从 2 起步。11 月以前，没有人把它抬高过。
 
 <figure class="fig wide quiet qk fl" id="mm-history" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}">
   <div class="qk-body"></div>
@@ -54,7 +54,7 @@ words: [matrix-exponent]
 
 1990 年以后，蓝线<a class="act" href="#mm-history" data-go='{"k":14}'>三十五年</a>几乎没动。到了 2026 年 9 月，OpenAI 换掉了那一整套方法，<a class="act" href="#mm-history" data-go='{"k":17}'>一下降到 2.258 以下</a>。10 月 2 日，它到了 9/4。又过了不到八周，<a class="act" href="#mm-history" data-go='{"k":19}'>下限跳上来，和它碰在一起</a>。
 
-这个下限不只在长远来看成立，对每一个大小也都成立。一种方法用几次乘法，叫它的*秩*。如果答案只求要多接近有多接近，还可以少用几次，这个更小的次数叫*边界秩*。对每个 $$n \ge 2$$，边界秩至少是 $$n^{9/4}$$。一套完整的算术步骤，至少要用 $$\lceil n^{9/4}/2\rceil$$ 次乘除法，乘以或除以常数的不算。
+这个下限不只在长远来看成立，对每一个大小也都成立。最少要用几次乘法，叫作*秩*。如果答案只求要多接近有多接近，有时还能少用几次，这时的最少次数叫*边界秩*。对每个 $$n \ge 2$$，边界秩至少是 $$n^{9/4}$$。一套完整的算术步骤，至少要用 $$\lceil n^{9/4}/2\rceil$$ 次乘除法，乘以或除以常数的不算。
 
 ## 9/4 从哪里来 {#where-nine-fourths-comes-from}
 
@@ -77,7 +77,9 @@ $$
   <figcaption>蓝色是三根线，橙色是广播。在三脚架上，距离要沿着臂量，所以 A 到 B 等于 A 的臂长加 B 的臂长。论文用的是一类叫 $$\operatorname{CAT}(0)$$ 的弯曲空间，三脚架是这样弯曲的空间里最简单的一个。</figcaption>
 </figure>
 
-这里有个漏洞。公式给的是广播的最低代价，实际可能更贵。论文证明，只要有一个角能移动，而且一路上始终是最便宜的位置，代价就会被压到公式的值，9/4 随之成立。
+三条臂都长 1 时，三根线的代价是 6，广播的代价是 8/3，一除就是 9/4。
+
+不过这里有个问题。公式给的是广播的最低代价，实际可能更贵。论文证明，只要有一个角能移动，而且一路上始终是最便宜的位置，代价就会被压到公式的值，9/4 随之成立。
 
 所以，假设有人找到了胜过 9/4 的方法。那么，什么都不能动。
 
@@ -94,7 +96,7 @@ $$
 
 两个点相遇时，一种配对会盖过其余的，剩下的部分就像一根线。价目表一路不变，所以论文可以从这样的碰撞里读出价格：把所有东西送到同一个会合点，最少要花多少。
 
-知道了价格，论文造出两样东西。一样是排序网络，给 $$n$$ 条大约 $$h = \log_2 n$$ 比特的记录排序，代价是 $$O(n h^p)$$，其中 $$p$$ 小于 2。另一样能把网络里最繁忙的部件搬过球面之间的接缝，停到少数几个固定的站点上。
+知道了价格，论文造出两样东西。一样是排序网络，给 $$n$$ 条大约 $$h = \log_2 n$$ 比特的记录排序，代价是 $$O(n h^p)$$，其中 $$p$$ 小于 2。另一样能把网络里最繁忙的部件搬过球面之间的接缝，停到少数几个固定的站点上，再把其余部件之间的线宽减掉大约一半。
 
 ## 便宜得不可能 {#too-cheap-to-be-true}
 
@@ -133,9 +135,11 @@ e &= \max\bigl(0,\,(x + y)z - xy\bigr).
 \end{aligned}
 $$
 
+放到上面的长条上，$$t$$ 过了 1/2 以后，指数就是 $$1 + t + 1/(4t)$$。到 $$t = 1$$，两条都变成方阵，指数正好是 9/4。
+
 ## 一张图看完整个论证 {#the-whole-argument-on-one-map}
 
-论文的每个 `.tex` 文件、每条编号的命题都是图上的一个点，主定理在正中间。你可以用十四步<a class="act" href="#mm-map" data-go='{"walk":1}'>走完整个论证</a>，也可以直接跳到 <a class="act" href="#mm-map" data-go='{"node":"lean:exact"}'>Lean 证明</a>。
+论文的每个 `.tex` 文件，以及我从中解析出的 48 条命题，都是图上的点，主定理在正中间。你可以用十四步<a class="act" href="#mm-map" data-go='{"walk":1}'>走完整个论证</a>，也可以直接跳到 <a class="act" href="#mm-map" data-go='{"node":"lean:exact"}'>Lean 证明</a>。
 
 <figure class="fig wide mm" id="mm-map" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}">
   <div class="qk-body"></div>
@@ -155,6 +159,6 @@ $$
 
 - **预印本：**[The matrix multiplication exponent is nine fourths](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026)（111 页，28 个 `.tex` 文件，7,415 行，48 条命题）、[Euclidean geometry in the asymptotic spectrum of tensors](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) 和 [Circuit lower bounds for Hamiltonian cycle and the permanent](https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026)。
 - **Lean 4（Family 107）：**[`ExactExponent.lean`](https://github.com/openai/math/blob/main/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean)、[`ComparatorChallenges/MatrixExponent.lean`](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/MatrixExponent.lean)、[`MatrixExponent.json`](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/MatrixExponent.json)、[`docs/107.md`](https://github.com/openai/math/blob/main/lean/docs/107.md)。
-- **术语：**论文把张量 $$T_n = \sum e_{ij}\otimes e_{jk}\otimes e_{ki}$$ 的三个因子放在谱度量空间的位点 $$A, B, C$$ 上。我说的“广播”是秩 $$r$$ 分解里的共享标签 $$\ell \in [r]$$，“速率”是共同标签速率。检查单词表的任务是列表互异性张量 $$D_w$$，有 $$2^w$$ 个 $$2w$$ 比特的单词。推广到每个域的最后一步是 Zariski 特化。
+- **术语：**论文把张量 $$T_n = \sum e_{ij}\otimes e_{jk}\otimes e_{ki}$$ 的三个因子放在谱度量空间的位点 $$A, B, C$$ 上。我说的“广播”是秩 $$r$$ 分解里的共享标签 $$\ell \in [r]$$，“速率”是共同标签速率。检查单词表的任务是列表互异性张量 $$D_w$$，有 $$2^w$$ 个 $$2w$$ 比特的单词。推广到每个域的最后一步是 Zariski 特化。把费米子的所有配对带上正负号加起来，得到的是一个 Pfaffian。
 
 </details>

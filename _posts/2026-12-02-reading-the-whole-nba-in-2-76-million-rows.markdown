@@ -30,7 +30,7 @@ The grouping only saw numbers. Here are six of them for one player. Who is it?
 
 In October I put [LeBron James's twenty-three seasons]({{ site.baseurl }}{% post_url 2026-10-25-making-the-goat-case-for-lebron-james %}) into one browser tab. This time I wanted to see where he fit in the whole league.
 
-On December 2, 2026, I took a snapshot of the season so far and joined it to the full 2025–26 season. It came to 2.76 million rows, including 288,059 shots with court coordinates and 326,174 possessions where I know all ten players on the floor. I left out garbage time, when the game is already decided.
+On December 2, 2026, I took a snapshot of the season so far and joined it to the full 2025–26 season. It came to 2.76 million rows, including 288,059 shots with court coordinates and 326,174 possessions where I know all ten players on the floor. Those possessions leave out garbage time, when the game is already decided.
 
 I could now ask very different questions about the same players. Where do they shoot from? How much better does their team play with them? What does the team pay for that difference?
 
@@ -40,7 +40,7 @@ In the figures, Wembanyama is red and LeBron is gold.
 
 <figure class="fig wide nba" id="nba-league" data-src="{{ '/assets/data/nba/league.json' | relative_url }}" style="--reserve: 441px">
   <div class="nba-body"></div>
-  <figcaption><span class="only-hover">Hover over</span><span class="only-touch">Tap</span> a team to compare its wins with how it played. Show luck moves all thirty to where their records would put them. LeBron’s Philadelphia is ringed in gold. The other tabs follow 12 years of shooting and rebounding, and compare play types over 233,000 plays.</figcaption>
+  <figcaption><span class="only-hover">Hover over</span><span class="only-touch">Tap</span> a team to compare its wins with how it played. Show luck moves all thirty to where their records would put them. LeBron’s Philadelphia is ringed in gold. Garbage time doesn’t count here. The other tabs follow 12 years of shooting and rebounding, and compare play types over 233,000 plays.</figcaption>
 </figure>
 
 <a class="act" href="#nba-league" data-do="history">Follow the last 12 years</a>. Teams went from 24.1 three-point attempts per game in 2015–16 to a record 37.8 this fall. Threes now account for 43.1% of all shots. Over that stretch, teams gained nearly eight points per hundred possessions.

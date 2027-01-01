@@ -29,7 +29,7 @@ words: [nba-league]
 
 十月份，我把[勒布朗·詹姆斯的二十三个赛季]({{ site.baseurl }}/zh{% post_url 2026-10-25-making-the-goat-case-for-lebron-james %})装进一个浏览器标签页。这一次，我想看他放在整个联盟里是什么样。
 
-2026 年 12 月 2 日，我把 2026–27 赛季截至当天的数据和完整的 2025–26 赛季合到了一起。一共 276 万行，其中 288,059 次出手有球场坐标，还有 326,174 个回合能查到场上十个人是谁。胜负已定之后的垃圾时间，我去掉了。
+2026 年 12 月 2 日，我把 2026–27 赛季截至当天的数据和完整的 2025–26 赛季合到了一起。一共 276 万行，其中 288,059 次出手有球场坐标，还有 326,174 个回合能查到场上十个人是谁，这里不算胜负已定之后的垃圾时间。
 
 现在，同一个球员我可以从几个角度看。他在哪儿出手？他在场时球队能好多少？球队为此花了多少钱？
 
@@ -39,7 +39,7 @@ words: [nba-league]
 
 <figure class="fig wide nba" id="nba-league" data-src="{{ '/assets/data/nba/league.json' | relative_url }}" style="--reserve: 441px">
   <div class="nba-body"></div>
-  <figcaption><span class="only-hover">指向</span><span class="only-touch">点</span>一支球队，比较它赢了多少场，场上打得又值多少场。按“看运气”，三十支球队就会挪到和战绩相配的位置。套着金圈的是詹姆斯所在的费城。另外两个标签，一个看 12 年来的投篮和篮板，一个比较 23.3 万次进攻里的各种打法。</figcaption>
+  <figcaption><span class="only-hover">指向</span><span class="only-touch">点</span>一支球队，比较它赢了多少场，场上打得又值多少场。按“看运气”，三十支球队就会挪到和战绩相配的位置。套着金圈的是詹姆斯所在的费城。这里的攻防效率不算垃圾时间。另外两个标签，一个看 12 年来的投篮和篮板，一个比较 23.3 万次进攻里的各种打法。</figcaption>
 </figure>
 
 先<a class="act" href="#nba-league" data-do="history">看这 12 年</a>。2015–16 赛季，每队场均出手 24.1 个三分。今年秋天，这个数字创下 37.8 次的纪录，占全部出手的 43.1%。这段时间里，每百回合得分涨了将近 8 分。

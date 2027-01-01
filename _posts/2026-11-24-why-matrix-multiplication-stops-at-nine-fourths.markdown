@@ -48,7 +48,7 @@ The paper allows methods that divide as well as multiply. The companion Lean 4 p
 
 ## Two lines that met {#two-lines-that-met}
 
-A new method pulls the best known exponent down. A proof that something can’t be done pushes the floor up. Before November the floor had never left 2, because you do have to write out $$n^2$$ numbers.
+A new method pulls the best known exponent down. A proof that something can’t be done pushes the floor up. You have to write out $$n^2$$ numbers, so the floor starts at 2. Before November nobody had got it any higher.
 
 <figure class="fig wide quiet qk fl" id="mm-history" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}">
   <div class="qk-body"></div>
@@ -57,7 +57,7 @@ A new method pulls the best known exponent down. A proof that something can’t 
 
 After 1990 the blue line hardly moved for <a class="act" href="#mm-history" data-go='{"k":14}'>thirty-five years</a>. Then, in September 2026, OpenAI left that family of methods behind and <a class="act" href="#mm-history" data-go='{"k":17}'>got below 2.258</a>. By October 2 it was at 9/4. Less than eight weeks later <a class="act" href="#mm-history" data-go='{"k":19}'>the floor jumped up to meet it</a>.
 
-The floor also holds at each size, not only in the long run. Call the number of multiplications in a method its *rank*. Its *border rank* is the smaller number you can get away with if you settle for answers as close as you like to the right ones. For every $$n \ge 2$$ the border rank is at least $$n^{9/4}$$. A full recipe of arithmetic steps needs at least $$\lceil n^{9/4}/2\rceil$$ multiplications and divisions that aren’t just by a constant.
+The floor also holds at each size, not only in the long run. The fewest multiplications that will do is called the *rank*. The *border rank* can be smaller: it’s how few you can get away with if you settle for answers as close as you like to the right ones. For every $$n \ge 2$$ the border rank is at least $$n^{9/4}$$. A full recipe of arithmetic steps needs at least $$\lceil n^{9/4}/2\rceil$$ multiplications and divisions that aren’t just by a constant.
 
 ## Where 9/4 comes from {#where-nine-fourths-comes-from}
 
@@ -80,6 +80,8 @@ You might recognise the last term from the formula for resistors in parallel. Mo
   <figcaption>Blue: the three wires. Orange: the announcement. On the tripod, distance runs along the arms, so A to B is A’s arm plus B’s. The paper works in curved spaces called $$\operatorname{CAT}(0)$$, and a tripod is the simplest one that bends this way.</figcaption>
 </figure>
 
+With three arms of length 1, the wires cost 6 and the announcement costs 8/3. Divide one by the other and you get 9/4.
+
 There is a catch. That formula is the least an announcement can cost, and it might cost more. The paper shows that if even one corner can move while staying the cheapest place to be, the cost is forced down to the formula, and 9/4 follows.
 
 So suppose someone had a method that beats 9/4. Then nothing could move at all.
@@ -97,7 +99,7 @@ The paper picks a family that physicists use, called free fermions. Put some poi
 
 When two points meet, one pairing swamps the rest and what is left behaves like a single wire. Because the price list can’t change along the way, the paper can read prices off such collisions. They come out as the cheapest way to bring everything to one meeting place.
 
-Knowing those prices, it builds two things. One is a network that sorts $$n$$ records of about $$h = \log_2 n$$ bits at a cost of $$O(n h^p)$$, with $$p$$ below 2. The other moves the busiest pieces of a network across seams between spheres, into a few fixed stations.
+Knowing those prices, it builds two things. One is a network that sorts $$n$$ records of about $$h = \log_2 n$$ bits at a cost of $$O(n h^p)$$, with $$p$$ below 2. The other moves the busiest pieces of a network across seams between spheres, into a few fixed stations, and cuts the wires left between the others to about half their width.
 
 ## Too cheap to be true {#too-cheap-to-be-true}
 
@@ -136,9 +138,11 @@ e &= \max\bigl(0,\,(x + y)z - xy\bigr).
 \end{aligned}
 $$
 
+For the strips above, once $$t$$ is past 1/2 that comes to $$1 + t + 1/(4t)$$. It reaches 9/4 at $$t = 1$$, when both strips are squares.
+
 ## The whole argument on one map {#the-whole-argument-on-one-map}
 
-Every `.tex` file and every numbered statement of the paper is a point on this map, with the main theorem in the middle. <a class="act" href="#mm-map" data-go='{"walk":1}'>Walk the argument</a> in fourteen steps, or jump to <a class="act" href="#mm-map" data-go='{"node":"lean:exact"}'>the Lean proof</a>.
+Every `.tex` file of the paper and the 48 statements I parsed out of them are points on this map, with the main theorem in the middle. <a class="act" href="#mm-map" data-go='{"walk":1}'>Walk the argument</a> in fourteen steps, or jump to <a class="act" href="#mm-map" data-go='{"node":"lean:exact"}'>the Lean proof</a>.
 
 <figure class="fig wide mm" id="mm-map" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}">
   <div class="qk-body"></div>
@@ -158,6 +162,6 @@ Parsed from [`openai/math`](https://github.com/openai/math) (Nov 24, 2026) via `
 
 - **Preprints:** [*The matrix multiplication exponent is nine fourths*](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026) (111 pp., 28 `.tex` files, 7,415 lines, 48 statements), [*Euclidean geometry in the asymptotic spectrum of tensors*](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026), and [*Circuit lower bounds for Hamiltonian cycle and the permanent*](https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026).
 - **Lean 4 (Family 107):** [`ExactExponent.lean`](https://github.com/openai/math/blob/main/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean), [`ComparatorChallenges/MatrixExponent.lean`](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/MatrixExponent.lean), [`MatrixExponent.json`](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/MatrixExponent.json), [`docs/107.md`](https://github.com/openai/math/blob/main/lean/docs/107.md).
-- **Terms:** the paper places the three factors of the tensor $$T_n = \sum e_{ij}\otimes e_{jk}\otimes e_{ki}$$ at sites $$A, B, C$$ of a spectral metric space. My “announcement” is the shared label $$\ell \in [r]$$ of a rank-$$r$$ decomposition, and the “rate” is the common-label rate. The word-checking job is the tensor $$D_w$$ for list distinctness, with $$2^w$$ words of $$2w$$ bits, and the last step to every field is a Zariski specialization.
+- **Terms:** the paper places the three factors of the tensor $$T_n = \sum e_{ij}\otimes e_{jk}\otimes e_{ki}$$ at sites $$A, B, C$$ of a spectral metric space. My “announcement” is the shared label $$\ell \in [r]$$ of a rank-$$r$$ decomposition, and the “rate” is the common-label rate. The word-checking job is the tensor $$D_w$$ for list distinctness, with $$2^w$$ words of $$2w$$ bits, and the last step to every field is a Zariski specialization. Adding up all the pairings of the fermions, each with its sign, gives a Pfaffian.
 
 </details>
