@@ -678,6 +678,10 @@
         anim.run([{ at: 0, dur: 520, fn: frame }]);
       } else frame(1);
       describe(null);
+      // On a phone the ceilings are off to the right. A question that breaks some brings them into view.
+      if (animate && pane.scrollWidth > pane.clientWidth && rows.some(function (row) { return row.ceil && row.total > row.ceil; })) {
+        pane.scrollTo({ left: pane.scrollWidth, behavior: REDUCE ? 'auto' : 'smooth' });
+      }
     }
     function describe(row) {
       var r = row || rows.filter(function (x) { return x.page === '/dashboards'; })[0] || rows[0];
@@ -1017,7 +1021,7 @@
       svg('line', { class: 'gl', x1: LW, y1: y + RH - 1, x2: W - 16, y2: y + RH - 1 }, el);
     });
     var marks = svg('g', {}, el);
-    var clock = text(el, W - 16, top - 8, '', 'clock', 'end');
+    var clock = text(el, 4, top - 8, '', 'clock', 'start');
 
     // ---- the zoom: a bracket on the week, a funnel, the window minute by minute
     var lens = svg('rect', { class: 'lens', y: top - 4, height: WEEK_B - top + 4, rx: 2 }, el);
@@ -1328,16 +1332,25 @@
         show(state.i);
       });
     }
+    // A link asks about one row, so it gets the finished run and not a wait for its turn.
+    var asked = false;
+    function finish() {
+      asked = true;
+      tl.stop();
+      timer.classList.remove('running');
+      rows.forEach(function (o) { o.cells.forEach(function (c) { c.el.setAttribute('class', 'cell ' + c.cls); }); });
+      paintCounts(sm.scenarios_passed, sm.checks_passed, sm.seconds);
+    }
     timer.addEventListener('click', replay);
     paintCounts(sm.scenarios_passed, sm.checks_passed, sm.seconds);
     var start = runs.map(function (r) { return r.id; }).indexOf('leaked_call.retried_not_shipped');
     select(start >= 0 ? start : 0);
-    onView(el, function () { if (!REDUCE) replay(); }, 0.35);
+    onView(el, function () { if (!REDUCE && !asked) replay(); }, 0.35);
     fig.fa = {
       set: function (o) {
         if (o.id) {
           var i = runs.map(function (r) { return r.id; }).indexOf(o.id);
-          if (i >= 0) select(i);
+          if (i >= 0) { finish(); select(i); }
         }
       },
     };
