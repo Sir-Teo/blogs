@@ -2115,7 +2115,11 @@
       if (a === 'zin') { smoothZoomBy(1.55); syncTouchAction(); }
       else if (a === 'zout') { smoothZoomBy(1 / 1.55); syncTouchAction(); }
       else if (a === 'fit') { fitSelection(true); syncTouchAction(); requestDraw(); }
-      else if (a === 'full') { S.cascade = -1; S.cascadeFreeze = false; fitFullNow(true); S.dirtyDom = true; requestDraw(); }
+      else if (a === 'full') { // back to how the map opened
+        toggleDrawer(false);
+        selectTheorem(defaultThm, { fit: false });
+        fitFullNow(true);
+      }
       else if (a === 'code') toggleDrawer();
       else if (a === 'fs') setFullscreen(!S.fullscreen);
     }
