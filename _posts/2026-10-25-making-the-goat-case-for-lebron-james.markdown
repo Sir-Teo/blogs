@@ -21,7 +21,7 @@ scripts:
 
 I became a LeBron James fan reading a screenful of text. I was in elementary school, following Game 6 of the 2013 Finals on a play-by-play feed. I couldn't watch the game. I had to wait for the next line to appear.
 
-Miami was down late in the fourth. LeBron finished with 32 points, 10 rebounds and 11 assists. <a class="act" href="#lbj-feed" data-shot="23">With seconds left</a>, LeBron missed a three. Chris Bosh grabbed the rebound and Ray Allen backed into the right corner. His three sent the game to overtime.
+Miami was down late in the fourth. LeBron finished with 32 points, 10 rebounds and 11 assists. <a class="act" href="#lbj-feed" data-shot="23">With seconds left</a>, Chris Bosh grabbed the rebound and Ray Allen backed into the right corner. His three sent the game to overtime.
 
 <figure class="fig wide lbj" id="lbj-feed" data-src="{{ '/assets/data/lebron/overview.json' | relative_url }}">
 <figcaption>LeBron’s shots from Game 6, one line at a time, in the order the NBA logged them. Press Next line and wait for it, or pick another Finals game. Dots went in and crosses missed.</figcaption>

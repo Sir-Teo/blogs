@@ -19,7 +19,7 @@ words: [lebron]
 
 我第一次迷上勒布朗·詹姆斯，靠的是一场文字直播。那是 2013 年总决赛第六场，我还在上小学。看不到画面，只能盯着屏幕，等下一行字刷出来。
 
-第四节快结束了，迈阿密还落后。詹姆斯那晚拿了 32 分、10 个篮板、11 次助攻。<a class="act" href="#lbj-feed" data-shot="23">终场前几秒</a>，詹姆斯的三分没进，克里斯·波什抢到篮板，雷·阿伦退到右侧底角，一记三分把比赛拖进了加时。
+第四节快结束了，迈阿密还落后。詹姆斯那晚拿了 32 分、10 个篮板、11 次助攻。<a class="act" href="#lbj-feed" data-shot="23">终场前几秒</a>，克里斯·波什抢到篮板，雷·阿伦退到右侧底角，一记三分把比赛拖进了加时。
 
 <figure class="fig wide lbj" id="lbj-feed" data-src="{{ '/assets/data/lebron/overview.json' | relative_url }}">
 <figcaption>詹姆斯在第六场的每次出手，照 NBA 记录的先后，一行一行地出现。按“下一行”，等结果跳出来，也可以换一场总决赛。圆点是投进，叉是没进。</figcaption>
