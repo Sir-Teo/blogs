@@ -23,26 +23,24 @@ scripts:
 words: [web-xiangqi]
 ---
 
-会下国际象棋的人初看象棋，大概有一分钟觉得眼熟。接着就碰上了蹩马腿，马旁边站了个子，就走不动了。炮要隔着一个子才能吃子。局面重复了也不一定是和棋，得先弄清是谁在逼着对方循环。
+会下国际象棋的人初看象棋，大概有一分钟觉得眼熟。接着就碰上了蹩马腿，马旁边站了个子，就走不动了。炮要隔着一个子才能吃子。局面重复了也不一定是和棋，得先弄清是谁在逼着对方循环。下面这匹马旁边站着两个子，它还能跳到哪儿？
 
-我写了 **web-xiangqi**，用最强的开源象棋引擎 Pikafish 分析局面、复盘对局。Pikafish用 C++ 写成，是 Stockfish 的一个分支，棋盘换成了九路十线，中间一条河，两端各有一个九宫。我把它编译成 WebAssembly，53.7 MB 的神经网络就放在静态托管上。下面的棋盘运行的是应用自己的规则和记谱代码，评估数据则来自应用实际发布的那一版 Pikafish。
+<figure class="fig" id="xq-rules" style="--reserve: 490px">
+<figcaption>圆点是 web-xiangqi 允许的走法，叉是被规则拦下的走法。点一下叉，挡路的棋子就会被圈出来。猜完马以后，可以拿起任何一个棋子。</figcaption>
+</figure>
 
-这篇文章写的是 2026 年 10 月时的应用。从 12 月起，它换上了更新的 Pikafish，配 50.3 MB 的网络、六个核心和 Emscripten 7.0.5，循环局面也改由引擎来裁决。
+我写了 **web-xiangqi**，用最强的开源象棋引擎 Pikafish 分析局面、复盘对局。Pikafish 用 C++ 写成，是 Stockfish 的一个分支，棋盘换成了九路十线，中间一条河，两端各有一个九宫。我把它编译成 WebAssembly，53.7 MB 的神经网络就放在静态托管上。下面的棋盘运行的是应用自己的规则和记谱代码，评估数据则来自应用实际发布的那一版 Pikafish。
 
 ## 规则 {#the-rules}
 
-<figure class="fig" id="xq-rules">
-<figcaption>选中一个棋子，web-xiangqi 用自己的走法校验算出它能去哪儿。圆点是合法的走法，叉是被某条规则拦下的走法。把鼠标移到叉上，或者点一下，挡路的棋子就会被圈出来。</figcaption>
-</figure>
-
-就算你天天下国际象棋，碰上这四条规则也容易栽跟头。在上面的棋盘上挨个试试。
+就算你天天下国际象棋，碰上这四条规则也容易栽跟头。点一条，就会摆到上面的棋盘上。
 
 - <a class="act" href="#xq-rules" data-preset="horse">马会被蹩腿</a>：马先直走一格再斜走，直走的那一格上有子就过不去。
 - <a class="act" href="#xq-rules" data-preset="elephant">象会被塞眼</a>：象斜走两格，正中间那个点上有子就过不去。象也永远不能过河。
 - <a class="act" href="#xq-rules" data-preset="cannon">炮吃子时必须正好跳过一个子</a>，不吃子时走法和车一样。
 - <a class="act" href="#xq-rules" data-preset="general">将和帅永远不能照面</a>，也就是不能在同一条线上隔空相对。
 
-哪些走法合法，应用自己的 TypeScript 代码和 Pikafish 得给出同一个答案，才能放心把局面交给引擎。我用 `perft` 测试来核对，它能数出指定步数下所有合法的走法序列。从初始局面出发，走一步有 44 种，走两步有 1,920 种，走三步有 79,666 种，两边分毫不差。
+哪些走法合法，应用自己的 TypeScript 代码和 Pikafish 得给出同一个答案，才能放心把局面交给引擎。我用 `perft` 测试来核对，它能数出指定步数下所有合法的走法序列。从初始局面出发，走一步有 44 种，走两步有 1,920 种，走三步有 79,666 种，两边一致。
 
 ## 把一步棋写下来 {#writing-a-move-down}
 
@@ -122,6 +120,8 @@ extern "C" void command(const char* cmd) {
 用 Emscripten `6.0.2` 编译时，引擎会回应 `uci`，然后就卡住了。我怎么也等不到 `readyok`。原来编译器丢了一个标志，worker 全靠它才知道引擎脚本在哪儿。于是每个线程启动时跑的都是 `new Worker(undefined)`。和 C++ 源码一样，我也给编译器固定了版本，用 `6.0.1`。
 
 700 KB 的核心旁边是 `pikafish.nnue`，一个 53.7 MB 的权重文件，占首次访问下载量的 97.6%。它已经用 Zstandard 压缩过，服务器再用 gzip 压一遍，反而大了 8.8 KB。这么大的响应，浏览器不会留在普通的 HTTP 缓存里，所以应用的 service worker 自己把网络存进 Cache Storage。GitHub Pages 发不了那两个跨源隔离响应头，也由这个 service worker 补上，多线程就是靠它们解锁的：八个线程每秒能搜索 370 万个节点，单线程只有 41.4 万。
+
+这篇文章写的是 2026 年 10 月时的应用。从 12 月起，它换上了更新的 Pikafish，配 50.3 MB 的网络、六个核心和 Emscripten 7.0.5，循环局面也改由引擎来裁决。
 
 ## 半回合计数 {#the-halfmove-clock}
 
