@@ -36,7 +36,7 @@ Does going round again help? The same lab released a research version that can g
 
 <figure class="fig wide quiet ink-hops" id="ink-hops">
 <div class="ink-hops-body"></div>
-<figcaption>Percentage of answers right, by the length of the chain. Each question has five options. These are Thinking Machines Lab's own measurements of <code>TML-d24-varloop-research</code>, which was trained with one to five passes. They are not scores for Inkling 2 Mini.</figcaption>
+<figcaption>Percentage of answers right, by the length of the chain. Each question has five options. These are Thinking Machines Lab's own measurements of <code>TML-d24-varloop-research</code>, which was trained with one to five passes, mostly three. They are not scores for Inkling 2 Mini.</figcaption>
 </figure>
 
 Each pass reuses the same 12 layers, and each one lets the model follow a longer chain. So whatever it has worked out has to get from one pass to the next. The interesting part is what it remembers.

@@ -30,7 +30,7 @@ zhWords({
   '# star, #% in # s': '#1 星，#2%，用时 #3 秒', '# stars, #% in # s': '#1 星，#2%，用时 #3 秒',
   'Tap a question mark to land the army there. Can you find a place that wins all three stars?': '点一个问号，让军队在那里下兵。你能找到拿满三星的位置吗？',
   '# of the twelve places win all three stars. Tap one to watch its raid.': '十二个位置里有 # 个能拿满三星。点一个，看那场突袭。',
-  'The black dots are the Giants. Which building do they reach first?': '黑点是巨人。他们先走到哪座建筑？',
+  'The black dots are the Giants. Which building do they reach first?': '黑点是巨人。它们先走到哪座建筑？',
   '# star, #% in # s. You have found # of the # places that win all three stars.': '#1 星，#2%，用时 #3 秒。能拿满三星的 #5 个位置，你找到了 #4 个。', '# stars, #% in # s. You have found # of the # places that win all three stars.': '#1 星，#2%，用时 #3 秒。能拿满三星的 #5 个位置，你找到了 #4 个。',
   '# star, #% in # s. # of the twelve places win all three.': '#1 星，#2%，用时 #3 秒。十二个位置里有 #4 个能拿满三星。', '# stars, #% in # s. # of the twelve places win all three.': '#1 星，#2%，用时 #3 秒。十二个位置里有 #4 个能拿满三星。',
   'Show all twelve results': '显示全部十二个结果', 'Hide the results': '隐藏结果', 'Land here': '在这里下兵', '# of #, not tried yet': '第 #1 个，共 #2 个，还没试过',

@@ -98,7 +98,8 @@
    var before=[primary.replica.inventory.cobblestone,companion.replica.inventory.cobblestone];
    await Promise.all([prepareMine(primary),prepareMine(companion)]);
    notice('Both are mining the same block…');
-   var results=await Promise.all([wait(Math.max(0,-head)).then(function(){return mineDemo(primary,false,true);}),wait(Math.max(0,head)).then(function(){return mineDemo(companion,false,true);})]);
+   // The head start is counted on the server's clock too: two ticks for each 100 ms.
+   var results=await Promise.all([ticks(primary,Math.max(0,-head/50)).then(function(){return mineDemo(primary,false,true);}),ticks(companion,Math.max(0,head/50)).then(function(){return mineDemo(companion,false,true);})]);
    lastRace={accepted:results.filter(function(r){return r.accepted;}).length,awarded:primary.replica.inventory.cobblestone+companion.replica.inventory.cobblestone-before[0]-before[1],winner:results[0].accepted?'You':results[1].accepted?'Second client':'Nobody'};
    notice(lastRace.winner==='You'?'You got the cobblestone. The second client asked for a block that was already gone.':lastRace.winner==='Second client'?'The second client got the cobblestone. You asked for a block that was already gone.':'The server refused both. Try again.');return;
   }

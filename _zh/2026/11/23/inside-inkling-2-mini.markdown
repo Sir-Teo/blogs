@@ -34,7 +34,7 @@ words: [inkling-2-mini]
 
 <figure class="fig wide quiet ink-hops" id="ink-hops">
 <div class="ink-hops-body"></div>
-<figcaption>线索长度不同时，答对的百分比。每道题有五个选项。这是 Thinking Machines Lab 自己在 <code>TML-d24-varloop-research</code> 上测的，它训练时跑一到五遍。这不是 Inkling 2 Mini 的成绩。</figcaption>
+<figcaption>线索长度不同时，答对的百分比。每道题有五个选项。这是 Thinking Machines Lab 自己在 <code>TML-d24-varloop-research</code> 上测的，它训练时跑一到五遍，多数是三遍。这不是 Inkling 2 Mini 的成绩。</figcaption>
 </figure>
 
 每一遍用的都是同样的 12 层，可每多跑一遍，它就能顺着更长的线索往下查。这说明算到一半的东西，得从这一遍传到下一遍。有意思的是，它到底记住了什么？

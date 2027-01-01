@@ -30,7 +30,7 @@ Here is a village, and you have 42 troops. Tap a question mark to land them ther
 <figcaption>The same army lands at twelve places around Ember Keep. Troops can't land in the shaded zone. The curve shows how much of the village has been destroyed.</figcaption>
 </figure>
 
-The village comes from **Crown & Clan**, a game I wrote for the browser. The longest of these twelve raids lasts more than two minutes, and its replay file is about 23 KB. A 16-second raid fits in less than 10 KB. How do I fit a whole battle in there?
+The village comes from **Crown & Clan**, a game that runs in the browser. The longest of these twelve raids lasts more than two minutes, and its replay file is about 23 KB. A 16-second raid fits in less than 10 KB. How do I fit a whole battle in there?
 
 I save the village, your taps and the length of each simulation step. I can leave out the video and every troop’s position because the game fights the battle all over again. The catch is that every browser has to get the same answer, down to the last bit of every number.
 

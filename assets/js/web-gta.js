@@ -198,7 +198,7 @@
         svg('rect', { class: c[2] ? 'held' : 'clean', x: mapX(c[0]) - cw / 2, y: mapY(c[1]) - ch / 2, width: cw - 1, height: ch - 1, style: c[2] ? 'fill-opacity:' + Math.min(0.9, 0.18 + c[2] * 1.1).toFixed(2) : null }, cells);
       });
       [1, 2, 3, 4].forEach(function (l) { svg('text', { x: MP.l - 6, y: mapY(l) + 3.5, 'text-anchor': 'end' }, cells).textContent = l + ' s'; });
-      [20, 40, 60, 80].forEach(function (v) { svg('text', { x: v === 80 ? W - MP.r : mapX(v), y: MH - 6, 'text-anchor': v === 80 ? 'end' : 'middle' }, cells).textContent = v + ' m/s'; });
+      (W < 640 ? [20, 50, 80] : [20, 40, 60, 80]).forEach(function (v) { svg('text', { x: v === 80 ? W - MP.r : mapX(v), y: MH - 6, 'text-anchor': v === 80 ? 'end' : 'middle' }, cells).textContent = v + ' m/s'; });
       svg('text', { class: 'zl', x: mapX(28), y: mapY(1.2), 'text-anchor': 'middle' }, cells).textContent = 'never stops';
       svg('text', { class: 'zl', x: mapX(66), y: mapY(3.3), 'text-anchor': 'middle' }, cells).textContent = 'has to wait';
     }
@@ -322,7 +322,7 @@
   }
   var CENSUS = [
     ['Faithful', 1244, 'var(--accent)'], ['Core', 153, 'var(--fg)'], ['No-op', 26, 'var(--fg-3)'], ['Authored', 18, 'var(--warm)'],
-    ['Skipped', 127, 'var(--line-2)'], ['Silent', 1, 'var(--line-2)'], ['Stops', 1, 'var(--held)'],
+    ['Skipped', 127, 'var(--line-2)'], ['Silent', 1, 'var(--fg-2)'], ['Stops', 1, 'var(--held)'],
   ];
   function vmFigure(fig) {
     var V = window.WebGtaVm;
@@ -414,8 +414,9 @@
           h('span', { class: 'hex', text: hex, title: hex }),
           h('span', { class: 'op' }, [ins.name + ' ', h('small', { text: ins.parameters.map(function (p) { return param(p, ins.name); }).join(' ') })]),
         ]);
-        row.addEventListener('pointerenter', function () { hoverAt = ins.offset; anatomy(ins); });
-        row.addEventListener('pointerleave', function () { hoverAt = null; anatomy(current()); });
+        // A tap ends with a pointerleave, so only a mouse goes back to the current line.
+        row.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') hoverAt = ins.offset; anatomy(ins); });
+        row.addEventListener('pointerleave', function (e) { if (e.pointerType === 'touch') return; hoverAt = null; anatomy(current()); });
         listEl.appendChild(row);
       });
       anatomy(hoverAt !== null ? listing.filter(function (x) { return x.offset === hoverAt; })[0] : current());
@@ -545,8 +546,9 @@
       zones.forEach(function (zn) {
         var x0 = gx(zn.from), x1 = gx(Math.min(GMAX, zn.to + 0.05));
         svg('rect', { class: 'zone ' + zn.kind, x: x0, y: P.t, width: Math.max(0, x1 - x0), height: H - P.t - P.b }, chart);
-        // Narrow neighbouring zones get their labels on separate lines.
-        if (zn.kind !== 'cruise') svg('text', { class: 'zl', x: Math.max(P.l + 13, (x0 + x1) / 2), y: H - P.b - (zn.kind === 'crawl' ? 26 : zn.kind === 'stop' && zn.from > 7 && W < 640 ? 38 : 14), 'text-anchor': 'middle' }, chart).textContent = zn.kind;
+        // On a phone the zones near the bumper are narrower than their names, so those stand upright.
+        var up = W < 640 && zn.kind !== 'brake', mid = (x0 + x1) / 2, ly = P.t + 76;
+        if (zn.kind !== 'cruise') svg('text', { class: 'zl', x: up ? mid : Math.max(P.l + 13, mid), y: up ? ly : H - P.b - (zn.kind === 'crawl' ? 26 : 14), 'text-anchor': 'middle', transform: up ? 'rotate(-90 ' + mid + ' ' + ly + ') translate(0 3.5)' : null }, chart).textContent = zn.kind;
       });
       var d = '';
       for (var g = GMIN; g <= GMAX + 1e-9; g += 0.05) d += (g === GMIN ? 'M' : 'L') + gx(g).toFixed(1) + ' ' + gy(targetAt(g)).toFixed(1);
@@ -711,8 +713,10 @@
         if (!down && firstUp) { firstUp = false; svg('text', { class: 'ev', x: gx(e[0]) + 6, y: sy(e[1]) - 6 }, chart).textContent = 'undone'; }
         if (down && lastUp !== null) {
           var y = sy(1) - 15, wait = (e[0] - lastUp) / 1000;
-          svg('line', { class: 'wait', x1: gx(lastUp), x2: gx(e[0]), y1: y, y2: y }, chart);
-          if (gx(e[0]) - gx(lastUp) > 22) svg('text', { class: 'ev', x: (gx(lastUp) + gx(e[0])) / 2, y: y - 3, 'text-anchor': 'middle' }, chart).textContent = (wait < 10 ? wait.toFixed(1) : Math.round(wait)) + ' s';
+          if (gx(e[0]) - gx(lastUp) > 22) {
+            svg('line', { class: 'wait', x1: gx(lastUp), x2: gx(e[0]), y1: y, y2: y }, chart);
+            svg('text', { class: 'ev halo', x: (gx(lastUp) + gx(e[0])) / 2, y: y - 3, 'text-anchor': 'middle' }, chart).textContent = (wait < 10 ? wait.toFixed(1) : Math.round(wait)) + ' s';
+          }
         }
         lastUp = down ? null : e[0];
       });
