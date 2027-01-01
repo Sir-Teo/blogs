@@ -247,6 +247,7 @@
 .pan { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 .pan > svg { display: block; width: 100%; min-width: 820px; height: auto; }
 .pan > svg.rungs { min-width: 660px; }
+.pan > svg.rungs.fits { min-width: 0; }
 @media (max-width: 600px) {
   .fig-controls { gap: 8px 18px; }
 }
