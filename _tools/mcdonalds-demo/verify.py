@@ -136,14 +136,14 @@ def main() -> None:
     for bad in FORBIDDEN_PROSE:
         assert bad not in body_no_methods.lower(), f"Forbidden prose phrase found: {bad!r}"
 
-    # Check word count of main essay (succinct target: 850..1600 words)
+    # Check word count of main essay (target: under 1,900 words with captions)
     plain = re.sub(r"<[^>]+>", " ", body_no_methods)
     words = re.findall(r"[A-Za-z0-9’'-]+", plain)
-    assert 850 <= len(words) <= 1650, f"Unexpected essay length: {len(words)} words"
+    assert 850 <= len(words) <= 1900, f"Unexpected essay length: {len(words)} words"
 
     # Check every <figure id="mcd-..."> matches JS builder & every a.act resolves
     fig_ids = re.findall(r'id="(mcd-[a-z]+)"', raw_post)
-    assert fig_ids == ["mcd-journey", "mcd-rhythm", "mcd-atlas", "mcd-menu", "mcd-deals", "mcd-kiosk", "mcd-mirror"], f"Unexpected figures: {fig_ids}"
+    assert fig_ids == ["mcd-atlas", "mcd-journey", "mcd-rhythm", "mcd-menu", "mcd-deals", "mcd-kiosk", "mcd-mirror"], f"Unexpected figures: {fig_ids}"
     acts = re.findall(r'class="act"\s+href="#(mcd-[a-z]+)"\s+data-do="([a-z0-9-]+)"', raw_post)
     assert len(acts) >= 25, f"Expected >=25 inline action links, got {len(acts)}"
     for fid, do_key in acts:

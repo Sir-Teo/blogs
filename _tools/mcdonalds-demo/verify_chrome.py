@@ -7,7 +7,6 @@ Zero third-party dependencies (raw RFC 6455 WebSocket + stdlib HTTP server):
   - Verifies all 6 interactive figures mount with zero console/runtime errors
   - Tests every viewport (1440px, 390px, 320px) in light & dark themes
   - Asserts zero SVG text clipping, zero SVG text overlaps, zero NaN attributes,
-    and non-blank 3D Canvas rendering
   - Clicks every figure toggle, subpill, session replay tab, and inline a.act link
   - Captures screenshots of all 6 figures when --screenshots <dir> is passed
   - Renders the 1200x630 social preview card into assets/social/reading-my-own-mcdonalds-export.png
@@ -393,9 +392,9 @@ def main():
                 "#mcd-menu button[data-act='d90']",
                 "#mcd-menu button[data-act='d30']",
                 "#mcd-menu button[data-act='d365']",
-                "#mcd-mirror button[data-act='churn']",
-                "#mcd-mirror button[data-act='topdown']",
-                "#mcd-mirror button[data-act='topdown']",
+                "#mcd-atlas button[data-act='zoom']",
+                "#mcd-mirror button[data-act='real']",
+                "#mcd-mirror button[data-act='score']",
             ]
             for sel in toggles:
                 cdp.eval(f"document.querySelector(\"{sel}\").click()")
@@ -415,18 +414,6 @@ def main():
                 cdp.eval(f"document.querySelectorAll('a.act[href^=\"#mcd-\"]')[{i}].click()")
                 cdp.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 check(f"act-{i}")
-
-            # Verify BOTH 3D canvases (#mcd-atlas and #mcd-mirror) paint non-blank pixels
-            cdp.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            for cid in ["mcd-atlas", "mcd-mirror"]:
-                non_empty = cdp.eval(f"""(() => {{
-                  const c = document.querySelector('#{cid} canvas');
-                  if (!c) return false;
-                  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-                  for (let i = 3; i < d.length; i += 400) if (d[i] > 10) return true;
-                  return false;
-                }})()""")
-                assert non_empty, f"3D Canvas blank for #{cid}"
 
             # Zero JS exceptions
             js_errs = [e for e in cdp.events if e.get("method") == "Runtime.exceptionThrown"]
@@ -473,7 +460,7 @@ def main():
                 print(f"Wrote {SOCIAL_OUT} ({SOCIAL_OUT.stat().st_size // 1024} KB)")
 
             cdp.close()
-            print(f"PASS verify_chrome.py: 7/7 figures verified across 5 viewports/themes, {n_acts} action links, 2 3D canvases, 0 overlaps, 0 errors.")
+            print(f"PASS verify_chrome.py: 7/7 figures verified across 5 viewports/themes, {n_acts} action links, 0 overlaps, 0 errors.")
         finally:
             proc.terminate()
             try:

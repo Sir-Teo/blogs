@@ -2,8 +2,8 @@
 zhWords({
   // Shared
   '{a}. Use left and right arrow keys to step through the data.': '{a}。用左右方向键逐条查看数据。',
-  'Home (#)': '本地（#）', 'Road (#)': '路上（#）', 'Pause': '暂停', 'Stop': '停止', 'Sound': '声音', 'Sound ON': '声音已开', '{a} ’#': '20#年{a}',
-  '# meal': '# 餐', '# meals': '# 餐', '# home': '本地 #', '# road': '路上 #', '# mi': '# 英里', 'drag to orbit': '拖动旋转',
+  'Home (#)': '本地（#）', 'Road (#)': '路上（#）', 'Pause': '暂停', 'Stop': '停止', '{a} ’#': '20#年{a}',
+  '# meal': '# 餐', '# meals': '# 餐', '# home': '本地 #', '# road': '路上 #', '# mi': '# 英里',
   'Mon': '周一', 'Tue': '周二', 'Wed': '周三', 'Thu': '周四', 'Fri': '周五', 'Sat': '周六', 'Sun': '周日', 'Mo': '周一', 'Tu': '周二', 'We': '周三', 'Th': '周四', 'Fr': '周五', 'Sa': '周六', 'Su': '周日',
   'noon': '中午 12 点', '12 am': '0 点', '1 am': '1 点', '2 am': '2 点', '3 am': '3 点', '4 am': '4 点', '5 am': '5 点', '6 am': '6 点', '7 am': '7 点', '8 am': '8 点', '9 am': '9 点', '10 am': '10 点', '11 am': '11 点',
   '1 pm': '13 点', '2 pm': '14 点', '3 pm': '15 点', '4 pm': '16 点', '5 pm': '17 点', '6 pm': '18 点', '7 pm': '19 点', '8 pm': '20 点', '9 pm': '21 点', '10 pm': '22 点', '11 pm': '23 点',
@@ -40,23 +40,9 @@ zhWords({
   '<1> · <2> vs. <3>': '<1> · <2>，<3>', 'Home: #': '本地：#', 'Road: #': '路上：#', '{a} # {b} ($#)': '{a}#1日，{b}（$#2）', '{a} # {b} ($#) · {c} # {d} ($#)': '{a}#1日，{b}（$#2）· {c}#3日，{d}（$#4）',
   'Overnight empty corridor (0 meals 11 pm–7 am)': '夜间空白时段（23 点到 7 点 0 餐）', 'Click any weekday bar below to filter both dials': '点击下面任意一天的柱子，同时筛选两个表盘',
 
-  // Atlas
-  'Map of 71 stops': '71 站的地图', 'Franchise (#)': '加盟店（#）', 'LAX MCOPCO': 'LAX 直营店', 'HQ / IP ghosts': '总部 / IP 幽灵', 'Play # mi': '播放 # 英里', 'IP ghosts (#/#)': 'IP 幽灵（#/#）', 'click a city': '点一座城市',
-  '3D map of the United States linking 71 stops in 15 states, 23,812 miles in order, with most visits around Boston, Philadelphia and New York': '美国 3D 地图，按时间顺序连起 15 个州的 71 站，共 23,812 英里，去得最多的是波士顿、费城和纽约一带',
-  'Boston (#)': '波士顿（#）', 'Philly (#)': '费城（#）', 'Chicago HQ': '芝加哥总部', 'Houston': '休斯敦', 'Wyoming': '怀俄明', 'LAX': 'LAX', 'LAX (MCOPCO)': 'LAX（直营店）', 'San Diego IP (# mi)': '圣迭戈 IP（# 英里）', 'San Diego IP (# mi error)': '圣迭戈 IP（误差 # 英里）',
-  'Scrub 71 stops chronologically': '按时间顺序拖动查看 71 站', '#/# states': '#/# 个州', '<1> · Kiosk: {a} → <2>': '<1> · 自助机：{a} → <2>', 'Mixpanel IP: {a}': 'Mixpanel IP：{a}', '# miles off': '偏了 # 英里',
-  '<1> · {a} visit (${b})': '<1> · {a} 次（${b}）', '<1> · {a} visits (${b})': '<1> · {a} 次（${b}）', '<1> · {a} visit (${b}) · <2>': '<1> · {a} 次（${b}）· <2>', '<1> · {a} visits (${b}) · <2>': '<1> · {a} 次（${b}）· <2>',
-  'First loyalty order (Jun 20, 2024)': '第一笔会员订单（2024年6月20日）', 'Former campus hub · 39¢ Philadelphia beverage tax visible in points': '以前的校园据点 · 积分里能看出 39 美分的费城饮料税', 'Global HQ international menu · Spanish Chocolate Hazelnut McPops': '全球总部国际菜单 · 西班牙巧克力榛子 McPops', 'Home hub (7 metro stores folded)': '本地据点（7 家门店合并）', 'Only corporate-owned (MCOPCO) restaurant · 2,688 pts exact': '唯一的公司直营店（MCOPCO）· 正好 2,688 积分',
-  'Mixpanel IP Ghosts ON': 'Mixpanel IP 幽灵已打开', '<1> · Carrier IPs guessed the <2>': '<1> · 运营商 IP <2>', 'wrong state 13 of 33 times (39.4%)': '33 次里有 13 次猜错了州（39.4%）', 'Worst miss: Boston → San Diego (2,579 mi)': '错得最远：波士顿 → 圣迭戈（2,579 英里）',
-  'Stop {n}: {a}': '站点 {n}：{a}', '<1> ({a} · ${b})': '<1>（{a} · ${b}）', '# miles across # states': '#1 英里，#2 个州', '# miles across 1 states': '# 英里，1 个州',
-  'I · NYC & Jersey City': 'I · 纽约和泽西城', 'II · Philadelphia Hub': 'II · 费城据点', 'LAX Corporate Store #7889': 'LAX 直营店 #7889', 'Maine Border & New England': '缅因边境和新英格兰', 'Houston, Wyoming & Minnesota': '休斯敦、怀俄明和明尼苏达',
-  'Aug 2024–Dec 2025': '2024年8月–2025年12月', 'Feb 15–16, 2026': '2026年2月15–16日', 'Jul–Oct 2026': '2026年7–10月', 'Jun–Dec 2024': '2024年6–12月', 'Mar 2025–Nov 2026': '2025年3月–2026年11月', 'Oct 13–15, 2026': '2026年10月13–15日',
-  '<1> · 14 home orders around Manhattan & Jersey City — the $5 Meal Deal era, kicked off by a $9.99 kiosk meal and a 17-second push opt-out.': '<1> · 曼哈顿和泽西城一带的 14 笔本地订单。这是 5 美元套餐时期，开头是自助机上 $9.99 的一餐，17 秒后我退订了推送。',
-  '<1> · 15 visits (including 4 in 7 days in June 2025, three at exactly $11.78). Every single order reveals Philadelphia\'s 1.5¢/oz soda tax inside loyalty points.': '<1> · 15 次（2025 年 6 月有 7 天去了 4 次，其中三次正好 $11.78）。每一笔订单的会员积分里，都能看出费城每盎司 1.5 美分的汽水税。',
-  '<1> · Broke a 75-day winter dry spell at McDonald\'s Global HQ restaurant ($8.99), ordering Spain\'s Chocolate Hazelnut McPops — the pastry that broke the Cake ML model.': '<1> · 在麦当劳全球总部餐厅（$8.99）结束了冬天 75 天的空档，点了西班牙的巧克力榛子 McPops。就是这份甜点弄坏了蛋糕预测模型。',
-  '<1> · Four visits in 72 hours (including a 10:12 pm PT late-night stop) at my ONLY corporate-owned (MCOPCO) restaurant — earning 2,688 separate points to the exact digit.': '<1> · 72 小时内去了四次（包括太平洋时间 22:12 的一顿夜宵）。这是我唯一去过的公司直营店（MCOPCO），另计的积分一分不差，正好 2,688。',
-  '<1> · From the Canadian border in Calais, ME to a July 12 White Mountains double-header (Gorham 8:59 am breakfast + North Conway 3:15 pm) and an $18.79 stop in CT.': '<1> · 从加拿大边境的缅因州加来，到 7 月 12 日在白山一天吃两顿（8:59 在戈勒姆吃早餐，15:15 在北康韦），还有康涅狄格州 $18.79 的一站。',
-  '<1> · Three long-haul 2026 trips spanning Space Center Houston, a September Black Hills run through Douglas, WY, and a Saturday morning breakfast stop in Hinckley, MN.': '<1> · 2026 年的三次长途：休斯敦太空中心；9 月去黑山，途经怀俄明州道格拉斯；还有一个周六早上，在明尼苏达州欣克利吃早餐。',
+  // Map: its sentences are in the figure script, these are short place names
+  'Colorado': '科罗拉多', 'Connecticut': '康涅狄格', 'Delaware': '特拉华', 'Illinois': '伊利诺伊', 'Massachusetts': '马萨诸塞', 'Rhode Island': '罗得岛',
+  'Boston': '波士顿', 'LAX': 'LAX', 'Chicago HQ': '芝加哥总部', 'Houston': '休斯敦', 'Brooklyn': '布鲁克林', 'Queens': '皇后区', 'South Portland': '南波特兰', 'San Diego': '圣迭戈', 'Los Angeles': '洛杉矶', 'Minneapolis': '明尼阿波利斯', 'New York': '纽约', 'Southern California': '南加州', 'Texas City': '得克萨斯城',
 
   // Menu
   'Serving tray by product category': '按品类摆放的托盘', 'Core quartet': '核心四样', '$5 Meal pair (16:16)': '5 美元套餐组合（16:16）', 'Breakfast & rare': '早餐和少见单品', 'Restaurant Ops (#×)': '餐厅运营（# 次）', '#d': '# 天',
@@ -66,8 +52,8 @@ zhWords({
   'Drinks (#)': '饮料 #', 'Fries (#)': '薯条 #', 'McDoubles (#)': 'McDouble #', 'Bundles (#)': '套餐 #', 'McNuggets (#)': '麦乐鸡 #', 'Dips (#)': '蘸酱 #', 'McFlurry (#)': '麦旋风 #', 'McMuffin (#)': '麦满分 #', 'Hash Brown (#)': '脆薯饼 #', 'McPops (#)': 'McPops #', 'McPops': 'McPops', 'Ops (#)': '运营 #', 'Rest. Ops (#)': '餐厅运营 #',
   'Carbonated Soft Drinks': '碳酸饮料', 'McDonalds French Fries': '麦当劳薯条', 'Cross Menu Product Bundles': '跨品类套餐', 'Chicken McNuggets': '麦乐鸡', 'Dips / Sauces': '蘸酱', 'McFlurries': '麦旋风', 'McMuffins': '麦满分', 'Hash Browns': '脆薯饼', 'Restaurant Operations': '餐厅运营',
   '<1> · {a} order ({b}d), {c} ({d}d), {e} ({f}d)': '<1> · {b} 天 {a} 单，{d} 天 {c} 单，{f} 天 {e} 单', '<1> · {a} orders ({b}d), {c} ({d}d), {e} ({f}d)': '<1> · {b} 天 {a} 单，{d} 天 {c} 单，{f} 天 {e} 单',
-  '100% road-trip morning stops (Gorham NH, Hinckley MN, Littleton NH)': '全都是旅途中的早晨（戈勒姆、欣克利、利特尔顿）', 'Catch-all category · 7 of the 17 match a bag fee or drink tax in my points': '什么都装的品类 · 17 次里有 7 次对得上积分里的袋子费或饮料税', 'Core quartet · #1 redeemed reward (9× free fries)': '核心四样 · 兑换最多的奖励（9 次免费薯条）', 'Core quartet · locked 1:1 with 27 Dips / Sauces': '核心四样 · 和 27 次蘸酱一一对应', 'Core quartet · paired with nearly every meal': '核心四样 · 几乎每餐都有',
-  'Exact 16-for-16 match with McDoubles ($5 Meal Deals)': '和 McDouble 16 对 16，完全对上（5 美元套餐）', 'Exact 27-for-27 pairing with Chicken McNuggets': '和麦乐鸡 27 对 27，完全对上', 'Exact 3-for-3 road-trip breakfast pair with McMuffins': '旅途早餐，和麦满分 3 对 3，完全对上', 'Mini Oreo & Mini Derpy McFlurry (#1 RFM rank)': '迷你奥利奥和迷你 Derpy 麦旋风（RFM 排名第 1）', 'Spain\'s Chocolate Hazelnut McPops at Chicago Global HQ (likely triggered 100% Cake ML!)': '芝加哥全球总部的西班牙巧克力榛子 McPops（100% 的蛋糕预测多半由它触发！）', 'Value backbone · exact 16-for-16 match with $5 Meal Deals': '省钱主力 · 和 5 美元套餐 16 对 16，完全对上',
+  '100% road-trip morning stops (Gorham NH, Hinckley MN, Littleton NH)': '全都是旅途中的早晨（戈勒姆、欣克利、利特尔顿）', 'Catch-all category · 7 of the 17 match a bag fee or drink tax in my points': '什么都装的品类 · 17 次里有 7 次对得上积分里的袋子费或饮料税', 'Core quartet · #1 redeemed reward (9× free fries)': '核心四样 · 兑换最多的奖励（9 次免费薯条）', 'Core four · the same count as sauces, 27': '核心四样 · 和蘸酱次数相同，都是 27', 'Core quartet · paired with nearly every meal': '核心四样 · 几乎每餐都有',
+  'The same count as McDoubles, 16: probably $5 meals': '和 McDouble 次数相同，都是 16，多半是 5 美元套餐', 'Core four · the same count as nuggets, 27': '核心四样 · 和麦乐鸡次数相同，都是 27', 'On the road · the same count as McMuffins, 3': '在路上 · 和麦满分次数相同，都是 3', 'Mini Oreo & Mini Derpy McFlurry (#1 RFM rank)': '迷你奥利奥和迷你 Derpy 麦旋风（RFM 排名第 1）', 'Spain\'s Chocolate Hazelnut McPops at Chicago Global HQ. Probably why it expects cake': '芝加哥全球总部的西班牙巧克力榛子 McPops。它以为我会买蛋糕，多半因为这个', 'The same count as bundles, 16: probably $5 meals': '和套餐次数相同，都是 16，多半是 5 美元套餐',
 
   // Deals
   'Monthly coupon tiers': '每月优惠券档位', 'Band A: 50%→40%': 'A 组：50%→40%', 'Band B: 40%→30%': 'B 组：40%→30%', 'Visits (H/M = −10pp)': '到店次数（H/M = 少 10 个百分点）', 'Sweep #m': '扫过 # 个月',
@@ -87,14 +73,5 @@ zhWords({
   'event # / # (#s)': '事件 # / #（# 秒）', '# kiosk visits · med #s': '# 次自助机点餐 · 中位数 # 秒', 'iPhone': 'iPhone', 'Server': '服务器', '#s (#:#:# UTC)': '# 秒（#:#:# UTC）', 'iPhone v#': 'iPhone v#', '#:#:# (#s)': '#:#:#（# 秒）',
   '4× remove_from_cart in 6 seconds (+37s..+43s) → kiosk order +52 min later': '6 秒内 4 次 remove_from_cart（+37 到 +43 秒）→ 52 分钟后在自助机下单', 'At +23s, Error 41484 instructs: "please use Googleplus to login"': '第 23 秒，错误 41484 提示：“请用 Googleplus 登录”', 'Order ID 2528362374 overflowed signed 32-bit int to -1766604922': '订单号 2528362374 超出有符号 32 位整数，变成 -1766604922', 'Tapped Place Order (+119s), bailed to Scan Pass (+146s), paid at kiosk (+263s)': '点了“下单”（+119 秒），放弃后改扫码（+146 秒），在自助机付款（+263 秒）',
   '41484: The user is already registered using Googleplus, please use Googleplus to login': '41484：该用户已用 Googleplus 注册，请用 Googleplus 登录', 'Added {a}': '加入 {a}', 'Authenticated via Google OAuth': '通过 Google OAuth 验证', 'CART_INVALID_ITEMS: Please check the items in your bag to finish ordering.': 'CART_INVALID_ITEMS：请检查袋中的餐品，再完成下单。', 'Displayed 4-digit / QR code at kiosk': '在自助机上出示 4 位数字 / 二维码',
-  'Logged transaction.calories = #': '记录 transaction.calories = #', 'Paid $# (+$# tax)': '付款 $#（税 $#）', 'Promo splash: HUNTRIX Meal': '宣传弹窗：HUNTRIX 套餐', 'Removed basket item': '移除袋中一件餐品', 'Removed {a}': '移除 {a}', 'Server redeemed digital offer': '服务器核销了数字优惠',
-
-  // Mirror
-  'Predicted against actual purchases by category': '各品类的预测购买和实际购买', 'Valid (height = orders)': '合理（高度 = 订单数）', '0-order ghost': '0 单的幽灵', 'Top-down 2D': '2D 俯视', '+ Churn (6%, 3%)': '+ 流失（6%，3%）', 'Churn (#%, #%)': '流失（#%，#%）', 'click a tower or dot': '点一座塔或一个点',
-  '3D plot of predicted purchase chance in 30 days against 90 days for 17 categories. Five have a higher 30-day chance, led by Cakes at 100% against 99%': '17 个品类的 3D 图，比较 30 天内和 90 天内的预测购买概率。有五个品类的 30 天概率反而更高，最突出的是蛋糕，100% 对 99%',
-  'IMPOSSIBLE ZONE': '不可能区域', 'IMPOSSIBLE ZONE: P(30d) > P(90d)': '不可能区域：P(30d) > P(90d)', 'Cakes: 100% > 99% (0 orders!)': '蛋糕：100% > 99%（0 单！）', 'Nuggets (#)': '麦乐鸡 #', 'Coffee #%>#%': '咖啡 #%>#%', 'Bkfst Bundles': '早餐套餐',
-  'Breakfast Multiple Product Bundles': '早餐多品套餐', 'Breakfast Sandwiches': '早餐汉堡', 'Burgers / Sandwiches': '汉堡 / 三明治', 'Cakes': '蛋糕', 'Carbonated Beverages': '碳酸饮料', 'Coffee': '咖啡', 'Dessert Pies': '甜味派', 'Ice Cream': '冰淇淋', 'Non-Carbonated Beverages': '非碳酸饮料', 'Non-Food Products': '非食品', 'Nuggets': '麦乐鸡', 'Other Breakfast': '其他早餐', 'Other Sides': '其他小食', 'Potato Sides': '薯类小食', 'Sharing and Bundles': '分享装和套餐', 'Teas': '茶', 'Wraps': '卷饼',
-  '0 Cake orders in 365 days (likely triggered by 1 Spanish McPop pastry at Chicago HQ)': '365 天里没点过蛋糕（多半由芝加哥总部的一份西班牙 McPop 触发）', '1 Hot Brewed Coffee in 365 days · +20pp impossible inversion': '365 天里只有 1 杯热咖啡 · 不可能的倒挂，差 20 个百分点', 'Impossible: P(30d) exceeds P(90d) by +11pp': '不可能：P(30d) 比 P(90d) 高 11 个百分点', 'Impossible: P(30d) exceeds P(90d) by +3pp': '不可能：P(30d) 比 P(90d) 高 3 个百分点', 'Impossible: P(30d) exceeds P(90d) by +6pp': '不可能：P(30d) 比 P(90d) 高 6 个百分点',
-  'Backwards only if churn means leaving within the window': '只有把流失理解为“在这段时间内离开”，才算倒挂', 'depends on the definition': '要看怎么定义', 'IMPOSSIBLE (#pp)': '不可能（# 个百分点）', '# actual orders in #d': '#2 天内实际 #1 单', '# orders in #d': '#2 天内 #1 单',
-  '5 of 17 cross the crimson wall': '17 个里有 5 个越过深红色的墙', 'Cakes 100% > 99% (0 orders)': '蛋糕 100% > 99%（0 单）', 'CLV: Can’t Lose (Downgraded)': 'CLV：不能失去（Can’t Lose）· 已降级', 'Churn Probability of Customer': '客户流失概率', '<1> · 6% (next 30 days), 3% (next 90 days)': '<1> · 6%（未来 30 天），3%（未来 90 天）'
+  'Logged transaction.calories = #': '记录 transaction.calories = #', 'Paid $# (+$# tax)': '付款 $#（税 $#）', 'Promo splash: HUNTRIX Meal': '宣传弹窗：HUNTRIX 套餐', 'Removed basket item': '移除袋中一件餐品', 'Removed {a}': '移除 {a}', 'Server redeemed digital offer': '服务器核销了数字优惠'
 });

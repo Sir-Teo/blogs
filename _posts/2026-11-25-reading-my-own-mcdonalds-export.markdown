@@ -12,124 +12,122 @@ date: 2026-11-25 12:00:00 -0500
 excerpt: >-
   McDonald’s sent me a 259-page privacy report and 674 Mixpanel events covering
   four years and 71 meals across 15 states: three cities I lived in, two
-  different eating clocks, my exact serving tray, and the pricing engine behind
-  the kiosk.
+  different eating clocks, what was on my tray, and the coupons that got
+  smaller.
 styles:
   - /assets/css/mcdonalds.css
 scripts:
   - /assets/js/mcdonalds.js
 ---
 
-Connect the McDonald’s restaurants I visited in order, and you get a line **23,812 miles** long. I could pick out my weekend trips from a list of places where I stopped for food.<span data-hunt="fries"></span>
+Connect the McDonald’s restaurants I visited in order, and you get a line **23,812 miles** long. I could pick out my weekend trips from a list of places where I stopped for food.<span data-hunt="fries"></span> <a class="act" href="#mcd-atlas" data-do="play-trip">Play the 71 stops</a> and watch the states fill in.
 
-McDonald’s sent me a 259-page Access & Portability PDF and a 674-row Mixpanel log. Together they covered four years and **71 meals across 36 restaurants in 15 states**. The 70 point-of-sale orders came to **$657.66**. One Virginia highway stop showed up only in the loyalty records, bringing the total to $667.85.
+<figure class="fig wide mcd" id="mcd-atlas" data-mcd="atlas" data-src="{{ '/assets/data/mcdonalds/overview.json' | relative_url }}" style="--reserve: 470px">
+  <div class="mcd-body"></div>
+  <figcaption>Every stop in order, from June 2024 to November 2026. Blue dots are near where I lived, amber ones are trips, and a bigger dot means more visits. <span class="only-hover">Point at</span><span class="only-touch">Tap</span> a dot to read about it, or drag the slider. Greater Boston’s seven restaurants share one dot.</figcaption>
+</figure>
+
+McDonald’s sent me a 259-page PDF and 674 rows from Mixpanel, the service its app uses to log what people tap. Together they cover four years and **71 meals across 36 restaurants in 15 states**. The 70 orders in the sales records came to $657.66. One Virginia highway stop shows up only in the loyalty records, which brings the total to **$667.85**.
 
 Every figure runs in the browser on one cleaned file that leaves out my email, birthday, account IDs, device tokens, street addresses, and Greater Boston suburbs. I counted orders in any of the three areas I’ve lived in as “home,” even on a return visit. Everywhere else counts as “on the road.”
+
+## 23,812 miles across fifteen states
+
+That total is 41 hops in straight lines over the globe, nearly one lap around the equator. Away from my three home areas, the dots are weekend drives and flights. <a class="act" href="#mcd-atlas" data-do="trip-maine">Maine and the White Mountains</a> has Calais, on the Canadian border, and a July 12 double-header: Gorham at 8:59 am, North Conway at 3:15 pm. The others include Virginia Beach, Painesville in Ohio, Utica, Space Center Houston, Douglas in Wyoming, and Hinckley in Minnesota.
+
+Two stops stand out. On February 15, 2026, I broke a 75-day dry spell at <a class="act" href="#mcd-atlas" data-do="trip-chicago">McDonald’s headquarters in Chicago</a> ($8.99), where I ordered Spain’s Chocolate Hazelnut McPops. Eight months later I went four times in 72 hours to <a class="act" href="#mcd-atlas" data-do="trip-lax">Store #7889 near LAX</a>. It’s the only restaurant on my list that McDonald’s runs itself, and its 2,688 points are counted in a ledger of their own.
+
+Mixpanel tried to draw this map too. It guesses where a phone is from its network. Of the 33 visits I could match, it put me <a class="act" href="#mcd-atlas" data-do="ip-ghosts">in the wrong state 13 times</a>. Once I was ordering in Boston and it had me in San Diego, **2,579 miles** away.
 
 ## Four years, three cities, seventy-one meals
 
 <figure class="fig wide mcd" id="mcd-journey" data-mcd="journey" data-src="{{ '/assets/data/mcdonalds/overview.json' | relative_url }}" style="--reserve: 350px">
   <div class="mcd-body"></div>
-  <figcaption>Fifty-two months of outbound pushes, home orders (cobalt), and road stops (amber) above monthly spend and the cumulative $667.85 curve. <span class="only-hover">Drag across any span of months</span><span class="only-touch">Tap or drag across months</span> to sum its visits, spend, deal rate, and points.</figcaption>
+  <figcaption>Above the line: marketing pushes before my first meal (pale), then meals at home (blue) and on the road (amber). Below it: what I spent each month, and the running total up to $667.85. <span class="only-hover">Drag across any span of months</span><span class="only-touch">Tap or drag across months</span> to add them up.</figcaption>
 </figure>
 
-The first two years are empty. I opened the account on August 27, 2022 and bought nothing for <a class="act" href="#mcd-journey" data-do="era-dormant">663 dormant days</a> while McDonald’s fired **83 marketing pushes** — 25 `FreeFriesFriday` blasts, Packers and Fairmont State promos, three `Universal Holdout` tags, and names like `SAUCEBOSS_GENZ_HYPEBEAST`.
+The first two years are empty. I opened the account on August 27, 2022 and bought nothing for <a class="act" href="#mcd-journey" data-do="era-dormant">663 dormant days</a> while McDonald’s sent me **83 marketing pushes**. There were 25 for `FreeFriesFriday`, others for the Packers and for Fairmont State basketball, and some were labeled `SAUCEBOSS_GENZ_HYPEBEAST`.
 
-After my first Manhattan kiosk purchase on June 20, 2024 ($9.99), I turned pushes off <a class="act" href="#mcd-journey" data-do="replay-17s">17 seconds later</a>. Marketing pushes fell to zero forever, while 64 `OAS` updates, five in-app splashes, four order-ready pings, and one leaked engineer test (`Random_bucket_number_test_AK`) kept logging underneath.
+After my first Manhattan kiosk purchase on June 20, 2024 ($9.99), I turned pushes off <a class="act" href="#mcd-journey" data-do="replay-17s">17 seconds later</a>. I haven’t had a marketing push since. The log kept going without them: 64 entries marked `OAS`, five pop-ups inside the app, four order-ready pings, and one engineer’s test that got out (`Random_bucket_number_test_AK`).
 
-Once purchases start, the timeline traces three cities where I lived. <a class="act" href="#mcd-journey" data-do="era-nyc">NYC & Jersey City</a> (Jun–Dec 2024, 16 orders) was my $5 Meal Deal era, averaging $7.57. <a class="act" href="#mcd-journey" data-do="era-philly">Philadelphia</a> (2025, 22 orders) lifted my regular dinner to $11.78, peaking at four visits in seven days that June. After a 75-day winter break ended at Chicago Global HQ, <a class="act" href="#mcd-journey" data-do="era-boston">Greater Boston & 2026 road trips</a> drove 33 orders — half of lifetime spend in ten months.
+Then come the three cities where I lived. <a class="act" href="#mcd-journey" data-do="era-nyc">New York and Jersey City</a> (2024, 16 orders) was my $5 Meal Deal era, averaging $7.57. In <a class="act" href="#mcd-journey" data-do="era-philly">Philadelphia</a> (2025, 22 orders) my regular dinner went up to $11.78, and one June week I went four times. After a 75-day winter break, <a class="act" href="#mcd-journey" data-do="era-boston">Greater Boston and the 2026 road trips</a> brought 33 orders, half of everything I’ve spent, in ten months.
 
 ## Two clocks: Wednesday dinners at home, Sunday breakfasts on the highway
 
 <figure class="fig wide mcd" id="mcd-rhythm" data-mcd="rhythm" data-src="{{ '/assets/data/mcdonalds/overview.json' | relative_url }}" style="--reserve: 365px">
   <div class="mcd-body"></div>
-  <figcaption>24-hour local-time dials for home hubs (cobalt) and road stops (amber), with each side’s Mon–Sun bars below. Hover either dial to move both hands, click an hour or weekday bar to filter, or sweep 24 hours with sound. Four orders lack an hour and count only in the bars.</figcaption>
+  <figcaption>Two 24-hour dials in each restaurant’s local time, home in blue and the road in amber, with the days of the week below. <span class="only-hover">Move over</span><span class="only-touch">Tap</span> either dial to turn both hands, or pick a weekday to see only that day. Four orders have no hour and count only in the bars.</figcaption>
 </figure>
 
-I converted the order times to local time at each restaurant, then drew one clock for home and another for the road. At home (45 orders across NYC/NJ, Philadelphia, and Greater Boston), McDonald’s is a weeknight dinner habit: **26 of 27 visits during the 6–7 pm peak** happen at home, led by <a class="act" href="#mcd-rhythm" data-do="clock-wed">Wednesdays</a> (13 visits, 11 at home). Home breakfasts sit at zero.
+Near home (45 orders), McDonald’s is a weeknight dinner. **26 of the 27 orders between 6 and 8 pm** are there, and <a class="act" href="#mcd-rhythm" data-do="clock-wed">Wednesday</a> is its busiest day (13 orders, 11 near home). There isn’t a single breakfast.
 
-On the road (26 orders across 14 states, 11 outside my home states), the clock flips. All **3 breakfasts** (8–10 am) and **11 of 16 midday 11 am–noon stops** happen while traveling, and <a class="act" href="#mcd-rhythm" data-do="clock-sun">Sundays</a> jump to #1 overall (18 visits, 12 on the road). Zero orders land between 11 pm and 7 am on either dial. Press <a class="act" href="#mcd-rhythm" data-do="clock-sweep">Sweep 24h</a> to watch both hands move.
-
-## 23,812 miles across fifteen states
-
-<figure class="fig wide mcd" id="mcd-atlas" data-mcd="atlas" data-src="{{ '/assets/data/mcdonalds/overview.json' | relative_url }}" style="--reserve: 450px">
-  <div class="mcd-body"></div>
-  <figcaption>Draggable 3D US road-trip atlas of all 36 restaurants (Greater Boston’s seven stores folded into one metro hub). Drag to orbit, click any city prism to isolate its routes, scrub the 23,812-mile odometer, or overlay Mixpanel’s carrier-IP errors.</figcaption>
-</figure>
-
-Connecting all 71 stops chronologically traces **23,812 great-circle miles** across 41 inter-city hops — nearly one lap around Earth’s equator. Outside my three home hubs, the stops map weekend drives and flights: <a class="act" href="#mcd-atlas" data-do="trip-maine">Maine & the White Mountains</a> (Calais on the Canadian border, plus a July 12 double-header in Gorham at 8:59 am and North Conway at 3:15 pm), Virginia Beach, Painesville and Utica, Space Center Houston, Douglas in Wyoming, and Hinckley in Minnesota.
-
-Two stops stand out. On February 15, 2026, I broke my 75-day dry spell at <a class="act" href="#mcd-atlas" data-do="trip-chicago">Chicago Global HQ</a> ($8.99), ordering Spain’s Chocolate Hazelnut McPops. Eight months later, four visits in 72 hours to <a class="act" href="#mcd-atlas" data-do="trip-lax">Store #7889 near LAX</a> became my sole corporate-owned (`MCOPCO`) restaurant — logging 2,688 separate points to the digit.
-
-Press <a class="act" href="#mcd-atlas" data-do="play-trip">Play 23,812 mi</a> to watch the odometer climb, or toggle <a class="act" href="#mcd-atlas" data-do="ip-ghosts">Mixpanel’s IP ghosts</a>: across 33 matched visits, cellular IPs guessed the wrong state 13 times (39.4%), firing an arc **2,579 miles** from Boston to San Diego.
+On the road (26 orders), the clock flips. All **3 breakfasts** and **11 of the 16 orders between 11 am and 1 pm** are there, and <a class="act" href="#mcd-rhythm" data-do="clock-sun">Sunday</a> is the busiest day overall (18 orders, 12 on the road). Neither dial has an order between 11 pm and 7 am. <a class="act" href="#mcd-rhythm" data-do="clock-sweep">Run both clocks</a> and watch lunch fill one side and dinner the other.
 
 ## What is actually on my tray
 
 <figure class="fig wide mcd" id="mcd-menu" data-mcd="menu" data-src="{{ '/assets/data/mcdonalds/overview.json' | relative_url }}" style="--reserve: 380px">
   <div class="mcd-body"></div>
-  <figcaption>Serving tray showing 11 of the 18 Level-3 product categories, scaled by order count, with paired items linked. Hover or click any item, or switch among 365, 90, and 30 days.</figcaption>
+  <figcaption>Eleven of the 18 product categories in the export. The ring around each one shows how often I ordered it, and a line joins two with the same count. <span class="only-hover">Point at</span><span class="only-touch">Tap</span> any item, or switch to the last 90 or 30 days.</figcaption>
 </figure>
 
-I ordered nuggets 27 times in the last 365 days. I got sauce all 27 times. My tray averaged 3.3 items (max 7), and <a class="act" href="#mcd-menu" data-do="tray-nuggets">the same four staples</a> kept turning up. I counted **29 Soft Drinks**, **28 French Fries**, **27 Chicken McNuggets**, and **27 Dips / Sauces**.
+I ordered nuggets 27 times in the last 365 days, and sauce 27 times. My tray averaged 3.3 items, seven at most, and <a class="act" href="#mcd-menu" data-do="tray-nuggets">the same four things</a> kept turning up: 29 soft drinks, 28 fries, 27 nuggets, 27 sauces.
 
-I could also spot <a class="act" href="#mcd-menu" data-do="tray-value">the $5 Value Meal pair</a> in the data. All **16 McDoubles** lined up with **16 Cross Menu Bundles**. Across the whole account, seven receipts came to exactly $5.00.
+I could also spot <a class="act" href="#mcd-menu" data-do="tray-value">the $5 meal</a> in the data: 16 McDoubles and 16 “Cross Menu Product Bundles.” Across the whole account, seven receipts came to exactly $5.00.
 
-The tray’s corners hold the exceptions: 8 McFlurries (led by `Mini Derpy McFlurry`, a Netflix *K-Pop Demon Hunters* tie-in ranked #1 by McDonald’s relevancy model), <a class="act" href="#mcd-menu" data-do="tray-breakfast">road-trip breakfasts</a> (3 McMuffins paired 3-for-3 with 3 Hash Browns), <a class="act" href="#mcd-menu" data-do="tray-hq">Spanish McPops</a> at Chicago HQ (plus three Monopoly prizes including Peacock Premium).
+The edges of the tray hold the exceptions. There were eight McFlurries. McDonald’s ranks one of them, the `Mini Derpy McFlurry`, a tie-in with Netflix’s *KPop Demon Hunters*, as the item most relevant to me. There were three <a class="act" href="#mcd-menu" data-do="tray-breakfast">road-trip breakfasts</a>, each with a McMuffin and a hash brown, and the <a class="act" href="#mcd-menu" data-do="tray-hq">Spanish McPops</a> from Chicago. I also won three Monopoly prizes, including two months of Peacock.
 
-I also found 17 purchases of <a class="act" href="#mcd-menu" data-do="tray-ops">Restaurant Operations</a>, a catch-all that appears to include bag fees and Philadelphia’s soda tax (7 appear as fees in my points ledger).
+And 17 times I bought <a class="act" href="#mcd-menu" data-do="tray-ops">Restaurant Operations</a>, which seems to be where bag fees and Philadelphia’s soda tax go.
 
-Across 70 point-of-sale orders the median ticket was **$9.99** and the largest **$18.79** (Manchester, CT). On the 63 visits in `Customer Insights` ($622.75 paid sales), McDonald’s booked **$455.33** of gross profit margin, **73.1%**.
+The median order was **$9.99** and the largest $18.79, in Manchester, Connecticut. One table, `Customer Insights`, also says what McDonald’s made on me: $455.33 of gross profit on $622.75 of sales, or **73.1%**.
 
 ## Playing the coupon game — and getting taxed for winning
 
 <figure class="fig wide mcd" id="mcd-deals" data-mcd="deals" data-src="{{ '/assets/data/mcdonalds/overview.json' | relative_url }}" style="--reserve: 390px">
   <div class="mcd-body"></div>
-  <figcaption>Thirty-month segmented coupon staircase (50% → 40% on McFlurry & 10pc Nuggets; 40% → 30% on 20pc & 6pc) above monthly visits. Hover or drag across any month to inspect the tier and campaign slug.</figcaption>
+  <figcaption>Thirty months of coupons above my visits. McFlurries and 10-piece nuggets went from 50% off to 40%, the 20-piece and 6-piece from 40% to 30%. <span class="only-hover">Move across</span><span class="only-touch">Drag across</span> the months to see each coupon and its code name.</figcaption>
 </figure>
 
-I use a deal on **80.0%** of home orders (36 of 45) but only **52.0%** of highway orders (13 of 25), averaging **70.0%** overall (49 of 70) — led by `$1.99 any size Fries`.
+I used a deal on **80%** of home orders (36 of 45) but only **52%** of road orders (13 of 25). My favorite was `$1.99 any size Fries`.
 
-Every monthly segmented offer (`SO_*`) prints my tier inside its slug. From <a class="act" href="#mcd-deals" data-do="bau-low">April through August 2025</a>, `LOW` gave me **50% off** McFlurries and 10-piece Nuggets. From <a class="act" href="#mcd-deals" data-do="bau-hm">October 2025</a>, while I was still in Philadelphia, `H/M` cut **10 percentage points** off every staple (40% and 30%).
+The monthly coupons come with a code name, and the code name has my tier in it. From <a class="act" href="#mcd-deals" data-do="bau-low">April through August 2025</a> I was `LOW`, and got **50% off** McFlurries and, from June, 10-piece nuggets. In <a class="act" href="#mcd-deals" data-do="bau-hm">October 2025</a>, while I was still in Philadelphia, I became `H/M`, and every one of these coupons was worth **10 points less**.
 
-`LOW` came back only in two zero-visit months (November 2025 and March 2026), when 6-piece offers were 40% off. Perhaps visiting less earns the better coupon. Press <a class="act" href="#mcd-deals" data-do="sweep-bau">Sweep 30 months</a> to watch.
+`LOW` came back in only two months, November 2025 and March 2026, and those are two of the three months since then when I didn’t visit at all. Perhaps visiting less earns the better coupon. <a class="act" href="#mcd-deals" data-do="sweep-bau">Run through the 30 months</a> and watch the two lines against the bars.
 
-On **May 4, 2026**, MyMcDonald’s Rewards also raised redemption tiers nationwide: Large Fries jumped from 4,500 to **5,000 points** (+11.1%) under identical `Reward ID 1137`, Medium Fries rose from 3,000 to **3,500**, and 10-piece Nuggets reached **7,000**.
+On May 4, 2026, the rewards got more expensive nationwide too. Large fries went from 4,500 to **5,000 points** under the same reward number, medium fries from 3,000 to 3,500, and 10-piece nuggets from 6,000 to 7,000.
 
-My ledger balances to the single point: 64,013 franchise points plus 2,688 corporate LAX points (66,701 total), minus 50,000 redeemed across 12 rewards and 538 expired, leaving **16,163 points**.
+My points add up to the last one. I earned 66,701, spent 50,000 on 12 rewards and let 538 expire, which leaves **16,163**.
 
 ## 174 seconds at the kiosk, and four glitches in the app
 
 <figure class="fig wide mcd" id="mcd-kiosk" data-mcd="kiosk" data-src="{{ '/assets/data/mcdonalds/overview.json' | relative_url }}" style="--reserve: 310px">
   <div class="mcd-body"></div>
-  <figcaption>Press Play or tap the iPhone screen to replay four Mixpanel sessions. Scrub to any event and compare what the phone logged with what the mParticle server saw.</figcaption>
+  <figcaption>Four visits, event by event. Press Play, tap the phone to step, or drag the slider. Blue events were logged by my phone, amber ones by McDonald’s server.</figcaption>
 </figure>
 
-Inside `Customer Insights`, **59 of 63 visits (93.7%)** happened at a kiosk, **zero used cash**, and **1** used Mobile Order & Pay. Across 33 Mixpanel kiosk visits, median Scan-to-Pay time is **174 seconds** (79s near LAX, 353s in North Conway), with `v26.72` renaming the schema overnight on October 3, 2026.
+Of the 63 visits in `Customer Insights`, **59 were at a kiosk**, one was a mobile order, and none was paid in cash. From scanning my code to paying takes me **174 seconds** at the median. My quickest was 79 seconds near LAX, and my slowest 353 in North Conway.
 
-Four phone replays show why I stick to kiosks. On November 10, <a class="act" href="#mcd-kiosk" data-do="sess-googleplus">signing in threw `Error 41484`</a>: *“The user is already registered using Googleplus, please use Googleplus to login”* — seven and a half years after Google+ shut down.
+Four phone replays show why I stick to kiosks. On November 10, <a class="act" href="#mcd-kiosk" data-do="sess-googleplus">signing in threw `Error 41484`</a>: *“The user is already registered using Googleplus, please use Googleplus to login.”* Google+ had been closed for seven and a half years.
 
-On April 8, a *HUNTR/X* splash led to <a class="act" href="#mcd-kiosk" data-do="sess-mobile">my sole mobile order</a>: two `CART_INVALID_ITEMS` errors, **1,580,000 calories**, and a signed 32-bit `Order Number` overflow from 2528362374 to **−1766604922**. Twice afterward — <a class="act" href="#mcd-kiosk" data-do="sess-bailout">August 30 in Boston</a> and <a class="act" href="#mcd-kiosk" data-do="sess-lax">October 13 near LAX</a> — I purged a mobile bag and walked to the kiosk.
+On April 8, a *HUNTR/X* pop-up led to <a class="act" href="#mcd-kiosk" data-do="sess-mobile">my only mobile order</a>. It gave me two `CART_INVALID_ITEMS` errors and logged the meal at **1,580,000 calories**. The order number, 2528362374, was too big for the space it was given, and came out as **−1766604922**. I tried the phone twice more, on <a class="act" href="#mcd-kiosk" data-do="sess-bailout">August 30 in Boston</a> and <a class="act" href="#mcd-kiosk" data-do="sess-lax">October 13 near LAX</a>. Both times I gave up and paid at the kiosk.
 
 ## 100% sure I’ll buy cake — and every penny accounted for
 
 <figure class="fig wide mcd" id="mcd-mirror" data-mcd="mirror" data-src="{{ '/assets/data/mcdonalds/overview.json' | relative_url }}" style="--reserve: 430px">
   <div class="mcd-body"></div>
-  <figcaption>A purchase in the next 30 days also counts as a purchase in the next 90 days. Rotate the 3D plot to find five predictions on the wrong side of the red wall where P(30d) = P(90d). X = P(≤90d), Z = P(≤30d), and the blue towers count actual orders over 365 days.</figcaption>
+  <figcaption>McDonald’s two guesses for each category, and what I ordered. Anything I buy in the next 30 days I’ve also bought in the next 90, so the filled dot should never be right of the hollow one. Where it is, the row is red. <span class="only-hover">Point at</span><span class="only-touch">Tap</span> a row to read it.</figcaption>
 </figure>
 
-McDonald’s uses seven models to score me. Lifetime Value labels me **`Can’t Lose`** (`Downgraded`, $76.91 six-week forecast).
+McDonald’s uses seven models to score me. The one for lifetime value calls me **`Can’t Lose`**, marks me `Downgraded`, and expects $76.91 from me in six weeks.
 
-The company estimates my chances of buying from each category in the next 30 days and the next 90 days separately. The two sets of predictions disagree in a way that should be impossible. **5 of 17 categories violate P(≤ 30d) ≤ P(≤ 90d)**.
+Others guess how likely I am to buy from each category. They’re surest about cake: **100%** in the next 30 days. I haven’t bought one all year. Those Spanish McPops from Chicago probably set it off. <a class="act" href="#mcd-mirror" data-do="ml-real">Sort by what I bought</a> and watch cake fall.
 
-`Cakes` leads at **100%** (30d) vs. **99%** (90d) on zero cake orders — probably triggered by that Spanish McPop at Chicago HQ. `Coffee` predicts 52% vs. 32% on one coffee all year, and <a class="act" href="#mcd-mirror" data-do="ml-topdown">looking straight down in 2D</a> exposes all five violations above the diagonal.
+The guess for the next 90 days is 99%, which can’t be right either. If I buy a cake within 30 days, I’ve bought it within 90. <a class="act" href="#mcd-mirror" data-do="ml-odd">Five of the 17 categories</a> are the wrong way round like this. Coffee is the worst, at 52% and then 32%, on one cup all year.
 
-The <a class="act" href="#mcd-mirror" data-do="ml-churn">`Churn Probability of Customer`</a> field reads 6% then 3%, also backwards if churn means leaving within the window. Even the occasion model scores my #1 habit (`Dinner on the go`, 9 visits) at 51% while `Casual breakfast` (3 visits) hits 94%.
+The chance that I <a class="act" href="#mcd-mirror" data-do="ml-churn">stop coming</a> reads 6% and then 3%, also backwards if it means leaving within that time. And the model for occasions gives my most common one, `Dinner on the go` (9 visits), 51%, while `Casual breakfast` (3 visits) gets 94%.
 
-Meanwhile, the accounting warehouse tracks every nickel: subtracting base points from `100 × ex-tax spend` across 69 matched orders yields zero on 48 receipts, and all **21 remaining gaps** map to non-earning municipal fees — **15 of 15 Philadelphia orders** off by 39, 60, or 78 points (1.5¢/oz beverage tax), **3 LAX orders** off by 10 points (California’s 10¢ bag fee), and **3 Boston orders** off by 5 points (Boston’s 5¢ bag fee), leaving zero unexplained pennies.
+The accounting, meanwhile, doesn’t miss a nickel. Every cent I spend should earn a point, so I checked the 69 orders that have both a price and points. On 48 they match. The other **21 are all short by a local fee** that earns nothing. All 15 Philadelphia orders are off by 39, 60 or 78 points, the city’s drink tax of 1.5¢ an ounce. Three near LAX are off by 10, California’s 10¢ bag. Three in Boston are off by 5, a 5¢ bag.
 
-At the same time, seven internal tables freeze on seven different dates — from a four-year-old `Test & Learn` snapshot (October 25, 2022) to Mixpanel live on November 24, 2026.
-
-I can recognize my week in four years of orders. Wednesday is nuggets and fries near home. Sunday is breakfast on the interstate. I remember to use a coupon 70% of the time. The same system that can account for a five-cent bag is absolutely certain I’ll buy cake.
+I can recognize my week in four years of orders. Wednesday is nuggets and fries near home. Sunday is breakfast on the interstate. I remember to use a coupon 70% of the time. The same system that can account for a five-cent bag is certain I’ll buy cake.
 
 <details class="mcd-methods" markdown="1">
 <summary>Sources, privacy firewall, and methods</summary>
@@ -138,8 +136,12 @@ This post combines two November 2026 exports: McDonald’s 259-page Access & Por
 
 Raw exports stay out of git. Before writing [`assets/data/mcdonalds/overview.json`]({{ '/assets/data/mcdonalds/overview.json' | relative_url }}), `_tools/mcdonalds-demo/build_data.py` strips all personal identifiers (name, email, DOB, customer/account/DCS IDs, device IDs, push tokens, reference IDs, and street addresses) and folds all seven Greater Boston restaurants and suburban IP readings into `Greater Boston, MA`.
 
+The export’s seven tables stop on seven different dates, from a `Test & Learn` table last touched on October 25, 2022 to Mixpanel on November 24, 2026. Counts of what I bought are totals for each category, so they don’t say which items shared a receipt.
+
+The state outlines on the map are Natural Earth’s, in the public domain. Distances are great circles between restaurants.
+
 Every order timestamp is converted from UTC to its restaurant’s local IANA time zone (`America/New_York`, `America/Chicago`, `America/Denver`, or `America/Los_Angeles`). Four orders posted their points on a later day than the meal, so they keep their business date and have no hour.
 
-The main totals are checked by `_tools/mcdonalds-demo/verify.py`, and every figure is audited in headless Chrome for zero SVG text clipping or overlap across desktop and mobile viewports.
+The main totals are checked by `_tools/mcdonalds-demo/verify.py`, and every figure was checked on desktop and phone sizes.
 
 </details>
