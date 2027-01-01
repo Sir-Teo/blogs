@@ -63,6 +63,7 @@ If a script splits a text into lines or words before it draws them, change the s
 | every-branch-of-the-mcu-on-one-timeline | 一条时间线看完漫威电影宇宙的所有分支 |
 | the-story-of-genshin-impact | 一张图看懂《原神》的故事 |
 | two-typos-in-154-bytes | 154 字节的数字识别程序，敲错两次又对了 |
+| a-handwriting-reader-that-has-never-seen-handwriting | 一个从没见过手写字的手写识别器 |
 
 ## The two databases
 
