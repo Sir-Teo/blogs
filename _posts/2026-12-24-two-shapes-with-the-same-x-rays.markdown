@@ -2,7 +2,7 @@
 layout: post
 title: "Two shapes with the same X-rays"
 series: proofs
-summary: "A crate you cannot see into, two perfect X-ray pictures, and a question from 1961 that an AI model answered by bouncing a point."
+summary: "Can you tell an egg from a drop of water if all you have is a pair of X-rays?"
 description: >-
   In 1961 Preston Hammer asked how many X-ray pictures pin down a shape. One stubborn two-lamp case stayed open until an AI model found two shapes that two lamps cannot tell apart. Try it by hand.
 tags: [mathematics, geometry, ai, dynamical-systems]
@@ -23,16 +23,16 @@ scripts:
   - /assets/js/proof-xray.js
 ---
 
-There is a crate on the floor, and one of two shapes is inside it. You get two X-ray pictures, as sharp as you like, and then you have to say which.
+The shape in the crate looks either like an egg or like a drop of water. You get two X-rays, as sharp as you like. Can you tell which shape I’ve hidden?
 
 <figure class="fig wide quiet xr" id="xr-crate">
   <div class="xr-body"></div>
-  <figcaption>Each X-ray is a line: how much shape every beam went through, from the leftmost beam to the rightmost. Point at one to move its beam. The lines are worked out from the shapes.</figcaption>
+  <figcaption>Move along either graph to see the beam that made each reading. The height of the line tells you how far the beam travelled inside the shape. I’ve calculated both graphs from the shapes themselves, beam by beam from left to right.</figcaption>
 </figure>
 
 If you got it right, that was luck. <a class="act" href="#xr-crate" data-go='{"open":1}'>Open the crate</a>, then <a class="act" href="#xr-crate" data-go='{"open":1,"swap":1}'>put the other shape in</a>. The X-rays do not move. The egg and the drop differ over about a third of the space they cover. Still, every single beam, from either lamp, passes through the same length of one as of the other, as closely as a computer can draw it.
 
-Until a few weeks ago nobody knew whether two such shapes could exist. The question is from 1961. The answer turned up on 1 December 2026 in a folder on GitHub, and an AI model had worked it out. I wanted to understand it well enough to hold it in my hands, so this page lets you do that. Lay a finger on an X-ray, or move the mouse over it, and you see the beam behind that spot, here and wherever an X-ray is drawn below.
+Until a few weeks ago nobody knew whether two such shapes could exist. The question is from 1961. The answer turned up on 1 December 2026 in a folder on GitHub, and an AI model had worked it out. I wanted to see how the two shapes could differ so much and fool every beam. That’s why I made the graphs work both ways. Point at any X-ray on this page with a finger or a mouse and you’ll see the beam behind the reading.
 
 ## A hole in a solid
 
@@ -51,7 +51,7 @@ With five corners there are <a class="act" href="#xr-parallel" data-go='{"n":5}'
 
 ## What one lamp cannot see
 
-Lamps are harder, and the reason is easy to feel. An X-ray tells you how much shape a beam met. It says nothing about where along the beam it met it.
+Here’s what makes a lamp tricky. An X-ray tells you the length of the stretch inside the shape. Where along the beam does that stretch start? The picture can’t tell you.
 
 <figure class="fig wide quiet xr" id="xr-slide">
   <div class="xr-body"></div>
@@ -88,16 +88,20 @@ On 12 November 2026 Tencent gave Problem 5.1 to its open-weight model Hy4, eight
 
 Seven runs gave up, and said so. A solution, wrote run 2, “cannot honestly be supplied by citing an existing theorem.” Run 1 turned the question round. Don’t start with a shape and ask which slides it allows. Pick two slides first, one for each lamp, and then hunt for a shape that suits them both.
 
-Here is what “suits” means. Slide the orange shape along lamp 1’s beams and you get a blue one with the same X-ray 1. Slide the orange shape along lamp 2’s beams and you get a blue one with the same X-ray 2. If both slides land on the *same* blue shape, you have won. Put another way: go out along lamp 1, come back along lamp 2, and the orange shape must end up exactly where it was. So follow one point on that round trip, again and again.
+Here is what “suits” means. Slide the orange shape along lamp 1’s beams and you get a blue one with the same X-ray 1. Slide the orange shape along lamp 2’s beams and you get a blue one with the same X-ray 2. If both slides land on the *same* blue shape, you have won.
+
+Now reverse the second slide. Go out along lamp 1, come back along lamp 2, and the orange shape must end up exactly where it was. So follow one point on that round trip, again and again.
 
 <figure class="fig wide quiet xr" id="xr-bounce">
   <div class="xr-body"></div>
-  <figcaption>One point, sent out by the first slide and back by undoing the second. Tap anywhere to start another. Both slides are the ones in the proof; the slider changes the strength of the second.</figcaption>
+  <figcaption>Tap anywhere to drop a point. The first slide sends it out. Undoing the second brings it back. Start with the slides from the proof, then change the strength of the second and watch the outline.</figcaption>
 </figure>
 
 This is my favourite part. <a class="act" href="#xr-bounce" data-go='{"d":0.5,"one":1}'>Drop one point</a> and leave it. It never settles and never leaves. Its orange landings draw one closed outline, its blue landings another, and those are the egg and the drop.
 
-Why doesn’t it spiral in, or out? Think of a deck of cards. Push it sideways and it leans, but no card grows or shrinks. Each slide is a push like that. It keeps area, as long as you count area near the lamps as worth more. So a round trip can neither shrink a patch of points nor swell it, and nothing draws our point in or drives it out. Round it goes.
+Why doesn’t it spiral in, or out? Think of a deck of cards. Push it sideways and it leans, but no card grows or shrinks. Each slide is a push like that. It keeps area, as long as you count area near the line through the lamps as worth more. A patch of points keeps that weighted area on every round trip.
+
+That tells us what happens to a patch. What keeps a single point on a ring?
 
 Not every pair of slides does this. <a class="act" href="#xr-bounce" data-go='{"d":-0.3}'>Point the second slide the other way</a> and everything flies off, the kind of motion Falconer’s tool was made for. Run 1 first tried <a class="act" href="#xr-bounce" data-go='{"d":2}'>strength 2</a>, where a round near the centre is exactly a quarter turn, and backed off. <a class="act" href="#xr-bounce" data-go='{"d":1}'>Strength 1</a> gives exactly a sixth. It settled on <a class="act" href="#xr-bounce" data-go='{"d":0.5}'>one half</a>, where a round near the centre is never an exact fraction of a turn.
 
@@ -152,9 +156,13 @@ First, a machine. Another AI model, GPT-6 Astra, graded all eight answers. For r
 
 On 1 December Tencent [published it](https://github.com/Tencent-Hunyuan/Hyra-results), one of 52 problems credited to Hy4 and 13 more to HyProver. Next to the proof is a version for Lean, a program that checks proofs line by line, about 19,500 lines long. Its final statement says what it should. I have not run it, and I have not found anyone else’s report of doing so.
 
-Then, people. Here I can say less. Tencent [says](https://www.heise.de/en/news/Tencent-says-its-open-AI-model-solved-52-math-problems-11553800.html) experts reviewed results as well, but I found no names for this one, and the German news site Heise wrote that “comprehensive independent confirmation is still lacking”. It also passes on Tencent’s own count: of all the proofs in this test that Hy4 called complete, 9.5% had errors or gaps. That is no mark against this one, but worth knowing. Gardner keeps a [running update](https://faculty.gardner.wwu.edu/Update%20Version%203_0.pdf) to his book. September’s version speaks of “A phase transition in 2026, when mathematics entered a different era with the widespread use of AI”. It mentions tentative solutions that Kaiwen Yang of Tencent had sent him for other problems. It came out before this one, and I found no comment from him since.
+Who read it by hand? Tencent [says](https://www.heise.de/en/news/Tencent-says-its-open-AI-model-solved-52-math-problems-11553800.html) experts reviewed results as well, but I found no names for this one. The German news site Heise wrote that “comprehensive independent confirmation is still lacking”. Heise also reported Tencent’s own count. Of the proofs Hy4 called complete in this test, 9.5% had errors or gaps. That tells us little about this particular proof.
 
-There is plenty left to want. The proof says pairs exist if they are small enough, without saying how small. Nobody has said which shapes have a double, or whether that is rare. A neighbour in the same chapter of the book, Problem 5.2, also about two X-ray sources, was still open in that update. Students found numbers that point to more doubles there, but Gardner writes that a look with ChatGPT in August “has somewhat undermined my opinion that counterexamples really exist.” And the crate is still there. <a class="act" href="#xr-crate" data-go='{"shoot":1}'>Have another go</a>. You now know everything there is to know about it, and it will not help.
+Gardner keeps a [running update](https://faculty.gardner.wwu.edu/Update%20Version%203_0.pdf) to his book. September’s version speaks of “A phase transition in 2026, when mathematics entered a different era with the widespread use of AI”. It mentions tentative solutions that Kaiwen Yang of Tencent had sent him for other problems. It came out before this one, and I found no comment from him since.
+
+I’d still like to know how small the shapes have to be. The proof leaves that open. Which shapes have a double? How common are they? A neighbour in the same chapter of the book, Problem 5.2, also about two X-ray sources, was still open in that update. Students found numbers that point to more doubles there, but Gardner writes that a look with ChatGPT in August “has somewhat undermined my opinion that counterexamples really exist.”
+
+And the crate is still there. <a class="act" href="#xr-crate" data-go='{"shoot":1}'>Have another go</a>. Now you know how the trick works. You still have to guess.
 
 <details class="methods" markdown="1">
 <summary>For the record</summary>

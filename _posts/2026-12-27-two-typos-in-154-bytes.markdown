@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Two typos in a 154-byte digit reader"
-summary: "One edit broke a third of the predictions. A second edit put every one back."
+summary: "One typo dropped accuracy from 95% to 63%. A second brought back every answer, even the mistakes."
 description: >-
   Miles Cranmer’s 154 bytes got 95.11% on MNIST. One typo cost 32 points.
   Try all 5,244 single-character edits and draw a digit in your browser.
@@ -52,9 +52,11 @@ I count 154 bytes if I join the lines at `@` and omit the final newline. That bu
 
 ## What the zero weighs {#what-the-zero-weighs}
 
-The string between the quotes has 57 characters. The program takes 57 measurements of the handwriting. Each character tells it how much its measurement should count toward a 0, a 1, and so on up to a 9. It multiplies each measurement by its weight, adds up the products for each digit and picks the **lowest** total.
+The program takes 57 measurements of the handwriting. Each has a matching character in the 57-character string. That character supplies ten weights, one for each possible answer from 0 to 9.
 
-So where are the ten weights for that second character? The character `0` has the byte value 48. For the digit 0 the weight is $$48^{11}$$. For the digit 1 it’s $$48^{12}$$. By the time you reach the digit 5, the weight is **zero**.
+To score a digit, the program multiplies each measurement by its weight for that digit and adds up the 57 products. The **lowest** score wins.
+
+Take the second character, `0`. Its byte value is 48. For the digit 0 the weight is $$48^{11}$$. For the digit 1 it’s $$48^{12}$$. For 5 it’s $$48^{16}$$, and the program gets **zero**.
 
 That last one is worth doing by hand. Since $$48 = 3 \times 2^4$$, raising it to the sixteenth power gives $$3^{16} \times 2^{64}$$. The bottom 64 bits are all zero. [NumPy keeps just those bits](https://numpy.org/doc/stable/user/basics.types.html#overflow-errors), reading the highest of those bits as the sign. Every higher power of 48 has the same fate.
 
@@ -80,7 +82,9 @@ That makes six pictures. Multiplying each by the original ink erases everything 
   <figcaption>The six pictures after multiplying by the ink. Blue is positive and orange is negative. The bars show the first six measurements in string order.</figcaption>
 </figure>
 
-For those two measurements, the transform adds up each row of the six-picture display with a different multiplier. One uses the cosines of 0°, 120° and 240°. The other uses 0°, 240° and 480°. Both lists come out to **1, −½, −½**.
+Look at the three rows of pictures above. To get measurement 2, the transform weights the rows by the cosines of 0°, 120° and 240°. For measurement 3 it uses 0°, 240° and 480°.
+
+Different angles, same three weights. Both lists give **1, −½, −½**.
 
 Call the shared measurement $$m$$. For any digit, the two characters together contribute
 
@@ -88,7 +92,9 @@ $$
 w_{0}m + w_{G}m = (w_{0}+w_{G})m.
 $$
 
-Writing `GG` counts the same weight twice. Writing `G0` puts the missing weight back. I checked all 1,578 ways to swap two different characters in the string. Only two swaps preserved every prediction. The other one was `e` with `1`, sitting over measurements 5 and 6.
+With `GG`, I counted the weight of `G` twice. With `G0`, I put the missing weight back. Since both weights multiply the same $$m$$, it makes no difference which comes first.
+
+I tried all 1,578 swaps of two different characters. Only one other swap kept all 10,000 predictions intact. It exchanged `e` and `1`, the characters for measurements 5 and 6.
 
 Here are the ten totals for one picture of a 7. Make <a class="act" href="#mn-race" data-go='{"digit":7,"edit":1}'>the first typo</a> and five of them slide left, which puts 3 just ahead of 2. Make <a class="act" href="#mn-race" data-go='{"digit":7,"edit":2}'>the second</a> and they all slide back.
 

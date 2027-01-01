@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "How long can you avoid a sunflower?"
+summary: "A word game with one rule and a proof that never looks for the flower."
 description: >-
   Collect sets for long enough and three of them will form a sunflower. In 2026
   an AI proved how fast that has to happen. Seven figures to play with.
@@ -26,16 +27,18 @@ scripts:
   - /assets/js/proof-sunflower.js
 ---
 
-Here is a game with one rule. Keep as many of these words as you can, but never let three of them make a sunflower.
+How many of these words can you keep before three of them form a sunflower?
 
 <figure class="fig wide quiet sf" id="sf-words">
   <div class="sf-body"></div>
-  <figcaption>Tap a word to keep it, and tap it again to let it go. Each circle holds the letters of one word. A letter in the middle is in all three words, and an orange letter is in exactly two.</figcaption>
+  <figcaption>Tap a word to keep it. Tap it again to put it back. Each circle holds the letters of one word. A letter in the middle is in all three words, and an orange letter is in exactly two. Look for orange to see what saves you.</figcaption>
 </figure>
 
 Each word is a set of three letters. Three sets make a sunflower when whatever two of them share, the third shares as well. <a class="act" href="#sf-words" data-go='{"look":[0,12,24]}'>These three share a t</a> and nothing else. The t is the middle and the rest are petals. <a class="act" href="#sf-words" data-go='{"look":[0,13,26]}'>Sharing nothing at all</a> counts too. The only thing that saves you is <a class="act" href="#sf-words" data-go='{"look":[0,1,5]}'>a letter in two of the words but not in the third</a>.
 
-With these 27 words the most you can keep is <a class="act" href="#sf-words" data-go='{"keep":[5,6,8,10,11,16,19,20,25]}'>nine</a>. With any letters you like, the record is 20, and Abbott proved that nobody can beat it, [Erdős reported](https://users.renyi.hu/~p_erdos/1981-16.pdf). You always lose in the end. The question is how fast the limit grows when the sets hold four things, or forty, or a million. It took 66 years to answer, and the answer came from a machine.
+With these 27 words the most you can keep is <a class="act" href="#sf-words" data-go='{"keep":[5,6,8,10,11,16,19,20,25]}'>nine</a>. With any letters you like, the record is 20, and Abbott proved that nobody can beat it, [Erdős reported](https://users.renyi.hu/~p_erdos/1981-16.pdf).
+
+What happens to that limit if a set can hold four things? Or forty? Or a million? It took 66 years to answer, and the answer came from a machine.
 
 ## Two friends and a short proof {#two-friends-and-a-short-proof}
 
@@ -66,7 +69,9 @@ The bound was harder to improve than the name. Abbott, Hanson and Sauer shaved a
 
 In August 2019 Lovett was back with Ryan Alweiss, Kewen Wu and Jiapeng Zhang, and [a bound that really moved](https://arxiv.org/abs/1908.08483). Kalai's post the next day opened with "WOW!".
 
-Their idea was to stop searching. Give every thing in the world one of three colours, at random. If each colour happens to contain a whole set, those three sets can't touch, and you have a sunflower. Below, a set takes one dot from every column, so a colour contains a set once it reaches every column.
+Give each element one of three colours at random. Now look for a set that’s all one colour. If you can find one for each colour, no two of those sets can share an element. That gives you a sunflower with an empty middle.
+
+In my example a set takes one dot from every column. To find a set of one colour, you only need to check that the colour appears in every column.
 
 <figure class="fig wide quiet sf" id="sf-net">
   <div class="sf-body"></div>
@@ -90,7 +95,7 @@ In October 2026 OpenAI opened [a public repository](https://github.com/openai/ma
 
 <a class="act" href="#sf-race" data-go='{"year":1960,"k":1000}'>The 1960 line climbs</a> with the size of the sets. <a class="act" href="#sf-race" data-go='{"year":2020,"k":3011}'>The 2020 line</a> climbs too, much more slowly, and with the published constant it only wins from size 3,011. <a class="act" href="#sf-race" data-go='{"year":2026,"k":1000}'>The 2026 line is flat</a>. Nobody knows its height, except that it is at least √10, about 3.16, because of the best collections anyone has built.
 
-I would love to describe how the model found this. The repository says that about 4,000 problems were posed, that the vast majority of results came from one fixed procedure, and that a result took three hours of computing on average. For this paper it says nothing about the reasoning, the false starts or any help from people. So here is the story of the proof itself, which surprised me enough.
+I would love to describe how the model found this. The repository says that about 4,000 problems were posed, that the vast majority of results came from one fixed procedure, and that a result took three hours of computing on average. For this paper it says nothing about the reasoning, the false starts or any help from people. What I can show you is the step of the proof that surprised me most.
 
 ## Count, don't look {#count-dont-look}
 
@@ -105,7 +110,7 @@ Say three teams each pick a set from the same collection, without talking. Give 
 
 <a class="act" href="#sf-cube" data-go='{"family":"ten","play":true}'>Start with 1,000 dots</a>. The checks leave 625, then 382, and in the end <a class="act" href="#sf-cube" data-go='{"family":"ten","at":6}'>only the blue line</a>, where all three teams picked the same set. Any other survivor <a class="act" href="#sf-cube" data-go='{"family":"bad","at":3,"cell":71}'>would be a sunflower</a>.
 
-Now read this as a story about knowledge. At the start the teams hold three unrelated secrets. At the end they all hold the same one. So a collection without a sunflower turns three private choices into one shared choice, and the only cost is the checks. For a huge collection that sounds too good to be true.
+Look at what’s left on that blue line. At the start the teams held three unrelated secrets. In every surviving case they all hold the same one. So a collection without a sunflower turns three private choices into one shared choice, and the only cost is the checks. For a huge collection that sounds too good to be true.
 
 ## What does a secret cost? {#what-does-a-secret-cost}
 
@@ -113,7 +118,7 @@ To say how good is too good, you need prices. Suppose shared knowledge has a pri
 
 <figure class="fig wide quiet sf" id="sf-price">
   <div class="sf-body"></div>
-  <figcaption>Drag the people. In “Three teams” the small map shows every layout at once. The figure computes these prices. It does not prove that consistent prices exist for everything the teams might do.</figcaption>
+  <figcaption>Move the person in the middle around inside the rubber band. What happens to the price when you pull them outside? In “Three teams” the small map shows every layout at once. I’ve drawn the prices for these cases. Proving they’re consistent for every move the teams could make takes a separate argument.</figcaption>
 </figure>
 
 For two people it is <a class="act" href="#sf-price" data-go='{"mode":"free","points":[[0.3,0.5],[1.3,0.5]]}'>the distance between them</a>. For <a class="act" href="#sf-price" data-go='{"mode":"free","points":[[0.3,0.1],[1.3,0.1],[0.8,0.9660254]]}'>an even triangle</a>, one shared secret costs half as much as three separate ones. <a class="act" href="#sf-price" data-go='{"mode":"free","points":[[0.2,0],[1.4,0],[0.8,1.05],[0.8,0.4]]}'>Anyone inside the band joins for free</a>.
@@ -151,7 +156,7 @@ On the same day the same toolbox, with a stranger geometry, gave the missing hal
 
 Plenty is left. Nobody knows the fixed number, even for three petals. Erdős and Rado had hoped for more, a number that grows only in proportion to the petals, and that is still open. And Kalai, who had tried a different route, wrote that having the problem solved by another method "makes my (rather speculative) homological approach less appealing", though it may still be worth pursuing.
 
-You can go back to the words now. You'll still lose. How fast is now known, up to one number that nobody has found.
+Go back to the words and try again. You’ll still lose. We now know that a fixed factor per extra letter is enough to bound how long you can hold out. Nobody knows the best factor, even for three petals.
 
 <details markdown="1"><summary>For the record</summary>
 
