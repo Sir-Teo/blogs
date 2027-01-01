@@ -2112,7 +2112,7 @@
 
           // A nearly solid base, so the rail and the arcs pass behind the numbers.
           rrect(ctx, x, y, w, h, 5);
-          ctx.fillStyle = rgba(T.bg, 0.86); ctx.fill();
+          ctx.fillStyle = rgba(T.bg, isHVZero && puncturing ? 1 : 0.86); ctx.fill();
           if (!isZero) {
             // Active copper weight jumper
             ctx.fillStyle = jittering ? rgba(T.azure, 0.25) : rgba(T.blue, 0.16);
