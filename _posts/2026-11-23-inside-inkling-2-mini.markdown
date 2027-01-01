@@ -24,16 +24,26 @@ links:
   - title: Goodfire study
     url: https://www.goodfire.com/research/interpreting-inkling-2-mini/
 styles:
+  - /assets/css/quiet.css
   - /assets/css/inkling-2-mini.css
 scripts:
   - /assets/js/inkling-2-mini.js
 ---
 
-How does a model with 24 layers get 48 layers of work out of each token? **Inkling 2 Mini** runs its first six layers once, its middle 12 three times and its last six once. The interesting part is what it remembers between passes.
+How does a model with 24 layers get 48 layers of work out of each token? **Inkling 2 Mini** runs its first six layers once, its middle 12 three times and its last six once.
+
+Does going round again help? The same lab released a research version that can go round its middle a different number of times. It was given tables of made-up entries and a chain of lookups to follow, like *A points to B, B points to E, E points to Dan*, and it had to answer without writing anything down. Start with one pass, then try <a class="act" href="#ink-hops" data-passes="2">two</a> and <a class="act" href="#ink-hops" data-passes="3">three</a>.
+
+<figure class="fig wide quiet ink-hops" id="ink-hops">
+<div class="ink-hops-body"></div>
+<figcaption>Percentage of answers right, by the length of the chain. Each question has five options. These are Thinking Machines Lab's own measurements of <code>TML-d24-varloop-research</code>, which was trained with one to five passes. They are not scores for Inkling 2 Mini.</figcaption>
+</figure>
+
+Each pass reuses the same 12 layers, and each one lets the model follow a longer chain. So whatever it has worked out has to get from one pass to the next. The interesting part is what it remembers.
 
 On November 20, 2026, Thinking Machines Lab [released the model](https://thinkingmachines.ai/news/inkling-2-mini/) under Apache 2.0. It has 26.4B parameters, with 5.4B effectively active, and the native 4-bit checkpoint takes up **19.53 GB**.
 
-Follow one token through the diagram. When it gets to the end of the middle layers, drag the slider back a little and watch which blocks feed the next pass. I made up the three example answers to illustrate the process. The architecture and Python code come from the release. Select a block to see the math and the corresponding lines of `modeling_inkling2_loop.py`.
+Follow one token through the diagram. When it gets to the end of the middle layers, drag the slider back a little and watch which blocks <a class="act" href="#ink-mega" data-u="0.42">feed the next pass</a>. I made up the three example answers to illustrate the process. The architecture and Python code come from the release. Select a block to see the math and the corresponding lines of `modeling_inkling2_loop.py`.
 
 <figure class="fig wide ink-mega" id="ink-mega" data-src="{{ '/assets/data/inkling-2-mini/data.json' | relative_url }}" style="--reserve: 930px">
 <figcaption>Animated prompt-to-output walkthrough of <code>thinkingmachines/Inkling-2-Mini</code> built from <code>config.json</code>, <code>model.safetensors.index.json</code>, <code>modeling_inkling2_loop.py</code>, and Goodfire's interpretability study. Pick an example, scrub the timeline, or click any block or telemetry gauge to inspect its math, loop benchmarks, and Python source. The architecture, sizes, and code come from the released files. The steps shown for each prompt, the token probabilities, block-mix weights, active experts, draft tokens, and the <code>d₂₀₂₇</code> curve are illustrative, not measured from the model.</figcaption>
@@ -43,16 +53,16 @@ Follow one token through the diagram. When it gets to the end of the middle laye
 
 You can see how Inkling replaces the usual residual stream in [`modeling_inkling2_loop.py`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/inkling2_loop/modeling_inkling2_loop.py). Each pass starts from the same two blocks and selectively reads what the previous pass left behind.
 
-1. **<a class="act" href="#ink-mega" data-u="0.05">Input (`v₀`)</a>:** A prompt token (201K vocab, $$d = 2{,}304$$) and optional 20×20 patches from the 23-layer Vision Transformer (292M) RMS-normalize into Block 0 ($$\mathbf{v}_0$$), preserved untouched for every downstream layer.
-2. **<a class="act" href="#ink-mega" data-u="0.17">Prelude (`L0–L5`, 1×)</a>:** Runs once (five sliding-1024 layers plus one global layer at `L5`), summing sublayer outputs into Block 1 ($$\mathbf{v}_1$$). Every layer replaces RoPE with hidden-conditioned relative position bias (`d_rel = 16`, `rel_extent = 1024`), four kernel-4 short convolutions, attention sinks, sigmoid output gating, and softcapped SwiGLU (`4.0 / 25.0`).
-3. **<a class="act" href="#ink-mega" data-u="0.40">Loop Core (`L6–L17`, 3×)</a>:** Instead of one growing residual vector, **Block Attention Residuals** take a learned softmax mixture over normalized 6-layer block sums. At the start of <a class="act" href="#ink-mega" data-u="0.42">Pass 2</a> and <a class="act" href="#ink-mega" data-u="0.62">Pass 3</a>, the block list **resets back to the prelude** $$[\mathbf{v}_0, \mathbf{v}_1]$$ and reads Pass $$t-1$$'s core blocks $$[\mathbf{v}_2^{[t-1]}, \mathbf{v}_3^{[t-1]}]$$ through 48 rank-64 gates (28.3M params = 0.11% of the checkpoint):
+1. **<a class="act" href="#ink-mega" data-u="0.05">Input (`v₀`)</a>:** Each token of the prompt, one of 201K, becomes a list of $$d = 2{,}304$$ numbers. An image comes in as 20×20 patches through a 23-layer Vision Transformer (292M parameters). After RMS normalization this is Block 0 ($$\mathbf{v}_0$$). No later layer changes it, and all of them can read it.
+2. **<a class="act" href="#ink-mega" data-u="0.17">Prelude (`L0–L5`, 1×)</a>:** Six layers run once and add up their outputs as Block 1 ($$\mathbf{v}_1$$). Five of them look back 1,024 tokens, and the last, `L5`, looks at everything. Most models mark word order with RoPE. Here each layer works out a position bias from its own hidden state (`d_rel = 16`, `rel_extent = 1024`), helped by four short convolutions, each four tokens wide. The code also has attention sinks, a sigmoid gate on the output, and a SwiGLU with soft caps (`4.0 / 25.0`).
+3. **<a class="act" href="#ink-mega" data-u="0.40">Loop Core (`L6–L17`, 3×)</a>:** Instead of one growing residual vector, the model keeps a sum for each block of six layers, and every layer reads a learned mix of those sums. That is what **Block Attention Residuals** means. At the start of <a class="act" href="#ink-mega" data-u="0.42">Pass 2</a> and <a class="act" href="#ink-mega" data-u="0.62">Pass 3</a>, the block list **resets back to the prelude** $$[\mathbf{v}_0, \mathbf{v}_1]$$ and reads Pass $$t-1$$'s core blocks $$[\mathbf{v}_2^{[t-1]}, \mathbf{v}_3^{[t-1]}]$$ through 48 rank-64 gates. Together they hold 28.3M parameters, 0.11% of the model. Each gate decides how much of the current state $$\mathbf{x}$$ to keep ($$\boldsymbol{\kappa}$$) and how much of the old message $$\mathbf{m}_s$$ to let in ($$\boldsymbol{\gamma}$$):
 
    $$
    \boldsymbol{\kappa} = 1 - \tanh(\mathbf{F}\mathbf{z}), \qquad \boldsymbol{\gamma} = \tanh(\mathbf{G}\mathbf{z}), \qquad \mathbf{x}' = \boldsymbol{\kappa} \odot \mathbf{x} + \boldsymbol{\gamma} \odot \mathbf{m}_s.
    $$
 
-4. **<a class="act" href="#ink-mega" data-u="0.84">Coda (`L18–L23`, 1×)</a>:** The final six layers run once, the last four in MXFP8, and sum into Block 4 ($$\mathbf{v}_4$$).
-5. **<a class="act" href="#ink-mega" data-u="0.96">Output + DSpark</a>:** A last mix over all the blocks feeds softcapped 201K logits (`30.0`) to sample the next word, while the bundled 0.64 GB **DSpark** drafter taps visits `[5, 23, 41, 48]` to propose 7 continuation tokens (~4,400 tok/s/GPU on 1× GB200).
+4. **<a class="act" href="#ink-mega" data-u="0.84">Coda (`L18–L23`, 1×)</a>:** The final six layers run once and sum into Block 4 ($$\mathbf{v}_4$$). The last four use the 8-bit format MXFP8 instead of a 4-bit one.
+5. **<a class="act" href="#ink-mega" data-u="0.96">Output + DSpark</a>:** A last mix over all the blocks gives each of the 201K tokens a score, softly capped at `30.0`, and the next word is sampled from those. Meanwhile **DSpark**, a 0.64 GB drafter that ships with the model, reads the state after visits `[5, 23, 41, 48]` and proposes the 7 tokens after that (~4,400 tok/s/GPU on 1× GB200).
 
 ## Coordinate $$d_{2027}$$ and caveats
 
@@ -60,7 +70,7 @@ Scrub to <a class="act" href="#ink-mega" data-u="0.39">Pass 1's return</a> and t
 
 It surges at the end of Block 3 (`L17`) in Passes 1 and 2, which Goodfire believes tells the next pass to read Block 3. In Pass 3 the same layer makes a **large negative write**, which they take to be cleanup before the coda.
 
-Because mid-block states live inside local sums, naive logit-lens fails mid-block while coda-lens and tuned-lens decode every orbit.
+You can also try to read the model's guess partway through. The usual trick, the logit lens, turns a middle state straight into words. In the middle of a block it fails, because the state there is only part of a local sum. The coda lens runs that state through the last block first, and the tuned lens learns a correction. Both work in every pass.
 
 Reusing the middle layers gives the model more time to compute with the same stored weights. On SimpleQA, a test of closed-book recall, it scored 8.4%. On MultiChallenge it scored 50.0%, behind Qwen3.8-27B in multi-turn chat.
 

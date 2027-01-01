@@ -423,3 +423,15 @@
 }
 
 @media (max-width: 620px) { .ink-chapters button { font-size: 11px; } }
+
+/* What a pass buys: accuracy by chain length, one bar per length. */
+.ink-hops .q-say { min-height: 46px; margin: 8px 0 6px !important; }
+.ink-hops svg { width: 100%; height: auto; }
+.ink-hops text { fill: var(--faint); font: 12px var(--font-sans); }
+.ink-hops .h-val { fill: var(--ink); font-size: 12.5px; }
+.ink-hops .h-note { fill: var(--soft); }
+.ink-hops .h-grid { stroke: var(--hair); }
+.ink-hops .h-bar { fill: #cfcbc5; } .ink-hops .h-bar.on { fill: var(--one); }
+.ink-hops .h-was { stroke: var(--ink); stroke-width: 1.5; }
+.ink-hops .h-chance { stroke: var(--faint); stroke-dasharray: 4 4; }
+@media (max-width: 600px) { .ink-hops .q-tabs { gap: 0 16px; } .ink-hops .q-say { min-height: 68px; } }
