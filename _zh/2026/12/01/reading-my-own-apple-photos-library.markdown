@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "读我自己的苹果照片图库"
+summary: "原片几乎都在 iCloud 里。光靠 Mac 上留下的文件，我能看出多少？"
 series: exports
 description: >-
   我的 iCloud 图库有 527.7 GB、25,515 张照片。我用 CLIP 给每一张算了嵌入，画出 234,273 英里的旅程、走错的相机时钟，还有苹果藏起来的 AI 分数。
@@ -57,7 +58,13 @@ scripts:
 
 96 个月的拍摄流图下面，是全部 25,515 张缩略图连成的狭缝扫描，从左到右按时间排，从上到下按亮度排。跳到<a class="act" href="#ph-timeline" data-do="month-2019-08">2019 年 8 月</a>，能看到挪威冰川的石板蓝；跳到<a class="act" href="#ph-timeline" data-do="month-2020-08">2020 年 8 月</a>，是中国西部沙漠的赭色。再切到 Phototrails 极坐标色轮，比较<a class="act" href="#ph-timeline" data-do="view-wheel-ded">专用相机</a>和 <a class="act" href="#ph-timeline" data-do="view-wheel-iph">iPhone</a>：全画幅和无人机照片的饱和度向外开得更远（`0.308` 对 `0.255`，鲜艳 21%），天空的色调也更丰富，截图则在中心缩成一团灰。
 
-流图上最高的那座峰，让我找到了第一个走错的时钟。2024 年 2 月看起来是我最忙的一个月，有 1,873 项，其中 1,644 项来自索尼 A7 IV，可那个月我的 iPhone 一直待在纽约。CLIP 和苹果 Vision 却都把这 1,644 张索尼照片稳稳归进了 `Deserts`、`Alpine Peaks` 和 `Wilderness`。把快门日期（`ZDATECREATED`）和 iCloud 导入时间（`ZADDEDDATE`）一对，谜就解开了：这 1,644 张全是 2024 年 1 月 6–18 日我在智利旅行时导入的，而快门日期写的却是 2 月 6–15 日，比导入还晚 31 天。按<a class="act" href="#ph-timeline" data-do="span-chile-bug">倒回 1,848 张穿越照片</a>，看索尼 A7 IV 时钟快了 31 天的四批照片滑回真正的月份，2024 年 1 月的巴塔哥尼亚也随之升到 2,166 项。
+再切到 Phototrails 极坐标色轮，比较<a class="act" href="#ph-timeline" data-do="view-wheel-ded">专用相机</a>和 <a class="act" href="#ph-timeline" data-do="view-wheel-iph">iPhone</a>：全画幅和无人机照片的饱和度向外开得更远（`0.309` 对 `0.256`，鲜艳 21%），天空的色调也更丰富，截图则在中心缩成一团灰。
+
+流图上最高的那座峰，让我找到了第一个走错的时钟。2024 年 2 月看起来是我最忙的一个月，有 1,873 项，其中 1,644 项来自索尼 A7 IV，可那个月我的 iPhone 一直待在纽约。CLIP 和苹果 Vision 却都把这 1,644 张索尼照片稳稳归进了 `Deserts`、`Alpine Peaks` 和 `Wilderness`。
+
+把快门日期（`ZDATECREATED`）和 iCloud 导入时间（`ZADDEDDATE`）一对，谜就解开了：这 1,644 张全是 2024 年 1 月 6–18 日我在智利旅行时导入的，而快门日期写的却是 2 月 6–15 日，比导入还晚 31 天。
+
+按<a class="act" href="#ph-timeline" data-do="span-chile-bug">倒回 1,848 张穿越照片</a>，看索尼 A7 IV 时钟快了 31 天的四批照片滑回真正的月份，2024 年 1 月的巴塔哥尼亚也随之升到 2,166 项。
 
 ## 我去过哪里 {#where-i-went}
 
@@ -81,7 +88,7 @@ scripts:
 
 在左边的焦距梳上移动，看光锥从 114° 的超广角收窄到 28° 的人像镜头。iPhone 堆在几个固定焦距上，最多的是 <a class="act" href="#ph-optics" data-do="focal-24">24 mm</a>（6,278 张，大多出自 iPhone 15 Pro Max 的主摄，这颗镜头算上各种裁切一共拍了 8,417 张）和 26 mm（3,607 张）。索尼和佳能的变焦镜头分布得很平滑，有 `FE 24–70mm f/2.8 GM`（4,793）、`FE 35mm f/1.4 GM`（546）和佳能 L 镜头，集中在手机很少出现的 <a class="act" href="#ph-optics" data-do="focal-70">70 mm</a> 和 <a class="act" href="#ph-optics" data-do="focal-85">85 mm</a>。
 
-右边的等 EV 曝光图，一眼就能把手机镜头和机械镜头分开。筛选 <a class="act" href="#ph-optics" data-do="exp-iphone15">iPhone 15 Pro Max</a>，整片点云立刻塌成四条极细的横线，锁在 `f/1.78`、`f/1.9`（自拍镜头）、`f/2.2` 和 `f/2.8`。换成<a class="act" href="#ph-optics" data-do="exp-sony">索尼微单</a>或<a class="act" href="#ph-optics" data-do="exp-canon">佳能单反</a>，点云又沿着日光带从 `f/1.4` 铺到 `f/16`。再筛选<a class="act" href="#ph-optics" data-do="exp-astro">长曝光（≥1 秒）</a>，亮起来的有 471 张，其中 232 张来自专用相机，163 张曝光了十秒或更久，银河照片落在 `EV −3` 线附近。导入延迟也分得一样清楚：iPhone 照片到 iCloud 的中位时间是 0.3 秒；索尼照片要经过 Imaging Edge 和隔空投送，中位数是 6.7 小时，还有将近三分之一在拍摄 30 天之后才到。
+导入延迟也分得一样清楚：iPhone 照片到 iCloud 的中位时间是 0.3 秒；索尼照片要经过 Imaging Edge 和隔空投送，中位数是 6.7 小时，还有将近三分之一在拍摄 30 天之后才到。
 
 ## 走错的时钟 {#broken-clocks}
 
@@ -92,7 +99,9 @@ scripts:
 
 把全部 25,515 个时间戳画在全年的日出日落曲线上，正常醒着的时间和忘了调的相机菜单立刻就分开了。iPhone 照片贴着明亮的白天（下午 3 点最多，午夜到凌晨 5 点只有 4.2%）；截图一直漂到深夜（晚上 11 点最多，正好挨着我的[多邻国连续打卡]({{ site.baseurl }}/zh{% post_url 2026-11-09-reading-my-own-duolingo-export %})）；<a class="act" href="#ph-clocks" data-do="view-astro">≥1 秒的长曝光</a>大多在天黑以后，白天也有一小群，是三脚架上拍的，还有些是时钟走错了的。
 
-可是，有 <a class="act" href="#ph-clocks" data-do="toggle-drift">360 个深红色的亮点</a>直直穿过凌晨 0–5 点的黑暗。它们是专用相机用 `ISO ≤ 200`、快门 `≤ 1/250s` 拍的，明明是刺眼的午后阳光，时间戳却写着凌晨 2 点。打开 <a class="act" href="#ph-clocks" data-do="case-fall2023">2023 年 9–10 月（+12 小时）</a>和 <a class="act" href="#ph-clocks" data-do="case-aug2020">2020 年 8 月（−15 小时）</a>，点“修正时钟”，看这些跨过太平洋后忘了调的索尼时钟滑回白天。第三个错出在苹果自己身上：<a class="act" href="#ph-clocks" data-do="case-tibet2021">2021 年 3 月在藏东</a>，62 张大疆 Mavic Air 2 航拍摄于云南和西藏境内（UTC+8），却被苹果的边界多边形划到另一边，归进 `Asia/Kolkata`（UTC+5:30），每个时间戳都往回拨了两个半小时。
+可是，有 <a class="act" href="#ph-clocks" data-do="toggle-drift">360 个深红色的亮点</a>直直穿过凌晨 0–5 点的黑暗。它们是专用相机用 `ISO ≤ 200`、快门 `≤ 1/250s` 拍的，明明是刺眼的午后阳光，时间戳却写着凌晨 2 点。打开 <a class="act" href="#ph-clocks" data-do="case-fall2023">2023 年 9–10 月（+12 小时）</a>和 <a class="act" href="#ph-clocks" data-do="case-aug2020">2020 年 8 月（−15 小时）</a>，点“修正时钟”，看这些跨过太平洋后忘了调的索尼时钟滑回白天。
+
+第三个错出在苹果自己身上：<a class="act" href="#ph-clocks" data-do="case-tibet2021">2021 年 3 月在藏东</a>，62 张大疆 Mavic Air 2 航拍摄于云南和西藏境内（UTC+8），却被苹果的边界多边形划到另一边，归进 `Asia/Kolkata`（UTC+5:30），每个时间戳都往回拨了两个半小时。
 
 切到<a class="act" href="#ph-clocks" data-do="view-solar">太阳高度</a>，就能根据 GPS 和 UTC 算出 15,277 张有定位的照片拍摄时真实的太阳高度。苹果的美学模型画出了一条教科书式的摄影光线曲线：夜里（`<−12°`）是 `0.373`，经过蓝调时刻（`0.460`）和黄金时刻（`0.484`）往上爬，在 6–20° 的低角度阳光下最高（`0.489`），到正午的强光下又回落到 `0.472`。
 

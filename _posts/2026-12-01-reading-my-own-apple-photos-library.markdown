@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Reading my own Apple Photos library"
+summary: "Almost all my originals were in iCloud. What could I learn from the files still on my Mac?"
 series: exports
 description: >-
   All 25,515 photos in my 527.7 GB iCloud library, embedded with CLIP and mapped
@@ -61,7 +62,13 @@ Switch to <a class="act" href="#ph-embedding" data-do="lens-aes">Aesthetic</a> a
 
 Beneath the 96-month capture stream sits a continuous slit-scan of all 25,515 thumbnails, ordered chronologically left to right and by brightness top to bottom. Jump to <a class="act" href="#ph-timeline" data-do="month-2019-08">August 2019</a> to spot Norway’s glacial slate blues, or <a class="act" href="#ph-timeline" data-do="month-2020-08">August 2020</a> for Western China’s desert ochres. Switch to the Phototrails polar wheel to compare <a class="act" href="#ph-timeline" data-do="view-wheel-ded">Dedicated Cameras</a> against <a class="act" href="#ph-timeline" data-do="view-wheel-iph">iPhone</a>: full-frame and drone frames bloom further outward in saturation (`0.308` versus `0.255`, 21% more vivid) with richer sky tones, while screenshots collapse into a neutral knot at the center.
 
-Inspecting the tallest crest on the streamgraph uncovered my first broken clock. February 2024 looked like my busiest month ever at 1,873 assets—1,644 from my Sony A7 IV—even though my iPhone spent that entire month in New York. Yet CLIP and Apple Vision placed those 1,644 Sony frames squarely inside `Deserts`, `Alpine Peaks`, and `Wilderness`. Comparing shutter dates (`ZDATECREATED`) against iCloud import timestamps (`ZADDEDDATE`) solved the puzzle: all 1,644 frames were imported January 6–18, 2024 during my Chile trip, 31 days before their own February 6–15 shutter stamps. Press <a class="act" href="#ph-timeline" data-do="span-chile-bug">Rewind 1,848 Time-Travel Shots</a> to watch all four +31-day Sony A7 IV batches slide back into their true months, lifting January 2024 Patagonia to 2,166 frames.
+Switch to the Phototrails polar wheel to compare <a class="act" href="#ph-timeline" data-do="view-wheel-ded">Dedicated Cameras</a> against <a class="act" href="#ph-timeline" data-do="view-wheel-iph">iPhone</a>: full-frame and drone frames bloom further outward in saturation (`0.309` versus `0.256`, 21% more vivid) with richer sky tones, while screenshots collapse into a neutral knot at the center.
+
+Inspecting the tallest crest on the streamgraph uncovered my first broken clock. February 2024 looked like my busiest month ever at 1,873 assets—1,644 from my Sony A7 IV—even though my iPhone spent that entire month in New York. Yet CLIP and Apple Vision placed those 1,644 Sony frames squarely inside `Deserts`, `Alpine Peaks`, and `Wilderness`.
+
+Comparing shutter dates (`ZDATECREATED`) against iCloud import timestamps (`ZADDEDDATE`) solved the puzzle: all 1,644 frames were imported January 6–18, 2024 during my Chile trip, 31 days before their own February 6–15 shutter stamps.
+
+Press <a class="act" href="#ph-timeline" data-do="span-chile-bug">Rewind 1,848 Time-Travel Shots</a> to watch all four +31-day Sony A7 IV batches slide back into their true months, lifting January 2024 Patagonia to 2,166 frames.
 
 ## Where I went
 
@@ -85,7 +92,7 @@ Toggle <a class="act" href="#ph-atlas" data-do="toggle-blindspot">GPS Blind Spot
 
 Move across the focal comb on the left to watch the ray cone narrow from 114° ultrawide down to 28° portrait glass. iPhones pile onto fixed primes—especially <a class="act" href="#ph-optics" data-do="focal-24">24 mm</a> (6,278 frames, mostly from the iPhone 15 Pro Max’s main lens, which took 8,417 photos across all crops) and 26 mm (3,607 frames)—while my Sony and Canon zooms spread smoothly across `FE 24–70mm f/2.8 GM` (4,793), `FE 35mm f/1.4 GM` (546), and Canon L glass, clustering at <a class="act" href="#ph-optics" data-do="focal-70">70 mm</a> and <a class="act" href="#ph-optics" data-do="focal-85">85 mm</a> where phones barely register.
 
-On the right, the Iso-EV exposure plane separates phone optics from mechanical lenses in one glance. Filter to <a class="act" href="#ph-optics" data-do="exp-iphone15">iPhone 15 Pro Max</a> and the entire cloud collapses onto four razor-thin horizontal stripes locked at `f/1.78`, `f/1.9` (the selfie camera), `f/2.2`, and `f/2.8`. Switch to <a class="act" href="#ph-optics" data-do="exp-sony">Sony Mirrorless</a> or <a class="act" href="#ph-optics" data-do="exp-canon">Canon DSLR</a> and it opens across `f/1.4` to `f/16` along the daylight ridge; filter to <a class="act" href="#ph-optics" data-do="exp-astro">Long Exposures (≥1s)</a> and 471 frames light up, 232 of them from dedicated cameras and 163 of them ten seconds or longer, with the Milky Way frames near the `EV −3` line. Import latency splits just as cleanly: iPhone shots hit iCloud in a median of 0.3 seconds, whereas Sony frames arrive 6.7 hours later (with nearly a third landing more than 30 days after capture) through Imaging Edge and AirDrop.
+Import latency splits just as cleanly: iPhone shots hit iCloud in a median of 0.3 seconds, whereas Sony frames arrive 6.7 hours later (with nearly a third landing more than 30 days after capture) through Imaging Edge and AirDrop.
 
 ## Broken clocks
 
@@ -96,7 +103,9 @@ On the right, the Iso-EV exposure plane separates phone optics from mechanical l
 
 Plotting all 25,515 timestamps over annual sunrise and sunset curves separates normal waking hours from forgotten camera menus immediately. iPhone frames hug the bright daylight belly (peaking at 3 pm, with just 4.2% between midnight and 5 am), screenshots drift late into the night (peaking at 11 pm, right alongside my [Duolingo streak]({{ site.baseurl }}{% post_url 2026-11-09-reading-my-own-duolingo-export %})), and <a class="act" href="#ph-clocks" data-do="view-astro">≥1s long exposures</a> gather mostly after dark, with a daytime cluster of tripod shots and frames whose clocks were wrong.
 
-Yet <a class="act" href="#ph-clocks" data-do="toggle-drift">360 crimson flares</a> cut straight through the 0–5 am darkness: dedicated-camera shots taken at `ISO ≤ 200` and shutter `≤ 1/250s`—blinding afternoon sun stamped at 2 am. Open <a class="act" href="#ph-clocks" data-do="case-fall2023">Sep–Oct 2023 (+12h)</a> and <a class="act" href="#ph-clocks" data-do="case-aug2020">Aug 2020 (−15h)</a> and click Apply Clock Fix to watch forgotten trans-Pacific Sony clocks slide back onto daylight. A third bug came from Apple itself: in <a class="act" href="#ph-clocks" data-do="case-tibet2021">Mar 2021 Eastern Tibet</a>, 62 DJI Mavic Air 2 drone frames shot inside Yunnan and Tibet (UTC+8) snapped across Apple’s border polygon into `Asia/Kolkata` (UTC+5:30), shifting every timestamp backward by two and a half hours.
+Yet <a class="act" href="#ph-clocks" data-do="toggle-drift">360 crimson flares</a> cut straight through the 0–5 am darkness: dedicated-camera shots taken at `ISO ≤ 200` and shutter `≤ 1/250s`—blinding afternoon sun stamped at 2 am. Open <a class="act" href="#ph-clocks" data-do="case-fall2023">Sep–Oct 2023 (+12h)</a> and <a class="act" href="#ph-clocks" data-do="case-aug2020">Aug 2020 (−15h)</a> and click Apply Clock Fix to watch forgotten trans-Pacific Sony clocks slide back onto daylight.
+
+A third bug came from Apple itself: in <a class="act" href="#ph-clocks" data-do="case-tibet2021">Mar 2021 Eastern Tibet</a>, 62 DJI Mavic Air 2 drone frames shot inside Yunnan and Tibet (UTC+8) snapped across Apple’s border polygon into `Asia/Kolkata` (UTC+5:30), shifting every timestamp backward by two and a half hours.
 
 Switch to <a class="act" href="#ph-clocks" data-do="view-solar">Solar Elevation</a> to compute true sun altitude from GPS and UTC across 15,277 geotagged photos. Apple’s aesthetic model traces a textbook photography light curve: `0.373` at night (`<−12°`), climbing through Blue Hour (`0.460`) and Golden Hour (`0.484`) to peak at Low Sun 6–20° (`0.489`), before dipping to `0.472` under harsh midday glare.
 

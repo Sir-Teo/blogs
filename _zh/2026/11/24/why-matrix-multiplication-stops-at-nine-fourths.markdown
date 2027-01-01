@@ -3,7 +3,7 @@ layout: post
 title: "矩阵乘法为什么停在四分之九"
 series: lean
 tags: [math, lean, matrix-multiplication, openai, algorithms]
-summary: 用六张图看懂 OpenAI 的证明：矩阵乘法指数恰好等于 9/4。
+summary: 矩阵乘法指数恰好是 9/4 吗？用六张图走一遍 OpenAI 提出的证明。
 description: >-
   图解 OpenAI 2026 年 11 月 24 日的预印本和 Lean 4 证明：在任何域上，矩阵乘法指数都恰好等于 9/4。
 image: /assets/social/why-matrix-multiplication-stops-at-nine-fourths.png
@@ -26,7 +26,9 @@ scripts:
 words: [matrix-exponent]
 ---
 
-五十七年来，理论计算机科学界一直押注 $$\omega = 2$$。2026 年 11 月 24 日，OpenAI 发布了一篇 111 页的预印本，附带 Lean 4 证明，给这个问题画上了句号：**在任何域 $$F$$ 上，都有 $$\omega_F = 9/4$$**。即使形式算术电路可以用除法，结论也不变。这个下界正好对上 2026 年秋天用多项式退化得到的上界。
+把两个方阵乘起来，比把答案写下来多费多少工夫？五十七年来，许多研究者都认为，矩阵乘法的指数可以和写出结果的指数一样低，都是 $$\omega = 2$$。
+
+2026 年 11 月 24 日，OpenAI 发布了一篇 111 页的预印本，声称**在任何域 $$F$$ 上，都有 $$\omega_F = 9/4$$**。这个下界正好对上 2026 年秋天用多项式退化得到的上界。论文允许形式算术电路使用除法。配套的 Lean 4 证明只覆盖无除法电路。独立核查才刚刚开始。
 
 <div class="mm-hero-strip">
   <a class="mm-stat act" href="#mm-history" data-tab="race" data-zoom="1">
@@ -54,13 +56,15 @@ words: [matrix-exponent]
 对每个有限的 $$n \ge 2$$，矩阵乘法张量 $$T_n$$ 的边界秩 $$\ge n^{9/4}$$，非线性门的个数 $$\ge \lceil n^{9/4}/2\rceil$$。你可以按 **▶ 重放 57 年**，看看 <a class="act" href="#mm-history" data-tab="race" data-zoom="1">2026 年秋天的断崖</a>，或者转一转 <a class="act" href="#mm-history" data-tab="finite" data-n="256">n = 256 处的 3D 张量墙</a>。
 
 <figure class="fig wide mm" id="mm-history" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 440px">
-<figcaption>第一个标签：57 年来的上下界，最后在 $$9/4$$ 合拢。第二个标签：左边是可以转动的 3D 张量 $$T_n$$，右边是有限尺寸下秩和门数的 $$n^{9/4}$$ 墙。</figcaption>
+<figcaption>重放这 57 年，看看上下界如何在 $$9/4$$ 合拢。换到第二个标签，左边是可以转动的 3D 张量 $$T_n$$，右边是边界秩的 $$n^{9/4}$$ 下界和相应的门数下界。</figcaption>
 </figure>
 
 ## 1. 为什么是 9/4？一个负曲率的三脚架
 {: id="1-why-94-a-negatively-curved-tripod"}
 
-把 $$T_n = \sum e_{ij}\otimes e_{jk}\otimes e_{ki}$$ 的三个因子放到一个谱度量空间里，位置记作 $$A, B, C$$。三根矩阵线的代价是三角形的周长；一个秩为 $$r$$ 的算法则以速率 $$D$$ 广播一个共享标签 $$\ell \in [r]$$。于是 $$\omega \ge \text{周长}/D$$。在平直的欧氏几何里，$$D = \frac{1}{2}\text{周长}$$，只能得到 $$\omega_{\text{lb}} = 2$$。换成负曲率的 **$$\operatorname{CAT}(0)$$ 三脚架**，这个速率还要减去一项调和折扣，算法和并联电阻一样：
+把 $$T_n = \sum e_{ij}\otimes e_{jk}\otimes e_{ki}$$ 的三个因子放到一个谱度量空间里，位置记作 $$A, B, C$$。三根矩阵线的代价是三角形的周长。一个秩为 $$r$$ 的算法则以速率 $$D$$ 广播一个共享标签 $$\ell \in [r]$$。于是 $$\omega \ge \text{周长}/D$$。
+
+在平直的欧氏几何里，$$D = \frac{1}{2}\text{周长}$$，只能得到 $$\omega_{\text{lb}} = 2$$。换成负曲率的 **$$\operatorname{CAT}(0)$$ 三脚架**，广播速率还要减掉一项。算过并联电阻的人可能认得这个公式。
 
 $$
 D_*(a_1, a_2, a_3) \;=\; a_1 + a_2 + a_3 - \left(\frac{1}{a_1} + \frac{1}{a_2} + \frac{1}{a_3}\right)^{-1}
@@ -77,13 +81,13 @@ $$
 ## 2. 矩形情形的精确地形与 α = 1/2 的悬崖
 {: id="2-exact-rectangular-terrain--the-α--12-cliff"}
 
-论文用循环对称化的技巧得到 $$1/2 \le \alpha_F \le 2/3$$。Lean 证明（`ExactExponent.lean`）更进一步：对无除法电路，它确定了 **$$\alpha_F = 1/2$$**，也给出了每个矩形三元组 $$x \ge y \ge z > 0$$ 的精确指数：
+论文用循环对称化的技巧得到 $$1/2 \le \alpha_F \le 2/3$$。Lean 证明（`ExactExponent.lean`）进一步处理了无除法电路。它确定了 **$$\alpha_F = 1/2$$**，也给出了每个矩形三元组 $$x \ge y \ge z > 0$$ 的精确指数：
 
 $$
 \omega(F; a, b, c) \;=\; x + y + \frac{\bigl[\max\bigl(0,\,(x + y)z - xy\bigr)\bigr]^2}{4xyz}.
 $$
 
-用 $$n \times n^t$$ 的矩阵乘 $$n^t \times n$$ 的矩阵，在<a class="act" href="#mm-rect" data-t="0.5">对偶拐点（t = 1/2）</a>之前完全免费，一直是 $$\omega = 2$$。过了拐点，它就沿着 $$1 + t + \frac{1}{4t}$$ 上升，经过<a class="act" href="#mm-rect" data-t="1.0">方阵顶点（t = 1）</a>。
+用 $$n \times n^t$$ 的矩阵乘 $$n^t \times n$$ 的矩阵，直到<a class="act" href="#mm-rect" data-t="0.5">对偶拐点（t = 1/2）</a>，指数一直是 $$\omega = 2$$。过了拐点，它就沿着 $$1 + t + \frac{1}{4t}$$ 上升，经过<a class="act" href="#mm-rect" data-t="1.0">方阵顶点（t = 1）</a>。
 
 <figure class="fig wide mm" id="mm-rect" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 490px">
 <figcaption>左图：转动超额地形 $$\omega(1,b,c) - \text{I/O}$$，表面用 Phong 光照渲染。右图：拖动 $$\omega(1,1,t)$$ 曲线，旁边的 3D 矩阵块会实时演示点积。</figcaption>
@@ -109,10 +113,14 @@ $$
 h^{-a\bigl[(1-\delta) - (1+\delta)(p-1)\bigr]},
 $$
 
-**当且仅当 $$p < 2$$** 时，这才真正削掉一个幂次。拿 Batcher 的 $$O(w^2)$$ 网络来解**列表互异性**问题 $$D_w$$，反复压缩，每比特体积就会跌破定理 2.2 里那道不可能突破的 $$w^\sigma$$ 墙，矛盾由此出现。（再用 Zariski 特化，就能把 $$\omega_k \ge 9/4$$ 推广到任何域 $$F$$。）看看<a class="act" href="#mm-engine" data-p="1.72" data-run="1">p = 1.72 时的削减</a>怎样击穿这道墙，或者切到<a class="act" href="#mm-engine" data-p="2.02" data-run="1">p = 2.02 时的过载</a>。
+**当且仅当 $$p < 2$$** 时，这才真正削掉一个幂次。
+
+拿 Batcher 的 $$O(w^2)$$ 网络来解**列表互异性**问题 $$D_w$$，反复压缩，每比特体积就会跌破定理 2.2 给出的下界 $$w^\sigma$$。这就产生了矛盾。再用 Zariski 特化，就能把 $$\omega_k \ge 9/4$$ 推广到任何域 $$F$$。
+
+看看 <a class="act" href="#mm-engine" data-p="1.72" data-run="1">p = 1.72 时的削减</a>怎样越过下界，再对比一下 <a class="act" href="#mm-engine" data-p="2.02" data-run="1">p = 2.02 时的过载</a>。
 
 <figure class="fig wide mm" id="mm-engine" data-src="{{ '/assets/data/matrix-exponent/data.json' | relative_url }}" style="--reserve: 515px">
-<figcaption>实时运行的 96 节点反应堆：把 $$p$$ 拖过 $$p = 2$$，或者直接在右侧曲线上拖动轮数，看网络坍缩并击穿 $$w^\sigma$$。这是一个玩具模型：$$a = 1.65$$、$$\sigma = 0.44$$ 和 $$\eta = 0.24$$ 都是为了演示选的，论文只证明了存在某个 $$\sigma > 0$$。</figcaption>
+<figcaption>在这个有 96 个节点的例子里，把 $$p$$ 拖过 $$p = 2$$，或者直接在右侧曲线上拖动轮数，看看网络何时会越过 $$w^\sigma$$。我选的 $$a = 1.65$$、$$\sigma = 0.44$$ 和 $$\eta = 0.24$$ 都只是为了演示。论文只证明了存在某个 $$\sigma > 0$$。</figcaption>
 </figure>
 
 ## 5. 97 颗星的证明天文台
@@ -135,7 +143,7 @@ $$
   </div>
   <div class="mm-cav">
     <h4>这是渐近下限</h4>
-    <p>GPU 上的矩阵计算程序明天不会有什么变化。变的是理论极限：以后所有的快速矩阵乘法算法，都越不过这条线。</p>
+    <p>我仍然可以让 GPU 上的矩阵乘法跑得更快。这个下界限制的是矩阵越来越大时，计算量的增长速度最低能到哪里。至于手头这次矩阵乘法能省几秒，它回答不了。</p>
   </div>
 </div>
 

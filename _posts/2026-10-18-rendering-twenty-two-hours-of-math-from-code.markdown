@@ -4,7 +4,7 @@ title: "Rendering twenty-two hours of math from code"
 description: >-
   How explainer-videos builds 24 long math, physics, ML, and markets films from
   Python, with the voice setting the timing and a scanner looking for dead air.
-summary: "Twenty-four long math and physics films built from Python, with no video editor."
+summary: "Change one line of narration and Python retimes the animation. What happens when I switch languages?"
 image: /assets/social/rendering-twenty-two-hours-of-math-from-code.png
 date: 2026-10-18 08:00:00 -0400
 tags: [manim, python, animation, text-to-speech, math]
@@ -23,9 +23,11 @@ scripts:
   - /assets/js/explainer-videos.js
 ---
 
-**explainer-videos** is how I make long-form films about mathematics, physics, machine learning, and markets: 24 so far, 16.4 hours in English plus 5.6 hours of Chinese versions. Thirteen of them are on [my YouTube channel](https://www.youtube.com/@teozeng3999), from [the Navier–Stokes equations](https://youtu.be/ULc5slvLoew) to [how large language models work](https://youtu.be/o0ENWGEVJm0).
+The same scene lasts 144.8 seconds in English and 151.3 in Chinese. Every animation takes exactly the same time in both versions. The difference is in the pauses.
 
-There's no video editor in the process. Every frame, equation, simulation, narration line, and subtitle is generated from Python with [Manim Community](https://www.manim.community/) and local neural text-to-speech, and no video files are kept in git. A film is source code, and making one is a build.
+I make long films about math, physics, machine learning and markets with a Python project I call **explainer-videos**. So far I've made 24 films, with 16.4 hours in English and another 5.6 in Chinese. Thirteen of them are on [my YouTube channel](https://www.youtube.com/@teozeng3999), from [the Navier–Stokes equations](https://youtu.be/ULc5slvLoew) to [how large language models work](https://youtu.be/o0ENWGEVJm0).
+
+I keep the source code in Git and leave the video files out. Python generates every frame, equation, simulation and subtitle with [Manim Community](https://www.manim.community/). I synthesize the narration locally. When I change a line of dialogue, the next build adjusts the timing for me.
 
 ## A film is a package
 
@@ -64,7 +66,11 @@ There's no video editor in the process. Every frame, equation, simulation, narra
 <figcaption>Each video lives in <code>videos/&lt;series&gt;/&lt;name&gt;/</code> and compiles from numerical checkpoints, scene scripts, and cached neural speech into a chaptered master.</figcaption>
 </figure>
 
-Each film is a folder: a `compute.py` that runs the numerical simulations ahead of time, one Python file per scene, and the narration. Rendering a sixty-minute film in parallel ran into two limits in stock Manim. Scene processes running at once raced on shared LaTeX files, and frame-by-frame numeric readouts grew Manim's internal SVG dictionary past 6 GB of memory. `tools/build.py` gives every scene worker its own TeX directory, starts the longest scenes first so a short one never ends up waiting at the back of the queue, and replaces that dictionary with a cache capped at 400 entries.
+I keep each film in its own folder. The simulations run ahead of time in `compute.py`. Alongside the results are the narration and one Python file per scene.
+
+When I tried rendering an hour-long film in parallel, two things went wrong. Several workers tried to write the same LaTeX files at once, and the changing numbers on screen filled Manim's SVG cache with more than 6 GB of drawings.
+
+Now `tools/build.py` gives every worker a separate TeX directory and caps the cache at 400 entries. It starts the longest scenes first so one slow scene doesn't hold up the whole build at the end.
 
 ## Twenty-four films, frame by frame
 
@@ -94,7 +100,7 @@ with self.voiceover(
     self.play(Create(web), run_time=4.0, rate_func=linear)
 ```
 
-Animations (`self.play()`) always take the same time. The waits (`vo.wait_until()`) absorb the difference in how fast each language speaks. That's why translating a film takes no editing at all: the Chinese version is the same scene code with a different voice. Compare <a class="act" href="#ev-score" data-beat="1" data-lang="en">the English cobweb</a> with <a class="act" href="#ev-score" data-beat="1" data-lang="zh">the Chinese render</a>: the drawing is identical and only the gaps between animations change.
+Compare <a class="act" href="#ev-score" data-beat="1" data-lang="en">the English cobweb</a> with <a class="act" href="#ev-score" data-beat="1" data-lang="zh">the Chinese render</a>. Watch the pauses between strokes. Each `self.play()` takes the same time in both versions. The waits at `vo.wait_until()` adjust to the voice, so I can reuse the scene code without cutting the film again.
 
 ## One color per concept, one rule per word
 
@@ -118,4 +124,4 @@ The usual cause was one line in the wrong place: a `vo.wait_until()` placed *bef
 
 Stretches like those are harder to catch. In the reconstructions, the text alone lights between 0.56% and 1.55% of the screen, enough to pass the 0.30% rule. The rule is good at blank screens and weak on nearly blank ones. In the eleven finished films of the two series, *Analysis, Built* and *AI, Built*, a coarser scan of the keyframes still finds 165 sparse seconds in 6.1 hours.
 
-Each tool here replaces something I'd otherwise do by watching. The voice sets the timing, so there's no timeline to adjust. Colors and pronunciations are code, so each is decided once. And the scanner goes through each film end to end, so I can start with the stretches it flags.
+When I review a film now, I start with the few seconds the scanner flags. The ones I still worry about are the ones with just enough text on screen to fool it.

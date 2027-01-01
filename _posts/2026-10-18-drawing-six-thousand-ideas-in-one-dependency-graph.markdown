@@ -4,7 +4,7 @@ title: "Drawing 6,684 ideas in one dependency graph"
 description: >-
   How 6,684 theorems, laws, and models in 13 fields link into one dependency
   graph, with 6,621 live simulations checked in a headless browser.
-summary: "An atlas of theorems, laws, and models, linked by what each one depends on."
+summary: "One chain of 77 steps leads from an ordered set to Grover’s quantum search algorithm."
 tags: [math, physics, knowledge graph, visualization, rudin]
 image: /assets/social/drawing-six-thousand-ideas-in-one-dependency-graph.png
 date: 2026-10-18 18:00:00 -0400
@@ -25,9 +25,11 @@ scripts:
   - /assets/js/theorems-visualizations.js
 ---
 
-**Ideas, visualized** started as an interactive companion to Walter Rudin's three analysis textbooks, covering their 1,062 numbered theorems, lemmas, and definitions, nearly all with a live figure. It grew into an atlas of 6,684 ideas across 13 fields, from real analysis and quantum mechanics to map projections and sociology. Each idea lists the ideas it depends on, and nearly every one has its own interactive simulation.
+How many steps does it take to get from the definition of an order on a set to Grover's quantum search algorithm? In my atlas, the longest route takes 77.
 
-A collection that size raises two questions. What does the graph of all those dependencies look like? And how do you keep 6,621 simulations working when nobody can click through them all? This post covers both. The simulations below run on the atlas's own canvas runtime, and the maps are drawn from its compiled graph.
+I started **Ideas, visualized** as a companion to Walter Rudin's three analysis textbooks. I took all 1,062 numbered definitions, lemmas and theorems and gave nearly every one a live figure. Each time an idea relied on an earlier one, I recorded the link.
+
+The atlas now covers 6,684 ideas in 13 fields, from real analysis to sociology. You can follow the links across fields below, using the same graph and canvas code as the atlas. That leaves a second question I had to solve. How do you check 6,621 simulations every time you change the code?
 
 ## One build step, no bundler
 
@@ -69,12 +71,14 @@ A collection that size raises two questions. What does the graph of all those de
 
 Adding a collection takes a folder with a `collection.js` descriptor and one module per chapter. Each item in a chapter exports four things: a `statement`, the `idea` behind it, its `deps` (the items it builds on), and `viz(v)`, the function that draws its simulation. The browser imports those modules directly, with no bundler in between.
 
-One build script does the rest on disk. It checks that all 11,541 dependency edges form a graph with no cycles (no idea can depend, however indirectly, on itself), works out every item's complete set of ancestors and descendants, lays the chapters out on 88 shelf rows so that edges cross as little as possible, and picks a light and dark color for each collection. Each collection also keeps a syllabus of planned items, 6,890 so far, that the build tracks separately from the ones already written.
+The build script checks all 11,541 links for cycles. If following the prerequisites ever takes you back to the idea you started with, the build fails. Once the graph passes that test, the script finds every idea upstream and downstream of each item.
+
+It arranges the chapters on 88 rows to keep crossings to a minimum and picks light and dark colors for each collection. A separate count tracks the 6,890 planned items in the syllabuses.
 
 ## 6,684 ideas in one graph
 
 <figure class="fig wide" id="tv-map" data-src="{{ '/assets/data/theorems-visualizations-demo.json' | relative_url }}">
-<figcaption>All 6,684 written ideas and 11,541 dependency edges across 85 collections and 13 fields. <span class="only-hover">Drag and scroll</span><span class="only-touch">Use two fingers</span> on the atlas to pan and zoom, select any node to light up its full transitive prerequisite and descendant cones, switch to the links between the 13 fields, or scrub the 77-step longest reasoning chain.</figcaption>
+<figcaption>All 6,684 written ideas and 11,541 dependency edges across 85 collections and 13 fields. <span class="only-hover">Drag and scroll</span><span class="only-touch">Use two fingers</span> on the atlas to pan and zoom. Choose a dot to see what you need to learn first and what you can build on it. Switch to the 13 fields for an overview, or follow the longest chain one step at a time, all 77 of them.</figcaption>
 </figure>
 
 Because dependencies cross chapters, books, and fields, one click shows how far an idea travels. <a class="act" href="#tv-map" data-view="atlas" data-node="pma-1.5">An order on a set</a>, Rudin's Definition 1.5, has no prerequisites of its own and 3,286 descendants: nearly half the atlas rests on it. <a class="act" href="#tv-map" data-view="atlas" data-node="ladr-7.29">The real spectral theorem</a> feeds 664 results across mechanics, quantum theory, and statistics.
@@ -117,4 +121,4 @@ The first is mechanical. In headless Chromium, `scripts/check.mjs` mounts every 
 
 The second is numerical, and it catches bugs a screenshot never would. In Node, 161 verification suites test the simulations' solvers against independent calculations and published data. In the Fourier CT simulation (`imaging-3.4`), they caught <a class="act" href="#tv-audit" data-case="radon">a reconstruction discarding the imaginary parts at negative <span class="math-inline" data-tex="k_x">kₓ</span>, and a detector sampled too coarsely, below the Nyquist rate</a>. In population genetics (`popgen-4.2`), a suite <a class="act" href="#tv-audit" data-case="popgen">separates the exact selection model, <span class="math-inline" data-tex="\ln(1+s)">ln(1 + s)</span> per generation, from the weak-selection shortcut <span class="math-inline" data-tex="s">s</span></a>, which is only right when <span class="math-inline" data-tex="s">s</span> is small.
 
-At this size, the atlas can't be proofread by eye. The build keeps its structure honest, and the verification suites keep its numbers honest. What neither can check is whether a simulation actually helps someone understand the idea. That still takes a reader.
+I can test whether a canvas draws anything and whether the numbers agree with an independent calculation. To find out whether the drawing helps someone understand the idea, I still need a reader.

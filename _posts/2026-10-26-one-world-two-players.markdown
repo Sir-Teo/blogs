@@ -28,7 +28,9 @@ scripts:
   - /assets/js/minecraft-multiplayer.js
 ---
 
-The world from [Part 1]({{ site.baseurl }}{% post_url 2026-10-26-taking-minecraft-apart-one-block-at-a-time %}) remembers the holes we dig, lets us walk through them, and carries torchlight into the next room. Now someone else joins. We both reach for the same block, almost at the same time. The world needs one answer about what happened.
+You and I swing our pickaxes at the same block, almost at the same time. We both see it break. Who gets the cobblestone?
+
+The world we built in [Part 1]({{ site.baseurl }}{% post_url 2026-10-26-taking-minecraft-apart-one-block-at-a-time %}) remembers the holes we dig, lets us walk through them and carries torchlight into the next room. Now it has to give both of us the same answer.
 
 I went back into the **Java Edition 26.3 JAR** to follow that answer through the connection listeners, block-action handlers, prediction records, remote-player updates, and save code. This time we’ll build a server as well as a client. The examples use an original JSON protocol and the same small landscape from Part 1. On this page the server runs inside your tab, and each client talks to it over a socket with the same messages a networked server would get. You can also point the figures at a running server. Where the reconstruction makes its own choices rather than copying the game, I’ll say so.
 
@@ -86,13 +88,13 @@ The server processes each request against the state left by the previous one. Ea
 
 Waiting for a network round trip before every visible change would make a pickaxe feel distant from your hand. The client can show a likely result immediately, while keeping enough information to correct it.
 
-Minecraft’s `BlockStatePredictionHandler` retains known server state behind a predicted block change. Incoming block updates and processed-action acknowledgments travel through separate paths. The acknowledgment contains a sequence number: it says an action was processed, which can include a refused action. The authoritative block state supplies the answer.
+Minecraft’s `BlockStatePredictionHandler` remembers the last block state the server confirmed. After a prediction, the client listens for two messages that arrive by separate paths. An acknowledgment carries a sequence number and tells you the server handled your request. Even a refusal gets one. The block update tells you what’s in the wall.
 
 Our client keeps **confirmed blocks + pending predictions**. A reply updates confirmed state and retires the processed prediction. We rebuild the visible array from that confirmed state plus any predictions still waiting. Our readable acknowledgment includes an explicit result as well as the sequence, instead of copying the game’s packet layout.
 
 <figure class="fig wide" id="mn-prediction" data-multi-stage="4">
 <div class="ms-figure-head"><span class="ms-figure-index">04 / 07</span><strong>Show the hole before the reply</strong><span class="ms-figure-meta">Predict → confirm or correct</span></div>
-<figcaption>The slider delays the server’s replies. Try a completed break, then try finishing immediately after starting: the second prediction opens a hole that the server refuses, so the wall returns. Both experiments reset only the reference doorway and demo viewpoints.</figcaption>
+<figcaption>Use the slider to delay the replies. Mine a block to completion. Then try to finish the instant you start. A hole appears and the server’s refusal puts the wall back. Each experiment resets only the reference doorway and the demo viewpoints.</figcaption>
 </figure>
 
 The pending counter should return to zero after either outcome. Clearing a prediction means we received an answer; it doesn’t mean the answer was yes. The displayed delay is an experiment setting, not a measurement of Minecraft’s networking.
@@ -116,7 +118,9 @@ Blocks can wait for an edit message. Another player’s body keeps moving betwee
 
 The JAR has separate paths for your own movement and remote entities. `LocalPlayer.sendPosition` chooses which pose information to send; the server checks movement and can correct the position. `ServerEntity` handles another entity’s initial pairing data and later updates. In 26.3, position paths and `moveOrInterpolateTo` participate in those updates; this is more involved than sending an XYZ delta on every frame.
 
-Our server receives **movement inputs** and runs the same collision function as the browser at 20 Hz. The local client predicts those steps, then replays unacknowledged input after a server correction. This input-based protocol is our design choice. Remote players are drawn from a small history of received poses, **100 ms behind** the newest receipt timeline, interpolating position and rotation between samples.
+I chose to send **movement inputs**. The server runs the same collision checks as the browser at 20 Hz. Your client predicts each step. If the server corrects your position, the client starts there and replays any inputs the server hasn’t acknowledged yet.
+
+For the other player we keep a short history of poses. We draw them **100 ms behind** the incoming updates. That usually gives us a position and rotation on either side of the moment we want to draw, so we can fill in the gap.
 
 <figure class="fig wide" id="mn-movement" data-multi-stage="6" data-multi-game="true">
 <div class="ms-figure-head"><span class="ms-figure-index">06 / 07</span><strong>The other player gets a body</strong><span class="ms-figure-meta">Inputs + snapshots + interpolation</span></div>
@@ -150,4 +154,4 @@ npm --prefix _tools/minecraft-multiplayer start -- --host 0.0.0.0
 
 Then open the article from that server, at the computer’s address on your network, such as `http://192.168.1.20:4174/blogs/2026/10/26/one-world-two-players.html`. A page opened there uses that server, and its invitations carry the same address. Server connection in step 1 can’t reach another computer on your network from here, because browsers block `ws://` connections to other machines from an `https://` page. It does accept a public `wss://` address.
 
-Try opening the doorway together. Watch the other player come through, put a torch in the next room, and leave something on the hillside for them to find. The blocks, collision, light, inventory, and saved world now have to agree across a connection. There are two screens, but one world deciding what happened.
+Try opening the doorway together. Watch the other player walk through, put a torch in the next room and leave something on the hillside for them to find. The blocks, collision, light, inventory and saved world all have to agree across the connection. The little test I like best is still that first swing. Two players can see a block break. Only one gets the cobblestone.
