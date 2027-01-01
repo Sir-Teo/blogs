@@ -2537,12 +2537,13 @@
   }
 
   // ------------------------------------------------------------------- boot
+  let asked = null; // a link in the text that was pressed before the map arrived
   const atlasUrl = rootFig.dataset.atlas || rootFig.dataset.src;
   fetch(atlasUrl).then(r => {
     if (!r.ok) throw Error('atlas unavailable');
     return r.json();
   }).then(A => {
-    try { mountCosmos(rootFig, A); } catch (e) { console.error('ns-mega', e); window.figureFailed(rootFig); }
+    try { mountCosmos(rootFig, A); if (asked && rootFig.nsAction) rootFig.nsAction(asked); } catch (e) { console.error('ns-mega', e); window.figureFailed(rootFig); }
   }).catch(e => {
     console.error(e);
     window.figureFailed(rootFig);
@@ -2552,7 +2553,7 @@
     const a = ev.target.closest('a.act[href="#ns-mega"]');
     if (!a) return;
     ev.preventDefault();
-    if (rootFig.nsAction) rootFig.nsAction(a.dataset);
+    if (rootFig.nsAction) rootFig.nsAction(a.dataset); else asked = a.dataset;
     rootFig.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   });
 })();

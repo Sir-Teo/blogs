@@ -21,23 +21,34 @@ links:
   - title: Lean notes
     url: https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/lean/README.md
 styles:
+  - /assets/css/quiet.css
+  - /assets/css/quiet-kit.css
   - /assets/css/navier-stokes.css
 scripts:
+  - /assets/js/quiet-kit.js
+  - /assets/js/navier-zoom.js
   - /assets/js/navier-stokes.js
 ---
 
 Can a smooth fluid flow develop a singularity in finite time, even when nothing pushes it from outside?
 
+Here is how it might happen. A swirl shrinks and speeds up. After a while it looks just as it did at the start, only smaller and faster, so it does the same thing again. Each repeat takes less time than the one before. Infinitely many of them fit before a single moment, and as that moment comes the speed grows without limit. <a class="act" href="#ns-zoom" data-go='{"play":1,"view":"still"}'>Watch it go</a>, then <a class="act" href="#ns-zoom" data-go='{"play":1,"view":"follow"}'>zoom in with it</a>.
+
+<figure class="fig wide quiet qk" id="ns-zoom">
+  <div class="qk-body"></div>
+  <figcaption>A sketch of the pattern in the paper: 19 arms, seen from above, with the mirrored sheet below in grey. One beat is a period of 0.36 on a logarithmic clock. It shows the symmetry only. It is not the computed flow.</figcaption>
+</figure>
+
 On November 20, 2026, the day Levent Alpöge uploaded his Riemann Hypothesis archive, Alpöge and Tristan Buckmaster [released](https://github.com/tristanbuckmaster/navier-stokes) a 79-page paper and a Lean 4 formalization claiming finite-time blow-up for the **unforced** three-dimensional incompressible Navier–Stokes equations on both $$\mathbb{R}^3$$ and the torus $$\mathbb{T}^3$$. In Charles Fefferman’s formulation of the Clay Millennium problem, this would disprove global regularity statements (A) and (B) and prove breakdown statements (C) and (D).
 
 The Lean package came first. Alpöge and Buckmaster built the library with Claude, generated an initial draft of the paper from the Lean text, and then rewrote the prose to cite standard theorems.
 
-What Lean proves here is **conditional**. The repository’s **2,271 `.lean` files** (**616,060 lines**, **30,038 theorems and lemmas**, zero `axiom` or `native_decide`, and zero `sorry` inside `Solution.lean` or `Breakdown/`) prove that if a finite numerical record called a cell certificate meets 15 conditions, a smooth solution blows up. The certificate data (`sha256 3f7a335b…`) and the 128-bit Arb/FLINT interval-arithmetic computation checking those 15 conditions are not yet in the repository.
+Is it settled? Not yet. What Lean proves here is **conditional**. The repository’s **2,271 `.lean` files** (**616,060 lines**, **30,038 theorems and lemmas**, zero `axiom` or `native_decide`, and zero `sorry` inside `Solution.lean` or `Breakdown/`) prove that if a finite numerical record called a cell certificate meets 15 conditions, a smooth solution blows up. The certificate data (`sha256 3f7a335b…`) and the 128-bit Arb/FLINT interval-arithmetic computation checking those 15 conditions are not yet in the repository.
 
-I mapped the entire Lean codebase at commit `ad53419`. Each of the **2,270 Lean modules** gets a clickable star. I grouped them into **12 libraries** and **95 clusters** by topic and drew all **6,570 `import` links** between them. The **116 key declarations** lead to `Solution.lean` at the center.
+I mapped the entire Lean codebase at commit `ad53419`. Each of the **2,270 Lean modules** is a star you can open. I grouped them into **12 libraries** and **95 clusters** by topic and drew all **6,570 `import` links** between them. The **116 key declarations** lead to `Solution.lean` at the center.
 
 <figure class="fig wide ns" id="ns-mega" data-atlas="{{ '/assets/data/navier-stokes/atlas.json' | relative_url }}" style="--reserve: 640px">
-<figcaption>Trace the Lean 4 argument for Navier–Stokes blow-up (<code>tristanbuckmaster/navier-stokes</code>, commit <code>ad53419</code>). The 2,270 Lean modules (616,060 lines, 30,038 theorems and lemmas) form 12 groups of stars. The 6,570 links show which modules import which. Follow the 116 key declarations inward to <code>Solution.lean</code> at the center. Click any star, cluster, or theorem to trace live imports and read its full Lean 4 proof inside the graph. Search with <code>/</code>, or press <code>▶ Cascade</code> (Space, once you have clicked the map) to replay the proof collapsing inward.</figcaption>
+<figcaption>Start at the center, where <code>Solution.lean</code> states the result, and follow the 116 key declarations outward. Around them, each star is a Lean module, in 12 groups. Click any star, cluster or theorem to see what it imports and to read its Lean 4 proof. Search with <code>/</code>. Press <code>▶ Cascade</code> to watch the proof come together, or click the map and press Space.</figcaption>
 </figure>
 
 ## Escaping Leray: a nineteen-arm rotating spiral
@@ -48,9 +59,9 @@ $$
 \partial_t u + (u \cdot \nabla) u = \Delta u - \nabla p, \qquad \operatorname{div} u = 0.
 $$
 
-In 1934, Jean Leray suggested looking for a flow that keeps the same shape as you zoom in on a singularity. His steady backward self-similar profile takes the form $$u(t, x) = (T - t)^{-1/2} U(x / \sqrt{T - t})$$. Sixty years later, Nečas, Růžička, and Šverák (1996) and Tsai (1998) proved that no nonzero steady profile $$U \in L^p(\mathbb{R}^3)$$ exists.
+In 1934, Jean Leray suggested looking for a flow that keeps the same shape as you zoom in on a singularity. <a class="act" href="#ns-zoom" data-go='{"mode":"steady","view":"follow","n":3}'>His version never changes at all</a>: $$u(t, x) = (T - t)^{-1/2} U(x / \sqrt{T - t})$$. Sixty years later, Nečas, Růžička, and Šverák (1996) and Tsai (1998) proved that no nonzero steady profile $$U \in L^p(\mathbb{R}^3)$$ exists.
 
-What if the pattern repeats only at certain scales? That’s **backward discrete self-similarity (DSS)**. Switch to logarithmic time $$s = \log(T / (T - t))$$ and rescaled space $$y = x / \sqrt{T - t}$$, write $$u_T^*(t, x) = (T - t)^{-1/2} W(s, y)$$, and allow $$W(s, y)$$ to be **periodic in $$s$$** with period $$S > 0$$ up to a linear isometry $$R \in O(3)$$:
+What if <a class="act" href="#ns-zoom" data-go='{"mode":"beat","view":"follow","n":1}'>the pattern repeats only once a beat</a>? That’s **backward discrete self-similarity (DSS)**. Switch to logarithmic time $$s = \log(T / (T - t))$$ and rescaled space $$y = x / \sqrt{T - t}$$, write $$u_T^*(t, x) = (T - t)^{-1/2} W(s, y)$$, and allow $$W(s, y)$$ to be **periodic in $$s$$** with period $$S > 0$$ up to a linear isometry $$R \in O(3)$$:
 
 $$
 \begin{gathered}
@@ -61,7 +72,7 @@ $$
 
 Rescaling time to $$\theta = s / S$$ turns the linear part into the operator $$T_S = \frac{1}{S}\partial_\theta + \frac{1}{2} + \frac{1}{2}(y \cdot \nabla) - \Delta$$. Because $$W(s, \cdot)$$ repeats after every factor $$\lambda = e^{-S}$$ in $$T - t$$, it sidesteps the Nečas–Růžička–Šverák Liouville barrier while keeping Type I decay $$\lvert W(s, y)\rvert \le C_W (1 + \lvert y\rvert)^{-1}$$ and Leray's blow-up rate $$\lVert\nabla u_T^*(t)\rVert_{L^2} \asymp (T - t)^{-1/4}$$.
 
-The approximate profile $$\bar{W}$$ described in Appendix C is not axisymmetric. It is invariant under rotation by $$2\pi / 19$$ about the $$y_3$$ axis and rotation by $$\pi$$ about the $$y_1$$ axis, has period $$\bar{S} \approx 0.36$$, and shifts by $$\pi / 19$$ after half a period: $$\bar{W}(s + \bar{S}/2, y) = R_{\pi/19}\bar{W}(s, R_{\pi/19}^{-1} y)$$.
+The approximate profile $$\bar{W}$$ described in Appendix C is not axisymmetric. It is invariant under rotation by $$2\pi / 19$$ about the $$y_3$$ axis and rotation by $$\pi$$ about the $$y_1$$ axis, and has period $$\bar{S} \approx 0.36$$. <a class="act" href="#ns-zoom" data-go='{"mode":"beat","view":"follow","n":0.5}'>After half a period</a> it has turned by $$\pi / 19$$, half the gap between two arms: $$\bar{W}(s + \bar{S}/2, y) = R_{\pi/19}\bar{W}(s, R_{\pi/19}^{-1} y)$$.
 
 Its vorticity concentrates in a central column along $$y_3$$ feeding two counter-rotating 19-arm spiral wave sheets on opposite sides of the plane $$y_3 = 0$$, with $$\lVert\nabla \bar{W}\rVert_{L^2} \sim 10^4$$.
 
@@ -71,11 +82,13 @@ Separately, a simpler mechanism had already given blow-up for the unforced **hyp
 
 ## Why one profile breaks both space and the torus
 
-Suppose you have **any** nonzero smooth periodic similarity profile $$(W, q)$$ with decay $$\lvert W(s, y)\rvert \le C_W(1 + \lvert y\rvert)^{-1}$$. That profile itself need not have finite kinetic energy ($$L^2$$ can diverge at infinity) and is not periodic in space. Part 1 of the proof (<a class="act" href="#ns-mega" data-thm="sol-space" data-fit="1"><code>breakdown_on_space</code></a> and <a class="act" href="#ns-mega" data-thm="sol-torus" data-fit="1"><code>breakdown_on_torus</code></a> in `Challenge.lean`) turns any such profile into smooth, finite-energy blow-up on $$\mathbb{R}^3$$ and smooth periodic blow-up on $$\mathbb{T}^3$$, **without ever computing the spectrum of the linearized flow**.
+The pattern on its own isn’t an answer yet. It reaches out to infinity, and its total energy can be infinite, which a fair starting flow isn’t allowed to have. So the proof cuts it off far away and adds a small correction, and shows that the result still follows the pattern into the singularity.
 
-The reason is subcriticality of $$\dot{H}^1_{\mathrm{div}}(\mathbb{R}^3)$$. Rescaling $$f \mapsto \sqrt{\mu}\, f(\sqrt{\mu}\,\cdot)$$ multiplies $$\lVert\nabla f\rVert_{L^2}$$ by $$\mu^{1/4}$$. Linearizing Navier–Stokes around $$u^* = u_1^*$$ over one self-similar period produces a monodromy operator $$M$$ whose essential spectral radius is strictly less than 1 (following Jia and Šverák's heat–Leray compactness argument, formalized in <a class="act" href="#ns-mega" data-thm="mod-spectral" data-fit="1"><code>Spectral.RealDichotomy</code></a>).
+In detail, suppose you have **any** nonzero smooth periodic similarity profile $$(W, q)$$ with decay $$\lvert W(s, y)\rvert \le C_W(1 + \lvert y\rvert)^{-1}$$. That profile itself need not have finite kinetic energy ($$L^2$$ can diverge at infinity) and is not periodic in space. Part 1 of the proof (<a class="act" href="#ns-mega" data-thm="sol-space" data-fit="1"><code>breakdown_on_space</code></a> and <a class="act" href="#ns-mega" data-thm="sol-torus" data-fit="1"><code>breakdown_on_torus</code></a> in `Challenge.lean`) turns any such profile into smooth, finite-energy blow-up on $$\mathbb{R}^3$$ and smooth periodic blow-up on $$\mathbb{T}^3$$, **without ever computing the spectrum of the linearized flow**.
 
-Outside a shrinking disc $$\Theta = e^{-\kappa S}$$ with $$\kappa \in (0, \frac{1}{4})$$, $$M$$ can have at most **finitely many** unstable eigenvalues. That finite number makes a correction possible. <a class="act" href="#ns-mega" data-thm="mod-transfer" data-fit="1"><code>Transfer.Exports</code></a> runs a Lyapunov–Perron right inverse across periods and absorbs every unstable mode into a correction $$\gamma$$ chosen from a finite-dimensional subspace $$E \subset C^\infty_{c,\mathrm{div}}(\mathbb{R}^3)$$, with no modulation of blow-up time, location, or phase.
+The reason is that small differences shrink as you zoom in. In technical terms, $$\dot{H}^1_{\mathrm{div}}(\mathbb{R}^3)$$ is subcritical. Rescaling $$f \mapsto \sqrt{\mu}\, f(\sqrt{\mu}\,\cdot)$$ multiplies $$\lVert\nabla f\rVert_{L^2}$$ by $$\mu^{1/4}$$. Linearizing Navier–Stokes around $$u^* = u_1^*$$ over one self-similar period produces a monodromy operator $$M$$ whose essential spectral radius is strictly less than 1 (following Jia and Šverák's heat–Leray compactness argument, formalized in <a class="act" href="#ns-mega" data-thm="mod-spectral" data-fit="1"><code>Spectral.RealDichotomy</code></a>).
+
+A few directions may still grow instead of shrink. Outside a disc of radius $$\Theta = e^{-\kappa S}$$ with $$\kappa \in (0, \frac{1}{4})$$, $$M$$ can have at most **finitely many** unstable eigenvalues. That finite number makes a correction possible. <a class="act" href="#ns-mega" data-thm="mod-transfer" data-fit="1"><code>Transfer.Exports</code></a> runs a Lyapunov–Perron right inverse across periods and absorbs every unstable mode into a correction $$\gamma$$ chosen from a finite-dimensional subspace $$E \subset C^\infty_{c,\mathrm{div}}(\mathbb{R}^3)$$, with no modulation of blow-up time, location, or phase.
 
 To produce finite-energy initial data on $$\mathbb{R}^3$$, the paper (Section 5.1) truncates the vector potential $$A(0)$$ of $$u^*(0)$$ at a large radius $$r$$, setting $$\bar{u}(0) = \operatorname{curl}(\eta(\cdot/r)A(0))$$. Applying the cutoff inside the curl keeps $$\operatorname{div} \bar{u}(0) = 0$$ while changing $$\dot{H}^1$$ by only $$O(r^{-1/2})$$, so the contraction finds a smooth compactly supported datum $$u_0 = \bar{u}(0) + \gamma$$ whose solution tracks $$u_1^*$$ up to $$t = 1$$ with
 
@@ -90,6 +103,8 @@ On the torus $$\mathbb{T}^3$$, there is no exact periodic self-similar solution 
 
 ## Inside the certificate: cells, rotating frames, and a fixed-point box
 
+A computer found a pattern that almost solves the equations. Almost isn’t enough. The certificate is there to show that a true solution sits close by, using a finite list of inequalities between numbers.
+
 Finding an exact periodic profile $$W$$ near the numerical candidate $$\bar{W}$$ is the job of Part 2 (<a class="act" href="#ns-mega" data-thm="sol-ext-orbit" data-fit="1"><code>extended_certificate_orbit</code></a>, Theorem 7.1) and Appendix B (<a class="act" href="#ns-mega" data-thm="sol-both" data-fit="1"><code>breakdownOnSpaceAndTorus_of_cell_system_condition</code></a>).
 
 This part of the argument fills 943 files across <a class="act" href="#ns-mega" data-terr="CertCell"><code>CertCell</code></a> (462 files), <a class="act" href="#ns-mega" data-terr="Cert"><code>Cert</code></a> (354 files), and <a class="act" href="#ns-mega" data-terr="CellReduction"><code>CellReduction</code></a> (127 files).
@@ -99,9 +114,14 @@ A naive computer-assisted Newton–Kantorovich proof would stall on the unbounde
 - **Coercive multipliers in rotating frames (`Cert`, `FreqTr`).** Perturbations are expanded into harmonics $$\iota = (\iota_1, \iota_2)$$ in time $$\theta$$ and azimuth $$\varphi$$. Away from the axis, <a class="act" href="#ns-mega" data-thm="sol-azim" data-fit="1"><code>mode_azimuthal_gain</code></a> gives a free Poincaré gain $$(\lvert n\rvert - 1)^2 / r^2$$ on velocity modes and $$(\lvert n\rvert - 2)^2 / r^2$$ on gradient modes for $$\lvert n\rvert \ge 2$$, while <a class="act" href="#ns-mega" data-thm="sol-stretch" data-fit="1"><code>stretch_mean_bound</code></a> controls the angular average of vortex stretching. For high-frequency harmonics outside $$\lvert\iota_2\rvert, \lvert\iota_2 - \iota_1\rvert \le j_*$$, piecewise spline weights $$\lambda_p, \mu_p$$ attached to the two counter-rotating pattern speeds $$\pm 2\pi / (19\bar{S})$$ convert large temporal frequencies into positive coercive energy terms (<a class="act" href="#ns-mega" data-thm="sol-piece-weak" data-fit="1"><code>pieceMultiplierDensityWeak</code></a>, Proposition B.1).
 - **Meridian cell decomposition and a tree of matrix bounds (`CertCell`, `CellReduction`).** <a class="act" href="#ns-mega" data-thm="mod-stmt-defs" data-fit="1"><code>CertCell.StatementDefs</code></a> (6,263 lines, the largest file in `Breakdown/`) partitions the meridian half-plane $$(r, z)$$ into rectangular cells $$Q = [r_1, r_2] \times [z_1, z_2]$$, models the profile by piecewise polynomials with a radial phase $$f_\alpha(\lvert y\rvert^2)$$ that unwinds the spiral arms at infinity, and packs all infinite-dimensional estimates into 15 explicit conditions (`CellSystemCondition`). On each cell, <a class="act" href="#ns-mega" data-thm="mod-cell-calc" data-fit="1"><code>CellCalculusStatements</code></a> (Proposition B.4) bounds the local quadratic form by a finite real matrix, and those matrices are summed upward along a finite rooted tree until the root matrix plus a global exterior term is positive definite.
 
+<details class="ns-methods" markdown="1">
+<summary>The constants, and where Lean and the paper part ways</summary>
+
 From fixed constants $$w_* = \frac{39}{50}$$ and coercive bounds $$c_1 \ge \frac{50}{3}$$, $$c_L > 98.3$$, $$M < 0.01695$$, and $$\varepsilon < 0.0075$$, the certificate closes a nonlinear fixed point around a parameter box $$\alpha \in K$$ (which adjusts the period $$1/S(\alpha) = 1/S(0) + \varsigma \cdot \alpha$$ and finite-dimensional forcing multipliers to zero). Here the Lean proof diverges visibly from the paper: Section 7 of the paper applies Schauder–Tychonoff in a weak topology, whereas the formalization uses a contraction at each fixed parameter paired with a finite-dimensional Brouwer box theorem (<a class="act" href="#ns-mega" data-thm="mod-fixed-point" data-fit="1"><code>Cert.FixedPointBox</code></a>). In the paper this gives a true periodic profile within $$0.017$$ in $$\dot{H}^1$$ of one of the approximate profiles; the formal theorem records only that a weak profile exists, not how close or how smooth it is.
 
 To finish both domains, Lean again takes a slightly different path from the paper. On $$\mathbb{R}^3$$, <a class="act" href="#ns-mega" data-thm="sol-weak" data-fit="1"><code>breakdown_on_space_of_weak</code></a> derives finite-energy blow-up from the weak $$L^6 / H^1$$ profile without upgrading it to $$C^\infty$$. On $$\mathbb{T}^3$$, <a class="act" href="#ns-mega" data-thm="mod-cert-torus-main" data-fit="1"><code>CertTorus.Main</code></a> proves `periodicLerayProfileExists_of_weak` internally inside the library and hands the smooth profile to `breakdown_on_torus`, closing <a class="act" href="#ns-mega" data-thm="mod-cert-torus-cor" data-fit="1"><code>CertificateCorollary</code></a>.
+
+</details>
 
 ## Six comparators, what is proved, and what is still missing
 
