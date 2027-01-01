@@ -14,6 +14,8 @@ zhWords({
 
   // The searches so far
   'The reference pattern and searches so far': '参考规律和目前的搜索', 'Input view': '选择显示内容', 'Observed': '已观测',
+  'Your guess: still to come': '你的猜测：还会来多少', 'Your guess': '你的猜测', 'drag': '拖动', 'no guess yet': '还没猜', '#% of the baseline total': '基线总量的 #%',
+  'You say #% of a usual total is still to come. We’ll check it against the forecasts below.': '你猜后面还会来平时总量的 #%。等下面的预测做完，我们再来对答案。',
   'Expected so far': '目前的预期', 'Recorded searches': '记录到的搜索',
   'Expected searches in the elapsed part of each interval, compared with recorded searches. Future intervals are hidden.': '每个时段已过部分的预期搜索量，与记录到的搜索对比。未来的时段没有显示。',
   'A reference search pattern, before changing the total or when searches arrive.': '参考搜索规律，总量和到达时间都还没有改动。',
@@ -56,6 +58,12 @@ zhWords({
   'Now check against the generating curve': '现在和生成曲线对照', 'Compare predicted future searches as shares of baseline total searches.': '比较各种预测给出的未来搜索量，以占基线总量的比例表示。',
   'Fraction expected by Now': '到“现在”为止预期到来的比例',
   'Unresolved · baseline held. <1> · Observe a second interval before estimating timing. The blue bar holds the original baseline, total included.': '还无法判断，沿用基线。<1> · 要先观测到第二个时段，才能估计时间分布。蓝柱原样沿用基线，总量也不变。',
+  'Fitted <1> · The timing fit is closer to the generating curve at this cutoff. Your guess beat both.': '拟合得到 <1> · 在这个截止点，时间拟合离生成曲线更近。你的猜测比两个预测都准。',
+  'Fitted <1> · The timing fit is closer to the generating curve at this cutoff. Your guess beat one of the two.': '拟合得到 <1> · 在这个截止点，时间拟合离生成曲线更近。你的猜测赢了其中一个。',
+  'Fitted <1> · The timing fit is closer to the generating curve at this cutoff. Both forecasts beat your guess.': '拟合得到 <1> · 在这个截止点，时间拟合离生成曲线更近。两个预测都比你猜得准。',
+  'Fitted <1> · The scale-only forecast is closer here. Short, noisy histories can mislead the timing fit. Your guess beat both.': '拟合得到 <1> · 这里反而是只用倍数的预测更近。记录又短、噪声又大时，时间拟合可能被误导。你的猜测比两个预测都准。',
+  'Fitted <1> · The scale-only forecast is closer here. Short, noisy histories can mislead the timing fit. Your guess beat one of the two.': '拟合得到 <1> · 这里反而是只用倍数的预测更近。记录又短、噪声又大时，时间拟合可能被误导。你的猜测赢了其中一个。',
+  'Fitted <1> · The scale-only forecast is closer here. Short, noisy histories can mislead the timing fit. Both forecasts beat your guess.': '拟合得到 <1> · 这里反而是只用倍数的预测更近。记录又短、噪声又大时，时间拟合可能被误导。两个预测都比你猜得准。',
   'Fitted <1> · The timing fit is closer to the generating curve at this cutoff.': '拟合得到 <1> · 在这个截止点，时间拟合离生成曲线更近。',
   'Fitted <1> · The scale-only forecast is closer here. Short, noisy histories can mislead the timing fit.': '拟合得到 <1> · 这里反而是只用倍数的预测更近。记录又短、噪声又大时，时间拟合可能被误导。',
   'Fitted <1> · The blue R bar is the forecast still to come. Reveal the generating curve to check it.': '拟合得到 <1> · 蓝色的 R 柱是预计还会到来的搜索。显示生成曲线，就能检验它。',

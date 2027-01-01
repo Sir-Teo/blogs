@@ -26,7 +26,7 @@
 "rendering-twenty-two-hours-of-math-from-code": {"ev-arch":[376,315],"ev-atlas":[1858,1096],"ev-score":[1364,913],"ev-palette":[863,1347],"ev-qa":[1401,795]},
 "replaying-a-village-raid": {"coc-raid":[847,455],"coc-paths":[564,866],"coc-sweep":[726,574],"coc-det":[518,593]},
 "taking-minecraft-apart-one-block-at-a-time": {"mc-grid":[542,622],"mc-palette":[584,622],"mc-density":[603,641],"mc-mesh":[603,641],"mc-player":[630,668],"mc-ticks":[648,668],"mc-light":[648,668],"mc-region":[603,641],"mc-world":[749,728]},
-"telling-more-shoppers-from-earlier-shoppers": {"ts-input":[710,613],"ts-naive":[664,613],"ts-knobs":[781,710],"ts-fit":[571,554],"ts-future":[986,891],"ts-information":[694,650]},
+"telling-more-shoppers-from-earlier-shoppers": {"ts-input":[768,667],"ts-naive":[664,613],"ts-knobs":[781,710],"ts-fit":[571,554],"ts-future":[986,891],"ts-information":[694,650]},
 "the-story-of-genshin-impact": {"teyvat-wiki":[921,865],"teyvat":[1989,1159],"gnoses":[871,810]},
 "training-a-diffusion-model-on-my-photo-library": {"pl-hero":[1138,699],"pl-wall":[535,628],"pl-gallery":[2138,922],"pl-noise":[936,656],"pl-data":[800,438],"pl-timeline":[569,416],"pl-flow":[880,558],"pl-spectrum":[843,503],"pl-loss":[767,567],"pl-trace":[833,773],"pl-flow-chart":[808,441],"pl-map":[883,734],"pl-retrieval":[1868,708],"pl-neighbors":[1501,647]},
 "turning-millions-of-fare-searches-into-a-pricing-alert": {"fs-ask":[316,280],"fs-collect":[721,426],"fs-commit":[946,597],"fs-compare":[1471,870],"fs-product":[1671,1010]},

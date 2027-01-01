@@ -136,3 +136,10 @@
   .ts .tabs button, .ts select, .ts .btn { min-height: 44px; }
   .ts-steps button { min-height: 44px; }
 }
+
+/* The reader's own guess, kept until the forecasts are checked. */
+.ts { --ts-guess:#a14fb0; }
+.ts-guess { margin:10px 0 4px; } .ts-guess .ts-slider { grid-template-columns:auto minmax(70px,1fr) 52px; } .ts-guess input { min-height:40px; accent-color:var(--ts-guess); cursor:ew-resize; touch-action:pan-y; }
+.ts-chart .ts-guessed { fill:color-mix(in srgb,var(--ts-guess) 14%,transparent); stroke:var(--ts-guess); stroke-width:1; stroke-dasharray:3 2; }
+.ts-legend .guess i { width:8px; height:8px; box-sizing:border-box; border:1px dashed var(--ts-guess); background:none; }
+@media(max-width:400px) { .ts-guess .ts-slider { gap:9px; } }

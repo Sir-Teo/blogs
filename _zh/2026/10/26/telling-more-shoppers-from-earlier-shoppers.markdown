@@ -10,11 +10,11 @@ excerpt: >-
   一趟航班的搜索来得比往常快。把整个预测往上调，听起来很合理，直到这份领先开始消退。这是一次可视化实验：把“有多少人感兴趣”和“兴趣什么时候来”分开。
 tags: [flights, airlines, forecasting, statistics, data-visualization]
 styles:
-  - /assets/css/two-step.css?v=20261224.1
+  - /assets/css/two-step.css?v=20270101.1
 scripts:
   - /assets/js/volume-timing-fit.js?v=20261027.2
   - /assets/js/two-step-core.js?v=20261027.2
-  - /assets/js/two-step.js?v=20261224.1
+  - /assets/js/two-step.js?v=20270101.1
 words: [two-step]
 ---
 
@@ -26,10 +26,10 @@ words: [two-step]
 
 先画出平时的搜索规律，把它叫作**基线**。如果是真实航班，可以用已经起飞的类似航班来估计。每根柱子代表起飞前的一段时间。
 
-然后改动这个规律，再<a class="act" href="#ts-input" data-view="today">把今天之后的搜索藏起来</a>。开头看上去很热闹，结局还不知道。
+然后改动这个规律，再<a class="act" href="#ts-input" data-view="today">把今天之后的搜索藏起来</a>。开头看上去很热闹，结局还不知道。先别急着算，拖一拖**你的猜测**，你觉得后面还会来多少搜索？我们先替你记着。
 
 <figure class="fig wide ts" id="ts-input" data-stage="inputs" data-src="{{ '/assets/data/two-step/experiment.json?v=20261027.2' | relative_url }}">
-<figcaption>把“现在”往后移，看看下面几个预测怎么一起变。每个圆点是这个时段实际记录到的搜索次数，灰柱是预期次数。两条轴分别表示占整个时间窗口和基线总量的百分比。未来的时段还藏着。</figcaption>
+<figcaption>虚线柱按平时的形状，把你的猜测摊到藏起来的时段里。移动“现在”，下面的预测都会跟着变。每个圆点是这个时段实际记录到的搜索次数，灰柱是预期次数。两条轴分别表示占整个时间窗口和基线总量的百分比。未来的时段还藏着。</figcaption>
 </figure>
 
 ## 把剩下的按比例放大 {#scaling-the-rest}
@@ -105,10 +105,10 @@ $$
 $$
 
 <figure class="fig wide ts" id="ts-future" data-stage="forecast" data-src="{{ '/assets/data/two-step/experiment.json?v=20261027.2' | relative_url }}">
-<figcaption>蓝色的 R 柱就是公式算出的剩余数量。想检验它，可以显示生成曲线，藏起来的搜索就是按这条规律抽出来的。在这个例子里，允许搜索提前之后，预测离它更近。</figcaption>
+<figcaption>蓝色的 R 柱就是公式算出的剩余数量。藏起来的搜索，就是按生成曲线这条规律抽出来的。如果你在第一张图里猜过，这里也有你的一根柱子。</figcaption>
 </figure>
 
-原来的倍数还在等一批搜索，其实相当于早就来过了。
+现在<a class="act" href="#ts-future" data-reveal="true">显示生成曲线</a>。允许搜索提前之后，预测离它更近。原来的倍数还在等一批搜索，其实相当于早就来过了。
 
 ## 现在下结论还太早 {#too-early-to-tell}
 

@@ -13,11 +13,11 @@ excerpt: >-
   in separating how much interest arrives from when it arrives.
 tags: [flights, airlines, forecasting, statistics, data-visualization]
 styles:
-  - /assets/css/two-step.css?v=20261224.1
+  - /assets/css/two-step.css?v=20270101.1
 scripts:
   - /assets/js/volume-timing-fit.js?v=20261027.2
   - /assets/js/two-step-core.js?v=20261027.2
-  - /assets/js/two-step.js?v=20261224.1
+  - /assets/js/two-step.js?v=20270101.1
 ---
 
 A flight is getting more searches than usual. Will it stay busy until takeoff, or did people just start looking earlier? I worked on this question in a research project at ATPCO.
@@ -28,10 +28,10 @@ I want to predict how many searches are still to come. Each search counts, even 
 
 We draw a usual search pattern and call it the **baseline**. For a real flight, we'd estimate it from similar flights that have already taken off. Each bar covers a stretch of time before takeoff.
 
-Then we change the pattern and <a class="act" href="#ts-input" data-view="today">hide the searches after today</a>. The beginning looks busy; the ending is still unknown.
+Then we change the pattern and <a class="act" href="#ts-input" data-view="today">hide the searches after today</a>. The beginning looks busy; the ending is still unknown. Before we work anything out, drag **Your guess** to how many searches you think are still to come. We'll hold on to it.
 
 <figure class="fig wide ts" id="ts-input" data-stage="inputs" data-src="{{ '/assets/data/two-step/experiment.json?v=20261027.2' | relative_url }}">
-<figcaption>Move Now forward and watch the forecasts below change together. Each dot counts the searches recorded in that interval. The gray bar shows what we expected. The axes show percentages of the full time window and baseline total. Future intervals stay hidden.</figcaption>
+<figcaption>The dashed bars spread your guess over the hidden intervals in the usual shape. Move Now and every forecast below changes with it. Each dot counts the searches recorded in that interval. The gray bar shows what we expected. The axes show percentages of the full time window and baseline total. Future intervals stay hidden.</figcaption>
 </figure>
 
 ## Scaling the rest
@@ -107,10 +107,10 @@ $$
 $$
 
 <figure class="fig wide ts" id="ts-future" data-stage="forecast" data-src="{{ '/assets/data/two-step/experiment.json?v=20261027.2' | relative_url }}">
-<figcaption>The blue R bar is the remaining count from the formula. To check it, reveal the generating curve: the pattern the hidden searches were drawn from. Here, allowing earlier searches brings the forecast closer to it.</figcaption>
+<figcaption>The blue R bar is the remaining count from the formula. The generating curve is the pattern the hidden searches were drawn from. Your guess from the first figure has a bar too, if you made one.</figcaption>
 </figure>
 
-The original multiplier was waiting for searches that had, in effect, already happened.
+Now <a class="act" href="#ts-future" data-reveal="true">reveal the generating curve</a>. Allowing for earlier searches brings the forecast closer to it. The original multiplier was waiting for searches that had, in effect, already happened.
 
 ## Too early to tell
 
