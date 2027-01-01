@@ -11,18 +11,24 @@ excerpt: >-
 tags: [flights, airlines, pricing, data-engineering, anomaly-detection]
 words: [fare-system]
 styles:
-  - /assets/css/fare-system.css?v=20261224.1
+  - /assets/css/quiet.css
+  - /assets/css/fare-system.css?v=20270101.1
 scripts:
   - /assets/js/fare-anomaly.js?v=20261027.2
   - /assets/js/fare-system-dashboard.js?v=20261224.1
-  - /assets/js/fare-system-live.js?v=20261027.2
+  - /assets/js/fare-system-live.js?v=20270101.1
 ---
 
 我们的票比竞争对手便宜吗？同一趟航班，一个价格都不用改，我就能给出两个相反的答案。
 
-假设有一趟 **11 月 17 日的 A → B 航班**。**10 月 27 日**，离起飞还有二十一天，我们的经济舱卖 **$240**。竞争对手的折扣经济舱卖 **$220**，标准经济舱卖 **$270**。收益管理团队该拿哪种票价来判断我们的定价贵不贵？
+假设有一趟 **11 月 17 日的 A → B 航班**。**10 月 27 日**，离起飞还有二十一天，我们的经济舱卖 **$240**。竞争对手的折扣经济舱卖 **$220**，标准经济舱卖 **$270**。先拿<a class="act" href="#fs-ask" data-fare="discount">其中一种</a>跟我们比，再换成<a class="act" href="#fs-ask" data-fare="regular">另一种</a>。
 
-做机票定价时，我学会了先查三件事。票价里包含哪些服务？什么时候查到的？含哪些税？下面讲讲我会怎么做一个让分析师能查清这三件事的产品。组件都用通用名称。
+<figure class="fig wide quiet fs-ask" id="fs-ask">
+<div class="fs-ask-body"></div>
+<figcaption>同一趟虚构航班、同一天的三个经济舱票价。点一下对手的任意一个。</figcaption>
+</figure>
+
+收益管理团队该拿哪种票价来判断我们的定价贵不贵？做机票定价时，我学会了先查三件事。票价里包含哪些服务？什么时候查到的？含哪些税？下面讲讲我会怎么做一个让分析师能查清这三件事的产品。组件都用通用名称。
 
 ## 1. 只采集一次，把证据留下
 {:id="1-collect-once-keep-the-evidence"}
@@ -57,7 +63,7 @@ scripts:
 
 我会按航线、出发日期、经停次数、舱位和行程类型分组，往返行程还要加上停留天数。在同一次采集里，算出每个单元格里各家航空公司、各个产品组的最低价。货币按事先声明的口径换算。往返票价可以除以二，当作等价的单程价，但它仍然留在原来的行程类型和停留天数分组里。
 
-比较规则很关键。可以只看最便宜的产品，可以只比同一产品组，也可以在更便宜的替代品低于我们的票价时拿它来比。选中的产品和规则要跟结果存在一起。看下面这张图，换一条规则，**$20 的劣势就成了 $30 的优势**。
+开头那个问题，到这里就成了比较规则。可以只看<a class="act" href="#fs-compare" data-policy="any">最便宜的产品</a>，可以只比<a class="act" href="#fs-compare" data-policy="matched">同一产品组</a>，也可以在更便宜的替代品低于我们的票价时拿它来比。看下面这张图，换一条规则，**$20 的劣势就成了 $30 的优势**。所以每个结果旁边，我都会存下选中的产品和规则。
 
 <figure class="fig wide fs" id="fs-compare" data-workspace="{{ '/assets/data/fare-system/workspace.json?v=20261027.2' | relative_url }}">
 {% include fare-system/signals.html %}
@@ -75,12 +81,14 @@ scripts:
 
 我会做两条读取路径。一条从分区的 Parquet 里读某条航线在各个出发日的价格，另一条从时序表里读某个出发日的观测历史。API 先检查客户的访问权限，确定一个明确的观测截止时间，再把数据连同覆盖率和比较规则一起返回。响应是一个小小的 Parquet 文件，剩下的筛选由 DuckDB-WASM 在浏览器里完成。
 
+下面放大看这趟航班。只有<a class="act" href="#fs-product" data-evidence="single">一次新鲜检查</a>时，检测器会等第二次。给它<a class="act" href="#fs-product" data-evidence="stale">过期的报价</a>，或者<a class="act" href="#fs-product" data-evidence="missing">对方根本没回应</a>，它就不下判断。
+
 <figure class="fig wide fs" id="fs-product">
 {% include fare-system/investigate.html %}
-<figcaption>试试只有一次新鲜检查、报价过期或数据源缺失的情况。光凭差价，确认不了警报。</figcaption>
+<figcaption>对手的同一个票价，配上四种不同的证据。光凭差价，确认不了警报。</figcaption>
 </figure>
 
-要弄清价格为什么变，我会把搜索结果和公布运价关联起来，检查数据能支持的那些限制条件。我们的 $210 运价通过了“提前十四天购票”这一关。可是其他限制、可比的含税口径，还有这个订座舱位（也就是运价对应的库存档）里有没有座位，都还得查。查完之前，谁也不能把 $210 当成真能卖出去的价格。
+要弄清价格为什么变，我会把搜索结果和公布运价关联起来，检查数据能支持的那些限制条件。我们公布的 $210 运价通过了“提前十四天购票”这一关。可是其他限制、可比的含税口径，还有这个订座舱位（也就是运价对应的库存档）里有没有座位，都还得查。查完之前，谁也不能把 $210 当成真能卖出去的价格。
 
 计划、收到、接受、打包、交付各有多少，我会分开审计，拿预期工作量和实际结果对照。失败的作业进入一个暂存队列，可以在那里检查和重试。供应商出错和真的没有结果，也要始终分清楚。竞争对手的响应缺了一条，只说明覆盖率下降，不说明对方没有改价。
 

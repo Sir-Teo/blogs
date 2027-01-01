@@ -29,7 +29,7 @@
 "telling-more-shoppers-from-earlier-shoppers": {"ts-input":[710,613],"ts-naive":[664,613],"ts-knobs":[781,710],"ts-fit":[571,554],"ts-future":[986,891],"ts-information":[694,650]},
 "the-story-of-genshin-impact": {"teyvat-wiki":[921,865],"teyvat":[1989,1159],"gnoses":[871,810]},
 "training-a-diffusion-model-on-my-photo-library": {"pl-hero":[1138,699],"pl-wall":[535,628],"pl-gallery":[2138,922],"pl-noise":[936,656],"pl-data":[800,438],"pl-timeline":[569,416],"pl-flow":[880,558],"pl-spectrum":[843,503],"pl-loss":[767,567],"pl-trace":[833,773],"pl-flow-chart":[808,441],"pl-map":[883,734],"pl-retrieval":[1868,708],"pl-neighbors":[1501,647]},
-"turning-millions-of-fare-searches-into-a-pricing-alert": {"fs-collect":[721,426],"fs-commit":[946,597],"fs-compare":[1471,870],"fs-product":[1671,1010]},
+"turning-millions-of-fare-searches-into-a-pricing-alert": {"fs-ask":[316,280],"fs-collect":[721,426],"fs-commit":[946,597],"fs-compare":[1471,870],"fs-product":[1671,1010]},
 "unpacking-the-one-line-lean-proof-of-the-riemann-hypothesis": {"rm-editions":[1142,618],"rm-primes":[1288,669],"rm-squeeze":[1342,675],"rm-geometry":[1270,666],"rm-window":[1215,646],"rm-atlas":[856,778]},
 "walking-through-the-lean-proof-of-navier-stokes-blow-up": {"ns-mega":[842,779]},
 "walking-through-the-lean-proof-of-the-riemann-hypothesis": {"rh-mega":[809,757]},

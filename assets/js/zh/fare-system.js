@@ -1,5 +1,14 @@
 // Chinese words for the figures of "How I'd build an airline pricing analysis product".
 zhWords({
+  // The opening question
+  'Are we cheaper?': '我们更便宜吗？', 'Tap one of their fares to hold ours against it.': '点一下对手的票价，拿我们的跟它比。',
+  'Their discount economy': '对手的折扣经济舱', 'Their regular economy': '对手的标准经济舱',
+  'No. We cost $# more.': '不，我们贵 $#。', 'Yes. We cost $# less.': '对，我们便宜 $#。',
+  'That is against the cheapest economy seat they sell. Now tap their other fare.': '这是跟他们最便宜的经济舱比。再点另一个票价看看。',
+  'That is against the same kind of ticket as ours. Now tap their other fare.': '这是跟同一类机票比。再点另一个票价看看。',
+  'That is against the cheapest economy seat they sell. Both answers are right, and no price moved.': '这是跟他们最便宜的经济舱比。两个答案都对，价格一个都没动。',
+  'That is against the same kind of ticket as ours. Both answers are right, and no price moved.': '这是跟同一类机票比。两个答案都对，价格一个都没动。',
+
   // Collect
   'Collect → normalize': '采集 → 规范化',
   'Two watchlists merge into eighty source queries. Twenty cache hits and sixty fetches produce one hundred twenty offers. Blue follows the November 17 flight.': '两份监控清单合并成 80 个数据源查询。20 次命中缓存，60 次实际抓取，共得到 120 条报价。蓝色标出 11 月 17 日的航班。',

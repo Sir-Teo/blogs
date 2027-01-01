@@ -13,18 +13,24 @@ excerpt: >-
   and make the evidence easy to query.
 tags: [flights, airlines, pricing, data-engineering, anomaly-detection]
 styles:
-  - /assets/css/fare-system.css?v=20261224.1
+  - /assets/css/quiet.css
+  - /assets/css/fare-system.css?v=20270101.1
 scripts:
   - /assets/js/fare-anomaly.js?v=20261027.2
   - /assets/js/fare-system-dashboard.js?v=20261224.1
-  - /assets/js/fare-system-live.js?v=20261027.2
+  - /assets/js/fare-system-live.js?v=20270101.1
 ---
 
 Are we cheaper than the competition? I can give you two opposite answers for the same flight without changing a single price.
 
-Take a fictional flight, **A → B on November 17**. On **October 27**, twenty-one days before departure, our economy fare is **$240**. A competitor sells discount economy for **$220** and regular economy for **$270**. Which of those fares should our revenue-management team use to judge our price?
+Take a fictional flight, **A → B on November 17**. On **October 27**, twenty-one days before departure, our economy fare is **$240**. A competitor sells discount economy for **$220** and regular economy for **$270**. Hold our fare against <a class="act" href="#fs-ask" data-fare="discount">one</a>, then <a class="act" href="#fs-ask" data-fare="regular">the other</a>.
 
-Working on airline pricing taught me to check what each fare buys, when we saw it and which taxes it includes. Here’s how I’d build a product that lets an analyst check all three. I’ll use generic names for the components.
+<figure class="fig wide quiet fs-ask" id="fs-ask">
+<div class="fs-ask-body"></div>
+<figcaption>Three economy fares for the same made-up flight, on the same day. Tap either of theirs.</figcaption>
+</figure>
+
+Which one should our revenue-management team use to judge our price? Working on airline pricing taught me to check what each fare buys, when we saw it and which taxes it includes. Here’s how I’d build a product that lets an analyst check all three. I’ll use generic names for the components.
 
 ## 1. Collect once, keep the evidence
 
@@ -56,7 +62,7 @@ Customer exports get their own format, destination and release-delay policy. Ana
 
 I’d group by route, departure, stops, cabin and trip type, including stay length for return trips. Within one collection run, compute minimum fares per cell, airline and product group. Convert currency on a declared basis; a return fare can be halved for a one-way equivalent, while retaining its trip and stay-length group.
 
-The comparison rule matters: use the lowest product, match the same group, or use a cheaper alternative when it beats our fare. Store the selected product and rule with the result. Below, changing the rule changes a **$20 disadvantage into a $30 advantage**.
+The comparison rule from the opening question matters here. We can use <a class="act" href="#fs-compare" data-policy="any">the lowest product</a>, match <a class="act" href="#fs-compare" data-policy="matched">the same group</a>, or use a cheaper alternative when it beats our fare. Below, changing the rule changes a **$20 disadvantage into a $30 advantage**, so I’d store the selected product and rule with every result.
 
 <figure class="fig wide fs" id="fs-compare" data-workspace="{{ '/assets/data/fare-system/workspace.json?v=20261027.2' | relative_url }}">
 {% include fare-system/signals.html %}
@@ -71,14 +77,16 @@ Configured fare/class benchmarks remain separate. A $15 gap rule can match a per
 
 ## 4. Let the analyst inspect the move
 
-I’d build two read paths: route prices across departure dates from partitioned Parquet, and one departure’s observation history from a time-series table. The API checks customer access, resolves an explicit observation cutoff, and returns the data with its coverage and comparison rule. A small Parquet response lets DuckDB-WASM handle browser-side filtering.
+I’d build two read paths: route prices across departure dates from partitioned Parquet, and one departure’s observation history from a time-series table. The API checks customer access, resolves an explicit observation cutoff, and returns the data with its coverage and comparison rule. A small Parquet response lets DuckDB-WASM do the filtering in the browser.
+
+Here is that flight up close. With <a class="act" href="#fs-product" data-evidence="single">one fresh check</a> the detector waits for a second. Give it <a class="act" href="#fs-product" data-evidence="stale">a stale quote</a> or <a class="act" href="#fs-product" data-evidence="missing">no reply</a> and it declines to decide.
 
 <figure class="fig wide fs" id="fs-product">
 {% include fare-system/investigate.html %}
-<figcaption>Try one fresh check, a stale quote or a missing source. The price gap alone cannot confirm an alert.</figcaption>
+<figcaption>The same competitor fare under four kinds of evidence. The price gap alone cannot confirm an alert.</figcaption>
 </figure>
 
-To diagnose a move, I’d join shopping results to published fares and check the restrictions the data supports. Our $210 fare clears a fourteen-day advance-purchase check. Other restrictions, a comparable tax basis and seats available in that booking class—the fare’s inventory bucket—still need checking before anyone can treat $210 as sellable.
+To diagnose a move, I’d join shopping results to published fares and check the restrictions the data supports. Our published $210 fare clears a fourteen-day advance-purchase check. Other restrictions, a comparable tax basis and seats available in that booking class—the fare’s inventory bucket—still need checking before anyone can treat $210 as sellable.
 
 I’d audit planned, received, accepted, packaged and delivered work separately, comparing expected work with actual results. Failed jobs go to a holding queue where they can be inspected and retried, and supplier failures stay distinct from genuinely empty results. A missing competitor reply reduces coverage; it does not mean their price stayed unchanged.
 
