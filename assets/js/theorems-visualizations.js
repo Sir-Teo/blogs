@@ -1554,7 +1554,7 @@
 
     // Steps with no written item carry only their id.
     function stepName(st) {
-      return st.name === st.id ? st.id + ' (planned)' : st.id + ' — ' + st.name;
+      return st.name === st.id ? st.id + ' (planned)' : st.id + ' — ' + (window.zhT || String)(st.name);
     }
 
     function renderBridgesPane() {

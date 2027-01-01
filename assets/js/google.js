@@ -495,7 +495,7 @@
         const status = burstSec >= 198
           ? '<span class="blue">23:51:18 EDT — Google One restored. Zero ads for the next 31 days.</span>'
           : activeAd
-            ? `<span class="amber">${activeAd.time} EDT</span> — Ad fired: <strong>${esc(activeAd.title)}</strong>${activeAd.title === 'The Playbook' ? L(' (Liberty Mutual)', '（Liberty Mutual 保险）') : ''}`
+            ? `<span class="amber">${activeAd.time} EDT</span> — Ad fired: <strong>${esc(activeAd.title)}${activeAd.title === 'The Playbook' ? L(' (Liberty Mutual)', '（Liberty Mutual 保险）') : ''}</strong>`
             : '23:48:00 EDT — inside 3h 41m Google One lapse…';
         ui.out.innerHTML = `<span>${status}</span><span>4.3/day → <span class="blue">33.6/day</span> (7.8×)</span>`;
       } else {

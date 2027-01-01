@@ -1256,6 +1256,8 @@
           <span><strong>${esc(p.nm)}</strong> (${esc(p.tm)}, ${p.m}m) · My rating <strong class="blue">${sgn(p.k, 2)}</strong> (${sgn(p.ko, 1)} O / ${sgn(p.kd, 1)} D)</span>
           <span class="mono">Dec 3 xEPM <strong class="teal">${sgn(p.e, 2)}</strong></span>
         `;
+      } else if (mode === 'weights') {
+        readout.innerHTML = `<span>The ten largest learned weights, in points for a one-standard-deviation change.</span><span class="mono">${POINT} a bar</span>`;
       } else {
         readout.innerHTML = `
           <span>My ratings never saw xEPM, and the two still agree at <strong class="blue">r = ${data.corr_r.toFixed(3)}</strong>. Most dots sit close to the line.</span>

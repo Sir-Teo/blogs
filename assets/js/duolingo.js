@@ -309,7 +309,7 @@
       s += text(X(cur.xp) + (X(cur.xp) > x0 + pw * 0.75 ? -11 : 11), Y(cur.tier) - 8, num(cur.xp), 'strong halo', X(cur.xp) > x0 + pw * 0.75 ? 'end' : 'start');
       s += rect(x0 - 8, top, pw + 20, ph, 'hit');
       geo = { pos };
-      ui.summary.innerHTML = L(`From Obsidian to Diamond: `, `黑曜石升钻石：`) + topUps.map(([wk]) => `<b>${num(wk.xp)}</b>`).join(', ') + ' XP';
+      ui.summary.innerHTML = L(`From Obsidian to Diamond: `, `黑曜石升钻石：`) + topUps.map(([wk]) => `<b>${num(wk.xp)}</b>`).join(L(', ', '、')) + ' XP';
       ui.view.innerHTML = legend([['amber round', '2024'], ['mid round', '2025'], ['blue round', '2026']]) +
         svg(w, top + ph + 24, L('XP earned in each of the 53 weeks that ended in a promotion, by league and year.', '53 次晋级各自那一周的 XP，按段位和年份画出。'), s);
       const k = topUps.findIndex(([, i]) => i === sel), to = D.tiers[cur.tier + 1];

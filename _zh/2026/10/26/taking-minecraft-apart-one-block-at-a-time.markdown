@@ -89,10 +89,10 @@ Minecraft 的地形生成要复杂得多，还有生物群系、更多的噪声�
 对每个方块，检查它的六个邻居。哪个面被不透明的邻居挡住，就跳过哪个面。露在外面的面留下来，每个正方形拆成两个三角形：
 
 ```text
-for each block:
-    for each face:
-        if the neighboring block does not cover it:
-            append four vertices and two triangles
+对每个方块：
+    对每个面：
+        如果没被相邻的方块挡住：
+            加上四个顶点和两个三角形
 ```
 
 <a class="act" href="#mc-mesh" data-go="3">生成网格体</a>，看看洞穴的墙。网格线标出了留下来的面。下面的数字统计的是这个剖面，包括切掉一角后露出来的表面。
