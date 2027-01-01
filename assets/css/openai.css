@@ -286,3 +286,8 @@
   .oai .fig-controls { display: none; }
   .oai-body { break-inside: avoid; }
 }
+
+/* one button that asks the next question */
+.oai-ask { margin-top: 10px; }
+.oai-ask[hidden] { display: none; }
+.oai-ask .btn { min-height: 40px; }
