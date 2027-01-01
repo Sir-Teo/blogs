@@ -70,8 +70,7 @@ zhWords({
   'PK': '平手盘', 'APEX: PK': 'APEX：平手盘   ', 'O/U #': '大小分 #', 'Pace #': '回合 #', '# lineups': '# 种阵容', 'Mkt {a}': '盘口 {a}', '# pt {a}': '{a} #1 分',
   'Talent': '天赋', 'Inj Δ': '伤病 Δ', 'Luck': '运气', 'Luck Fade': '运气回吐', 'Rest': '休息', 'Rest/B2B': '休息/背靠背', 'HCA': '主场优势',
   '240m': '240 分钟', 'min': '分钟', 'tap a row': '点一行', 'click a row': '点一行',
-  'Scenario (#% prob):': '情景（概率 #%）：', '<1> {a} → <2> (#%)': '<1>{a} → <2>（#1%）', '{a}:IN': '{a}出战', '{a}:OUT': '{a}缺阵', 'click the tick to lock it in': '点这根刻线锁定情景',
-  '2<1> Mixture': '2<1> 种组合的混合', '<#> (# rug ticks) · All IN: <#> (#%) · All OUT: <#> (#%)': '<#1>（#2 根刻线）· 全部出战：<#3>（#4%）· 全部缺阵：<#5>（#6%）',
+  '{a}:IN': '{a}出战', '{a}:OUT': '{a}缺阵',
   '90% CI': '90% 置信区间', 'Edge <1>': '价差 <1>', 'Playoff 8-Man Compression': '季后赛 8 人轮换压缩', '240-minute rotation': '240 分钟轮换',
 
   // Figure 4: playoffs
