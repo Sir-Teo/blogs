@@ -24,7 +24,7 @@ I became a LeBron James fan reading a screenful of text. I was in elementary sch
 Miami was down late in the fourth. LeBron finished with 32 points, 10 rebounds and 11 assists. <a class="act" href="#lbj-feed" data-shot="23">With seconds left</a>, Chris Bosh grabbed the rebound and Ray Allen backed into the right corner. His three sent the game to overtime.
 
 <figure class="fig wide lbj" id="lbj-feed" data-src="{{ '/assets/data/lebron/overview.json' | relative_url }}">
-<figcaption>LeBron’s shots from Game 6, one line at a time, in the order the NBA logged them. Press Next line and wait for it, or pick another Finals game. Dots went in and crosses missed.</figcaption>
+<figcaption>LeBron’s shots from one Finals game, one line at a time, in the order the NBA logged them. It opens on Game 6 in 2013. Press Next line and wait for it, or pick another game. Dots went in and crosses missed.</figcaption>
 </figure>
 
 I went back through old footage and box scores to catch up on the years I'd missed, from LeBron's first stint in Cleveland to the collapse against Dallas in 2011. For thirteen years now I've checked his box scores every morning. After half a lifetime arguing about the GOAT in classrooms and group chats, I wanted to put his whole career in one place.

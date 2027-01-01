@@ -645,6 +645,7 @@
 }
 
 @media (max-width: 650px) {
+  #lbj-two-jobs .fig-controls > * { margin-left: 0 !important; }
   .lbj-timeline { gap: 6px 12px; padding: 7px 0; min-height: 88px; }
   .lbj .lbj-feed-layout { grid-template-columns: 1fr; gap: 12px; }
   .post-content .lbj .lbj-feed-lines { height: 140px; }
