@@ -72,7 +72,8 @@
   schedule();return primary;
  }
  async function second(){await connect();if(companion?.socket.readyState===WebSocket.OPEN)return companion;companion=new Session('Second client',primary.replica.room,undefined,primary.target);await companion.ready;return companion;}
- async function advance(next){if(next>0)await connect(next===7);if(next>=2&&next<=6)await second();if(next===7){if(companion){companion.close();companion=null;}delay=0;primary.send({type:'delay',ms:0});document.querySelectorAll('.mn-delay:not(.mn-head) input').forEach(function(n){n.value='0';n.nextElementSibling.textContent='0 ms';});}stage=Math.max(stage,next);schedule();}
+ function setDelay(ms){delay=ms;primary.send({type:'delay',ms:ms});document.querySelectorAll('.mn-delay:not(.mn-head) input').forEach(function(n){n.value=String(ms);n.nextElementSibling.textContent=ms+' ms';});}
+ async function advance(next){if(next>0)await connect(next===7);if(next>=2&&next<=6)await second();if(next===7){if(companion){companion.close();companion=null;}setDelay(0);}stage=Math.max(stage,next);schedule();}
  function disconnect(){if(active)active.stop();if(companion){companion.close();companion=null;}if(primary)primary.close();notice('Disconnected. Reconnect to receive the saved server world.');}
  // In-page rooms live in this browser, so its invite opens this page in another tab.
  function invite(){if(!primary?.replica.room)return '';var u;if(primary.target.local){if(!shareable())return '';u=new URL(location.pathname,location.origin);}else{var server=new URL(primary.target.url);u=new URL(location.pathname,(server.protocol==='wss:'?'https://':'http://')+server.host);}u.searchParams.set('room',primary.replica.room);u.searchParams.set('guest','1');u.hash='mn-play';return u.href;}
@@ -84,15 +85,17 @@
  async function ticks(s,n){var goal=s.replica.tick+n;if(s.replica.tick<goal)await s.until(function(m){return m.type==='state'&&m.tick>=goal;});}
  async function mineDemo(s,early,prepared){var aim=prepared?angles(s,[8,7,7]):await prepareMine(s);var started=s.action('break-start',{position:[8,7,7],yaw:aim.yaw,pitch:aim.pitch});if(early){var finish=s.action('break-finish',{position:[8,7,7],yaw:aim.yaw,pitch:aim.pitch},{position:[8,7,7],typeValue:0});var both=await Promise.all([started,finish]);return both[1];}await started;await ticks(s,8);return s.action('break-finish',{position:[8,7,7],yaw:aim.yaw,pitch:aim.pitch},stage>=4?{position:[8,7,7],typeValue:0}:null);}
 
- async function experiment(kind){
-  if(kind==='copies'){copyA.set(8,7,7,copyA.get(8,7,7)?0:7);schedule();return;}
+ async function experiment(kind,fromLink){
+  if(kind==='copies'){copyA.set(8,7,7,copyA.get(8,7,7)||fromLink?0:7);schedule();return;}
   if(kind==='connect'){await advance(1);return;}
   if(kind==='second'){await advance(2);return;}
   if(kind==='mine'){await advance(3);await resetTarget();var result=await mineDemo(primary,false);notice(result.accepted?'The server committed the break and both clients received it.':result.reason);return;}
+  // Joining the world sets the reply delay to 0. A link that talks about the wait puts it back.
+  if((kind==='prediction'||kind==='reject')&&fromLink&&!delay){await advance(4);setDelay(300);}
   if(kind==='prediction'){await advance(4);await resetTarget();primary.send({type:'delay',ms:delay});var result=await mineDemo(primary,false);notice(result.accepted?'The predicted opening is now confirmed.':result.reason);return;}
   if(kind==='reject'){await advance(4);await resetTarget();primary.send({type:'delay',ms:delay});var result=await mineDemo(primary,true);notice(result.accepted?'Accepted.':'The server refused the early finish. The predicted hole closed again.');return;}
   if(kind==='race'){
-   await advance(5);await resetTarget();
+   await advance(5);lastRace=null;schedule();await resetTarget();
    // Replies to the first client may still be slowed down by the figure before this one.
    primary.send({type:'delay',ms:0});
    var before=[primary.replica.inventory.cobblestone,companion.replica.inventory.cobblestone];
@@ -204,7 +207,7 @@
   new IntersectionObserver(function(entries){g.visible=entries[0].isIntersecting;if(!g.visible&&g.running)g.stop();if(g.visible){g.dirty=true;g.invalidate();}},{threshold:.05}).observe(frame);new ResizeObserver(function(){g.dirty=true;g.invalidate();}).observe(frame);g.update();
  }
  // A phrase in the text runs the same experiment as the figure's button.
- document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.act[data-go]');if(!a)return;if(a.dataset.head&&api.head)api.head(+a.dataset.head);run(function(){return experiment(a.dataset.go);},+document.querySelector(a.getAttribute('href')).dataset.multiStage);});
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.act[data-go]');if(!a)return;if(a.dataset.head&&api.head)api.head(+a.dataset.head);run(function(){return experiment(a.dataset.go,true);},+document.querySelector(a.getAttribute('href')).dataset.multiStage);});
  function init(){document.querySelectorAll('figure[data-multi-stage]:not([data-multi-game])').forEach(mountPanel);document.querySelectorAll('figure[data-multi-game]').forEach(mountGame);new MutationObserver(function(){panels.forEach(function(p){p.dirty=true;});games.forEach(function(g){g.dirty=true;});schedule();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});schedule();}
  root.addEventListener('blur',function(){if(active)active.stop();});document.addEventListener('visibilitychange',function(){if(document.hidden&&active)active.stop();});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
