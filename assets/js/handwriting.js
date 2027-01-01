@@ -424,14 +424,14 @@
     const rest = (async () => { for (const name of ['path.bin', 'picture.bin']) { while (live) await new Promise(r => setTimeout(r, 200)); await load(name); pen.show(); } })()
       .catch(e => { console.error(e); lost = true; pen.show(); pen.say.textContent = 'The networks didn’t load, so the rules are reading alone.'; });
     for (const [id, mount, samples] of [['hz-why', mountWhy, i.why], ['hz-hands', mountHands, i.hands]])
-      whenNear($(id), () => (id === 'hz-hands' ? rest : Promise.resolve()).then(() => { figures[id] = mount($(id), samples, pen); $(id).classList.add('ready'); }));
+      whenNear($(id), () => (id === 'hz-hands' ? rest : Promise.resolve()).then(() => { figures[id] = mount($(id), samples, pen); $(id).classList.add('ready'); if (waiting[id]) figures[id].go(waiting[id]); }));
   }
 
   // Links in the text set a figure up: data-go holds what to show.
-  const figures = {};
+  const figures = {}, waiting = {}; // waiting: asked for before the figure was ready
   document.addEventListener('click', e => {
     const a = e.target.closest('a.act[data-go]'); if (!a) return;
-    const id = a.getAttribute('href').slice(1), fig = figures[id]; if (fig) fig.go(JSON.parse(a.dataset.go));
+    const id = a.getAttribute('href').slice(1), fig = figures[id], what = JSON.parse(a.dataset.go); if (fig) fig.go(what); else waiting[id] = what;
   });
   start().catch(e => { console.error(e); ['hz-pad', 'hz-why', 'hz-hands'].forEach(id => { const w = $(id).querySelector('.hz-wait'); if (w) w.remove(); figureFailed($(id)); }); });
 })();
