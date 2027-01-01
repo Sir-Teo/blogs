@@ -89,7 +89,7 @@
       setText(status,walking?'Walking…':note==='through'?'Through. The player and the light read the same grid of blocks.':note==='blocked'?'Blocked. A player needs both amber blocks gone.':clear?'Two cells are air now. The light is already in the next room.':level?'Light gets through the gap. A player needs both amber blocks gone.':'The torch can’t light the room on the right. Dig out the two amber blocks.');
       setText(wall,clear?'Put the wall back':'Open the wall');walk.setAttribute('aria-disabled',String(!!walking));
       setMetrics(readout,[[level+' / 15','light in the right room'],[clear?'Open':'Blocked','to a player'],[String(dug),dug===1?'block dug out':'blocks dug out']]);
-      fig.dataset.light=level;fig.dataset.open=String(clear);
+      fig.dataset.paintedVersion=own.version;fig.dataset.light=level;fig.dataset.open=String(clear);
     }
     // Only the part with the rooms, cut off in front at z = 8. The cut face gets an even light of its own.
     function cut(){var v=Core.volume(14,7,CUT-FROM[2]);v.origin=FROM;for(var y=0;y<v.h;y++)for(var z=0;z<v.d;z++)for(var x=0;x<v.w;x++)v.data[(y*v.d+z)*v.w+x]=own.get(x+FROM[0],y+FROM[1],z+FROM[2]);return v;}
@@ -143,7 +143,7 @@
     if(number===7){
       action=button(controls,'Save world',save,true);button(controls,'Restore saved world',load);
       status.classList.add('mb-save-message');
-      try{status.textContent=localStorage.getItem(Core.saveKey)?'A saved world is available.':'No saved world yet.';}catch(ignore){status.textContent='Save and restore this world in your browser.';}
+      try{lastSaved=localStorage.getItem(Core.saveKey)||'';status.textContent=lastSaved?'A saved world is available.':'No saved world yet.';}catch(ignore){status.textContent='Save and restore this world in your browser.';}
     }
     var view={visible:false,dirty:true,update:function(){
       var ready=stage>=number,c=worldCounts(),sample=world.get.apply(world,Core.target),mesh=number===3?cutawayMesh():null;
