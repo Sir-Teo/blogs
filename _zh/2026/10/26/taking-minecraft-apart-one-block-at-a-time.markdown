@@ -25,16 +25,16 @@ scripts:
 words: [minecraft]
 ---
 
-在 Minecraft 里挥几下镐子，你就能从墙上挖出的洞里走过去。隔壁火把的光也能照过来。我一直好奇，一个方块没了，游戏怎么让你的脚和火把的光都知道？
+在 Minecraft 里挥几下镐子，你就能从墙上挖出的洞里走过去。隔壁火把的光也能照过来。在这里试试：点掉那两个琥珀色的方块，或者直接<a class="act" href="#mc-grid" data-go="open">打开这面墙</a>，再<a class="act" href="#mc-grid" data-go="walk">让蓝色的玩家走过去</a>。
 
-于是我找来动手时最新的 Java 版稳定版 JAR，也就是 **26.3**，反编译了相关的类，把方块存储、地形生成、模拟、渲染和存档背后的系统读了一遍。
-
-我们用 JavaScript 把这些系统一个个搭起来。每一步，我先讲 Minecraft 怎么做，再给你一个缩小版，在浏览器里就能试。所有图共用同一个世界。你在一张图里挖的洞，到了下一张图还在。可以从下面的空网格开始，也可以往后跳，示例会自动补齐缺的部分。
-
-<figure class="fig wide" id="mc-grid" data-minecraft-build="true" data-build-stage="0" data-scene-label="An empty sixteen by sixteen ground grid, with no stored blocks. Drag or use arrow keys to rotate.">
-<div class="ms-figure-head"><span class="ms-figure-index">00 / 08</span><strong>从一无所有开始</strong><span class="ms-figure-meta">先有坐标，再有世界</span></div>
-<figcaption>我们的起点：一张空网格，每个格子里都是空气。</figcaption>
+<figure class="fig wide" id="mc-grid" data-minecraft-build="true" data-build-stage="0">
+<div class="ms-figure-head"><span class="ms-figure-index">00 / 08</span><strong>两间洞室，一面墙</strong><span class="ms-figure-meta">点一个方块，就能挖掉它</span></div>
+<figcaption>山坡从中间切开，好让你看到两间洞室。除了琥珀色的，别的方块也能挖。左右拖动可以转动山坡。这个小世界是我为这篇文章写的，不是 Minecraft 本身。</figcaption>
 </figure>
+
+我一直好奇，一个方块没了，游戏怎么让你的脚和火把的光都知道？于是我找来动手时最新的 Java 版稳定版 JAR，也就是 **26.3**，反编译了相关的类，把方块存储、地形生成、模拟、渲染和存档背后的系统读了一遍。
+
+我们用 JavaScript 把这些系统一个个搭起来。每一步，我先讲 Minecraft 怎么做，再给你一个缩小版，在浏览器里就能试。所有图共用同一个世界。你在一张图里挖的洞，到了下一张图还在。可以从一张空网格开始，也可以往后跳，示例会自动补齐缺的部分。
 
 ## 1. 存下一个方块世界
 {: id="1-store-a-world-of-blocks"}
@@ -52,7 +52,7 @@ blocks[index(8, 7, 7)] = STONE;
 
 Minecraft 排列格子的顺序也一样。在一个子区块内部，游戏自己的下标（见 `Strategy.java`）是 `(y << 8) | (z << 4) | x`：x 变得最快，其次是 z，最后是 y。
 
-在下面写入第一个方块吧。它的地址是 **(8, 7, 7)**，对应数组下标 **1,912**。留意那个琥珀色的标记：整个世界会围着这个方块长出来，最后我们会把它从洞穴的墙上挖掉。
+<a class="act" href="#mc-palette" data-go="1">写入第一个方块</a>吧。它的地址是 **(8, 7, 7)**，对应数组下标 **1,912**。留意那个琥珀色的标记：整个世界会围着这个方块长出来，最后我们会把它从洞穴的墙上挖掉。
 
 <figure class="fig wide" id="mc-palette" data-build-stage="1">
 <div class="ms-figure-head"><span class="ms-figure-index">01 / 08</span><strong>一个地址，一个方块</strong><span class="ms-figure-meta">空气 → 石头</span></div>
@@ -68,7 +68,7 @@ Minecraft 排列格子的顺序也一样。在一个子区块内部，游戏自�
 
 先写一个函数，给出 `(x, z)` 处的地面高度。这样一来，`height(x, z) − y` 在地表以下为正，在地表以上为负。高度平滑变化，就有了山坡。再用 `density = min(height − y, caveField(x, y, z))` 把地形和洞穴两个场结合起来。密度为正的地方变成实心，为零或为负的地方留作空气。加上几条材质规则：最上面铺草，下面是泥土，再往深处是石头。最后放几棵树和一个小水池，景色就完整了。
 
-在下面生成地形吧。我们的琥珀色方块现在成了洞穴墙壁的一部分。后面一直用这片地形，所以从这里开始，挖出来的洞都算你的。
+<a class="act" href="#mc-density" data-go="2">生成地形</a>吧。我们的琥珀色方块现在成了洞穴墙壁的一部分。后面一直用这片地形，所以从这里开始，挖出来的洞都算你的。
 
 <figure class="fig wide" id="mc-density" data-build-stage="2">
 <div class="ms-figure-head"><span class="ms-figure-index">02 / 08</span><strong>用地形填满网格</strong><span class="ms-figure-meta">坐标 → 方块状态</span></div>
@@ -95,7 +95,7 @@ for each block:
             append four vertices and two triangles
 ```
 
-生成网格体，看看洞穴的墙。网格线标出了留下来的面。下面的数字统计的是这个剖面，包括切掉一角后露出来的表面。
+<a class="act" href="#mc-mesh" data-go="3">生成网格体</a>，看看洞穴的墙。网格线标出了留下来的面。下面的数字统计的是这个剖面，包括切掉一角后露出来的表面。
 
 <figure class="fig wide" id="mc-mesh" data-build-stage="3">
 <div class="ms-figure-head"><span class="ms-figure-index">03 / 08</span><strong>只留看得见的表面</strong><span class="ms-figure-meta">方块 → 面 → 三角形</span></div>
@@ -117,7 +117,7 @@ WebGL 把网格体存进顶点缓冲区。每个三角形的顶点都带着位�
 
 我们让盒子在网格里移动，先沿竖直方向检测会不会撞上实心方块，再沿两个水平方向分别检测。斜着往墙上走，只有穿墙的那部分移动会被拦下，所以你能贴着墙滑过去。重力把盒子往下拉，跳跃则向上推它一把。
 
-加上玩家，去走一走吧。试试撞一棵树，或者跳上一格高的方块。也可以走回洞穴的墙边，镐子下一步就来。
+<a class="act" href="#mc-player" data-go="4">加上玩家</a>，去走一走吧。试试撞一棵树，或者跳上一格高的方块。也可以走回洞穴的墙边，镐子下一步就来。
 
 <figure class="fig wide" id="mc-player" data-build-stage="4" data-gameplay="cave" data-spawn="surface">
 <div class="ms-figure-head"><span class="ms-figure-index">04 / 08</span><strong>走进这片山坡</strong><span class="ms-figure-meta">摄像机 + 身体 + 碰撞</span></div>
@@ -155,7 +155,7 @@ Minecraft 也把两者分开，每格 4 位（0 到 15 级），每个子区块�
 
 实心墙会挡住直路，但如果别处有开口，光可以绕过去。天空光照有自己的一套数值：头顶没有遮挡的竖列，可以直接从天空得到 15 级。
 
-在下面加上光照吧。你会从第二个洞室开始。如果墙已经打通，火把的光能一路照到你身边。如果还没有，就从这一侧挖过去，看着房间亮起来。按 3 可以放一支你自己的火把。
+<a class="act" href="#mc-light" data-go="6">加上光照</a>吧。你会从第二个洞室开始。如果墙已经打通，火把的光能一路照到你身边。如果还没有，就从这一侧挖过去，看着房间亮起来。按 3 可以放一支你自己的火把。
 
 <figure class="fig wide" id="mc-light" data-build-stage="6" data-gameplay="light">
 <div class="ms-figure-head"><span class="ms-figure-index">06 / 08</span><strong>给洞穴一个光源</strong><span class="ms-figure-meta">发光 + 传播 + 明暗</span></div>
@@ -171,7 +171,7 @@ Minecraft 也把两者分开，每格 4 位（0 到 15 级），每个子区块�
 
 保存时，把世界的尺寸、方块、物品栏和视角序列化成一条带版本号的 JSON 记录，写进 `localStorage`。加载时，先检查数据，再复制到当前数组。要检查的有格式、尺寸、全部 8,192 个方块状态值，以及存下的物品栏和视角。光照和网格体可以由方块推算出来，所以恢复方块之后重新计算就行。
 
-试试先保存，改几个方块，再恢复。或者刷新页面，点“**恢复存档**”。保存要你自己点按钮，所以可以放心折腾，随时回到存下的那个版本。
+试试先<a class="act" href="#mc-region" data-go="save">保存</a>，改几个方块，再<a class="act" href="#mc-region" data-go="restore">恢复</a>。或者刷新页面，点“**恢复存档**”。保存要你自己点按钮，所以可以放心折腾，随时回到存下的那个版本。
 
 <figure class="fig wide" id="mc-region" data-build-stage="7">
 <div class="ms-figure-head"><span class="ms-figure-index">07 / 08</span><strong>留住你建的世界</strong><span class="ms-figure-meta">方块 + 物品栏 + 视角</span></div>
@@ -187,7 +187,7 @@ Minecraft 的世界大得多，存在区域文件里。每个文件装 32 × 32 
 
 这个函数会对照当前的世界验证请求，通过之后才会改动方块或物品栏。它检查摄像机是不是在玩家眼睛的位置，重新投射光线确认目标，再核实触及距离和挖掘进度。放置则要求物品栏里有东西，目标格子是空的，还得给玩家留出地方。把这些检查放在一起，每次编辑就都遵守同一套规则。
 
-在下面完成最后一步，玩玩你搭出来的世界吧。你之前的编辑都还在。计数器会显示这个最终场景接受了多少次编辑，又拒绝了多少次。
+<a class="act" href="#mc-world" data-go="8">完成最后一步</a>，玩玩你搭出来的世界吧。你之前的编辑都还在。计数器会显示这个最终场景接受了多少次编辑，又拒绝了多少次。
 
 <figure class="fig wide" id="mc-world" data-build-stage="8" data-gameplay="cave">
 <div class="ms-figure-head"><span class="ms-figure-index">08 / 08</span><strong>一个能玩的世界</strong><span class="ms-figure-meta">所有系统合在一起</span></div>
