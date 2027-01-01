@@ -426,6 +426,11 @@
       verdict.firstChild.appendChild(document.createTextNode(LABELS[q] + (ri !== pi ? ', the milder of the two' : '')));
       verdict.lastChild.textContent = 'Move accuracy ' + C.accuracyFromWinPercentLoss(winLoss).toFixed(1) +
         ' · ' + wb.toFixed(1) + '% → ' + wa.toFixed(1) + '% to win';
+      // Away from the quiz the four answers are a scale that shows the verdict, not buttons.
+      if (free) {
+        pickBtns[0].lastChild.data = LABELS[q === 'excellent' ? 'excellent' : 'good'];
+        pickBtns.forEach(function (b) { b.disabled = true; b.className = 'btn ' + (b.q === (q === 'excellent' ? 'good' : q) ? 'right' : 'rest'); });
+      }
     }
     note.textContent = '';
     var answerCol = h('div', { class: 'grade-answer' }, [raw.el, practical.el, verdict]);
@@ -439,7 +444,7 @@
       ['You were ten pawns up. This move loses three.', 1000, 700],
       ['You were nine and a half pawns down. This move lets them force mate.', -opera.frames[29].eval.cp, -opera.frames[30].eval.cp],
     ];
-    var at = 0, right = 0, asking = true;
+    var at = 0, right = 0, asking = true, free = false;
     var ask = h('p', { class: 'quiz-q' }), said = h('p', { class: 'quiz-a', role: 'status' });
     var picks = h('div', { class: 'quiz-picks', role: 'group', 'aria-label': 'Your verdict' });
     var nextBtn = h('button', { type: 'button', class: 'btn', onclick: function () {
@@ -458,6 +463,8 @@
       note.textContent = '';
       ask.textContent = (at + 1) + ' of ' + ROUNDS.length + '. ' + ROUNDS[at][0];
       said.textContent = 'What would you call it?';
+      free = false;
+      pickBtns[0].lastChild.data = LABELS.good;
       pickBtns.forEach(function (b) { b.disabled = false; b.className = 'btn'; });
       nextBtn.hidden = true;
       answerCol.classList.add('hide');
@@ -481,9 +488,9 @@
     // Moving a dot, or a link in the text, shows the verdict without a guess.
     function leaveQuiz() {
       answerCol.classList.remove('hide');
-      ask.textContent = 'Any move you like';
+      free = true;
+      ask.textContent = 'Any move you like. web-chess calls it:';
       said.textContent = 'Drag either dot along the curve to try other moves.';
-      pickBtns.forEach(function (b) { b.disabled = true; b.className = 'btn'; });
       if (!asking) return;
       asking = false;
       nextBtn.textContent = at === 0 ? 'Guess five moves' : at === ROUNDS.length - 1 ? 'Start again' : 'Next question';

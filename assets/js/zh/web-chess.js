@@ -23,7 +23,7 @@ zhWords({
   '# of #. You were level. This move loses three pawns.': '第 #1 题，共 #2 题。原本势均力敌，这一步丢了三个兵。',
   '# of #. You were ten pawns up. This move loses three.': '第 #1 题，共 #2 题。原本领先十个兵，这一步丢了三个。',
   '# of #. You were nine and a half pawns down. This move lets them force mate.': '第 #1 题，共 #2 题。原本落后九个半兵，这一步让对方可以强行将杀。',
-  'Any move you like': '随便哪一步棋',
+  'Any move you like. web-chess calls it:': '随便哪一步棋。web-chess 的评级：',
   'What would you call it?': '你会给它什么评语？', 'Your verdict': '你的评语', 'Next question': '下一题', 'Start again': '从头再来', 'Guess five moves': '猜五步棋',
   'Yes, {a}. Chances of winning: #% before, #% after.': '对，{a}。赢棋机会：走棋前 #%，走棋后 #%。',
   'web-chess says {a}. Chances of winning: #% before, #% after.': 'web-chess 的评级是{a}。赢棋机会：走棋前 #%，走棋后 #%。',

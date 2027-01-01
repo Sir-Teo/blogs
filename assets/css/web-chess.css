@@ -82,6 +82,7 @@
 .quiz-picks .btn:disabled { opacity: 0.55; cursor: default; }
 .quiz-picks .btn.right { border-color: var(--fg); opacity: 1; font-weight: 600; }
 .quiz-picks .btn.wrong { text-decoration: line-through; }
+.quiz-picks .btn.rest { border-color: transparent; }
 .quiz-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 40px; }
 .post-content .quiz-a { flex: 1 1 260px; color: var(--fg-2); font: 400 14.5px/1.45 var(--sans); }
 .quiz-foot .btn { min-height: 38px; }
