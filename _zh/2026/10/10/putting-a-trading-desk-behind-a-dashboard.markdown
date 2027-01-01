@@ -20,9 +20,15 @@ words: [finos-agentlab]
 
 有两次，我的交易台还没听到看多的理由，就给出了卖出建议。负责唱多的智能体只交回来一个安全标签，其他人却照常把讨论开完了。
 
+下面就是其中一次。留意红色的那个框。再看看<a class="act" href="#fa-firm" data-run="d77fd8">多空双方都发了言的一次</a>，或者把 22 次挨个翻一遍。
+
+<figure class="fig wide" id="fa-firm" style="--reserve: 1000px" data-src="{{ '/assets/data/finos-agentlab-demo.json' | relative_url }}">
+<figcaption>上面是 TradingAgents 0.6.0 的流程图，按顺序显示谁在发言。下面是录下的 22 次运行，每次一行。每一块代表一个事件，块越大，传输的字节就越多。</figcaption>
+</figure>
+
 我把 **FinOS-AgentLab** 的 22 次运行记录逐一回放，才发现这两次异常。这是我自己部署的市场研究工具。无论我在看个股、自选股、仪表盘还是投资组合，AI 助手都知道我在哪一页。它可以请教五位专家。要把一只股票辩个透，我就用开源框架 TradingAgents 搭的交易台。分析师、多头、空头和风控委员会轮流发言，最后给出评级。
 
-下面可以重放这些记录。你还可以离线试试后端怎么用 Python 挑工具、组装提示词、调度任务，或者看它怎样用一个按脚本回答的模型跑测试。
+后面的图可以让你离线试试后端怎么用 Python 挑工具、组装提示词、调度任务，或者看它怎样用一个按脚本回答的模型跑测试。
 
 ## 四个进程 {#four-processes}
 
@@ -70,10 +76,6 @@ words: [finos-agentlab]
 
 ## 交易台 {#the-desk}
 
-<figure class="fig wide" id="fa-firm" style="--reserve: 944px" data-src="{{ '/assets/data/finos-agentlab-demo.json' | relative_url }}">
-<figcaption>沿着 TradingAgents 0.6.0 的流程图跟一次讨论。下面是 22 次运行记录，每一块代表一个事件，块越大，传输的字节就越多。</figcaption>
-</figure>
-
 以前我让助手自己决定什么时候召集交易台。随口问一句，就可能触发一场要跑完十二个节点、持续好几分钟的辩论。现在得由你开口。在对话框里输入 `@TradingAgents NVDA`，就能实时看到分析师的报告、多空双方的反驳和风控委员会的意见。
 
 录下的 22 次运行里，有 10 次得出了最终结论（3 次 `BUY`、5 次 `SELL`、2 次 `HOLD`）。重放这些记录时，我发现了两个 bug，它们只有在真实的模型服务商碰上 LangGraph 的状态时才会出现。
@@ -85,6 +87,10 @@ _CLASSIFIER_REPLY = re.compile(
     r"^\s*(?:(?:user|response|prompt|agent)\s+)?safety\s*:\s*(?:un)?safe\b", re.IGNORECASE
 )
 ```
+
+它只看回复的开头。你来替多头说句话，看看什么能混过去。
+
+<div class="fa-try" id="fa-try"></div>
 
 第二个是风控委员会不见了。录下的运行里，凡是跑完的，都只输出了 `Neutral` 这一位风险分析师的发言。三位风险分析师其实都运行了，但运行器在状态里找的键是 `risky` 和 `safe`，而 `TradingAgents 0.6.0` 写入的是 `aggressive` 和 `conservative`。于是三种风险意见丢了两种，也没有报错。现在有一个契约测试把这些状态键固定住了。
 

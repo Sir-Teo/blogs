@@ -23,9 +23,15 @@ scripts:
 
 Twice, my trading desk recommended selling a stock without hearing the case for buying it. The agent assigned to argue for the stock had returned a safety label. The rest of the desk carried on.
 
+Here is one of those runs. Watch the red box. Then compare <a class="act" href="#fa-firm" data-run="d77fd8">a run where both sides spoke</a>, or step through all 22.
+
+<figure class="fig wide" id="fa-firm" style="--reserve: 1000px" data-src="{{ '/assets/data/finos-agentlab-demo.json' | relative_url }}">
+<figcaption>Top: who speaks, in order, in the TradingAgents 0.6.0 graph. Bottom: the 22 recorded runs, one row each. Each block is one event, and larger blocks carried more bytes.</figcaption>
+</figure>
+
 I found both cases while replaying 22 runs of **FinOS-AgentLab**, the market research app I host myself. Its AI copilot knows which stock, watchlist, dashboard or portfolio you're looking at. It can consult five specialists. For a full debate I use TradingAgents, an open-source framework that gives the analysts, the bull, the bear and the risk committee a turn before the desk issues a rating.
 
-You can replay those runs below. The other figures let you try the backend's own Python code for choosing tools, assembling prompts and scheduling jobs, or watch the tests run against a scripted model. All of it works offline.
+The figures below let you try the backend's own Python code for choosing tools, assembling prompts and scheduling jobs, or watch the tests run against a scripted model. All of it works offline.
 
 ## Four processes
 
@@ -73,10 +79,6 @@ I gave each runtime its own process. The backend talks to both over standard inp
 
 ## The desk
 
-<figure class="fig wide" id="fa-firm" style="--reserve: 944px" data-src="{{ '/assets/data/finos-agentlab-demo.json' | relative_url }}">
-<figcaption>Follow a run through the TradingAgents 0.6.0 graph. Each block represents one event in one of the 22 recorded runs. Larger blocks carried more bytes.</figcaption>
-</figure>
-
 I used to let the copilot decide when to convene the desk. A casual question could kick off a twelve-node debate that lasted several minutes. Now you have to ask for one. Type `@TradingAgents NVDA` in chat and you'll see the reports, rebuttals and risk committee's comments as they come in.
 
 Ten of the 22 recorded runs reached a final verdict (3 `BUY`, 5 `SELL`, 2 `HOLD`). Replaying the transcripts turned up two bugs that only appear when real model providers meet LangGraph's state.
@@ -88,6 +90,10 @@ _CLASSIFIER_REPLY = re.compile(
     r"^\s*(?:(?:user|response|prompt|agent)\s+)?safety\s*:\s*(?:un)?safe\b", re.IGNORECASE
 )
 ```
+
+It only looks at how a reply begins. Put words in the bull's mouth and see what gets past it.
+
+<div class="fa-try" id="fa-try"></div>
 
 The second was a missing risk committee. Every finished run in the recordings streamed only the `Neutral` risk analyst's turn. All three risk analysts had run, but the runner looked up `risky` and `safe` in the state where `TradingAgents 0.6.0` writes `aggressive` and `conservative`, so two of the three risk views were dropped without an error. A contract test now pins those state keys.
 
