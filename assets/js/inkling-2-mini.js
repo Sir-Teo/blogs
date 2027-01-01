@@ -1812,16 +1812,20 @@
       svg.setAttribute('aria-label', `Answers right for chains of 1 to 10 steps with ${series[now].passes} passes. Guessing gets ${random}%.`);
       const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = (window.zhT || String)(text); svg.append(e); return e; };
       for (const v of [0, 50, 100]) { add('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: 'h-grid' }); add('text', { x: L - 7, y: Y(v) + 4, 'text-anchor': 'end' }, v + '%'); }
+      const vals = [];
       hops.forEach((h, k) => {
         const v = series[now].acc[k], before = now ? series[now - 1].acc[k] : 0;
         add('rect', { x: X(k) - w / 2, y: Y(v), width: w, height: Y(0) - Y(v), class: v > 50 ? 'h-bar on' : 'h-bar' });
         // What the previous choice of passes reached, so each step up shows its gain.
         if (now) add('line', { x1: X(k) - w / 2, x2: X(k) + w / 2, y1: Y(before), y2: Y(before), class: 'h-was' });
-        add('text', { x: X(k), y: Y(Math.max(v, before)) - 6, 'text-anchor': 'middle', class: 'h-val' }, String(Math.round(v)));
+        const high = Y(Math.max(v, before)), dash = Y(random);
+        // A number that the guessing line would cross stands on that line instead.
+        vals.push([X(k), high >= dash - 2 && high - 20 < dash ? dash - 5 : high - 6, String(Math.round(v))]);
         add('text', { x: X(k), y: Y(0) + 18, 'text-anchor': 'middle' }, String(h));
       });
       add('line', { x1: L, x2: W - R, y1: Y(random), y2: Y(random), class: 'h-chance' });
-      add('text', { x: W - R, y: Y(70), 'text-anchor': 'end', class: 'h-note' }, 'Dashed line: guessing, 20%');
+      for (const [x, y, n] of vals) add('text', { x, y, 'text-anchor': 'middle', class: 'h-val' }, n);
+      add('text', { x: W - R, y: Y(82), 'text-anchor': 'end', class: 'h-note' }, 'Dashed line: guessing, 20%');
       add('text', { x: L + (W - L - R) / 2, y: H - 6, 'text-anchor': 'middle' }, 'Steps in the chain');
       plot.replaceChildren(svg);
     }

@@ -428,7 +428,7 @@
 .ink-hops .q-say { min-height: 46px; margin: 8px 0 6px !important; }
 .ink-hops svg { width: 100%; height: auto; }
 .ink-hops text { fill: var(--faint); font: 12px var(--font-sans); }
-.ink-hops .h-val { fill: var(--ink); font-size: 12.5px; }
+.ink-hops .h-val { fill: var(--ink); font-size: 12.5px; paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; stroke-linejoin: round; }
 .ink-hops .h-note { fill: var(--soft); }
 .ink-hops .h-grid { stroke: var(--hair); }
 .ink-hops .h-bar { fill: #cfcbc5; } .ink-hops .h-bar.on { fill: var(--one); }
