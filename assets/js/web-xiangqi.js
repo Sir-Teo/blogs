@@ -363,6 +363,10 @@
       });
       t.blocked.filter(seen).forEach(function (m) {
         var xy = XY(m.file, m.rank), s = 0.13;
+        if (game.board[m.rank][m.file]) { // beside the piece, not across its name
+          xy = [xy[0] + 0.36, xy[1] - 0.36];
+          svg('circle', { class: 'no-bg', cx: xy[0], cy: xy[1], r: 0.22 }, board.L.over);
+        }
         svg('path', { class: 'no', d: 'M' + (xy[0] - s) + ' ' + (xy[1] - s) + 'L' + (xy[0] + s) + ' ' + (xy[1] + s) + 'M' + (xy[0] + s) + ' ' + (xy[1] - s) + 'L' + (xy[0] - s) + ' ' + (xy[1] + s) }, board.L.over);
       });
       if (state.hover && state.hover.blockers) {
@@ -472,9 +476,9 @@
         note.textContent = '';
       } else if (game.sel && t.legal.length && !quiz) {
         // Nothing hovered: name one of the selected piece's moves, the
-        // central cannon when it is on offer.
+        // central cannon when it is on offer, else a capture.
         var from = X.squareToUci(game.sel.file, game.sel.rank);
-        var pick = t.legal.filter(function (m) { return from + X.squareToUci(m.file, m.rank) === 'h2e2'; })[0] || t.legal[0];
+        var pick = t.legal.filter(function (m) { return from + X.squareToUci(m.file, m.rank) === 'h2e2'; })[0] || t.legal.filter(function (m) { return m.capture; })[0] || t.legal[0];
         var pu = from + X.squareToUci(pick.file, pick.rank);
         STYLES.forEach(function (st) {
           names.appendChild(h('dt', { text: st[1] }));
@@ -917,7 +921,7 @@
       } else {
         var best = g.evals[k].best;
         if (state.best && best) arrow(board, best, 'best');
-        note.textContent = '';
+        note.textContent = state.best && best ? 'Green arrow: the best move now, for ' + (k % 2 === 0 ? 'Red' : 'Black') : '';
       }
       if (k > 0) badge(board, g.moves[k - 1].slice(2, 4), g.rows[k - 1].quality);
     }

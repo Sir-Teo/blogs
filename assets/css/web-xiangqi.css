@@ -60,6 +60,7 @@
 .xb .preview { fill: none; stroke: var(--accent); stroke-width: 0.06; stroke-dasharray: 0.12 0.08; }
 .xb .target.cap { fill: none; stroke: var(--accent); stroke-width: 0.07; }
 .xb .no { stroke: var(--xq-no); stroke-width: 0.06; stroke-linecap: round; }
+.xb .no-bg { fill: #fff; }
 .xb .ask { fill: #fff; fill-opacity: 0.85; stroke: var(--accent); stroke-width: 0.05; }
 .xb .ask-t { fill: var(--accent); font: 600 0.36px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .btns .btn[hidden] { display: none; }
@@ -89,6 +90,7 @@
 .say { font-size: 15px; line-height: 1.5; }
 .say .sub { display: block; margin-top: 3px; font-size: 13.5px; color: var(--fg-2); }
 .names { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 14px; }
+.names:empty { display: none; }
 .names dt { color: var(--fg-3); }
 .names dd { margin: 0; font-variant-numeric: tabular-nums; }
 .names dd.big { font-size: 17px; }
