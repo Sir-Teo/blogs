@@ -51,7 +51,7 @@ def main():
 
     M = D["meta"]
     assert M["active_personal"] == M["photos"] + M["videos"]
-    assert M["zasset_total"] == M["active_personal"] + M["shared_album_assets"] + M["syndication_assets"] + M["trashed_assets"]
+    assert M["zasset_total"] == M["active_personal"] + M["shared_album_assets"] + M["syndication_assets"] + M["trashed_assets"] + M["other_scope_assets"]
     assert M["thumbs_sampled"] == M["photos"]
     assert M["atlas_bin_count"] == M["photos"]
 
@@ -86,6 +86,11 @@ def main():
         t1_tot += os.path.getsize(p)
     pyr_mb = (t0_tot + t1_tot) / (1024 * 1024)
     assert pyr_mb < 9.5, f"WebP pyramid unexpectedly large: {pyr_mb:.2f} MB"
+    slots = set()
+    for col, row in struct.iter_unpack("<4xBB28x", Path(BIN_PATH).read_bytes()):
+        assert col < t_meta["grid_cols"] and row < t_meta["grid_rows"]
+        slots.add((col, row))
+    assert len(slots) == M["photos"], "Photo Wall has overlapping tiles"
     assert len(t_meta["t1"]["bboxes"]) == t_meta["t1"]["count"]
 
     # Verify full appendix tables
@@ -115,19 +120,29 @@ def main():
     A = D["atlas"]
     assert A["stats"]["gps_count"] + A["stats"]["no_gps_count"] == M["active_personal"]
     assert A["stats"]["countries_count"] == 8
-    assert A["stats"]["us_states_count"] == 40 and A["stats"]["has_dc"]
+    assert A["stats"]["us_states_count"] == 42 and A["stats"]["has_dc"]
 
     AI = D["ai"]
     assert sum(d["n"] for d in AI["deciles"]) == M["photos"]
     assert AI["engagement"]["never_viewed"] + AI["engagement"]["viewed"] == M["active_personal"]
     assert len(AI["favorites"]) == 4 and len(AI["top3"]) == 3
 
-    with open(POST_PATH, "r", encoding="utf-8") as f:
-        post_txt = f.read()
-    for tok in private_tokens("photos"):
-        assert tok not in post_txt.lower(), "POST PRIVACY VIOLATION: a private value is in the post"
-    for needle in ["27,176", "24,984", "524.86", "2.47", "17.93", "230,909", "1,848", "1,644", "95.1%", "0.636", "68.2%"]:
-        assert needle in post_txt, f"Expected verified number {needle!r} in post prose"
+    needles = [
+        f"{M['active_personal']:,}", f"{M['photos']:,}", f"{M['videos']:,}",
+        str(S["cloud_bytes_gb"]), str(S["local_orig_gb"]), str(S["pkg_total_gb"]),
+        f"{A['stats']['total_miles']:,}", f"{A['stats']['gps_count']:,}",
+        f"{E['ded_nn_purity']}%", f"{E['clip_vs_apple_r']:.3f}",
+        f"{AI['engagement']['never_viewed_pct']}%", f"{t_meta['grid_cols']}×{t_meta['grid_rows']}",
+        "1,848", "1,644",
+    ]
+    zh_path = Path(REPO_ROOT) / "_zh/2026/12/01/reading-my-own-apple-photos-library.markdown"
+    tokens = private_tokens("photos")
+    for path in (Path(POST_PATH), zh_path):
+        post_txt = path.read_text(encoding="utf-8")
+        for tok in tokens:
+            assert tok not in post_txt.lower(), "POST PRIVACY VIOLATION: a private value is in the post"
+        for needle in needles:
+            assert needle in post_txt, f"Expected verified number {needle!r} in {path}"
 
     print(f"ALL V4 ZERO-SUBSAMPLING CHECKS PASSED ({os.path.getsize(DATA_PATH)/1024:.1f} KB JSON + {bin_sz/1024:.1f} KB BIN + {geo_sz/1024:.1f} KB GEO + {pyr_mb:.2f} MB WEBP).")
 

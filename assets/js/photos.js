@@ -1,7 +1,7 @@
 /* Eight bespoke interactive visualizations for "Reading my own Apple Photos library".
    Zero third-party dependencies — vanilla SVG, High-DPI Canvas, marching-squares KDE
    contours, squarified morphing treemap, Bartosz-style optical bench, Manovich Phototrails
-   polar wheel, 365-day solar analemma starfield, 24,984-photo CLIP ViT-B/32 embedding atlas,
+   polar wheel, 365-day solar analemma starfield, 25,515-photo CLIP ViT-B/32 embedding atlas,
    and two draggable 3D Canvas sculptures. */
 (function () {
   'use strict';
@@ -27,7 +27,7 @@
     [255, 77, 141],  // 2026 Luminous Rose
   ];
   const TIME_DAY_MIN = 365;   // 2019-01-01 (days since 2018-01-01)
-  const TIME_DAY_MAX = 3256;  // 2026-12-01
+  const TIME_DAY_MAX = 3286;  // 2026-12-31
   const TIME_LUT = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) {
     const u = (i / 255) * (TIME_STOPS.length - 1);
@@ -263,10 +263,10 @@
   }
 
   /* =========================================================================
-     Binary Atlas V4 Decoder (34 bytes x 24,984 Morton-ordered photos -> ~3 ms)
-     + Binary Geo Decoder (14 bytes x 16,672 GPS assets -> ~1 ms)
+     Binary Atlas V4 Decoder (34 bytes x 25,515 Morton-ordered photos -> ~3 ms)
+     + Binary Geo Decoder (14 bytes x 17,151 GPS assets -> ~1 ms)
      ========================================================================= */
-  function parseAtlasBin(buf, gridCols = 200, gridRows = 125, clipRange = [-0.12, 0.14]) {
+  function parseAtlasBin(buf, gridCols = 200, gridRows = 128, clipRange = [-0.12, 0.14]) {
     const REC = 34;
     const n = Math.floor(buf.byteLength / REC);
     const dv = new DataView(buf);
@@ -693,7 +693,7 @@
   }
 
   /* =========================================================================
-     FIGURE 1: The 99.5% Cloud Iceberg & Morphing Squarified Treemap
+     FIGURE 1: The 99.998% Cloud Iceberg & Morphing Squarified Treemap
      ========================================================================= */
   function squarify(items, x, y, w, h) {
     const rects = [];
@@ -872,9 +872,9 @@
       ctx.fillStyle = 'rgba(216, 226, 244, 0.72)';
       ctx.textAlign = 'left';
       const headTxt = mode === 'bytes'
-        ? (tiny ? `TREEMAP · ${S.cloud_bytes_gb.toFixed(1)} GB (76.7% VIDEO)` : `PROPORTIONAL TREEMAP · ${S.cloud_bytes_gb.toFixed(1)} GB ORIGINALS (76.7% VIDEO)`)
+        ? (tiny ? `TREEMAP · ${S.cloud_bytes_gb.toFixed(1)} GB (76.6% VIDEO)` : `PROPORTIONAL TREEMAP · ${S.cloud_bytes_gb.toFixed(1)} GB ORIGINALS (76.6% VIDEO)`)
         : mode === 'count'
-          ? (tiny ? `TREEMAP · ${fmtInt(D.meta.active_personal)} ASSETS (91.9% PHOTOS)` : `PROPORTIONAL TREEMAP · ${fmtInt(D.meta.active_personal)} ACTIVE ASSETS (91.9% PHOTOS)`)
+          ? (tiny ? `TREEMAP · ${fmtInt(D.meta.active_personal)} ASSETS (92.1% PHOTOS)` : `PROPORTIONAL TREEMAP · ${fmtInt(D.meta.active_personal)} ACTIVE ASSETS (92.1% PHOTOS)`)
           : (tiny ? `MAC SSD · ${S.pkg_total_gb.toFixed(1)} GB (${S.pkg_non_orig_pct}% CACHES)` : `MAC SSD BUNDLE · ${S.pkg_total_gb.toFixed(2)} GB (${S.pkg_non_orig_pct}% CACHES & INDEXES)`);
       ctx.fillText(fitText(ctx, pw, headTxt, headTxt.replace('PROPORTIONAL ', ''), headTxt.replace(/ \(.*/, '')), padX, 15);
 
@@ -963,15 +963,15 @@
       ctx.textAlign = 'left';
       ctx.fillText(
         fitText(ctx, pw,
-          'iCLOUD ICEBERG WATERLINE · 2.47 GB LOCAL ORIGINALS (0.47%) vs 522.4 GB CLOUD-ONLY (99.53%)',
-          'iCLOUD ICEBERG · 2.47 GB LOCAL (0.47%) vs 522.4 GB CLOUD (99.53%)',
-          'iCLOUD ICEBERG · 0.47% LOCAL vs 99.53% CLOUD',
-          'ICEBERG · 0.47% LOCAL'),
+          'iCLOUD ICEBERG WATERLINE · 0.012 GB LOCAL ORIGINALS (0.002%) vs 527.7 GB CLOUD-ONLY (99.998%)',
+          'iCLOUD ICEBERG · 0.012 GB LOCAL (0.002%) vs 527.7 GB CLOUD (99.998%)',
+          'iCLOUD ICEBERG · 0.002% LOCAL vs 99.998% CLOUD',
+          'ICEBERG · 0.002% LOCAL'),
         padX, iceY - 7
       );
 
       const tipW = Math.max(6, (S.local_orig_gb / S.cloud_bytes_gb) * pw);
-      // Submerged 99.53% cloud vault bar
+      // Submerged 99.998% cloud vault bar
       ctx.beginPath(); ctx.roundRect(padX + tipW + 2, iceY, Math.max(0, pw - tipW - 2), 16, 4);
       const cg = ctx.createLinearGradient(padX, iceY, padX + pw, iceY);
       cg.addColorStop(0, 'rgba(34, 130, 238, 0.28)');
@@ -979,18 +979,18 @@
       ctx.fillStyle = cg; ctx.fill();
       ctx.strokeStyle = 'rgba(96, 172, 255, 0.45)'; ctx.lineWidth = 0.9; ctx.stroke();
 
-      // Glowing amber 0.47% local tip above waterline
+      // Glowing amber 0.002% local tip above waterline
       ctx.beginPath(); ctx.roundRect(padX, iceY, tipW, 16, 3);
       ctx.fillStyle = '#f5ad45'; ctx.fill();
       ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#9fd0ff';
       ctx.fillText(
         fitText(ctx, pw - tipW - 16,
-          `${S.cloud_only_gb.toFixed(1)} GB cloud-only (${S.cloud_only_pct}%) · 0 of 2,192 videos local`,
+          `${S.cloud_only_gb.toFixed(1)} GB cloud-only (${S.cloud_only_pct}%) · 0 of 2,201 videos local`,
           `${S.cloud_only_gb.toFixed(0)} GB cloud · 0 videos local`),
         padX + pw * 0.52, iceY + 11.2
       );
 
-      // Telescoping expansion rays from the 0.47% tip into the 17.93 GB Mac SSD breakdown bar
+      // Telescoping expansion rays from the 0.002% tip into the 15.54 GB Mac SSD breakdown bar
       const macY = iceY + 29;
       ctx.save();
       ctx.beginPath();
@@ -1006,7 +1006,7 @@
         ctx.beginPath(); ctx.roundRect(mx, macY, Math.max(1.5, sw - 2), 16, 3.5);
         ctx.fillStyle = macCols[b.kind] || '#5c6678'; ctx.fill();
         if (sw > 56) {
-          const shortB = b.kind === 'cache' ? 'Caches 9.1 GB' : (b.kind === 'index' ? 'Search 4.0 GB' : (b.kind === 'orig' ? 'Orig 2.5 GB' : (b.kind === 'db' ? 'SQLite' : 'Other')));
+          const shortB = b.kind === 'cache' ? 'Caches 8.1 GB' : (b.kind === 'index' ? 'Search 5.1 GB' : (b.kind === 'orig' ? 'Orig 0.012 GB' : (b.kind === 'db' ? 'SQLite' : 'Other')));
           ctx.font = `600 10px ${T.mono}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
           ctx.fillText(fitText(ctx, sw - 8, shortB, shortB.split(' ')[0]), mx + sw * 0.5, macY + 11);
         }
@@ -1015,9 +1015,9 @@
       ctx.font = `500 10px ${T.mono}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(196, 212, 238, 0.64)';
       ctx.fillText(
         fitText(ctx, pw,
-          `Mac SSD bundle (${S.pkg_total_gb.toFixed(2)} GB): ${S.pkg_non_orig_pct}% thumbnails, search index & SQLite · 13.8% originals`,
-          `Mac SSD (${S.pkg_total_gb.toFixed(1)} GB): 86% cache · 14% originals`,
-          `Mac SSD: 86% cache · 14% originals`),
+          `Mac SSD bundle (${S.pkg_total_gb.toFixed(2)} GB): ${S.pkg_non_orig_pct}% thumbnails, search index & SQLite · 0.1% originals`,
+          `Mac SSD (${S.pkg_total_gb.toFixed(1)} GB): 99.9% cache · 0.1% originals`,
+          `Mac SSD: 99.9% cache · 0.1% originals`),
         padX, macY + 27
       );
 
@@ -1045,7 +1045,7 @@
     function updateReadout() {
       const items = getItems(mode);
       const cur = items.find(x => x.key === selKey) || items[0];
-      ui.readout.innerHTML = `<span><strong>${esc(cur.key)}</strong> · ${mode === 'count' ? fmtInt(cur.val) + ' assets' : fmtGB(cur.val)} (${cur.pct}%)</span><span>${esc(cur.sub)} · <span class="blue">99.53% of original bytes offloaded to iCloud</span></span>`;
+      ui.readout.innerHTML = `<span><strong>${esc(cur.key)}</strong> · ${mode === 'count' ? fmtInt(cur.val) + ' assets' : fmtGB(cur.val)} (${cur.pct}%)</span><span>${esc(cur.sub)} · <span class="blue">99.998% of original bytes offloaded to iCloud</span></span>`;
     }
 
     function resize() {
@@ -1090,9 +1090,9 @@
   }
 
   /* =========================================================================
-     FIGURE 2 (HERO): 24,984-Photo WebGL2 3D/2D Morphing CLIP Photo Galaxy
+     FIGURE 2 (HERO): 25,515-Photo WebGL2 3D/2D Morphing CLIP Photo Galaxy
                       5 Sculptural GPU Layouts (3D Galaxy / 2D Atlas / Color Sphere /
-                      Time Helix / 200x125 Photo Wall) + Live 512-d Visual Twin
+                      Time Helix / 200x128 Photo Wall) + Live 512-d Visual Twin
                       Constellation + Cinematic Guided Fly-Through Tour
      ========================================================================= */
   function buildEmbedding(fig, D, BIN) {
@@ -1208,7 +1208,7 @@
     wrap.style.background = 'radial-gradient(ellipse at 32% 42%, rgba(28,44,78,0.62) 0%, rgba(16,22,38,0.82) 45%, #060911 92%)';
     const glCanvas = document.createElement('canvas');
     glCanvas.setAttribute('role', 'img');
-    glCanvas.setAttribute('aria-label', 'Interactive 3D and 2D WebGL2 CLIP ViT-B/32 embedding galaxy displaying all 24,984 personal photographs with live 512-d visual twins');
+    glCanvas.setAttribute('aria-label', 'Interactive 3D and 2D WebGL2 CLIP ViT-B/32 embedding galaxy displaying all 25,515 personal photographs with live 512-d visual twins');
     const hudCanvas = document.createElement('canvas');
     hudCanvas.className = 'ph-obs-overlay';
     hudCanvas.setAttribute('aria-hidden', 'true');
@@ -1270,7 +1270,7 @@
     });
     card.append(cardMain, twinsWrap, closeBtn);
 
-    const hint = h('span', 'ph-obs-hint', 'WebGL2 · 24,984 photos · 3D Galaxy · loading Tier-0…');
+    const hint = h('span', 'ph-obs-hint', 'WebGL2 · 25,515 photos · 3D Galaxy · loading Tier-0…');
     wrap.append(glCanvas, hudCanvas, hud, tourBanner, card, hint);
     ui.stage.appendChild(wrap);
 
@@ -1292,7 +1292,7 @@
     // Exact JS mirror of GPU layoutPos(idx, mode) for 3D camera fly-to, twin arcs, and front-most picking!
     const calTime = new Float32Array(BIN.n);
     for (let i = 0; i < BIN.n; i++) {
-      calTime[i] = clamp((BIN.year[i] + BIN.doy[i] / 365.25 - 2019) / 7.92, 0, 1);
+      calTime[i] = clamp((BIN.year[i] + BIN.doy[i] / 365.25 - 2019) / 8, 0, 1);
     }
     function layoutPosRaw(idx, mode) {
       if (mode === 0) {
@@ -1774,11 +1774,11 @@
         : (ly.is3d ? 'drag to orbit · scroll to fly in · click a photo' : 'drag to pan · scroll to zoom · click a photo');
       if (TOUCH && t0LoadedCnt >= T0_CNT) { hint.textContent = gesture; return; }
       if (t0LoadedCnt < T0_CNT) {
-        hint.textContent = `${eng} · ${ly.label} · streaming 24,984 photos (${t0LoadedCnt}/${T0_CNT})…`;
+        hint.textContent = `${eng} · ${ly.label} · streaming 25,515 photos (${t0LoadedCnt}/${T0_CNT})…`;
       } else if (t1FetchedCnt === 0) {
-        hint.textContent = `${eng} · 24,984 photos · ${ly.label} · ${gesture}`;
+        hint.textContent = `${eng} · 25,515 photos · ${ly.label} · ${gesture}`;
       } else {
-        hint.textContent = `${eng} · 24,984 photos · ${ly.label} · ${t1FetchedCnt}/${T1_CNT} HD tiles · ${gesture}`;
+        hint.textContent = `${eng} · 25,515 photos · ${ly.label} · ${t1FetchedCnt}/${T1_CNT} HD tiles · ${gesture}`;
       }
     }
 
@@ -2639,7 +2639,7 @@
       } else if (modeTo === 3) {
         ui.readout.innerHTML = `<span><strong>3D Time Helix (2019–2026)</strong> · 8 orbital year loops · outer halo = dedicated cameras, inner core = iPhone</span><span>${TAP} any photo to trace 512-d visual twins across years</span>`;
       } else if (modeTo === 4) {
-        ui.readout.innerHTML = `<span><strong>200 × 125 Photo Wall</strong> · All ${fmtInt(BIN.n)} real photographs unpacked via KD-partition</span><span>${TOUCH ? 'Pinch' : 'Scroll'} to zoom into 40px tiles · ${TAP.toLowerCase()} any photo for 512-d twins</span>`;
+        ui.readout.innerHTML = `<span><strong>${BIN.gridCols} × ${BIN.gridRows} Photo Wall</strong> · All ${fmtInt(BIN.n)} real photographs unpacked via KD-partition</span><span>${TOUCH ? 'Pinch' : 'Scroll'} to zoom into 40px tiles · ${TAP.toLowerCase()} any photo for 512-d twins</span>`;
       } else if (playing) {
         const yr = Math.round(2019 + replayFrac * 7.9);
         ui.readout.innerHTML = `<span><strong>Chronological CLIP Rain</strong> · Through <strong>${yr}</strong></span><span>512-d CLIP ViT-B/32 · 3D orthogonal latent space</span>`;
@@ -2672,8 +2672,8 @@
         else if (cmd === 'probe-basketball') { activeProbe = -1; toggleProbe(3); }
         else if (cmd === 'probe-screenshot') { activeProbe = -1; toggleProbe(6); }
         else if (cmd === 'probe-desert') { activeProbe = -1; toggleProbe(2); }
-        else if (cmd === 'cluster-overlooks') flyCluster(8);
-        else if (cmd === 'cluster-screenshots') flyCluster(7);
+        else if (cmd === 'cluster-overlooks') flyCluster(3);
+        else if (cmd === 'cluster-screenshots') flyCluster(5);
         else if (cmd.startsWith('cluster-')) flyCluster(Number(cmd.slice(8)));
         else if (cmd === 'replay') { replayFrac = 0.01; playing = false; toggleReplay(); }
       },
@@ -2710,7 +2710,7 @@
   }
 
   /* =========================================================================
-     FIGURE 3: Manovich Phototrails (Organic Streamgraph + 24,984-Frame Movie
+     FIGURE 3: Manovich Phototrails (Organic Streamgraph + 25,515-Frame Movie
                Barcode & 360° Polar HSV Color Wheel)
      ========================================================================= */
   function buildTimeline(fig, D, BIN) {
@@ -2739,7 +2739,7 @@
     ]));
 
     const wfBtns = {};
-    [['all', 'All 24,984'], ['ded', 'Dedicated (sat 0.309)'], ['iph', 'iPhone (sat 0.256)'], ['scr', 'Screenshots (sat 0.146)']].forEach(([k, lbl]) => {
+    [['all', 'All 25,515'], ['ded', 'Dedicated (sat 0.308)'], ['iph', 'iPhone (sat 0.255)'], ['scr', 'Screenshots (sat 0.146)']].forEach(([k, lbl]) => {
       const b = h('button', '', lbl);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(k === wheelFilter));
@@ -3050,7 +3050,7 @@
         refreshFilmstrip();
       } else {
         stripEl.hidden = true;
-        // Interactive Obsidian 360° Polar HSV Color Wheel (ALL 24,984 stars + live real-photo hover card!)
+        // Interactive Obsidian 360° Polar HSV Color Wheel (ALL 25,515 stars + live real-photo hover card!)
         const wrap = h('div', 'ph-obs-wrap');
         wrap.style.cursor = 'crosshair';
         const H = clamp(Math.round(w * 0.42), 252, 306);
@@ -3192,7 +3192,7 @@
 
   /* =========================================================================
      FIGURE 4: Time-Colored High-Res Vector World Map & Dark 3D Globe
-               (Natural Earth 1:50m coastlines + 51 US states + ALL 16,672 GPS points!)
+               (Natural Earth 1:50m coastlines + 51 US states + ALL 17,151 GPS points!)
      ========================================================================= */
   function buildAtlas(fig, D, BIN, GEO, WORLD) {
     const A = D.atlas;
@@ -3260,7 +3260,7 @@
       return { leg: l, yr, day, tf, rgb, steps: steps + 1, pts3d, pts2d };
     });
 
-    // Spatial hash in Mercator space for instant O(1) hover across all 16,672 GPS datapoints
+    // Spatial hash in Mercator space for instant O(1) hover across all 17,151 GPS datapoints
     const G_COLS = 96, G_ROWS = 64;
     const geoBuckets = Array.from({ length: G_COLS * G_ROWS }, () => []);
     if (GEO) {
@@ -3306,7 +3306,7 @@
     const mapWrap = h('div', 'ph-obs-wrap ph-map-wrap');
     const canvas = document.createElement('canvas');
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Time-colored high-resolution world map and 3D globe displaying all 16,672 geotagged photos and videos from 2019 to 2026');
+    canvas.setAttribute('aria-label', 'Time-colored high-resolution world map and 3D globe displaying all 17,151 geotagged photos and videos from 2019 to 2026');
     const hud = h('div', 'ph-obs-hud');
     const bPlus = h('button', '', '+'); bPlus.type = 'button'; bPlus.title = 'Zoom in'; bPlus.setAttribute('aria-label', 'Zoom in');
     const bMinus = h('button', '', '−'); bMinus.type = 'button'; bMinus.title = 'Zoom out'; bMinus.setAttribute('aria-label', 'Zoom out');
@@ -3327,7 +3327,7 @@
     card.append(cardThumb, cardInfo, cardClose);
 
     const MAP_GESTURE = TOUCH ? 'two fingers to pan and zoom · tap a dot' : 'drag to pan · scroll to zoom · click dot to pin';
-    const hint = h('span', 'ph-obs-hint', `All ${GEO ? fmtInt(GEO.n) : '16,672'} GPS points · ${MAP_GESTURE}`);
+    const hint = h('span', 'ph-obs-hint', `All ${GEO ? fmtInt(GEO.n) : '17,151'} GPS points · ${MAP_GESTURE}`);
     const scaleBadge = h('div', 'ph-map-scale');
     const scaleBar = h('span', 'ms-bar');
     const scaleLbl = h('span', '', '');
@@ -3369,12 +3369,12 @@
       yearRow.appendChild(b);
       yearBtns[yr] = b;
     };
-    makeYearBtn(0, 'All', GEO ? GEO.n : 16672, 'linear-gradient(135deg,#7c6eff,#22d3ee,#fbbf24,#ff4d8d)');
+    makeYearBtn(0, 'All', GEO ? GEO.n : A.stats.gps_count, 'linear-gradient(135deg,#7c6eff,#22d3ee,#fbbf24,#ff4d8d)');
     yearsMeta.forEach(ym => makeYearBtn(ym.year, String(ym.year), ym.count, yearColorHex(ym.year)));
     yearStrip.appendChild(yearRow);
 
     const scrubRow = h('div', 'ph-scrub-row');
-    const scrubLbl = h('span', '', `2019–2026 · ${fmtInt(A.stats.total_miles)} mi (96.7% to Moon)`);
+    const scrubLbl = h('span', '', `2019–2026 · ${fmtInt(A.stats.total_miles)} mi (98.1% to Moon)`);
     const scrub = h('input');
     scrub.type = 'range'; scrub.min = '0'; scrub.max = '100'; scrub.value = '100';
     scrub.setAttribute('aria-label', 'Scrub chronological travel timeline from 2019 to 2026');
@@ -3512,7 +3512,7 @@
         ctx.restore();
       }
 
-      // 2. Real Natural Earth 1:50m Landmasses + Highlighted Visited Countries & 40 US States!
+      // 2. Real Natural Earth 1:50m Landmasses + Highlighted Visited Countries & 42 US States!
       if (WORLD) {
         const traceRings = (list, close) => {
           ctx.beginPath();
@@ -3542,7 +3542,7 @@
         ctx.lineWidth = zoom >= 4 ? 1.05 : 0.8;
         ctx.stroke();
 
-        // Subtle visited US state highlight (40 states + DC)
+        // Subtle visited US state highlight (42 states + DC)
         const usVisAlpha = clamp(0.065 + (zoom - 1) * 0.025, 0.065, 0.16);
         ctx.beginPath();
         for (const [st, rings] of Object.entries(WORLD.usStates)) {
@@ -3610,7 +3610,7 @@
         }
       }
 
-      // 4. ALL 16,672 INDIVIDUAL GEOTAGGED DATAPOINTS — TIME-COLORED LUMINOUS MULTI-PASS!
+      // 4. ALL 17,151 INDIVIDUAL GEOTAGGED DATAPOINTS — TIME-COLORED LUMINOUS MULTI-PASS!
       let visCnt = 0;
       if (GEO && GEO.n) {
         const order = GEO.dayOrder;
@@ -3825,7 +3825,7 @@
         strokeGlobeLines(WORLD.usBorders, 'rgba(164, 200, 248, 0.16)', 0.55);
       }
 
-      // ALL 16,672 TIME-COLORED GPS POINTS ON THE 3D GLOBE!
+      // ALL 17,151 TIME-COLORED GPS POINTS ON THE 3D GLOBE!
       const cDay = cutoffDay();
       let visCnt = 0;
       if (GEO && GEO.n) {
@@ -3947,9 +3947,9 @@
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.fill(); ctx.stroke();
       ctx.textAlign = 'left';
       ctx.font = `600 10px ${T.mono}`; ctx.fillStyle = '#f87171';
-      ctx.fillText(fitText(ctx, bw - 20, `GPS BLIND SPOT · ${fmtInt(A.stats.no_gps_count)} ASSETS (38.7%)`, `GPS BLIND SPOT · ${fmtInt(A.stats.no_gps_count)}`), bx + 10, by + 18);
+      ctx.fillText(fitText(ctx, bw - 20, `GPS BLIND SPOT · ${fmtInt(A.stats.no_gps_count)} ASSETS (38.1%)`, `GPS BLIND SPOT · ${fmtInt(A.stats.no_gps_count)}`), bx + 10, by + 18);
       ctx.font = `400 10.5px ${T.sans}`; ctx.fillStyle = 'rgba(235, 241, 252, 0.88)';
-      ctx.fillText('98.4% of dedicated-camera frames (7,394)', bx + 10, by + 36);
+      ctx.fillText('98.4% of dedicated-camera frames (7,404)', bx + 10, by + 36);
       ctx.fillText('carry no GPS and never appear on this map.', bx + 10, by + 50);
     }
 
@@ -4261,7 +4261,7 @@
         }
         scrubLbl.textContent = `${fmtMonth2018(Math.min(cDay, TIME_DAY_MAX))} · ${fmtInt(cumMi)} mi (${(cumMi / 238855 * 100).toFixed(1)}% to Moon)`;
       } else {
-        scrubLbl.textContent = `2019–2026 · ${fmtInt(A.stats.total_miles)} mi (96.7% to Moon)`;
+        scrubLbl.textContent = `2019–2026 · ${fmtInt(A.stats.total_miles)} mi (98.1% to Moon)`;
       }
       if (selYear > 0) {
         const ym = yearsMeta.find(x => x.year === selYear);
@@ -4270,7 +4270,7 @@
       } else if (selHub >= 0 && hubs[selHub]) {
         const hb = hubs[selHub];
         const span = hb.first_ym === hb.last_ym ? fmtYM(hb.first_ym) : `${fmtYM(hb.first_ym)}–${fmtYM(hb.last_ym)}`;
-        ui.readout.innerHTML = `<span><strong>${esc(hb.name)}</strong> · ${fmtInt(hb.count)} GPS assets (${span}) · avg aesthetic ${hb.avg_aes.toFixed(2)}</span><span>All <strong>${GEO ? fmtInt(GEO.n) : '16,672'} GPS points</strong> · ${A.stats.countries_count} countries + Hong Kong · ${A.stats.us_states_count} US states</span>`;
+        ui.readout.innerHTML = `<span><strong>${esc(hb.name)}</strong> · ${fmtInt(hb.count)} GPS assets (${span}) · avg aesthetic ${hb.avg_aes.toFixed(2)}</span><span>All <strong>${GEO ? fmtInt(GEO.n) : '17,151'} GPS points</strong> · ${A.stats.countries_count} countries + Hong Kong · ${A.stats.us_states_count} US states</span>`;
       } else {
         ui.readout.innerHTML = `<span><strong>${fmtInt(A.stats.total_miles)} miles</strong> across <strong>${A.stats.countries_count} countries</strong> (plus Hong Kong), <strong>${A.stats.us_states_count} US states + D.C.</strong>, and <strong>${A.stats.lat_span.toFixed(2)}°</strong> of latitude</span><span>Color = capture month (2019 indigo → 2026 rose)</span>`;
       }
@@ -4316,7 +4316,7 @@
   }
 
   /* =========================================================================
-     FIGURE 5: Bartosz-Style Optical Camera Bench + ALL 22,990 Iso-EV Exposures
+     FIGURE 5: Bartosz-Style Optical Camera Bench + ALL 23,475 Iso-EV Exposures
      ========================================================================= */
   function buildOptics(fig, D, BIN) {
     const O = D.optics;
@@ -4381,7 +4381,7 @@
     rightWrap.style.cursor = 'crosshair';
     const rightCanvas = document.createElement('canvas');
     rightCanvas.setAttribute('role', 'img');
-    rightCanvas.setAttribute('aria-label', 'All 22,990 individual photo exposures plotted over continuous log2 shutter by aperture KDE contours and Iso-EV light diagonals');
+    rightCanvas.setAttribute('aria-label', 'All 23,475 individual photo exposures plotted over continuous log2 shutter by aperture KDE contours and Iso-EV light diagonals');
     const evMini = createMiniCard('left');
     rightWrap.append(rightCanvas, evMini.el);
 
@@ -4604,7 +4604,7 @@
         ctx.fillRect(cx - cw * 1.5, cy - ch * 1.5, cw * 3, ch * 3);
       });
 
-      // ALL 22,990 individual exposures!
+      // ALL 23,475 individual exposures!
       if (BIN) {
         const ptAlpha = expMode === 'astro' ? 0.88 : (expMode === 'all' ? 0.32 : 0.50);
         const ptSz = expMode === 'astro' ? 2.5 : 1.5;
@@ -4788,7 +4788,7 @@
       ui.sub.innerHTML = '';
       if (view === 'analemma') {
         ui.sub.hidden = false;
-        [['drift', '360 Drift Flares'], ['all', 'All 24,984'], ['astro', 'Long exposures (≥1s)'], ['scr', 'Midnight Screens']].forEach(([k, lbl]) => {
+        [['drift', '360 Drift Flares'], ['all', 'All 25,515'], ['astro', 'Long exposures (≥1s)'], ['scr', 'Midnight Screens']].forEach(([k, lbl]) => {
           const b = h('button', '', lbl); b.type = 'button';
           b.setAttribute('aria-pressed', String(anaMode === k));
           b.addEventListener('click', () => { anaMode = k; hoverIdx = -1; renderSubpills(); draw(); });
@@ -5085,7 +5085,7 @@
         ui.readout.innerHTML = `<span><strong>${esc(cs.title)}</strong> — ${esc(cs.note)}</span><span>${fixed ? '<span class="teal">Clock offset corrected: dial & bars lock onto daylight!</span>' : `${TAP} dial or <strong>Apply Clock Fix</strong> to rotate drifted camera into local time`}</span>`;
 
       } else {
-        // Atmospheric Multi-Stop Sky Gradient Solar Elevation Scope (ALL 14,807 GPS photos + Real Photo Hover!)
+        // Atmospheric Multi-Stop Sky Gradient Solar Elevation Scope (ALL 15,277 GPS photos + Real Photo Hover!)
         const sol = C.solar;
         const wrap = h('div', 'ph-obs-wrap');
         wrap.style.cursor = 'crosshair';
@@ -5097,7 +5097,7 @@
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(H * dpr);
         canvas.style.cssText = `display:block;width:${w}px;height:${H}px;`;
         const mini = createMiniCard('left');
-        labelCanvas(canvas, `${fmtInt(solarIdxs.length)} geotagged photos by sun elevation and Apple aesthetic score. The mean rises from 0.373 at night to 0.487 with the sun 6 to 20 degrees up, then dips to 0.470`);
+        labelCanvas(canvas, `${fmtInt(solarIdxs.length)} geotagged photos by sun elevation and Apple aesthetic score. The mean rises from 0.373 at night to 0.489 with the sun 6 to 20 degrees up, then dips to 0.472`);
 
         const DEG_LO = -60, DEG_HI = 85;
         const xDeg = d => padL + ((clamp(d, DEG_LO, DEG_HI) - DEG_LO) / (DEG_HI - DEG_LO)) * pw;
@@ -5206,7 +5206,7 @@
         paintSolar();
         wrap.append(canvas, mini.el);
         ui.stage.appendChild(wrap);
-        ui.readout.innerHTML = `<span><strong>All ${fmtInt(solarIdxs.length)} GPS photos plotted</strong> · Peak at <strong>Low Sun 6–20° (0.487)</strong> & Golden Hour (0.478)</span><span>Dips at Night (0.373) & harsh midday High Sun (0.470)</span>`;
+        ui.readout.innerHTML = `<span><strong>All ${fmtInt(solarIdxs.length)} GPS photos plotted</strong> · Peak at <strong>Low Sun 6–20° (0.489)</strong> & Golden Hour (0.484)</span><span>Dips at Night (0.373) & harsh midday High Sun (0.472)</span>`;
       }
     }
 
@@ -5572,9 +5572,9 @@
         const cell = Math.min(22, Math.floor((w - 20) / cols) - 3);
         const gridW = cols * (cell + 3), x0 = Math.max(0, Math.round((w - gridW) * 0.5));
         const H = padT + rows * (cell + 3) + 22;
-        const svg = el('svg', { class: 'ph-chart', viewBox: `0 0 ${w} ${H}`, role: 'img', 'aria-label': '100-cell proportional waffle showing 75.7 percent of photos contain zero faces' });
+        const svg = el('svg', { class: 'ph-chart', viewBox: `0 0 ${w} ${H}`, role: 'img', 'aria-label': '100-cell proportional waffle showing 75.9 percent of photos contain zero faces' });
 
-        svg.appendChild(el('text', { x: x0, y: 12, class: 'title' }, compact ? '1 Square = 1% · 76% Zero Faces vs 24% Portraits' : 'Every Square = 1% of Your 24,984 Photos · 76% Zero Faces vs. 24% Portraits & Groups'));
+        svg.appendChild(el('text', { x: x0, y: 12, class: 'title' }, compact ? '1 Square = 1% · 76% Zero Faces vs 24% Portraits' : 'Every Square = 1% of Your 25,515 Photos · 76% Zero Faces vs. 24% Portraits & Groups'));
         const zeroPct = Math.round(C.face_buckets[0].pct);
         const onePct = Math.round(C.face_buckets[1].pct);
         for (let i = 0; i < 100; i++) {
@@ -5820,11 +5820,11 @@
         svg.appendChild(el('path', { d: edPts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '), class: 'line red' }));
         shPts.forEach(([cx, y], i) => svg.appendChild(el('circle', { cx, cy: y, r: i === selDec ? 4.6 : 2.8, fill: i === selDec ? 'var(--bg)' : T.teal, stroke: T.teal, 'stroke-width': '1.8' })));
         edPts.forEach(([cx, y], i) => svg.appendChild(el('circle', { cx, cy: y, r: i === selDec ? 4.6 : 2.8, fill: i === selDec ? 'var(--bg)' : T.red, stroke: T.red, 'stroke-width': '1.8' })));
-        svg.appendChild(el('text', { x: padL + pw, y: ySh(36.5) - 8, 'text-anchor': 'end', class: 'teal mono halo', style: 'font-size:10px;' }, 'Shared 36.5%'));
-        svg.appendChild(el('text', { x: padL + 0.4 * step, y: yEd(7.4) - 7, 'text-anchor': 'start', class: 'red mono halo', style: 'font-size:10px;' }, 'Edited 7.4%'));
+        svg.appendChild(el('text', { x: padL + pw, y: ySh(36.8) - 8, 'text-anchor': 'end', class: 'teal mono halo', style: 'font-size:10px;' }, 'Shared 36.8%'));
+        svg.appendChild(el('text', { x: padL + 0.4 * step, y: yEd(7.3) - 7, 'text-anchor': 'start', class: 'red mono halo', style: 'font-size:10px;' }, 'Edited 7.3%'));
         lBox.appendChild(svg);
 
-        // Right Obsidian Canvas: ALL 24,984 Photos Open CLIP vs Apple AI + Live Photo Hover Card!
+        // Right Obsidian Canvas: ALL 25,515 Photos Open CLIP vs Apple AI + Live Photo Hover Card!
         const rPadL = 34, rPadR = 10, rPw = rw - rPadL - rPadR;
         const canvas = document.createElement('canvas');
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -5921,7 +5921,7 @@
         ui.readout.innerHTML = `<span>Decile [${d.bin}): <span class="teal">${d.shared_pct}% shared</span> · <span class="red">${d.edited_pct}% edited</span> · <span class="amber">${d.ded_pct}% dedicated</span></span><span>All <strong>${fmtInt(BIN.n)} photos</strong> plotted · CLIP tracks Apple AI at <strong>r = ${E.clip_vs_apple_r.toFixed(3)}</strong> (ρ = ${E.clip_vs_apple_rho.toFixed(3)})</span>`;
 
       } else {
-        // Dark Obsidian Neon 3D Aesthetic × Curation × Iconic = -1 Cliff (ALL 24,984 Photos + Real-Photo Inspection!)
+        // Dark Obsidian Neon 3D Aesthetic × Curation × Iconic = -1 Cliff (ALL 25,515 Photos + Real-Photo Inspection!)
         const obsHost = h('div', 'ph-obs-wrap');
         obsHost.style.background = 'radial-gradient(ellipse at 50% 42%, #131c31 0%, #070a13 84%)';
         const mini = createMiniCard('');
@@ -5935,7 +5935,7 @@
         };
 
         orbit = createOrbitStage(fig, obsHost, {
-          label: 'Draggable obsidian 3D manifold of all 24,984 photos across Apple Aesthetic, Curation, and Iconic scores showing all 7,394 GPS-less dedicated-camera frames collapsed onto Iconic = -1',
+          label: 'Draggable obsidian 3D manifold of all 25,515 photos across Apple Aesthetic, Curation, and Iconic scores showing all 7,404 GPS-less dedicated-camera frames collapsed onto Iconic = -1',
           yaw: -0.58, pitch: 0.28, zoom: 1.0, scaleFactor: 0.37, cyFrac: 0.53, aspect: 0.43, minH: 278, maxH: 332,
           onHover(mx, my) {
             let best = null, bd = 20;
@@ -6066,7 +6066,7 @@
           hover3dIdx = AI.top3[0].idx;
           show3dCard(hover3dIdx, 'Top ≥0.90 Masterpiece', '#48e8ce');
         }
-        ui.readout.innerHTML = `<span><strong>All ${fmtInt(BIN.n)} photos plotted in 3D:</strong> <span class="amber">0 of 7,394 GPS-less dedicated-camera frames</span> leave the Iconic = −1 wall</span><span><span class="red">${AI.engagement.never_viewed_pct}%</span> (${fmtInt(AI.engagement.never_viewed)}) never opened once</span>`;
+        ui.readout.innerHTML = `<span><strong>All ${fmtInt(BIN.n)} photos plotted in 3D:</strong> <span class="amber">0 of 7,404 GPS-less dedicated-camera frames</span> leave the Iconic = −1 wall</span><span><span class="red">${AI.engagement.never_viewed_pct}%</span> (${fmtInt(AI.engagement.never_viewed)}) never opened once</span>`;
       }
     }
 
@@ -6245,7 +6245,7 @@
     });
 
     // 4. All 14 CLIP ViT-B/32 Visual Continents
-    makePanel('All 14 CLIP ViT-B/32 visual continents & cluster stats', `24,984 vectors · 512-d → PCA(50) → t-SNE`, body => {
+    makePanel('All 14 CLIP ViT-B/32 visual continents & cluster stats', `25,515 vectors · 512-d → PCA(50) → t-SNE`, body => {
       const wrap = h('div', 'ph-tbl-wrap');
       const tbl = h('table', 'ph-tbl');
       tbl.innerHTML = '<thead><tr><th>Visual Continent</th><th class="num">Photos</th><th class="num">Dedicated %</th><th class="num">Apple Aes</th><th class="num">CLIP Aes</th><th>Top Apple Vision Tags</th><th>Palette</th></tr></thead><tbody></tbody>';
@@ -6278,8 +6278,8 @@
       [
         ['blue', 'Initial Transfer', `${(eff.t0_mb + (eff.bin_kb + (eff.geo_kb || 0) + 127) / 1024 + 0.20).toFixed(2)} MB`, `Tier-0 25k mosaic + 34B binary + 16k GPS + 50m map + JSON`],
         ['teal', 'Lazy Zoom Tiles', `${eff.t1_avg_kb} KB / tile`, `${eff.t1_tiles} Morton spatial tiles (${eff.t1_px}px) · ${eff.t1_mb} MB total`],
-        ['amber', 'Zero Subsampling', '100% points', `24,984 photos + 16,672 GPS + 22,990 exposures live`],
-        ['red', 'Binary Packing', `${eff.bin_bytes_per_photo} B + ${eff.geo_bytes_per_pt || 14} B`, `${eff.bin_kb} KB photo atlas + ${eff.geo_kb || 227.9} KB GPS binary`],
+        ['amber', 'Zero Subsampling', '100% points', `25,515 photos + 17,151 GPS + 23,475 exposures live`],
+        ['red', 'Binary Packing', `${eff.bin_bytes_per_photo} B + ${eff.geo_bytes_per_pt || 14} B`, `${eff.bin_kb} KB photo atlas + ${eff.geo_kb || 234.5} KB GPS binary`],
       ].forEach(([cls, k, v, s]) => {
         const c = h('div', `ph-chip ${cls}`);
         c.append(h('span', 'k', k), h('span', 'v', v), h('span', 's', s));
@@ -6336,7 +6336,7 @@
       fetch(worldSrc).then(r => { if (!r.ok) throw new Error(`WORLD HTTP ${r.status}`); return r.json(); }),
     ]).then(async ([D, buf, geoBuf, latBuf, worldRaw]) => {
       const gc = D.embedding && D.embedding.tiles ? D.embedding.tiles.grid_cols : 200;
-      const gr = D.embedding && D.embedding.tiles ? D.embedding.tiles.grid_rows : 125;
+      const gr = D.embedding && D.embedding.tiles ? D.embedding.tiles.grid_rows : 128;
       const cRng = D.embedding && D.embedding.clip_aes_range ? D.embedding.clip_aes_range : [-0.12, 0.14];
       const BIN = parseAtlasBin(buf, gc, gr, cRng);
       const LAT = await window.inTurn(() => parseLatentBin(latBuf, BIN.n));

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Compute true 3D orthogonal CLIP latent depth (z3) and exact 512-d CLIP visual twin graph
-for all 24,984 photographs, packed in exact Morton Z-order into assets/data/photos/latent3d.bin
-(12 bytes x 24,984 = 292.8 KB):
+for all embedded photographs, packed in exact Morton Z-order into assets/data/photos/latent3d.bin
+(12 bytes per photograph):
   - z3_u16  (2B): 3D latent depth normalized to 0..65535 (mapped to [-1, +1] in WebGL2)
   - nn0..3  (8B): 4 exact 512-d CLIP visual twin Morton indices (cross-day diverse!)
   - s01_u8  (1B): packed 4-bit cosine similarities for nn0 (hi) & nn1 (lo) [0.65..0.99]
@@ -100,7 +100,7 @@ def main():
     # L2-normalize embeddings
     embs_m /= np.maximum(1e-8, np.linalg.norm(embs_m, axis=1, keepdims=True))
 
-    print("[2/4] Computing exact 24,984 x 24,984 512-d CLIP top-256 neighbor graph on Apple Silicon GPU...")
+    print(f"[2/4] Computing exact {N:,} x {N:,} 512-d CLIP top-256 neighbor graph on Apple Silicon GPU...")
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     E = torch.from_numpy(embs_m).to(device)
     K_SEARCH = 256
@@ -112,7 +112,7 @@ def main():
         vals, inds = torch.topk(sims, k=K_SEARCH, dim=1)
         top_idx[s:s + 2048] = inds.cpu().numpy()
         top_sim[s:s + 2048] = vals.cpu().numpy()
-    print(f"    Exact 624M cosine comparisons finished in {time.time() - t_mm:.2f}s on {device}.")
+    print(f"    Exact {N*N/1e6:.0f}M cosine comparisons finished in {time.time() - t_mm:.2f}s on {device}.")
 
     print("[3/4] Computing sculptural 3D latent Z-axis (orthogonal CLIP semantic PC + graph smoothing)...")
     # Regress out (xn, yn, 1) from top-12 PCA components of 512-d CLIP to extract true orthogonal 3D structure!
@@ -237,12 +237,12 @@ def main():
         return int(idxs[int(np.argmax(sc))])
 
     tour_anchors = [
-        {"title": "Scenic Overlooks", "desc": "Full-frame landscapes suspended high on the western wilderness continent", "idx": best_photo((cl_m == 8) & ~hide_m, aes_m), "probe": -1},
+        {"title": "Scenic Overlooks", "desc": "Full-frame landscapes suspended high on the western wilderness continent", "idx": best_photo((cl_m == 3) & ~hide_m, aes_m), "probe": -1},
         {"title": "Deserts & Canyons", "desc": "Ochre dunes and red-rock horizons linked across Atacama, Gansu, and Utah", "idx": best_photo(probes_m[:, 2] > np.percentile(probes_m[:, 2], 97), aes_m), "probe": 2},
         {"title": "Milky Way & Stars", "desc": "152 dedicated-camera night skies floating in their own deep-indigo hollow", "idx": best_photo(probes_m[:, 0] > np.percentile(probes_m[:, 0], 98), aes_m), "probe": 0},
-        {"title": "Coasts & Sunsets", "desc": "Golden-hour ocean horizons bridging Pacific cliffs and Norwegian fjords", "idx": best_photo((cl_m == 2) & ~hide_m, aes_m), "probe": -1},
+        {"title": "Coasts & Sunsets", "desc": "Golden-hour ocean horizons bridging Pacific cliffs and Norwegian fjords", "idx": best_photo((cl_m == 13) & ~hide_m, aes_m), "probe": -1},
         {"title": "Basketball & Arenas", "desc": "Courtside shots and score screenshots, about three in four from an iPhone", "idx": best_photo(probes_m[:, 3] > np.percentile(probes_m[:, 3], 98.5), probes_m[:, 3]), "probe": 3},
-        {"title": "Screenshots & Documents", "desc": "Utility captures pressed flat onto the low-aesthetic edge of the cloud", "idx": best_photo(cl_m == 7, probes_m[:, 6]), "probe": 6},
+        {"title": "Screenshots & Documents", "desc": "Utility captures pressed flat onto the low-aesthetic edge of the cloud", "idx": best_photo(cl_m == 5, probes_m[:, 6]), "probe": 6},
     ]
 
     buf = bytearray()

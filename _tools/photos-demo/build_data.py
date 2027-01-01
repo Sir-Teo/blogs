@@ -10,7 +10,7 @@ Combines:
 
 Outputs (strictly privacy-audited, zero PII / raw photos / filenames / UUIDs):
 - assets/data/photos/overview.json  (aggregated metrics, contours, ridgelines, hubs, clusters)
-- assets/data/photos/atlas25k.bin   (34 bytes x 24,984 photos, month-level dates, for 60fps Canvas embedding atlas,
+- assets/data/photos/atlas25k.bin   (34 bytes per photo, month-level dates, for 60fps Canvas embedding atlas,
                                      Phototrails color wheel & movie barcode, and 365-day analemma)
 """
 
@@ -51,20 +51,20 @@ APPLE_EPOCH = datetime.datetime(2001, 1, 1, tzinfo=datetime.timezone.utc)
 
 # Curated editorial names for the 14 K-Means clusters discovered in 512-d CLIP space
 CLUSTER_NAMES = {
-    0: "Historic Architecture & Arches",
-    1: "Night Skylines & Stars",
-    2: "Coasts, Oceans & Sunsets",
-    3: "Everyday City Streets",
-    4: "Deserts, Canyons & Badlands",
-    5: "Food, Plates & Dining",
-    6: "Parks, Paths & Walks",
-    7: "Screenshots & Documents",
-    8: "Scenic Overlooks & Portraits",
-    9: "Basketball & Arenas",
-    10: "Alpine Peaks & Wilderness",
-    11: "Indoor Gatherings",
-    12: "Close-Ups & Selfies",
-    13: "Lakes, Trails & Road Trips",
+    0: "Wildlife & Plants",
+    1: "Parks, Paths & Walks",
+    2: "Coastal Views & Portraits",
+    3: "Scenic Overlooks & Portraits",
+    4: "Everyday City Streets",
+    5: "Screenshots & Documents",
+    6: "Night Skylines & Stars",
+    7: "Alpine Peaks & Wilderness",
+    8: "Food, Plates & Dining",
+    9: "Deserts, Canyons & Badlands",
+    10: "Historic Architecture & Arches",
+    11: "Indoor Gatherings, Close-Ups & Selfies",
+    12: "Snow & Ice",
+    13: "Coasts, Oceans & Sunsets",
 }
 
 
@@ -431,6 +431,7 @@ def build():
         shared_n = sum(v[0] for (bs, tr, _), v in scope_counts.items() if bs == 2 and tr == 0)
         shared_b = sum(v[1] for (bs, tr, _), v in scope_counts.items() if bs == 2 and tr == 0)
         synd_n = sum(v[0] for (bs, tr, _), v in scope_counts.items() if bs == 3 and tr == 0)
+        other_n = sum(v[0] for (bs, tr, _), v in scope_counts.items() if bs not in (0, 2, 3) and tr == 0)
         trashed_n = sum(v[0] for (_, tr, _), v in scope_counts.items() if tr == 1)
         trashed_b = sum(v[1] for (_, tr, _), v in scope_counts.items() if tr == 1)
 
@@ -598,7 +599,7 @@ def build():
 
         # Per-photo record staging (re-ordered into Morton Z-order after loop for atlas25k.bin V4)
         pk_to_bin_rec = {}
-        geo_records = []  # All 16,672 geotagged assets for geo16k.bin!
+        geo_records = []  # All geotagged assets for geo16k.bin!
         clip_vs_apple_pairs = []  # (clip_aes, apple_aes)
 
         for idx, row in enumerate(rows):
@@ -1281,7 +1282,7 @@ def build():
         lens_lut = ["—"] + [clean_lens_lbl(k) for k in top_lens_keys]
         hub_name_to_id = {hb["name"]: i for i, hb in enumerate(atlas_hubs)}
 
-        # Pack atlas25k.bin V4 in exact Morton Z-order (34 bytes x 24,984 = 829.5 KB!)
+        # Pack atlas25k.bin V4 in exact Morton Z-order (34 bytes per photo)
         # Rank by month only, in a random order inside each month.
         month_rank = {pk: k for k, pk in enumerate(coarsen.shuffle_by(pk_to_bin_rec, lambda pk: pk_to_bin_rec[pk][2]))}
         bin_chunks = bytearray()
@@ -1309,7 +1310,7 @@ def build():
             ))
             bin_count += 1
 
-        # Pack geo16k.bin V5 (14 bytes x 16,672 geotagged assets = 227.9 KB, 0.25-degree cell + month + hub_id)
+        # Pack geo16k.bin V5 (14 bytes per geotagged asset, 0.25-degree cell + month + hub_id)
         geo_chunks = bytearray()
         n_geo = len(geo_records)
         yr_geo_counts = collections.Counter()
@@ -1324,15 +1325,19 @@ def build():
                 yr_geo_hubs[gy][g_hub_nm] += 1
 
         atlas_years = []
+        # Round cumulative distances so the yearly totals add up to the trip total.
+        cumulative_miles = 0.0
         for yr in range(2019, 2027):
             hc = yr_geo_hubs[yr]
             trips = [k.split(",")[0].replace(" (Kilimanjaro & Serengeti)", "") for k, _ in hc.most_common() if k not in home_hub_names]
             homes = [k.split(",")[0] for k, _ in hc.most_common() if k in home_hub_names]
             top_places = (trips[:3] if len(trips) >= 2 else (trips + homes)[:3])
+            before = round(cumulative_miles)
+            cumulative_miles += yr_miles[yr]
             atlas_years.append({
                 "year": yr,
                 "count": yr_geo_counts[yr],
-                "miles": round(yr_miles[yr]),
+                "miles": round(cumulative_miles) - before,
                 "places": top_places,
             })
 
@@ -1379,10 +1384,10 @@ def build():
 
         storage_data = {
             "cloud_bytes_gb": round(total_orig_b / 1e9, 2),
-            "local_orig_gb": round(local_orig_b / 1e9, 2),
+            "local_orig_gb": round(local_orig_b / 1e9, 3),
             "local_orig_files": pkg_dirs["originals"]["files"],
             "cloud_only_gb": round(cloud_only_orig_b / 1e9, 2),
-            "cloud_only_pct": round(cloud_only_orig_b / total_orig_b * 100, 2),
+            "cloud_only_pct": round(cloud_only_orig_b / total_orig_b * 100, 3),
             "pkg_total_gb": round(pkg_total_b / 1e9, 2),
             "pkg_total_files": pkg_total_f,
             "pkg_non_orig_gb": round((pkg_total_b - local_orig_b) / 1e9, 2),
@@ -1413,7 +1418,7 @@ def build():
             "local_ssd_bars": [
                 {"label": "Cached Thumbnails & Renders (resources/)", "gb": round(pkg_dirs["resources"]["bytes"] / 1e9, 2), "files": pkg_dirs["resources"]["files"], "kind": "cache"},
                 {"label": "Spotlight & Semantic Search Index (database/search/)", "gb": round(db_search_b / 1e9, 2), "files": db_search_f, "kind": "index"},
-                {"label": "Local Original Photos (originals/ · 0 videos)", "gb": round(local_orig_b / 1e9, 2), "files": pkg_dirs["originals"]["files"], "kind": "orig"},
+                {"label": "Local Original Photos (originals/ · 0 videos)", "gb": round(local_orig_b / 1e9, 3), "files": pkg_dirs["originals"]["files"], "kind": "orig"},
                 {"label": "SQLite Catalog Brain (Photos.sqlite + WAL)", "gb": round(db_sqlite_b / 1e9, 2), "files": 3, "kind": "db"},
                 {"label": "Private, Internal & Shared Scopes", "gb": round((pkg_dirs["private"]["bytes"] + pkg_dirs["internal"]["bytes"] + pkg_dirs["scopes"]["bytes"]) / 1e9, 2), "files": pkg_dirs["private"]["files"] + pkg_dirs["internal"]["files"] + pkg_dirs["scopes"]["files"], "kind": "other"},
             ],
@@ -1421,7 +1426,7 @@ def build():
 
         out = {
             "meta": {
-                "generated": "2026-12-01",
+                "generated": datetime.date.today().isoformat(),
                 "zasset_total": total_zasset,
                 "active_personal": len(rows),
                 "photos": photo_count,
@@ -1430,6 +1435,7 @@ def build():
                 "shared_album_assets": shared_n,
                 "shared_album_gb": round(shared_b / 1e9, 2),
                 "syndication_assets": synd_n,
+                "other_scope_assets": other_n,
                 "trashed_assets": trashed_n,
                 "trashed_gb": round(trashed_b / 1e9, 2),
                 "pre_2019_assets": pre_2019_n,

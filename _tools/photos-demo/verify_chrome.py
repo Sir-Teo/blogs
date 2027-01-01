@@ -396,7 +396,7 @@ def main():
                 for fid in ["ph-storage", "ph-embedding", "ph-timeline", "ph-atlas", "ph-optics", "ph-clocks", "ph-vision", "ph-ai"]:
                     snap(f"#{fid}", f"{fid}.png")
 
-                # Key secondary states for Figure 2: 3D Twins Constellation, Color Sphere, Time Helix, 200x125 Photo Wall, Milky Way search
+                # Key secondary states for Figure 2: 3D Twins Constellation, Color Sphere, Time Helix, Photo Wall, Milky Way search
                 cdp.eval("window.__phApis['ph-embedding']._debugMode(0, 0.38, 0.24, 2.38); window.__phApis['ph-embedding']._debugPin(14202);")
                 time.sleep(0.8)
                 snap("#ph-embedding", "ph-embedding-twins.png")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Builds a two-tier, spatially-coherent Morton Z-order WebP sprite pyramid for all
-24,984 embedded personal photos, plus a zero-overlap 200x125 KD-partition mosaic grid.
+embedded personal photos, plus a zero-overlap KD-partition mosaic grid.
 
 Output layout under assets/data/photos/tiles/:
   - t0_0.webp .. t0_3.webp   : Tier 0 overview (16x16 px, 128x64 = 8,192 sprites/sheet)
@@ -14,7 +14,7 @@ Photos of people and screens are published as a 4x4 mosaic in both tiers: every
 screenshot, every photo in the clusters listed in HIDE_CLUSTERS, and every photo in
 which Apple detected a face.
 
-Pure bit-shift addressing for Morton-ordered photo index i in [0, 24983]:
+Pure bit-shift addressing for Morton-ordered photo index i in [0, N):
   - Tier 0: sheet = i >> 13,  cell = i & 8191, col = cell & 127, row = cell >> 7
   - Tier 1: tile  = i >> 10,  cell = i & 1023, col = cell & 31,  row = cell >> 5
 """
@@ -31,6 +31,8 @@ import time
 import numpy as np
 from PIL import Image
 
+from run_embeddings import load_scene_taxonomy
+
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TILES_DIR = os.path.join(REPO_ROOT, "assets", "data", "photos", "tiles")
 SCRATCH = os.environ.get("PHOTOS_CACHE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache"))
@@ -40,9 +42,9 @@ PHOTOS_LIB = os.path.expanduser("~/Pictures/Photos Library.photoslibrary")
 
 T0_SZ, T0_COLS, T0_ROWS, T0_Q = 16, 128, 64, 54   # 8,192 / sheet -> 4 sheets
 T1_SZ, T1_COLS, T1_ROWS, T1_Q = 40, 32, 32, 54    # 1,024 / sheet -> 25 sheets
-HIDE_CLUSTERS = (7, 11, 12)  # Screenshots & Documents, Indoor Gatherings, Close-Ups & Selfies
+HIDE_CLUSTERS = (5, 11)  # Screenshots & Documents, Indoor Gatherings, Close-Ups & Selfies
 MOSAIC = 4                   # cells per side; divides both 16 and 40
-GRID_COLS, GRID_ROWS = 200, 125                    # 25,000 non-overlapping 16:10 mosaic slots
+GRID_COLS = 200
 
 
 def morton_codes(xn, yn):
@@ -59,7 +61,7 @@ def morton_codes(xn, yn):
     return part(ix) | (part(iy) << 1)
 
 
-def kd_grid_assign(xn, yn, cols=GRID_COLS, rows=GRID_ROWS):
+def kd_grid_assign(xn, yn, cols, rows):
     """
     Neighborhood-preserving, zero-overlap assignment of N points onto a cols x rows grid
     via recursive exact-capacity binary space partitioning (~0.04s for 25k points).
@@ -136,7 +138,7 @@ def _build_t1_tile(args):
 
 def main():
     t0 = time.time()
-    print("[Tiles 1/3] Computing Morton Z-order & 200x125 KD-mosaic grid for 24,984 photos...")
+    print("[Tiles 1/3] Computing Morton Z-order & KD-mosaic grid...")
     c = np.load(CLIP_CACHE)
     pks = c["pks"]
     xn = c["xn"].astype(np.float32)
@@ -149,12 +151,13 @@ def main():
     xn_m = xn[m_order]
     yn_m = yn[m_order]
 
-    # Compute zero-overlap 200x125 mosaic grid on Morton-ordered arrays
-    gx_m, gy_m = kd_grid_assign(xn_m, yn_m, GRID_COLS, GRID_ROWS)
+    grid_rows = (N + GRID_COLS - 1) // GRID_COLS
+    assert grid_rows <= 256, "Atlas grid coordinates must fit in one byte"
+    gx_m, gy_m = kd_grid_assign(xn_m, yn_m, GRID_COLS, grid_rows)
     # Verify zero collisions
     slots = set(zip(gx_m.tolist(), gy_m.tolist()))
     assert len(slots) == N, f"Grid collision detected: {len(slots)} != {N}"
-    print(f"    Morton order & zero-overlap {GRID_COLS}x{GRID_ROWS} mosaic computed in {time.time() - t0:.2f}s.")
+    print(f"    Morton order & zero-overlap {GRID_COLS}x{grid_rows} mosaic computed in {time.time() - t0:.2f}s.")
 
     # Map Z_PK -> derivative thumbnail path via read-only APFS clone
     print("[Tiles 2/3] Resolving local derivative thumbnails & rendering 25 Tier-1 + 4 Tier-0 WebP sheets...")
@@ -173,6 +176,15 @@ def main():
             SELECT Z_PK FROM ZASSET WHERE ZISDETECTEDSCREENSHOT = 1
             UNION SELECT ZASSETFORFACE FROM ZDETECTEDFACE WHERE ZASSETFORFACE IS NOT NULL
         """)}
+        # A new projection can move people outside the curated clusters.
+        sensitive = {sid for sid, name in load_scene_taxonomy().items()
+                     if name in {"People", "Selfie", "Portrait", "Self-Portrait", "Crowd", "Close-up"}}
+        hide_pks.update(pk for pk, sid in con.execute("""
+            SELECT aa.ZASSET, sc.ZSCENEIDENTIFIER
+            FROM ZSCENECLASSIFICATION sc
+            JOIN ZADDITIONALASSETATTRIBUTES aa ON sc.ZASSETATTRIBUTES = aa.Z_PK
+            WHERE sc.ZCLASSIFICATIONTYPE = 0
+        """) if sid in sensitive)
         con.close()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -194,6 +206,7 @@ def main():
     missing = sum(1 for p in paths_m if not p)
     print(f"    Matched {N - missing:,}/{N:,} local thumbnails (missing={missing}).")
 
+    assert not missing and set(pks_m) == set(pk_uuid), "Photos changed since embedding"
     os.makedirs(TILES_DIR, exist_ok=True)
     # Clean any stale tiles
     for fn in os.listdir(TILES_DIR):
@@ -258,7 +271,7 @@ def main():
     meta = {
         "n": N,
         "grid_cols": GRID_COLS,
-        "grid_rows": GRID_ROWS,
+        "grid_rows": grid_rows,
         "t0": {
             "count": n_t0, "tile_px": T0_SZ, "cols": T0_COLS, "rows": T0_ROWS,
             "per_sheet": t0_per, "width": T0_COLS * T0_SZ, "height": T0_ROWS * T0_SZ,
@@ -279,7 +292,7 @@ def main():
     print(f"\nDONE in {time.time() - t0:.1f}s!")
     print(f"  Tier 0 (16x16 overview, {n_t0} sheets): {t0_mb:.2f} MB ({[round(b/1024) for b in t0_bytes]} KB)")
     print(f"  Tier 1 (40x40 spatial, {n_t1} tiles):   {t1_mb:.2f} MB (avg {meta['t1']['avg_kb']} KB/tile)")
-    print(f"  Combined 24,984-photo WebP pyramid:    {tot_mb:.2f} MB")
+    print(f"  Combined {N:,}-photo WebP pyramid:    {tot_mb:.2f} MB")
 
 
 if __name__ == "__main__":
