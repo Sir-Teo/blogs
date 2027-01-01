@@ -46,7 +46,7 @@
 
     let words; const W = () => words || (words = K.load(root.dataset.text).catch(e => { words = null; throw e; }));
     // [moment|words], [who:code|words] and [title:code|words]
-    const rich = (c, s) => esc(s).replace(/\[([\w-]+)(?::([\w-]+))?\|([^\]]+)\]/g, (_, a, b, w) => b ? (a === 'title' && b === 'dd' && hidden ? w : `<button type="button" data-${a === 'title' ? 'title' : 'who'}="${b}" class="mt-name">${w}</button>`) : E[a] && told(E[a]) ? `<button type="button" data-ev="${a}" aria-expanded="false">${w}<sup>${c.ev.indexOf(a) + 1}</sup></button>` : w);
+    const rich = (c, s) => esc(s).replace(/\[([\w-]+)(?::([\w-]+))?\|([^\]]+)\]/g, (_, a, b, w) => b ? (a === 'title' && b === 'dd' && hidden ? w : K.word(`data-${a === 'title' ? 'title' : 'who'}="${b}" class="mt-name"`, w)) : E[a] && told(E[a]) ? K.word(`data-ev="${a}" aria-expanded="false"`, `${w}<sup>${c.ev.indexOf(a) + 1}</sup>`) : w);
     const clip = e => { if (!e.pic) return ''; const v = e.pic.split('/')[0], n = D.videos && D.videos[v]; return n ? `<a class="sk-go" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">${t('Watch the clip')}</a>` : ''; };
 
     /* ---------------------------------------------------------- the tree */
@@ -54,6 +54,7 @@
       const fig = root, box = K.mount(fig, `
         <div class="mt-top"><p class="q-num" aria-hidden="true"></p><p class="q-say" role="status"></p></div>
         <div class="q-bar"><button type="button" class="q-go" data-grow>${t('Watch it grow')}</button><label class="q-slide"><span class="q-sr">${t('Show only what had been told by this release')}</span><input type="range" min="0" step="1"></label></div>
+        <p class="sk-hint mt-tip">${t('Press a line or a bunch of dots to see what it is.')}</p>
         <div class="sk-pic mt-tree"></div>
         <div class="sk-chips mt-fam" role="group" aria-label="${t('Families of worlds')}">${Object.entries(FAM).map(([k, f]) => `<button type="button" data-fam="${k}" aria-pressed="false" style="--c:${f[0]}"><i></i>${t(f[1])}</button>`).join('')}</div>
         <div class="mt-read"><div class="mt-pick">${K.stepper('reality', '')}<label><span class="q-sr">${t('Jump to a reality')}</span><select class="q-pick"></select></label></div><div class="mt-about"></div></div>`);
@@ -65,7 +66,7 @@
 
       function layout(w) {
         const wide = w > 700, U = wide ? w - 14 : Math.round(w * 1.8), LS = wide ? 24 : Math.min(17, (w - 36) / 22.6), r = wide ? 2.7 : 2, end = hidden ? D.wall : D.end;
-        const KN = [[0, 0], [62, .62], [300, .8], [480, 1], [545, 1.5], [end, 1.5]]; let acc = 0; const seg = KN.slice(1).map((k, i) => { const g = [KN[i][0], k[0], acc, k[1]]; acc += (k[0] - KN[i][0]) * k[1]; return g; });
+        const KN = [[0, 0], [62, 1.1], [300, .9], [480, 1], [545, 1.5], [end, 1.5]]; let acc = 0; const seg = KN.slice(1).map((k, i) => { const g = [KN[i][0], k[0], acc, k[1]]; acc += (k[0] - KN[i][0]) * k[1]; return g; });
         const u = x => { x = Math.max(0, Math.min(end, x)); const g = seg.find(g => x <= g[1]) || seg[seg.length - 1]; return 7 + (g[2] + (x - g[0]) * g[3]) / acc * (U - 20); };
         // Lanes: each family keeps to its own side of the main line, and a line takes the nearest free one.
         const side = { tv: [-1, -1], what: [-1, -2], heist: [1, 1], other: [1, 2], fox: [1, 4], spider: [1, 7] }, taken = {}, pos = {};
@@ -83,29 +84,32 @@
         }
         const vs = [...list.map(l => l.lane * LS), ...C.map(c => c.v - c.R), ...C.map(c => c.v + c.R)], lo = Math.min(...vs) - (wide ? 20 : 10), hi = Math.max(...vs) + (wide ? 16 : 10), mid = wide ? -lo : 34 + (w - 34 - (lo + hi)) / 2, H = wide ? hi - lo + 26 : U + 4;
         const xy = (a, v) => wide ? [a, mid + v] : [mid + v, a], at = (a, v) => xy(a, v).map(n => +n.toFixed(1)).join(' ');
-        return { w, wide, U, LS, r, u, list, C, xy, at, H, laneV, end };
+        return { w, wide, U, LS, r, u, list, C, xy, at, H, mid, laneV, end };
       }
       const bend = (m, a0, v0, a1, v1) => `M${m.at(a0, v0)}C${m.at(a0 + (a1 - a0) * .55, v0)} ${m.at(a0 + (a1 - a0) * .45, v1)} ${m.at(a1, v1)}`;
       function draw(w) {
-        const m = M = layout(w || M.w), { at, xy, u } = m; let back = '', out = '', text = ''; const rm = K.room();
+        const m = M = layout(w || M.w), { at, xy, u } = m; let back = '', out = '', text = ''; const rm = K.room(), bends = K.room();
         for (const [x, n] of m.wide ? [[75.8, '1943'], [158.3, '1995'], [249.4, '2008'], [280, '2012'], [431.7, '2017'], [482.751, 'The Snap'], [563, '2024'], [646.7, '2026']] : [[75.8, '1943'], [158.3, '1995'], [249.4, '2008'], [345, '2015'], [482.751, 'The Snap'], [563, '2024'], [646.7, '2026']]) { const a = u(x), p = xy(a, 0); back += m.wide ? `<path d="M${p[0].toFixed(1)} 14V${m.H - 18}" stroke="#eeece9"/><text x="${p[0].toFixed(1)}" y="${m.H - 4}" text-anchor="middle">${t(n)}</text>` : `<path d="M34 ${p[1].toFixed(1)}H${w || m.w}" stroke="#eeece9"/><text x="0" y="${(p[1] + 4).toFixed(1)}">${t(n)}</text>`; if (!m.wide) rm.add(0, p[1] - 7, 50, 14); }
         for (const l of m.list) {
           const s = l.s, v = l.lane * m.LS, p = s.p && (s.p === '616' || m.list.some(q => q.s.id === s.p)), v0 = p ? m.laneV(s.p) : v, run = Math.min((l.b - l.a) * .6, 10 + Math.abs(v - v0) * .5), f = fate(s), e = xy(l.b, v), a = xy(l.a, v);
           const d = (p ? bend(m, l.a, v0, l.a + run, v) : `M${at(l.a, v)}`) + `L${at(l.b, v)}`; l.pts = [[l.a + (p ? run : 0), v], [l.b, v]]; if (p) l.pts.unshift([l.a, v0], [l.a + run / 2, (v0 + v) / 2]);
           const tip = GONE[f] ? `<path d="M${e[0] - 4} ${e[1] - 4}l8 8m0-8l-8 8" stroke="${s.col}" stroke-width="2"/>` : f === 'open' || f === 'fades' ? '' : `<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="3.2" fill="#fff" stroke="${s.col}" stroke-width="2"/>`;
           out += `<g class="w" data-k="${s.id}" data-rel="${s.rel}" data-f="${s.fam}"><path class="ln" pathLength="1" d="${d}" fill="none" stroke="${s.col}" stroke-width="${m.wide ? 3 : 2.6}" stroke-linecap="round"/><g class="tip">${p ? '' : `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.6" fill="${s.col}"/>`}${tip}</g></g>`;
-          if (m.wide) rm.add(l.a - 2, e[1] - 4, l.b - l.a + 6, 8);
+          if (m.wide) rm.add(l.a - 2, e[1] - 4, l.b - l.a + 6, 8); else rm.add(e[0] - 1.6, l.a + (p ? run : 0), 3.2, l.b - l.a - (p ? run : 0) + 4);
+          if (p) for (let k = 0; k <= 24; k++) { const q = k / 24, z = 1 - q, c0 = l.a, c1 = l.a + run * .55, c2 = l.a + run * .45, c3 = l.a + run, x = z * z * z * c0 + 3 * z * z * q * c1 + 3 * z * q * q * c2 + q * q * q * c3, y = (z * z * z + 3 * z * z * q) * v0 + (3 * z * q * q + q * q * q) * v, s = Math.abs(v - v0) / 24 + 2, o = xy(x, y); bends.add(o[0] - (m.wide ? 2 : s / 2), o[1] - (m.wide ? s / 2 : 2), m.wide ? 4 : s, m.wide ? s : 4); }
         }
         for (const c of m.C) { const o = xy(c.a, c.v), n = Math.hypot(c.a - c.a0, c.v - c.v0), k = 1 - (c.R + 1) / n, a = c.a0 + (c.a - c.a0) * k, v = c.v0 + (c.v - c.v0) * k; out += `<g class="w b" data-k="${c.b.id}" data-rel="${c.b.rel}" data-f="${c.b.fam}"><path class="ln" pathLength="1" d="M${at(c.a0, c.v0)}L${at(a, v)}" fill="none" stroke="${c.b.col}" stroke-width="1.3"/><g class="tip" transform="translate(${o.map(n => n.toFixed(1))})">${K.bunch(c.b.rows.length, m.r).map((d, i) => `<circle cx="${d[0].toFixed(1)}" cy="${d[1].toFixed(1)}" r="${m.r}" fill="${c.b.col}"/>`).join('')}</g></g>`; rm.add(o[0] - c.R, o[1] - c.R, c.R * 2, c.R * 2); }
         // The main line is half as wide while half of all life is gone.
         const h = m.wide ? 4 : 3.6, A = u(0), S1 = u(E.snap.x), S2 = u(E.snapback.x), Z = m.U - 4, z = [[A, -h], [S1, -h], [S1 + 3, -h / 2], [S2 - 3, -h / 2], [S2, -h], [Z, -h], [Z, h], [S2, h], [S2 - 3, h / 2], [S1 + 3, h / 2], [S1, h], [A, h]];
-        const trunk = `<g class="w main" data-k="616" data-rel="${rank.im1}" data-f="main"><path class="bar" d="M${z.map(p => at(...p)).join('L')}Z" fill="${FAM.main[0]}"/></g>`; rm.add(0, xy(0, 0)[1] - 6, m.wide ? m.U : 0, 12);
+        const trunk = `<g class="w main" data-k="616" data-rel="${rank.im1}" data-f="main"><path class="bar" d="M${z.map(p => at(...p)).join('L')}Z" fill="${FAM.main[0]}"/></g>`; if (m.wide) { rm.add(0, xy(0, 0)[1] - 6, m.U, 12); rm.add(8, xy(0, 0)[1] + 6, K.textWidth(T('The main MCU'), 13, 600) + 6, 14); } else rm.add(m.mid - 5, 0, 10, m.U);
         if (m.wide) { // names, where there is room for one
           const first = ['tva', 'mtv', 'foxa', '10005', 'ssu', 'sv', 'raimi', 'webb', 'x97', '828', '838', 'blade', 'e1949', 'wparty', 'zom', 'yf'], rest = m.list.map(l => l.s.id).filter(i => !first.includes(i));
-          for (const id of first.concat(rest)) { const l = m.list.find(q => q.s.id === id); if (!l) continue; const n = T(l.s.short), tw = K.textWidth(n, 12) + 4, y = xy(0, l.lane * m.LS)[1], from = l.pts.length > 2 ? l.pts[2][0] : l.a; let put = null;
-            for (const [x, yy] of [[from, y - 7], [from, y + 14], [l.b + 9, y + 4], [l.a - tw - 7, y + 4], [l.b - tw, y - 7], [l.b - tw, y + 14]]) if (x > 0 && x + tw < m.w && rm.fits(x, yy - 10, tw, 12)) { put = [x, yy]; break; }
+          for (const id of first.concat(rest)) { const l = m.list.find(q => q.s.id === id); if (!l) continue; const n = T(l.s.short), tw = K.textWidth(n, 12) + 4, y = xy(0, l.lane * m.LS)[1], from = l.pts.length > 2 ? l.pts[2][0] : l.a, long = l.b - from > tw, on = [[from, y - 7], [from, y + 14]], spots = [...(long ? on : []), [l.b + 9, y + 4], ...(long ? [] : on), ...(l.b - from > tw * 2 ? [.25, .45, .65].map(k => [from + (l.b - from) * k, y - 7]) : []), [l.a - tw - 7, y + 4], [l.b - tw, y - 7], [l.b - tw, y + 14]], ok = ([x, yy]) => x > 0 && x + tw < m.w && rm.fits(x, yy - 10, tw, 12), put = spots.find(q => ok(q) && bends.fits(q[0] - 1, q[1] - 10, tw + 2, 12)) || spots.find(ok);
             if (put) { rm.add(put[0], put[1] - 10, tw, 12); text += `<text class="nm" data-k="${id}" data-rel="${l.s.rel}" data-f="${l.s.fam}" x="${put[0].toFixed(1)}" y="${put[1].toFixed(1)}" fill="${l.s.col}">${esc(n)}</text>`; } }
-          text += `<text class="nm big" data-k="616" data-rel="0" data-f="main" x="8" y="${xy(0, 0)[1] - 11}" fill="${FAM.main[0]}">${t('The main MCU')}</text>`;
+          text += `<text class="nm big" data-k="616" data-rel="0" data-f="main" x="8" y="${xy(0, 0)[1] + 18}" fill="${FAM.main[0]}">${t('The main MCU')}</text>`;
+        } else for (const l of m.list.slice().sort((p, q) => q.b - q.a - p.b + p.a)) { // on a phone the names run down beside their lines
+          const n = T(l.s.short), tw = K.textWidth(n, 10) + 5, x = xy(0, l.lane * m.LS)[0], from = l.pts.length > 2 ? l.pts[2][0] : l.a, spots = [0, .15, .3, .45, .6, .75, .9].map(k => [x + 3.6, from + 3 + k * Math.max(0, l.b - from - tw)]).filter(() => l.b - from > tw).concat([[x - 3.2, l.b + 7], [x - 3.2, l.a - tw - 4]]), put = spots.find(q => q[1] > 2 && q[1] + tw < m.U && rm.fits(q[0] - .8, q[1], 8.6, tw) && bends.fits(q[0], q[1], 8, tw));
+          if (put) { rm.add(put[0] - .8, put[1], 8.6, tw); text += `<text class="nm side" data-k="${l.s.id}" data-rel="${l.s.rel}" data-f="${l.s.fam}" transform="translate(${put.map(v => v.toFixed(1))}) rotate(90)" fill="${l.s.col}">${esc(n)}</text>`; }
         }
         pic.innerHTML = `<svg viewBox="0 0 ${m.w} ${Math.ceil(m.H)}" height="${Math.ceil(m.H)}" role="img" aria-label="${t('Every reality as a line that leaves the main one. A list of them follows.')}"><defs><clipPath id="mt-cut"><rect x="0" y="0" width="${m.w}" height="${Math.ceil(m.H)}"/></clipPath></defs><g class="ticks">${back}</g>${out}<g clip-path="url(#mt-cut)">${trunk}</g>${text}<g class="tag"></g></svg>`;
         paint();
@@ -145,7 +149,7 @@
       pic.addEventListener('click', ev => { if (timer) stop(); const k = nearest(ev); choose(k === sel ? null : k); });
       pic.addEventListener('pointermove', ev => { if (ev.pointerType === 'touch' || timer) return; const k = nearest(ev); if (k !== hover) { hover = k; pic.style.cursor = k ? 'pointer' : ''; paint(); } }); pic.addEventListener('pointerleave', () => { if (hover) { hover = null; paint(); } });
       pick.addEventListener('change', () => { stop(); choose(pick.value || null); });
-      box.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if ('grow' in b.dataset) play(); else if (b.dataset.fam) { stop(); const f = b.dataset.fam === fam ? '' : b.dataset.fam; if (sel) choose(null); fam = f; paint(); } else if (b.dataset.step) { stop(); const l = order(), i = l.findIndex(o => o.id === sel); choose(l[(i + +b.dataset.step + l.length + (i < 0 && b.dataset.step < 0 ? 1 : 0)) % l.length].id); } else press(b); });
+      box.addEventListener('click', ev => { const b = ev.target.closest(K.PRESS); if (!b) return; if ('grow' in b.dataset) play(); else if (b.dataset.fam) { stop(); const f = b.dataset.fam === fam ? '' : b.dataset.fam; if (sel) choose(null); fam = f; paint(); } else if (b.dataset.step) { stop(); const l = order(), i = l.findIndex(o => o.id === sel); choose(l[(i + +b.dataset.step + l.length + (i < 0 && b.dataset.step < 0 ? 1 : 0)) % l.length].id); } else press(b); });
       const fill = () => { const l = order(); pick.innerHTML = `<option value="">${t('Jump to a reality')}</option>` + l.map(o => `<option value="${o.id}">${esc(S[o.id] ? o.name : T(o.label) + (zh ? `（${o.rows.length}）` : ` (${o.rows.length})`))}</option>`).join(''); };
       fill(); choose0(); K.onWidth(pic, draw); function choose0() { about.innerHTML = ''; M = { w: pic.clientWidth || 358 }; M = layout(M.w); }
       draw(M.w); choose(null); redraw.push(() => { upto = last(); sel = null; fill(); draw(M.w); choose(null); });
@@ -235,7 +239,7 @@
       function mark() { const [e, o] = back[i], g = pic.querySelector('.on'), at = x => M.wide ? `cx="${M.X(x).toFixed(1)}" cy="${M.mid}"` : `cx="${M.mid}" cy="${M.X(x).toFixed(1)}"`; pic.querySelector('.bk').setAttribute('opacity', '.38'); g.innerHTML = `<path d="${M.arc(e, o, 1, M.low * .92)}" fill="none" stroke="#c2500a" stroke-width="3.5"/><circle ${at(e.x)} r="6" fill="#fff" stroke="#c2500a" stroke-width="3"/><circle ${at(o.x)} r="6.5" fill="#c2500a"/>`; }
       function turn(n) { i = (n + back.length) % back.length; const [e, o] = back[i], half = (h, x) => `<button type="button" data-moment="${x.id}"><em>${t(h)}</em><b>${esc(x.d)}</b><span>${esc(x.title)}</span></button>`; num.textContent = T(`${i + 1} of ${back.length}`); say.innerHTML = half('The cause', e) + `<svg viewBox="0 0 60 24" width="60" height="24" aria-hidden="true" fill="none" stroke="#c2500a" stroke-width="2.4" stroke-linecap="round"><path d="M3 5C18 22 40 22 55 8M46 8h10v9"/></svg>` + half('Its effect, earlier', o); mark(); }
       pic.addEventListener('click', ev => { const r = pic.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; let best = [34, -1]; pic.querySelectorAll('.bk path').forEach((p, n) => { const L = p.getTotalLength ? p.getTotalLength() : 0; for (let k = 0; k <= L; k += 7) { const q = p.getPointAtLength(k), d = Math.hypot(q.x * r.width / M.w - x, q.y * r.width / M.w - y); if (d < best[0]) best = [d, n]; } }); if (best[1] >= 0) turn(best[1]); });
-      box.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) b.dataset.step ? turn(i + +b.dataset.step) : press(b); });
+      box.addEventListener('click', ev => { const b = ev.target.closest(K.PRESS); if (b) b.dataset.step ? turn(i + +b.dataset.step) : press(b); });
       M = null; K.onWidth(pic, draw); if (!M) draw(pic.clientWidth || 358); turn(i); loops = { to: (a, b) => { const n = back.findIndex(p => p[0].id === a && (!b || p[1].id === b)); if (n >= 0) turn(n); } }; later('loops');
     });
 

@@ -1,5 +1,6 @@
 // The MCU post: controls, labels and short lines. Titles, names and stories are in assets/data.
 zhWords({
+  'Press a line or a bunch of dots to see what it is.': '点一条线或一簇圆点，看看它是什么。',
   // Every reality at once
   'The main MCU': '漫威主宇宙', 'Endgame’s branches and the TVA': '《终局之战》的分支与 TVA', 'Marvel Television': '漫威电视', 'What If…?': '《假如…？》', 'The X-Men': 'X 战警', 'Spider-Man': '蜘蛛侠', 'Everyone else': '其他世界',
   'Watch it grow': '看它长出来', 'Stop': '停止', 'Show only what had been told by this release': '只显示到这部作品为止讲过的内容', 'Families of worlds': '世界的分类', 'Jump to a reality': '跳到某个现实',

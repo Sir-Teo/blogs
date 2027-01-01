@@ -107,4 +107,4 @@ Of the 52 realities with a line of their own, 26 haven’t been picked up again.
   <p>Download the data: <a href="{{ '/assets/data/mcu-timeline.json' | relative_url }}">moments and realities</a>, <a href="{{ '/assets/data/mcu-timeline-text.json' | relative_url }}">descriptions</a> (JSON). Both files include what happens in <em>Avengers: Doomsday</em>.</p>
 </details>
 
-<p class="credit">Marvel characters and stories belong to their owners. This is a fan's map, with no connection to Marvel or Disney.</p>
+<p class="credit">Marvel characters and stories belong to their owners. This is a fan’s map, with no connection to Marvel or Disney.</p>

@@ -1,7 +1,7 @@
 /* The MCU post. Load after quiet.css and story-kit.css. */
 figure[id^="mcu-"] { --main: #b9821b; --main-ink: #8a5f0c; --main-wash: #f8efd9; }
 .mt-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 8px; } .post-content .sk .mt-top .q-num { min-width: 1.6em; font: 500 44px/1.05 var(--font-sans); } .post-content .sk .mt-top .q-say { font-size: 17px; } .mt-top b { font-weight: 500; }
-.mt-tree text { font: 400 12px var(--font-sans); fill: var(--faint); } .mt-tree .nm { fill: revert-layer; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; } .mt-tree .big { font-weight: 600; font-size: 13px; } .mt-tree .tag text { fill: #fff; font-weight: 500; font-size: 13px; }
+.mt-tree text { font: 400 12px var(--font-sans); fill: var(--faint); } .mt-tree .nm { fill: revert-layer; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; } .mt-tree .side { font-size: 10px; } .mt-tree .big { font-weight: 600; font-size: 13px; } .mt-tree .tag text { fill: #fff; font-weight: 500; font-size: 13px; }
 .mt-tree .w, .mt-tree .nm { transition: opacity .25s; } .mt-tree .w .ln { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .8s ease-out; } .mt-tree .w .tip { transition: opacity .3s .45s; } .mt-tree .off .ln { stroke-dashoffset: 1; } .mt-tree .off .tip { opacity: 0; transition-delay: 0s; } .mt-tree .w.off { opacity: 0; transition-delay: .1s; } .mt-tree .nm.off { opacity: 0; } .mt-tree .dim { opacity: .14; } .mt-tree .main.dim { opacity: .4; }
 .mt-tree #mt-cut rect { transition: width .7s ease-out, height .7s ease-out; }
 .sk .mt-fam { margin-top: 14px; }
@@ -22,3 +22,5 @@ figure[id^="mcu-"] { --main: #b9821b; --main-ink: #8a5f0c; --main-wash: #f8efd9;
 .mt-arcs text { font: 400 12px var(--font-sans); fill: var(--faint); } .mt-arcs .halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; } .mt-arcs .k { fill: var(--soft); font-size: 13px; } .mt-arcs .two { fill: var(--two); font-weight: 500; font-size: 13px; } .mt-arcs { cursor: pointer; }
 .mt-pair { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 6px 22px; margin-top: 16px; } .mt-pair > svg { margin: 2px 0 2px 2px; } .mt-pair button { min-height: 44px; } .mt-pair em { display: block; color: var(--faint); font: 400 13px/1.4 var(--font-sans); } .mt-pair b { display: block; font: 500 20px/1.25 var(--font-sans); } .mt-pair span { display: block; margin-top: 3px; font: 400 15.5px/1.45 var(--font-sans); } .mt-pair button:hover span { text-decoration: underline; text-underline-offset: 3px; } .mt-pair button:last-child b { color: var(--two); }
 @media (min-width: 700px) { .mt-pair { grid-template-columns: 1fr auto 1fr; min-height: 92px; } .mt-pair > svg { margin-top: 22px; } }
+
+.post-content .sk .mt-tip { margin: 0 0 12px; } @media (min-width: 720px) { .mt-tip { display: none; } }

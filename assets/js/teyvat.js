@@ -44,7 +44,7 @@
     let index; const Q = () => index || (index = K.load(url.quests).catch(e => { index = null; throw e; }));
     const land = l => T(LANE[l][0]), lands = e => e.lanes.map(land).join(comma), sorry = `<p class="q-say">${t('This could not load. Check your connection and try again.')}</p>`;
     // [[entry|words]] is a name with a page. [event:id|words] is an event, numbered as the chapter numbers it.
-    const rich = (s, at, num) => esc(s).replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, i, w) => i === at || !EN[i] ? w || (EN[i] ? esc(EN[i].name) : i) : `<button type="button" class="gi-name" data-wiki="${i}">${w || esc(EN[i].name)}</button>`).replace(/\[event:([\w-]+)\|([^\]]+)\]/g, (_, i, w) => `<button type="button" data-ev="${i}" aria-expanded="false">${w}${num ? `<sup>${num.indexOf(i) + 1}</sup>` : ''}</button>`);
+    const rich = (s, at, num) => esc(s).replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, i, w) => i === at || !EN[i] ? w || (EN[i] ? esc(EN[i].name) : i) : K.word(`class="gi-name" data-wiki="${i}"`, w || esc(EN[i].name))).replace(/\[event:([\w-]+)\|([^\]]+)\]/g, (_, i, w) => K.word(`data-ev="${i}" aria-expanded="false"`, w + (num ? `<sup>${num.indexOf(i) + 1}</sup>` : '')));
     const paras = (s, at) => s.split('~~').map(p => `<p>${rich(p, at)}</p>`).join('');
     const names = l => `<div class="sk-chips gi-who">${l.map(i => `<button type="button" data-wiki="${i}">${esc(EN[i].name)}</button>`).join('')}</div>`;
     const to = (i, attr = 'event') => `<button type="button" class="sk-to" data-${attr}="${i}">${esc(E[i].title)}<em>${esc(E[i].when)}</em></button>`;
@@ -108,7 +108,7 @@
       pic.addEventListener('click', ev => { const k = nearest(ev); if (k) set([k]); });
       pic.addEventListener('pointermove', ev => { if (ev.pointerType === 'touch') return; const k = nearest(ev); if (k !== hover) { hover = k; pic.style.cursor = k ? 'pointer' : ''; paint(); } }); pic.addEventListener('pointerleave', () => { if (hover) { hover = null; paint(); } });
       pick.addEventListener('change', () => { lane = pick.value; if (lane) { const f = EV.find(e => e.lanes[0] === lane); set([f.id]); } else paint(); });
-      box.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.ask) set([ASK[d.ask][1][0]], +d.ask); else if (d.why) step(d.why); else if (d.step && b.classList.contains('sk-to')) { if (ask >= 0 && d.step !== best(cur())) ask = -1; step(d.step); } else if ('back' in d) { trail.pop(); paint(); card(); } else if (d.step) { const l = lane ? EV.filter(e => e.lanes.includes(lane)) : EV, i = l.indexOf(E[cur()]); set([l[(i + +d.step + l.length) % l.length].id]); } else press(b); });
+      box.addEventListener('click', ev => { const b = ev.target.closest(K.PRESS); if (!b) return; const d = b.dataset; if (d.ask) set([ASK[d.ask][1][0]], +d.ask); else if (d.why) step(d.why); else if (d.step && b.classList.contains('sk-to')) { if (ask >= 0 && d.step !== best(cur())) ask = -1; step(d.step); } else if ('back' in d) { trail.pop(); paint(); card(); } else if (d.step) { const l = lane ? EV.filter(e => e.lanes.includes(lane)) : EV, i = l.indexOf(E[cur()]); set([l[(i + +d.step + l.length) % l.length].id]); } else press(b); });
       K.finder(q('.sk-find'), { label: 'Search 699 events', items: () => EV.map(e => e.item || (e.item = { n: e.title, g: LANE[e.lanes[0]][0], id: e.id, c: e.imp })), pick: h => pickEvent(h.id, 1) });
       K.onWidth(pic, draw); if (!M) draw(pic.clientWidth || 358); set([ASK[0][1][0]], 0);
       return { open: id => pickEvent(id, 1), nation: l => { pick.value = lane = l; set([EV.find(e => e.lanes[0] === l).id]); K.show(pic, 80); } };
@@ -144,7 +144,7 @@
             <div class="gi-cols">${e.ev.length ? `<div><h4>${t('On the timeline')}</h4>${many(e.ev, 5, i => to(i))}</div>` : ''}${w.told.length ? `<div><h4>${t('Told in the game')}</h4>${many(w.told, 5, i => `<button type="button" class="sk-to" data-quest="${i}">${esc(D.told[i] || i)}</button>`)}</div>` : ''}</div>
             ${b.length ? `<h4>${t('Pages that mention it')}</h4>${names(b.slice(0, 10))}` : ''}${src(w.src)}`; } catch (x) { console.error(x); if (mine === turn) page.innerHTML = head + sorry; }
       }
-      box.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.tab != null) { wide = tab === d.tab ? !wide : false; tab = d.tab; shelf(); } else if ('wide' in d) { wide = true; shelf(); } else if ('back' in d) open(seen.pop(), { back: 1, scroll: 1 }); else if (d.wiki) { const top = b.closest('.sk-index'); if (top) wide = false; open(d.wiki, top ? { scroll: 0 } : { keep: 1, scroll: 1 }); } else press(b); });
+      box.addEventListener('click', ev => { const b = ev.target.closest(K.PRESS); if (!b) return; const d = b.dataset; if (d.tab != null) { wide = tab === d.tab ? !wide : false; tab = d.tab; shelf(); } else if ('wide' in d) { wide = true; shelf(); } else if ('back' in d) open(seen.pop(), { back: 1, scroll: 1 }); else if (d.wiki) { const top = b.closest('.sk-index'); if (top) wide = false; open(d.wiki, top ? { scroll: 0 } : { keep: 1, scroll: 1 }); } else press(b); });
       K.finder(box.querySelector('.sk-find'), { label: 'Search 525 pages', items: () => D.entries.map(e => e.item || (e.item = { n: e.name, g: TYPE[e.type][1], id: e.id, k: [...(e.aka || []), e.en || ''].join(' '), c: e.ev.length })), pick: h => open(h.id) });
       wiki = { open }; if (!later('wiki')) open('gnosis');
     });
@@ -236,7 +236,7 @@
       function mark() { pic.querySelectorAll('[data-n]').forEach(n => n.classList.toggle('now', +n.dataset.n === i)); }
       function turn(n) { i = Math.max(0, Math.min(TURN.length - 1, n)); const q = TURN[i], k = G.filter(g => g[2] <= i).length; num.textContent = T(`${i + 1} of ${TURN.length}`); box.querySelector('[data-step="-1"]').disabled = !i; box.querySelector('[data-step="1"]').disabled = i === TURN.length - 1; say.innerHTML = `<p class="q-label">${t(q[0])} · ${t(`${k} of 7 in Snezhnaya`)}</p><h3>${t(q[2])}</h3><p>${t(q[3])}</p><button type="button" class="sk-go" data-quest="${q[1]}">${t('Read that quest')}</button>`; mark(); }
       pic.addEventListener('click', ev => { const r = pic.getBoundingClientRect(), p = M.wide ? (ev.clientX - r.left) * M.w / r.width : (ev.clientY - r.top) * M.w / r.width; turn(Math.round((p - M.a(0)) / M.step)); });
-      box.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) b.dataset.step ? turn(i + +b.dataset.step) : press(b); });
+      box.addEventListener('click', ev => { const b = ev.target.closest(K.PRESS); if (b) b.dataset.step ? turn(i + +b.dataset.step) : press(b); });
       K.onWidth(pic, draw); if (!M) draw(pic.clientWidth || 358); turn(i);
     });
 

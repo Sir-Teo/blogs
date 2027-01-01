@@ -16,6 +16,9 @@ window.StoryKit = (() => {
   // The data is typed with straight quotes. The page shows curly ones.
   const esc = s => String(s).replace(/(^|[\s(\[|])'/g, '$1‘').replace(/'/g, '’').replace(/(^|[\s(\[|‘])"/g, '$1“').replace(/"/g, '”').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const t = s => esc(T(s));
+  // A phrase in running text has to wrap over two lines, and a real button never does. So phrases are spans that act as buttons.
+  const PRESS = 'button, [role=button]', word = (attr, html, more = '') => `<span role="button" tabindex="0" ${attr}${more}>${html}</span>`;
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.sk span[role=button]')) { e.preventDefault(); e.target.click(); } });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const load = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status + ' ' + u); return r.json(); });
   const plain = v => v.normalize('NFD').replace(/[\u0300-\u036f'’".:,-]/g, '').toLowerCase();
@@ -70,7 +73,7 @@ window.StoryKit = (() => {
       try { const h = await o.note(id); if (n.isConnected) n.innerHTML = h + `<button type="button" class="sk-shut" data-shut aria-label="${t('Close')}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" stroke="currentColor" stroke-width="1.7"><path d="M5 5l10 10M15 5L5 15"/></svg></button>`; } catch (e) { n.innerHTML = `<p>${t('This could not load. Check your connection and try again.')}</p>`; }
     }
     box.addEventListener('click', ev => {
-      const b = ev.target.closest('button'); if (!b) return;
+      const b = ev.target.closest(PRESS); if (!b) return;
       if (b.dataset.c != null) go(+b.dataset.c, !b.closest('.sk-line'));
       else if (b.dataset.ev) note(b.dataset.ev, b);
       else if ('shut' in b.dataset) { const n = b.closest('.sk-note'), w = page.querySelector(`.sk-row p [data-ev="${CSS.escape(n.dataset.for)}"]`); n.remove(); page.querySelectorAll('[aria-expanded=true]').forEach(q => q.setAttribute('aria-expanded', 'false')); if (w) w.focus({ preventScroll: true }); }
@@ -113,7 +116,7 @@ window.StoryKit = (() => {
       V = v; all = false; draw(); if (v.at != null) open(v.at, 1); if (scroll) { show(root.querySelector('.sk-head'), 90); root.querySelector('h3').focus({ preventScroll: true }); }
     }
     root.addEventListener('click', ev => {
-      const b = ev.target.closest('button, a[data-go]'); if (!b) return; const d = b.dataset;
+      const b = ev.target.closest(PRESS + ', a[data-go]'); if (!b) return; const d = b.dataset;
       if (d.open != null) open(+d.open, 1);
       else if ('all' in d) { const n = root.querySelectorAll('.sk-step').length, on = [...root.querySelectorAll('.sk-body')].map(x => +x.parentNode.dataset.i); all = true; draw(); on.forEach(i => open(i, 1)); const f = root.querySelector(`[data-open="${n}"]`); if (f) f.focus({ preventScroll: true }); }
       else if ('back' in d) { const p = seen.pop(); V = p; all = false; draw(); if (p.at != null) open(p.at, 1); show(root.querySelector('.sk-head'), 90); }
@@ -152,5 +155,5 @@ window.StoryKit = (() => {
   // Draws again when the width changes, not when a phone hides its address bar.
   const onWidth = (n, fn) => { let w = 0, wait = 0; const go = () => { const q = Math.round(n.clientWidth); if (q && Math.abs(q - w) > 3) { w = q; fn(q); } }; go(); if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(go, 120); }).observe(n); };
 
-  return { zh, T, t, esc, calm, load, plain, near, store, el, mount, arrow, stepper, show, textWidth, room, bunch, reader, Path, finder, links, onWidth };
+  return { PRESS, word, zh, T, t, esc, calm, load, plain, near, store, el, mount, arrow, stepper, show, textWidth, room, bunch, reader, Path, finder, links, onWidth };
 })();
