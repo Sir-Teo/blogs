@@ -381,7 +381,7 @@
     const s = { kind: 'stone', a: .4, long: 1.6, step: -1 }, shown = { x: 0, y: 0, z: .5 }, mod = (a, n) => (a % n + n) % n; let K, loop, e, value = null, goal = null;
     const st = stage(fig, `${tabs('kind', L('Shape', '形状'), Object.entries(SHAPES).map(([k, q]) => [k, q[0]]))}${CANVAS}${SAY}<div class="q-bar"><button type="button" class="q-go"></button></div>`, draw);
     const { $, $$, v } = st; $('.hw-stage').classList.add('flat');
-    const unitPx = () => Math.min(v.w * .27, (v.h - 80) * .33), px = p => [v.w / 2 + p[0] * unitPx(), (v.h - 106) / 2 - p[1] * unitPx()], back = (X, Y) => [(X - v.w / 2) / unitPx(), ((v.h - 106) / 2 - Y) / unitPx()];
+    const unitPx = () => Math.min(v.w * (v.slim ? .25 : .27), (v.h - 80) * .33), px = p => [v.w / 2 + p[0] * unitPx(), (v.h - 106) / 2 - p[1] * unitPx()], back = (X, Y) => [(X - v.w / 2) / unitPx(), ((v.h - 106) / 2 - Y) / unitPx()];
     function shapeUp() { let P = SHAPES[s.kind][1]; const c = F.mul(P.reduce(F.add), 1 / P.length); K = F.shape(P.map(p => F.sub(p, c))); const cum = [0]; K.P.forEach((p, i) => cum.push(cum[i] + F.norm(K, F.sub(K.P[(i + 1) % K.P.length], p)))); loop = { cum, all: cum[cum.length - 1] }; s.a = mod(s.a, loop.all); }
     const along = t => { t = mod(t, loop.all); let i = 0; while (loop.cum[i + 1] < t) i++; const f = (t - loop.cum[i]) / (loop.cum[i + 1] - loop.cum[i]), a = K.P[i], b = K.P[(i + 1) % K.P.length]; return F.add(F.mul(a, 1 - f), F.mul(b, f)); };
     const arc = () => { const out = [along(s.a)]; for (let turn = 0; turn < 2; turn++) K.P.forEach((p, i) => { const t = loop.cum[i] + turn * loop.all; if (t > s.a + 1e-6 && t < s.a + s.long - 1e-6) out.push(p); }); out.push(along(s.a + s.long)); return out; };
@@ -408,7 +408,7 @@
       e.steps.forEach((t, i) => { x.globalAlpha = p && s.step !== i ? .3 : 1; line(x, [px(t.from), px(t.to)], ok || p ? ONE : TWO, 4.5); x.globalAlpha = 1; if (i) dotAt(x, px(t.from), 3.5, '#fff', ok || p ? ONE : TWO, 1.5); });
       { const q = copy.reduce((a, c) => c[1] > a[1] ? c : a); const c = p ? [q[0], q[1] + 14] : px([shown.x, shown.y]); if (p || k > 65) word(v, L(`copy at ${pct(shown.z)}`, `${pct(shown.z)} 的副本`), c[0], c[1], { color: tone, halo: !!p }); }
       if (ok && !p && F.len(e.v) > .02) { // the lamp of this arc, shining in from outside the copy
-        const d = F.mul(e.v, 1 / F.len(e.v)), far = Math.max(...copy.map(c => F.dot(F.sub(back(...c), [0, 0]), d)), 1 / F.gauge(K.F, d)); arrow(x, px(F.mul(d, far + 40 / k)), px(F.mul(d, far + 7 / k)), INK, 2);
+        const d = F.mul(e.v, 1 / F.len(e.v)), far = Math.max(...copy.map(c => F.dot(F.sub(back(...c), [0, 0]), d)), 1 / F.gauge(K.F, d)); arrow(x, px(F.mul(d, far + (v.slim ? 30 : 40) / k)), px(F.mul(d, far + 7 / k)), INK, 2);
       }
       ends.forEach((b, i) => { const q = px(along(s.a + (i ? s.long : 0))); dotAt(x, q, 7, '#fff', ok ? ONE : TWO, 3); b.put(q[0], q[1]); });
       value = ruler(v, v.h - 38, { max: 2.7, limit: 2, ticks: [0, 1, 2], parts: e.steps.map(q => 2 * q.z), pick: s.step, over: !ok && !p, label: L('the longest line inside', '里面最长的线段'), end: num(s.long) }); tip.put(10 + s.long / 2.7 * (v.w - 20), v.h - 34); return go;
