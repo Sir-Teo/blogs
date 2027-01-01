@@ -200,6 +200,31 @@
 
   /* ----------------------------------------------------------- Registry for prose action links */
   const REGISTRY = new Map();
+  const ASKED = new Map(); // commands from links pressed before the figure was built
+  // The list of files is used by figures 1 and 6, and the text of a file by both as well
+  const atlasHost = document.querySelector("[data-atlas]");
+  let atlasPromise = null;
+  function loadAtlas() {
+    if (!atlasHost) return null;
+    return (atlasPromise = atlasPromise || fetch(atlasHost.dataset.atlas).then((r) => {
+      if (!r.ok) throw new Error("Failed to load " + atlasHost.dataset.atlas);
+      return r.json();
+    }));
+  }
+  const srcPath = (mod) => "src/" + mod.replace(/\./g, "/") + ".lean";
+  const leanFiles = new Map(); // path -> promise of its text, or of null
+  function fetchLean(meta, path) {
+    if (!leanFiles.has(path)) {
+      leanFiles.set(path, fetch(`https://raw.githubusercontent.com/${meta.compactRepo}/${meta.compactCommit}/grh-compact/${path}`)
+        .then((r) => (r.ok ? r.text() : null)).catch(() => null)
+        .then((txt) => { if (txt === null) leanFiles.delete(path); return txt; }));
+    }
+    return leanFiles.get(path);
+  }
+  function register(id, run) {
+    REGISTRY.set(id, run);
+    setTimeout(() => { if (ASKED.has(id)) { run(ASKED.get(id)); ASKED.delete(id); } });
+  }
   const REDRAWS = [];
 
   function triggerRedrawAll() {
@@ -219,17 +244,10 @@
     const handler = REGISTRY.get(fid);
     if (targetFig) {
       targetFig.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
-      targetFig.classList.remove("rm-flash");
-      void targetFig.offsetWidth;
-      targetFig.classList.add("rm-flash");
     }
-    if (handler && link.dataset.cmd) {
-      try {
-        handler(JSON.parse(link.dataset.cmd));
-      } catch (_err) {
-        /* ignore malformed cmd */
-      }
-    }
+    if (!link.dataset.cmd) return;
+    const cmd = JSON.parse(link.dataset.cmd);
+    if (handler) handler(cmd); else ASKED.set(fid, cmd);
   });
 
   /* ==========================================================================
@@ -242,30 +260,27 @@
       `<div class="rm-bar">` +
         `<div class="rm-bar-group">` +
           `<div class="rm-pills" data-tabs>` +
-            `<button type="button" data-tab="compression" aria-pressed="true">228× Compression &amp; Tactics</button>` +
-            `<button type="button" data-tab="xray" aria-pressed="false">Line-1 X-Ray &amp; Microscope</button>` +
+            `<button type="button" data-tab="xray" aria-pressed="true">Inside the line</button>` +
+            `<button type="button" data-tab="compression" aria-pressed="false">What got shorter</button>` +
           `</div>` +
-        `</div>` +
-        `<div class="rm-bar-group">` +
-          `<span class="rm-xray-badge">807 / 807 SHA-256 verified</span>` +
         `</div>` +
       `</div>` +
       `<div class="rm-legend" data-legend></div>` +
       `<div class="rm-canvas-wrap" data-comp-wrap><canvas class="rm-canvas" data-comp-canvas aria-label="Four-edition line counts and Lean 4.35 tactic density shift"></canvas></div>` +
       `<div class="rm-xray-pane" data-xray-pane hidden>` +
         `<div class="rm-xray-head">` +
-          `<div class="rm-xray-title">OneLineRH.lean <span>· 1 line · ${fmtInt(D.oneLine.lineChars)} chars · ${fmtInt(D.oneLine.lineBytes)} UTF-8 bytes (${D.oneLine.escapeOverheadPct}% escape overhead)</span></div>` +
-          `<div class="rm-xray-title" data-xray-col>col 4,967,428–4,967,975</div>` +
+          `<div class="rm-xray-title">OneLineRH.lean <span>· 1 line · ${fmtInt(D.oneLine.lineChars)} characters</span></div>` +
         `</div>` +
-        `<div class="rm-ribbon-box" data-ribbon-box><canvas class="rm-canvas" data-ribbon-canvas aria-label="Interactive 7.28M-char physical Line-1 layout"></canvas></div>` +
+        `<div class="rm-ribbon-box" data-ribbon-box><canvas class="rm-canvas" data-ribbon-canvas role="slider" tabindex="0" aria-label="Place on the line" aria-valuemin="0" aria-valuemax="${D.oneLine.lineChars}"></canvas></div>` +
+        `<div class="rm-here" aria-live="polite"><b data-here-name></b><span data-here-col></span><p data-here-what></p></div>` +
         `<div class="rm-xray-jumps" data-xray-jumps></div>` +
         `<div class="rm-code-split">` +
           `<div class="rm-code-card">` +
-            `<div class="rm-code-card-head"><span>Raw physical Line 1</span><span class="tag" data-raw-tag>escaped tuple</span></div>` +
+            `<div class="rm-code-card-head"><span>On the line</span><span class="tag" data-raw-tag></span></div>` +
             `<pre class="rm-code-pre wrap" data-raw-pre></pre>` +
           `</div>` +
           `<div class="rm-code-card">` +
-            `<div class="rm-code-card-head"><span data-dec-name>Decoded Lean 4</span><span class="tag" data-dec-tag>SHA-256 matched</span></div>` +
+            `<div class="rm-code-card-head"><span>Unpacked</span><span class="tag" data-dec-tag></span></div>` +
             `<pre class="rm-code-pre" data-dec-pre></pre>` +
           `</div>` +
         `</div>` +
@@ -283,26 +298,44 @@
     const ribbonBox = $("[data-ribbon-box]", shell);
     const ribbonCanvas = $("[data-ribbon-canvas]", shell);
     const xrayJumps = $("[data-xray-jumps]", shell);
-    const xrayCol = $("[data-xray-col]", shell);
+    const hereName = $("[data-here-name]", shell), hereCol = $("[data-here-col]", shell), hereWhat = $("[data-here-what]", shell);
     const rawPre = $("[data-raw-pre]", shell);
     const rawTag = $("[data-raw-tag]", shell);
-    const decName = $("[data-dec-name]", shell);
     const decTag = $("[data-dec-tag]", shell);
     const decPre = $("[data-dec-pre]", shell);
     const metricsEl = $("[data-metrics]", shell);
     const takeawayEl = $("[data-takeaway]", shell);
 
     const state = {
-      tab: "compression",
+      tab: "xray",
       hovEd: -1,
       hovTac: -1,
-      cpIdx: 3, // src/Main.lean hinge by default
+      cpIdx: 3, // the checkpoint shown, src/Main.lean at first; -1 for any other file
+      col: 0, // place of the marker on the line
+      file: null, // the file there, when it is not a checkpoint
     };
 
     const cps = D.oneLine.checkpoints;
+    const CP_NAMES = { header: "First characters", challenge: "Challenge.lean", main: "src/Main.lean", "new-main": "src/New/Main.lean", trailer: "Last characters" };
+    const CP_WHAT = {
+      header: "A comment, and the start of a list of file names and contents.",
+      main: "Where the proof starts: 13 lines that state the five theorems.",
+      challenge: "The empty specification that a checker compares the proof with. This is where the word sorry appears.",
+      "new-main": "The main argument, in 204 lines.",
+      statements: "The statements that the proof is checked against.",
+      trailer: "A small program that writes every file in the list to disk.",
+    };
     xrayJumps.innerHTML = cps
-      .map((c, i) => `<button type="button" data-cp="${i}" aria-pressed="${i === state.cpIdx}">${esc(c.label)}</button>`)
+      .map((c, i) => (CP_NAMES[c.id] ? `<button type="button" data-cp="${i}" aria-pressed="${i === state.cpIdx}">${CP_NAMES[c.id]}</button>` : ""))
       .join("");
+
+    // Names, places and one-line descriptions of the 794 source files, in the order of the line
+    let onLine = null, atlas = null;
+    (loadAtlas() || Promise.reject()).then((A) => {
+      atlas = A;
+      onLine = A.files.map((f, fi) => ({ fi, path: srcPath(f[0]), col0: f[10], col1: f[11], lines: f[4], what: f[13] })).sort((a, b) => a.col0 - b.col0);
+      if (state.tab === "xray") showPlace();
+    }).catch(() => {}); // without it the marker still goes from checkpoint to checkpoint
     const cpBtns = all("button", xrayJumps);
 
     function setLegend() {
@@ -313,11 +346,7 @@
           `<span><i class="rm-dot sq" style="background:var(--rm-amber)"></i>Original Nov 20 (17.4M lines · 9ε)</span>` +
           `<span><i class="rm-dot sq" style="background:var(--rm-good)"></i>OneLineRH.lean (1 physical line)</span>`;
       } else {
-        legendEl.innerHTML =
-          `<span><i class="rm-dot sq" style="background:var(--rm-teal)"></i>src/Lib/ (67.0% · 573 files)</span>` +
-          `<span><i class="rm-dot sq" style="background:var(--rm-blue)"></i>src/Main.lean hinge (col 4.97M)</span>` +
-          `<span><i class="rm-dot sq" style="background:var(--rm-amber)"></i>src/New/ (31.7% · 219 files)</span>` +
-          `<span><i class="rm-dot sq" style="background:var(--rm-good)"></i>Header, docs &amp; main() trailer</span>`;
+        legendEl.innerHTML = "";
       }
     }
 
@@ -332,33 +361,61 @@
             `<span class="rm-kv"><span class="k">Mean line width</span><span class="v">${rd.mean_code_line_len} → ${cp.mean_code_line_len} ch</span></span>` +
           `</div>`;
         takeawayEl.innerHTML =
-          `<strong>Two distinct compressions:</strong> moving from Alpöge's Nov 20 archive to <code>grh/</code> cut 58× by rewriting from scratch. Moving from <code>grh/</code> to <code>grh-compact/</code> cut another 3.94× by packing <strong>6× denser <code>grind</code></strong>, <strong>13× denser <code>aesop</code></strong>, <strong>14× denser <code>bound</code></strong>, and deleting the 885-line Prime Number Theorem.`;
+          `<strong>Two steps.</strong> Writing the proof again from scratch made it 58 times shorter. Leaning harder on Lean’s automatic tactics, and dropping the 885 lines of the Prime Number Theorem, made it another 3.94 times shorter. On the right, a hollow dot is the readable version and a filled one the compact version.`;
       } else {
-        const c = cps[state.cpIdx];
-        metricsEl.innerHTML =
-          `<div class="rm-metric-row">` +
-            `<span class="rm-kv"><span class="k">Column span</span><span class="v blue">${fmtInt(c.col0)} – ${fmtInt(c.col1)}</span></span>` +
-            `<span class="rm-kv"><span class="k">Width on line 1</span><span class="v">${fmtInt(c.span)} chars</span></span>` +
-            `<span class="rm-kv"><span class="k">Decoded lines</span><span class="v">${fmtInt(c.lines)}</span></span>` +
-            `<span class="rm-kv"><span class="k">Zlib-9 size</span><span class="v good">2.60 MB (${D.oneLine.zlibRatio}×)</span></span>` +
-          `</div>`;
+        metricsEl.innerHTML = "";
         takeawayEl.innerHTML =
-          `<strong>Not one giant namespace:</strong> <code>OneLineRH.lean</code> is a self-extracting Lean 4 script holding all 807 files as escaped string pairs in alphabetical order, so <code>src/Main.lean</code> lands right at the hinge between <code>src/Lib/</code> (67%) and <code>src/New/</code> (32%).`;
+          `<strong>Drag along the line.</strong> It is a Lean script that unpacks itself. It holds all 807 files as quoted text, in alphabetical order, so <code>src/Main.lean</code>, where the proof starts, sits between the background files (<code>src/Lib/</code>) and the proof files (<code>src/New/</code>).`;
       }
+    }
+
+    function showPlace() {
+      const c = state.file || cps[state.cpIdx], known = onLine && onLine.find((f) => f.path === c.path);
+      hereName.textContent = c.path;
+      hereCol.textContent = zh(`characters ${fmtInt(c.col0)} to ${fmtInt(c.col1)}`);
+      hereWhat.textContent = (state.file ? c.what : CP_WHAT[c.id]) || (known && known.what) || "";
+      ribbonCanvas.setAttribute("aria-valuenow", Math.round(state.col));
+      ribbonCanvas.setAttribute("aria-valuetext", c.path);
     }
 
     function selectCheckpoint(idx) {
       state.cpIdx = clamp(idx, 0, cps.length - 1);
-      cpBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(i === state.cpIdx)));
+      state.file = null;
+      cpBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.cp === state.cpIdx)));
       const c = cps[state.cpIdx];
-      xrayCol.textContent = `cols ${fmtInt(c.col0)}–${fmtInt(c.col1)} (${fmtInt(c.span)} ch)`;
-      rawTag.textContent = `line 1 · col ${fmtInt(c.col0)}`;
-      decName.textContent = c.path;
-      decTag.textContent = c.path === "OneLineRH.lean" ? "verbatim line 1" : `${fmtInt(c.lines)} lines · SHA-256 exact`;
+      state.col = 0.5 * (c.col0 + c.col1);
+      rawTag.textContent = zh(`${fmtInt(c.span)} characters`);
+      decTag.textContent = c.lines === 1 ? "1 line" : zh(`${fmtInt(c.lines)} lines`);
       rawPre.innerHTML = highlightRawEscapes(c.rawSnippet);
       decPre.innerHTML = highlightLean(c.decodedSnippet);
+      rawPre.scrollTop = decPre.scrollTop = 0;
       drawRibbon();
-      updateFooter();
+      showPlace();
+    }
+
+    // Any other file: its name and description at once, its text from the repository once the marker rests
+    let restTimer = 0;
+    function selectFile(f) {
+      const at = cps.findIndex((c) => c.path === f.path);
+      if (at >= 0) { if (at !== state.cpIdx) selectCheckpoint(at); return; }
+      if (state.file === f) return;
+      state.file = f;
+      state.cpIdx = -1;
+      state.col = 0.5 * (f.col0 + f.col1);
+      cpBtns.forEach((b) => b.setAttribute("aria-pressed", "false"));
+      rawTag.textContent = zh(`${fmtInt(f.col1 - f.col0)} characters`);
+      decTag.textContent = zh(`${fmtInt(f.lines)} lines`);
+      rawPre.textContent = decPre.textContent = "…";
+      drawRibbon();
+      showPlace();
+      clearTimeout(restTimer);
+      restTimer = setTimeout(() => fetchLean(atlas.meta, f.path).then((src) => {
+        if (state.file !== f) return;
+        if (src === null) { rawPre.textContent = ""; decPre.textContent = zh("This file could not be loaded from GitHub."); return; }
+        rawPre.innerHTML = highlightRawEscapes(escapeForLine1(f.path, src.slice(0, 2400)) + (src.length > 2400 ? " …" : ""));
+        decPre.innerHTML = highlightLean(src.split("\n").slice(0, 60).join("\n"));
+        rawPre.scrollTop = decPre.scrollTop = 0;
+      }), 250);
     }
 
     function drawCompression() {
@@ -595,7 +652,7 @@
     function drawRibbon() {
       const T = readTokens();
       const W = Math.max(260, ribbonBox.clientWidth || 840);
-      const H = 62;
+      const H = 78;
       const ctx = setupCanvas(ribbonCanvas, W, H);
       ctx.fillStyle = T.bg;
       ctx.fillRect(0, 0, W, H);
@@ -605,14 +662,14 @@
       const segs = [
         { k: "header", r: rng.header, col: T.good, lbl: "header" },
         { k: "meta", r: rng.metaPrefix, col: T.fg4, lbl: "meta" },
-        { k: "lib", r: rng.srcLib, col: T.teal, lbl: "src/Lib/ · 67.0% (573 files)" },
+        { k: "lib", r: rng.srcLib, col: T.teal, lbl: "src/Lib/ · 67.0% (573 files)", less: "src/Lib/" },
         { k: "main", r: rng.srcMain, col: T.blue, lbl: "Main" },
-        { k: "new", r: rng.srcNew, col: T.amber, lbl: "src/New/ · 31.7% (219 files)" },
+        { k: "new", r: rng.srcNew, col: T.amber, lbl: "src/New/ · 31.7% (219 files)", less: "src/New/" },
         { k: "stmts", r: rng.srcStatements, col: T.blue, lbl: "Stmts" },
         { k: "trailer", r: rng.trailer, col: T.good, lbl: "main()" },
       ];
 
-      const barY = 12, barH = 26;
+      const barY = 16, barH = 36;
       for (const s of segs) {
         const x0 = (s.r[0] / tot) * W;
         const x1 = Math.max(x0 + 2.5, (s.r[1] / tot) * W);
@@ -620,12 +677,13 @@
         ctx.fillRect(x0, barY, x1 - x0, barH);
         ctx.fillStyle = s.col;
         ctx.fillRect(x0, barY, x1 - x0, 3);
-        if (x1 - x0 > 120) {
-          ctx.font = `600 10.5px ${T.mono}`;
+        ctx.font = `600 10.5px ${T.mono}`;
+        const name = ctx.measureText(s.lbl).width + 16 < x1 - x0 ? s.lbl : s.less;
+        if (name && ctx.measureText(name).width + 8 < x1 - x0) {
           ctx.fillStyle = T.fg;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(s.lbl, 0.5 * (x0 + x1), barY + barH * 0.55);
+          ctx.fillText(name, 0.5 * (x0 + x1), barY + barH * 0.55);
         }
       }
 
@@ -654,8 +712,7 @@
       }
 
       // Active checkpoint loupe marker
-      const c = cps[state.cpIdx];
-      const cx = (0.5 * (c.col0 + c.col1) / tot) * W;
+      const cx = (state.col / tot) * W;
       ctx.strokeStyle = T.blue;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -663,7 +720,7 @@
       ctx.lineTo(cx, barY + barH + 2);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(cx, 6, 4, 0, TWO_PI);
+      ctx.arc(cx, 9, 7, 0, TWO_PI);
       ctx.fillStyle = T.blue;
       ctx.fill();
     }
@@ -675,6 +732,7 @@
       xrayPane.hidden = tab !== "xray";
       setLegend();
       if (tab === "compression") drawCompression();
+      else if (state.file) { drawRibbon(); showPlace(); }
       else selectCheckpoint(state.cpIdx);
       updateFooter();
     }
@@ -711,18 +769,33 @@
       }
     });
 
-    // Click/scrub on Line-1 ribbon snaps to nearest checkpoint
-    function scrubRibbon(ev) {
-      const r = ribbonCanvas.getBoundingClientRect();
-      const col = clamp((ev.clientX - r.left) / r.width, 0, 1) * D.oneLine.lineChars;
+    // Drag along the line: the marker takes the file under the pointer
+    function goTo(col) {
+      if (onLine && col >= onLine[0].col0 && col <= onLine[onLine.length - 1].col1) {
+        let lo = 0, hi = onLine.length - 1;
+        while (lo < hi) { const m = (lo + hi + 1) >> 1; if (onLine[m].col0 <= col) lo = m; else hi = m - 1; }
+        selectFile(onLine[lo]);
+        return;
+      }
       let best = 0, bestD = Infinity;
       cps.forEach((c, i) => {
-        const mid = 0.5 * (c.col0 + c.col1);
-        const dist = col >= c.col0 && col <= c.col1 ? 0 : Math.abs(col - mid);
+        const dist = col >= c.col0 && col <= c.col1 ? 0 : Math.abs(col - 0.5 * (c.col0 + c.col1));
         if (dist < bestD) { bestD = dist; best = i; }
       });
-      selectCheckpoint(best);
+      if (best !== state.cpIdx) selectCheckpoint(best);
     }
+    function scrubRibbon(ev) {
+      const r = ribbonCanvas.getBoundingClientRect();
+      goTo(clamp((ev.clientX - r.left) / r.width, 0, 1) * D.oneLine.lineChars);
+    }
+    ribbonCanvas.addEventListener("keydown", (ev) => {
+      const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -50, PageUp: 50 }[ev.key];
+      if (!step || !onLine) return;
+      ev.preventDefault();
+      let i = onLine.findIndex((f) => f.col1 >= state.col);
+      if (i < 0) i = onLine.length - 1;
+      selectFile(onLine[clamp(i + step, 0, onLine.length - 1)]);
+    });
     let draggingRibbon = false;
     ribbonCanvas.addEventListener("pointerdown", (ev) => { draggingRibbon = true; scrubRibbon(ev); });
     window.addEventListener("pointermove", (ev) => { if (draggingRibbon) scrubRibbon(ev); });
@@ -736,7 +809,7 @@
     REDRAWS.push(redraw);
     new ResizeObserver(redraw).observe(shell);
 
-    REGISTRY.set(fig.id, (cmd) => {
+    register(fig.id, (cmd) => {
       if (cmd.tab) setTab(cmd.tab);
       if (cmd.cp) {
         const idx = cps.findIndex((c) => c.id === cmd.cp);
@@ -744,7 +817,7 @@
       }
     });
 
-    setTab("compression");
+    setTab("xray");
   }
 
   /* ==========================================================================
@@ -769,9 +842,9 @@
           `</div>` +
         `</div>` +
         `<div class="rm-bar-group">` +
-          `<button type="button" class="rm-btn" data-preset-rh aria-pressed="true">RH true (β = 0.50)</button>` +
-          `<button type="button" class="rm-btn bad" data-preset-off aria-pressed="false">Inject off-line ρ (β = 0.72)</button>` +
-          `<button type="button" class="rm-btn amber" data-twist-cancel aria-pressed="false">Simulate bad d</button>` +
+          `<button type="button" class="rm-btn" data-preset-rh aria-pressed="true">All zeros on the line</button>` +
+          `<button type="button" class="rm-btn bad" data-preset-off aria-pressed="false">One zero off the line</button>` +
+          `<button type="button" class="rm-btn amber" data-twist-cancel aria-pressed="false">Bad choice of d</button>` +
         `</div>` +
       `</div>` +
       `<div class="rm-legend">` +
@@ -1208,8 +1281,8 @@
             ? ` and crosses this illustrative ceiling, last at x ≈ ${fmtInt(lastBaseBreachX)}. The theorem only claims the bound <code>x<sup>8ε</sup></code> for all sufficiently large x.`
             : `, below the drawn ceiling <code>0.65·x<sup>8ε</sup></code>.`)
         : state.twistCancels
-        ? `<strong>Why the proof needs a quadratic twist:</strong> the Mellin pole residue at ρ is <code>ord<sub>ρ</sub> L̃(χ) − ord<sub>ρ</sub> L̃(χ·χ<sub>K</sub>)</code>. If a bad prime <code>d</code> also vanishes at ρ, the pole cancels and the spikes vanish! <code>exists_entireL_quadTwist_ne_zero</code> picks a prime <code>d</code> where <code>L̃(χ·χ<sub>K</sub>, ρ) ≠ 0</code>.`
-        : `<strong>Off-line contradiction:</strong> moving ρ to <code>Re ρ = ${state.beta.toFixed(2)}</code> adds a wave growing like <code>x<sup>${(state.beta - 0.5).toFixed(2)}</sup></code> against a one-sided ceiling growing like <code>x<sup>${state.eightEps.toFixed(3)}</sup></code>. The wave is drawn about 45 times its true size. In <code>New.grh</code>, choosing <code>ε = (β − ½)/51</code> forces <code>8ε &lt; β − ½</code>, triggering Landau's lemma.`;
+        ? `<strong>A bad d hides the wave.</strong> For such a <code>d</code>, the twisted function is zero at ρ as well, and the two cancel. A lemma in the proof, <code>exists_entireL_quadTwist_ne_zero</code>, always finds a <code>d</code> without this problem.`
+        : `<strong>The wave grows, and so does the ceiling.</strong> The wave grows like <code>x<sup>${(state.beta - 0.5).toFixed(2)}</sup></code> and the ceiling like <code>x<sup>${state.eightEps.toFixed(3)}</sup></code>. The proof picks <code>ε = (β − ½)/51</code>, which makes the wave the faster of the two, so in the end it has to break through. It is drawn about 45 times its true size.`;
     }
 
     dBtns.forEach((b) => b.addEventListener("click", () => { state.d = +b.dataset.d; syncControls(); draw(); }));
@@ -1246,7 +1319,7 @@
     REDRAWS.push(draw);
     new ResizeObserver(draw).observe(shell);
 
-    REGISTRY.set(fig.id, (cmd) => {
+    register(fig.id, (cmd) => {
       if (cmd.d !== undefined) state.d = cmd.d;
       if (cmd.M !== undefined) state.M = cmd.M;
       if (cmd.beta !== undefined) state.beta = cmd.beta;
@@ -1269,8 +1342,8 @@
       `<div class="rm-bar">` +
         `<div class="rm-bar-group">` +
           `<div class="rm-pills" data-tabs>` +
-            `<button type="button" data-tab="vise" aria-pressed="true">Covolume Vise &amp; 4 Cancellations</button>` +
-            `<button type="button" data-tab="product" aria-pressed="false">Product Formula (HeightLe.nonneg)</button>` +
+            `<button type="button" data-tab="vise" aria-pressed="true">The two bounds</button>` +
+            `<button type="button" data-tab="product" aria-pressed="false">Product formula</button>` +
           `</div>` +
         `</div>` +
         `<div class="rm-bar-group" data-vise-acts>` +
@@ -1640,7 +1713,7 @@
           `<span class="rm-kv"><span class="k">Resulting zero-free line</span><span class="v ${Math.abs(state.aExp - 0.5) < 0.015 ? "good" : "amber"}">Re s &gt; ${bestExp.toFixed(2)} + 8ε</span></span>` +
         `</div>`;
       takeawayEl.innerHTML =
-        `<strong>Why RH lands at ½:</strong> dividing <code>(⋆)</code> by <code>m = x<sup>a</sup></code> saves <code>1/m = x<sup>−a</sup></code> while the lift errors grow with <code>m</code>; balancing both locks <code>m ∈ [√x, 2√x]</code>. Cancelling all four shared giants leaves <code>m·rem ≤ f·a·log⁵ b</code>.`;
+        `<strong>Where the ½ comes from.</strong> A longer chain, <code>m = x<sup>a</sup></code>, saves more, but its own cost grows with <code>m</code>. The two balance near <code>m = √x</code>. Once all four shared terms are gone, <code>m·rem ≤ f·a·log⁵ b</code> is left.`;
     }
 
     function drawProductFormula() {
@@ -1765,7 +1838,7 @@
           `<span class="rm-kv"><span class="k">Total sum</span><span class="v good">0.000000</span></span>` +
         `</div>`;
       takeawayEl.innerHTML =
-        `<strong>Theorem C's engine:</strong> a nonzero rational cannot be small at ∞ and integral at every prime simultaneously. Applying <code>HeightLe.nonneg</code> to the Gram-determinant ratio locks the lower jaw at <code>D(h<sub>main</sub> − 3L) ≤ V + 2δ</code>.`;
+        `<strong>The bars always add up to zero.</strong> If a fraction is small in the usual sense, its denominator has to contain primes that make up for it. So a number without a denominator can’t be small, unless it is zero. That is what holds up the lower bound.`;
     }
 
     function draw() {
@@ -1774,6 +1847,7 @@
     }
 
     function setTab(t) {
+      if (t !== "vise" && state.animating) setStep(4);
       state.tab = t;
       tabBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === t)));
       viseActs.hidden = t !== "vise";
@@ -1832,7 +1906,7 @@
     REDRAWS.push(draw);
     new ResizeObserver(draw).observe(shell);
 
-    REGISTRY.set(fig.id, (cmd) => {
+    register(fig.id, (cmd) => {
       if (cmd.tab) setTab(cmd.tab);
       if (cmd.animate) runCancelAnim();
       if (cmd.step !== undefined) setStep(cmd.step);
@@ -1862,8 +1936,8 @@
       `<div class="rm-bar">` +
         `<div class="rm-bar-group">` +
           `<div class="rm-pills" data-tabs>` +
-            `<button type="button" data-tab="behrend" aria-pressed="true">3D Behrend Digit Sphere</button>` +
-            `<button type="button" data-tab="covering" aria-pressed="false">Wolsey Greedy Covering (Thm B)</button>` +
+            `<button type="button" data-tab="behrend" aria-pressed="true">Behrend’s sphere</button>` +
+            `<button type="button" data-tab="covering" aria-pressed="false">Greedy covering</button>` +
           `</div>` +
         `</div>` +
         `<div class="rm-bar-group" data-beh-acts>` +
@@ -2024,6 +2098,12 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
+      const fade = ctx.createLinearGradient(0, lH - 80, 0, lH - 10);
+      fade.addColorStop(0, rgba(T.bg, 0));
+      fade.addColorStop(1, T.bg);
+      ctx.fillStyle = fade;
+      ctx.fillRect(8, lH - 80, lW - 16, 72);
+
       // Draw cube wireframe edges [0, M-1]^3
       const lo = 0, hi = M - 1;
       const corners = [
@@ -2174,7 +2254,7 @@
       sw.forEach((b, i) => {
         const bx = chL + i * slotW + slotW * 0.16;
         const bw = slotW * 0.68;
-        const val = b.signedHits;
+        const val = is3 && state.addMid && b.base === 24 ? spInfo.midpointSignedHits : b.signedHits;
         const bh = (val / maxH) * (chBot - chTop);
         const active = is3 && i === state.baseIdx;
         const col = val > 0 ? T.bad : T.good;
@@ -2271,10 +2351,10 @@
         `</div>`;
       takeawayEl.innerHTML =
         hits === 0
-          ? `<strong>Why Behrend survived the 228× rewrite:</strong> a straight line meets a sphere in at most two points. Encoding coordinates in base <code>B = ${base}</code> eliminates digit carries, guaranteeing <code>0</code> collisions across all <code>${fmtInt(checks)}</code> short multiplicative relations in <code>exists_three_term_free</code>.`
+          ? `<strong>No collisions.</strong> A straight line meets a sphere at most twice, and in base <code>${base}</code> no digit carries. None of the <code>${fmtInt(checks)}</code> short relations checked here holds.`
           : state.addMid
-          ? `<strong>Sphere broken:</strong> adding a single off-sphere midpoint <code>(1,1,1)</code> lets three diameter lines pass through three points at once (<code>26, 601, 1176</code>), creating <strong>${hits}</strong> forbidden relations.`
-          : `<strong>Carry collision at base ${base}:</strong> shrinking the base below <code>6</code> lets digits spill across places, forging <strong>${hits}</strong> fake collinear relations even though the 3D points still sit on a sphere!`;
+          ? `<strong>One point off the sphere is enough.</strong> With the midpoint <code>(1,1,1)</code>, three lines pass through three points each, for example <code>26, 601, 1176</code>. That makes <strong>${hits}</strong> forbidden relations.`
+          : `<strong>The digits carry.</strong> The points are still on the sphere, but below base <code>6</code> the digits spill over into the next place, and <strong>${hits}</strong> false relations appear.`;
     }
 
     function drawCovering() {
@@ -2469,7 +2549,7 @@
           `<span class="rm-kv"><span class="k">Lyapunov sum</span><span class="v good">${Math.round(advCur.lyapunov)} ≤ ${Math.round(cov.budgetDims)}</span></span>` +
         `</div>`;
       takeawayEl.innerHTML =
-        `<strong>Theorem B in 15 lines of Lean:</strong> because translates are spread (<code>IsSpread</code>), each greedy step drops the logarithmic potential <code>ψ(F) = 5D log(1 + (1−φ)/η)</code> by at least <code>k</code>—guaranteeing <code>(1 − 4η)D</code> independent rows in at most <code>${cov.advStepsNeeded}</code> worst-case steps (budget <code>${cov.budgetSteps.toFixed(0)}</code>).`;
+        `<strong>Every pick has to help.</strong> The copies are spread evenly enough that each pick lowers <code>ψ</code> by at least <code>k</code>. In the worst case the target is reached in <code>${cov.advStepsNeeded}</code> steps, against a budget of <code>${cov.budgetSteps.toFixed(0)}</code>.`;
     }
 
     function draw() {
@@ -2571,7 +2651,7 @@
     REDRAWS.push(draw);
     new ResizeObserver(draw).observe(shell);
 
-    REGISTRY.set(fig.id, (cmd) => {
+    register(fig.id, (cmd) => {
       if (cmd.tab) setTab(cmd.tab);
       if (cmd.lat !== undefined) {
         state.lat = cmd.lat;
@@ -2607,8 +2687,8 @@
       `<div class="rm-bar">` +
         `<div class="rm-bar-group">` +
           `<div class="rm-pills" data-tabs>` +
-            `<button type="button" data-tab="kernel" aria-pressed="true">Gamma-Kernel Trap</button>` +
-            `<button type="button" data-tab="dips" aria-pressed="false">Real Sieved Dips &amp; 9ε→8ε→6ε</button>` +
+            `<button type="button" data-tab="kernel" aria-pressed="true">One good point</button>` +
+            `<button type="button" data-tab="dips" aria-pressed="false">From real primes</button>` +
           `</div>` +
         `</div>` +
         `<div class="rm-bar-group" data-kern-acts>` +
@@ -2624,7 +2704,7 @@
       `<div class="rm-canvas-wrap" data-wrap><canvas class="rm-canvas" data-canvas aria-label="Gamma-kernel window dodging and real sieved prime-error dips"></canvas></div>` +
       `<div class="rm-controls" data-kern-ctrl>` +
         `<div class="rm-slider">` +
-          `<label for="rm-t-sl">Window scale t (k = ⌈t²/9⌉, spotlight inside [t, t²])</label>` +
+          `<label for="rm-t-sl">Window scale t (k = ⌈t²/9⌉, weight inside [t, t²])</label>` +
           `<input id="rm-t-sl" type="range" min="15" max="600" step="1" value="35" data-tsl>` +
           `<output data-tout>t = 35</output>` +
         `</div>` +
@@ -2663,7 +2743,7 @@
     function setLegend() {
       if (state.tab === "kernel") {
         legendEl.innerHTML =
-          `<span><i class="rm-dot" style="background:var(--rm-blue)"></i>Gamma spotlight v<sup>k</sup>e<sup>−3v</sup> (peak t²/27)</span>` +
+          `<span><i class="rm-dot" style="background:var(--rm-blue)"></i>Weight v<sup>k</sup>e<sup>−3v</sup> (peak t²/27)</span>` +
           `<span><i class="rm-dot sq" style="background:var(--rm-good)"></i>Target window [t, t²]</span>` +
           `<span><i class="rm-dot sq" style="background:var(--rm-amber)"></i>Outer guard zones (v &lt; t, v &gt; t²)</span>`;
       } else {
@@ -2715,12 +2795,12 @@
       ctx.font = `600 12px ${T.sans}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(stacked ? `v^k e^(−3v) vs. window [t, t²]  (k = ${fmtInt(k)})` : `Gamma spotlight v^k e^(−3v) vs. window [t, t²]  (k = ${fmtInt(k)})`, 18, 12);
+      ctx.fillText(stacked ? `v^k e^(−3v) vs. window [t, t²]  (k = ${fmtInt(k)})` : `Weight v^k e^(−3v) vs. window [t, t²]  (k = ${fmtInt(k)})`, 18, 12);
 
       // Show v on [0, max(peak * 2.4, t * 2.6)] capped nicely so both t and peak are clearly visible!
       const vHi = Math.min(t * t * 1.15, Math.max(peak * 2.35, t * 2.6));
       const xOfV = (v) => lerp(lx0, lx1, clamp(v / vHi, 0, 1));
-      const yOfP = (p) => lerp(ly1, ly0, clamp(p, 0, 1.05));
+      const yOfP = (p) => lerp(ly1, ly0 + 44, clamp(p, 0, 1.05)); // the top 44px hold the labels
 
       // Shaded regions: left guard [0, t], target window [t, min(t^2, vHi)], right guard [t^2, vHi]
       const xT = xOfV(t);
@@ -2788,7 +2868,7 @@
       } else {
         haloText(ctx, `v = t (${t})`, xT + 4, ly0 + 13, T.good, T.bg, "left", `600 10px ${T.mono}`);
       }
-      haloText(ctx, `peak t²/27 = ${peak.toFixed(0)}`, clamp(xPk, lx0 + 54, lx1 - 54), ly0 + 28, T.blue, T.bg, "center", `600 10px ${T.mono}`);
+      haloText(ctx, `peak t²/27 = ${peak.toFixed(0)}`, clamp(xPk > xT ? Math.max(xPk, xT + 56) : xPk, lx0 + 54, lx1 - 54), ly0 + 28, T.blue, T.bg, "center", `600 10px ${T.mono}`);
       haloText(ctx, `${(100 * mass).toFixed(2)}% mass in [t, t²]`, lx1 - 6, ly0 + 13, mass > 0.99 ? T.good : T.amber, T.bg, "right", `600 10.5px ${T.mono}`);
 
       ctx.font = `500 9.5px ${T.mono}`;
@@ -2908,7 +2988,7 @@
       ctx.fillText(
         allPass
           ? "ALL 3 TERMS < ⅓ · INTEGRAL < 0 ⇒ CONTRADICTION ✓"
-          : `Spotlight ${mass > 0.99 ? "locked" : "warming up"} · drag past t ≈ 467 to close`,
+          : `Weight ${mass > 0.99 ? "in place" : "not in place yet"} · drag past t ≈ 467 to close`,
         0.5 * (rx0 + rx1),
         vy + 19
       );
@@ -2921,7 +3001,7 @@
           `<span class="rm-kv"><span class="k">Three-thirds bound</span><span class="v ${allPass ? "good" : "amber"}">${allPass ? "All < ⅓ ✓" : "Waiting (t < 467)"}</span></span>` +
         `</div>`;
       takeawayEl.innerHTML =
-        `<strong>How 25 lines deleted an 885-line Prime Number Theorem:</strong> if <code>E(v) − X·E′(v) &gt; e<sup>−t</sup></code> held across all of <code>[t, t²]</code>, integrating against <code>v<sup>k</sup>e<sup>−3v</sup></code> forces a positive integral to be strictly negative once <code>k ≈ t²/9</code> beats the linear <code>e<sup>8t</sup></code> guard.`;
+        `<strong>The assumption defeats itself.</strong> Suppose the unwanted part were above <code>e<sup>−t</sup></code> on the whole window. Then the weighted sum couldn’t be negative. But once all three bars are below ⅓, it has to be. So somewhere in the window there is a good point.`;
     }
 
     function drawDips() {
@@ -3077,7 +3157,7 @@
           `<span class="rm-kv"><span class="k">Exponent trade</span><span class="v">6ε (PNT) vs 8ε (25 lines)</span></span>` +
         `</div>`;
       takeawayEl.innerHTML =
-        `<strong>Trading 2ε for 885 lines:</strong> <code>grh/</code> proves a full Prime Number Theorem in progressions to hit <code>x<sup>−1/2 + 6ε</sup></code>. <code>grh-compact/</code> accepts <code>8ε</code> and slides <code>log x₁</code> into <code>[t, t²]</code> via <code>exists_window_sub_mul_le</code>, since Landau works for any fixed multiple of <code>ε</code>.`;
+        `<strong>A slightly weaker error, 885 lines fewer.</strong> The readable edition reaches <code>x<sup>−1/2 + 6ε</sup></code> and the compact one <code>x<sup>−1/2 + 8ε</sup></code>. The last step works with any fixed multiple of <code>ε</code>, so nothing is lost.`;
     }
 
     function draw() {
@@ -3115,7 +3195,7 @@
     REDRAWS.push(draw);
     new ResizeObserver(draw).observe(shell);
 
-    REGISTRY.set(fig.id, (cmd) => {
+    register(fig.id, (cmd) => {
       if (cmd.tab) setTab(cmd.tab);
       if (cmd.t !== undefined) setT(cmd.t);
       if (cmd.xIdx !== undefined) {
@@ -3133,9 +3213,8 @@
      ========================================================================== */
   function mountFig6(fig, A) {
     const { meta, world, territories, clusters, veins, files, landmarks, edges: lmEdges } = A;
-    const GH_RAW = `https://raw.githubusercontent.com/${meta.compactRepo}/${meta.compactCommit}/grh-compact/`;
     const GH_BLOB = `https://github.com/${meta.compactRepo}/blob/${meta.compactCommit}/grh-compact/`;
-    const filePath = (fi) => "src/" + files[fi][0].replace(/\./g, "/") + ".lean";
+    const filePath = (fi) => srcPath(files[fi][0]);
 
     const NF = files.length;
     const NL = landmarks.length;
@@ -3186,9 +3265,8 @@
           `</div>` +
         `</div>` +
         `<div class="rm-bar-group">` +
-          `<button type="button" class="rm-btn amber" data-pack aria-pressed="false" title="Morph between radial proof cosmos and physical Line 1">⇄ Line 1</button>` +
-          `<button type="button" class="rm-btn primary" data-cascade aria-pressed="false" title="Replay inward verification wave">▶ Cascade</button>` +
-          `<button type="button" class="rm-btn" data-cosmos aria-pressed="false" title="Toggle deep-space Cosmos backdrop">Cosmos</button>` +
+          `<button type="button" class="rm-btn amber" data-pack aria-pressed="false" title="Lay the map out along the one line">Lay out on line 1</button>` +
+          `<button type="button" class="rm-btn primary" data-cascade aria-pressed="false" title="Watch the proof come together, from the outside in">▶ Cascade</button>` +
           `<button type="button" class="rm-btn" data-code aria-pressed="false" title="Toggle Lean 4 / Line-1 inspector">{ } Code</button>` +
           `<button type="button" class="rm-btn" data-fs title="Fullscreen; Esc closes" aria-label="Fullscreen">⤢</button>` +
         `</div>` +
@@ -3220,7 +3298,6 @@
     const filterBtns = all("[data-filter-pills] button", shell);
     const packBtn = $("[data-pack]", shell);
     const cascadeBtn = $("[data-cascade]", shell);
-    const cosmosBtn = $("[data-cosmos]", shell);
     const codeBtn = $("[data-code]", shell);
     const fsBtn = $("[data-fs]", shell);
     const searchEl = $("[data-search]", shell);
@@ -3231,7 +3308,6 @@
 
     const S = {
       filter: "all", // 'all' | 'new' | 'spine'
-      cosmos: false,
       fullscreen: false,
       drawerOpen: false,
       codeTab: "lean", // 'lean' | 'raw'
@@ -3247,89 +3323,22 @@
       cascading: false,
       cascadeStart: 0,
       cascadeWave: -1,
-      phase: 0,
     };
 
     let W = 900, H = 600, fitK = 0.36;
     const sourceCache = new Map();
-    const inflight = new Map();
 
-    // Offscreen subtle atmospheric nebula glow (matching #rh-mega!)
-    const NEB_N = 760;
-    const NEB_SCALE = NEB_N / (world.radius * 2.45);
-    const nebCanvas = document.createElement("canvas");
-    nebCanvas.width = NEB_N;
-    nebCanvas.height = NEB_N;
-    const nebCtx = nebCanvas.getContext("2d");
-    let nebKey = "";
 
-    function obsPalette() {
-      const T = readTokens();
-      if (S.cosmos) {
-        return {
-          ...T,
-          dark: true,
-          bg: "#0c101b",
-          fg: "#f1f5f9",
-          fg2: "#cbd5e1",
-          fg3: "#94a3b8",
-          fg4: "#64748b",
-          line: "#1e293b",
-          line2: "#334155",
-          blue: "#60a5fa",
-          amber: "#fbbf24",
-          good: "#34d399",
-          sectors: {
-            blue: "#60a5fa",
-            teal: "#2dd4bf",
-            amber: "#fbbf24",
-            orange: "#fb923c",
-            gold: "#facc55",
-            good: "#34d399",
-            violet: "#a78bfa",
-            slate: "#94a3b8",
-          },
-        };
-      }
-      return T;
-    }
-
-    function ensureNebula(T) {
-      const key = S.cosmos ? "cosmos" : T.dark ? "dark" : "light";
-      if (nebKey === key) return;
-      nebKey = key;
-      nebCtx.clearRect(0, 0, NEB_N, NEB_N);
-      const half = NEB_N / 2;
-      for (const cl of clusters) {
-        if (cl[7] === "root") continue;
-        const col = T.sectors[territories[cl[0]].color] || T.blue;
-        const px = half + cl[4] * NEB_SCALE;
-        const py = half + cl[5] * NEB_SCALE;
-        const rad = clamp(24 + Math.sqrt(cl[2]) * 11, 26, 78);
-        const op = S.cosmos ? 0.14 : T.dark ? 0.11 : 0.055;
-        const g = nebCtx.createRadialGradient(px, py, 0, px, py, rad);
-        g.addColorStop(0, rgba(col, op));
-        g.addColorStop(0.55, rgba(col, op * 0.35));
-        g.addColorStop(1, rgba(col, 0));
-        nebCtx.fillStyle = g;
-        nebCtx.beginPath();
-        nebCtx.arc(px, py, rad, 0, TWO_PI);
-        nebCtx.fill();
-      }
-      const cg = nebCtx.createRadialGradient(half, half, 0, half, half, 70);
-      cg.addColorStop(0, rgba(T.blue, S.cosmos ? 0.28 : T.dark ? 0.16 : 0.09));
-      cg.addColorStop(1, rgba(T.blue, 0));
-      nebCtx.fillStyle = cg;
-      nebCtx.beginPath();
-      nebCtx.arc(half, half, 70, 0, TWO_PI);
-      nebCtx.fill();
+    // Fast start, slow end, in both directions
+    function settle(t) {
+      return S.unpackTarget > 0.5 ? 1 - Math.pow(1 - t, 3) : t * t * t;
     }
 
     function filePos(fi) {
       const f = files[fi];
       if (S.unpackT >= 0.999) return { x: f[8], y: f[9] };
       const p = packedCoords[fi];
-      const u = easeInOut(S.unpackT);
+      const u = settle(S.unpackT);
       return { x: lerp(p.x, f[8], u), y: lerp(p.y, f[9], u) };
     }
 
@@ -3337,15 +3346,16 @@
       const lm = landmarks[li];
       if (S.unpackT >= 0.999) return { x: lm.x, y: lm.y };
       const p = packedCoords[lm.fi];
-      const u = easeInOut(S.unpackT);
+      const u = settle(S.unpackT);
       return { x: lerp(p.x, lm.x, u), y: lerp(p.y, lm.y, u) };
     }
 
+    const midY = () => H * (W < 650 ? 0.42 : 0.5); // a phone needs room for the key under the ring
     function w2s(wx, wy) {
-      return { x: W * 0.5 + (wx - S.cam.x) * S.cam.k, y: H * 0.5 + (wy - S.cam.y) * S.cam.k };
+      return { x: W * 0.5 + (wx - S.cam.x) * S.cam.k, y: midY() + (wy - S.cam.y) * S.cam.k };
     }
     function s2w(sx, sy) {
-      return { x: (sx - W * 0.5) / S.cam.k + S.cam.x, y: (sy - H * 0.5) / S.cam.k + S.cam.y };
+      return { x: (sx - W * 0.5) / S.cam.k + S.cam.x, y: (sy - midY()) / S.cam.k + S.cam.y };
     }
 
     function computeFitK() {
@@ -3384,7 +3394,7 @@
       S.unpackStart = performance.now();
       S.unpackAnim = true;
       packBtn.setAttribute("aria-pressed", String(wantPacked));
-      packBtn.textContent = wantPacked ? "⇄ Unpack Cosmos" : "⇄ Line 1";
+      packBtn.textContent = wantPacked ? "Back to the map" : "Lay out on line 1";
       resetView(false);
       ensureLoop();
     }
@@ -3395,8 +3405,9 @@
       cascadeBtn.setAttribute("aria-pressed", String(want));
       cascadeBtn.textContent = want ? "❚❚ Cascade" : "▶ Cascade";
       if (want) {
+        const packed = S.unpackT < 0.5 || S.unpackTarget < 0.5;
         if (S.unpackTarget < 0.5) togglePack(false);
-        S.cascadeStart = performance.now();
+        S.cascadeStart = performance.now() + (packed && !reducedMotion() ? 900 : 0);
         S.cascadeWave = meta.maxDist + 2;
         ensureLoop();
       } else {
@@ -3407,14 +3418,7 @@
 
     function fetchSource(fi) {
       if (sourceCache.has(fi)) return Promise.resolve(sourceCache.get(fi));
-      if (inflight.has(fi)) return inflight.get(fi);
-      const url = GH_RAW + filePath(fi);
-      const p = fetch(url)
-        .then((r) => (r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status))))
-        .then((txt) => { sourceCache.set(fi, txt); inflight.delete(fi); return txt; })
-        .catch(() => { inflight.delete(fi); return null; });
-      inflight.set(fi, p);
-      return p;
+      return fetchLean(meta, filePath(fi)).then((txt) => { if (txt !== null) sourceCache.set(fi, txt); return txt; });
     }
 
     function renderFootAndDrawer() {
@@ -3436,7 +3440,7 @@
           `<code>${esc(fpath)} · ${zh(`cols ${fmtInt(f[10])}–${fmtInt(f[11])} · ${f[4]} lines (${f[5]} code)`)} · ${nImps}↑ / ${nRev}↓</code>` +
           `<div style="margin-top:2px;font-size:11.5px;color:var(--fg3)">${esc(isLm ? lm.desc : f[13] || "Lean 4 proof module inside grh-compact.")}</div>` +
         `</div>` +
-        `<button type="button" class="rm-btn primary" data-open-code>${S.drawerOpen ? "Hide { } Code" : "Inspect { } Code"}</button>`;
+        `<button type="button" class="rm-btn" data-open-code>${S.drawerOpen ? "Hide { } Code" : "Inspect { } Code"}</button>`;
 
       const openBtn = $("[data-open-code]", footEl);
       if (openBtn) {
@@ -3547,36 +3551,18 @@
     }
 
     function draw() {
-      const T = obsPalette();
-      ensureNebula(T);
+      const T = readTokens();
       W = Math.max(300, vp.clientWidth || 880);
       H = Math.max(360, vp.clientHeight || 600);
       const ctx = setupCanvas(canvas, W, H);
 
       // Background
-      if (S.cosmos) {
-        const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-        bgGrad.addColorStop(0, "#121a2d");
-        bgGrad.addColorStop(1, "#090d16");
-        ctx.fillStyle = bgGrad;
-      } else {
-        ctx.fillStyle = T.bg;
-      }
+      ctx.fillStyle = T.bg;
       ctx.fillRect(0, 0, W, H);
 
-      const u = easeInOut(S.unpackT);
+      const u = settle(S.unpackT);
       const showLib = S.filter === "all";
       const showNew = S.filter === "all" || S.filter === "new";
-
-      // 1. Atmospheric Nebula Glow (fades in smoothly as unpacked)
-      if (u > 0.15 && showNew) {
-        ctx.save();
-        ctx.globalAlpha = u * (showLib ? 1.0 : 0.45);
-        const tl = w2s(-world.radius * 1.225, -world.radius * 1.225);
-        const sz = world.radius * 2.45 * S.cam.k;
-        ctx.drawImage(nebCanvas, tl.x, tl.y, sz, sz);
-        ctx.restore();
-      }
 
       // 2. Radial Architecture Rings, Sector Arcs & Dendrogram Veins (when unpacked)
       if (u > 0.15) {
@@ -3590,14 +3576,14 @@
           const rWall = world.wallR * S.cam.k;
           for (const tb of territories) {
             const col = T.sectors[tb.color] || T.blue;
-            ctx.strokeStyle = rgba(col, S.cosmos ? 0.44 : 0.48);
+            ctx.strokeStyle = rgba(col, 0.48);
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.arc(c.x, c.y, rOuter, tb.a0, tb.a1);
             ctx.stroke();
 
             // Subtle wedge divider spoke from wall to outer rim
-            ctx.strokeStyle = rgba(T.fg4, S.cosmos ? 0.10 : 0.12);
+            ctx.strokeStyle = rgba(T.fg4, 0.12);
             ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.moveTo(c.x + Math.cos(tb.a0) * rWall, c.y + Math.sin(tb.a0) * rWall);
@@ -3609,7 +3595,7 @@
         // Dashed zero-backflow wall at r = 430 (0 Lib -> New, 102 New -> Lib)
         if (showNew) {
           const rWall = world.wallR * S.cam.k;
-          ctx.strokeStyle = rgba(T.fg3, S.cosmos ? 0.36 : 0.42);
+          ctx.strokeStyle = rgba(T.fg3, 0.42);
           ctx.lineWidth = 1.15;
           ctx.setLineDash([5, 5]);
           ctx.beginPath();
@@ -3618,7 +3604,7 @@
           ctx.setLineDash([]);
 
           // Inner spine orbit guide
-          ctx.strokeStyle = rgba(T.fg4, S.cosmos ? 0.14 : 0.16);
+          ctx.strokeStyle = rgba(T.fg4, 0.16);
           ctx.lineWidth = 0.9;
           ctx.beginPath();
           ctx.arc(c.x, c.y, 236 * S.cam.k, 0, TWO_PI);
@@ -3635,7 +3621,7 @@
             const p1 = w2s(v[2], v[3]);
             // Slight radial control point for graceful organic curves
             const mx = 0.5 * (p0.x + p1.x), my = 0.5 * (p0.y + p1.y);
-            ctx.strokeStyle = rgba(col, S.cosmos ? 0.24 : 0.22);
+            ctx.strokeStyle = rgba(col, 0.22);
             ctx.beginPath();
             ctx.moveTo(p0.x, p0.y);
             ctx.quadraticCurveTo(lerp(c.x, mx, 0.96), lerp(c.y, my, 0.96), p1.x, p1.y);
@@ -3694,22 +3680,14 @@
           const mx = 0.5 * (p0.x + p1.x), my = 0.5 * (p0.y + p1.y);
           const cx = lerp(mx, c.x, 0.16), cy = lerp(my, c.y, 0.16);
           const isHot = activeObj && activeObj.kind === "lm" && (activeObj.idx === ui || activeObj.idx === vi);
-          const col = isHot ? T.blue : S.cosmos ? "#f59e0b" : "#c07a24";
-          ctx.strokeStyle = rgba(col, isHot ? 0.85 : S.cosmos ? 0.24 : 0.28);
+          const col = isHot ? T.blue : "#c07a24";
+          ctx.strokeStyle = rgba(col, isHot ? 0.85 : 0.28);
           ctx.lineWidth = isHot ? 1.85 : 0.9;
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.quadraticCurveTo(cx, cy, p1.x, p1.y);
           ctx.stroke();
 
-          // Subtle moving photon along active spine arc
-          if (isHot && !reducedMotion()) {
-            const [qx, qy] = quadPt(p0.x, p0.y, cx, cy, p1.x, p1.y, (S.phase * 0.45) % 1);
-            ctx.beginPath();
-            ctx.arc(qx, qy, 2.6, 0, TWO_PI);
-            ctx.fillStyle = T.blue;
-            ctx.fill();
-          }
         }
       }
 
@@ -3769,9 +3747,9 @@
           // Fine logarithmic star radius: 1.5px to 3.1px at overview!
           const baseR = clamp(1.35 + Math.log10(Math.max(10, f[5])) * 0.65, 1.5, 3.1) * kScale;
           const r = isFocus ? baseR * 1.9 : cascadeLit ? baseR * 1.65 : isLinked ? baseR * 1.35 : baseR;
-          const op = isFocus || cascadeLit ? 1.0 : isLinked ? 0.95 : cascadeDone ? 0.16 : S.cosmos ? 0.82 : 0.72;
+          const op = isFocus || cascadeLit ? 1.0 : isLinked ? 0.95 : cascadeDone ? 0.16 : 0.72;
 
-          if (isFocus || cascadeLit) {
+          if (isFocus || (cascadeLit && W >= 650)) {
             ctx.beginPath();
             ctx.arc(ps.x, ps.y, r * 2.8, 0, TWO_PI);
             ctx.fillStyle = rgba(cascadeLit ? T.blue : col, 0.24);
@@ -3812,7 +3790,7 @@
         if (isMain || isSel || isHov) {
           ctx.beginPath();
           ctx.arc(ps.x, ps.y, r * 2.5, 0, TWO_PI);
-          ctx.fillStyle = rgba(col, S.cosmos ? 0.30 : 0.18);
+          ctx.fillStyle = rgba(col, 0.18);
           ctx.fill();
         }
 
@@ -3869,7 +3847,15 @@
 
         ctx.save();
         ctx.globalAlpha = clamp((u - 0.65) / 0.35, 0, 1);
-        for (const [list, side] of [[rightLabels, 1], [leftLabels, -1]]) {
+        if (W < 650) {
+          const key = [...territories.keys()].map((i) => [...leftLabels, ...rightLabels].find((it) => it.idx === i)), y0 = H - 54 - 17 * Math.ceil(key.length / 2);
+          key.forEach((it, i) => {
+            const col = i % 2, x = col ? W * 0.5 + 6 : 6, y = y0 + 17 * (i >> 1);
+            haloText(ctx, String(i + 1), c.x + Math.cos(it.am) * (rArc + 11), c.y + Math.sin(it.am) * (rArc + 11), it.col, T.bg, "center", `600 11px ${T.sans}`);
+            if (kZoom < 1.3) haloText(ctx, `${i + 1}  ${zh(it.tb.short)} · ${it.tb.files}`, x, y, it.col, T.bg, "left", `500 11px ${T.sans}`);
+          });
+        }
+        if (W >= 650) for (const [list, side] of [[rightLabels, 1], [leftLabels, -1]]) {
           for (const it of list) {
             const txt = `${it.tb.short} · ${it.tb.files}`;
             ctx.font = `600 10.5px ${T.sans}`;
@@ -3985,7 +3971,7 @@
         else more = true;
       }
       if (S.cascading) {
-        const dt = (now - S.cascadeStart) / 1000;
+        const dt = Math.max(0, now - S.cascadeStart) / 1000;
         S.cascadeWave = meta.maxDist + 2 - dt * 5.2;
         if (S.cascadeWave < -2.5) {
           S.cascading = false;
@@ -3995,10 +3981,6 @@
         } else {
           more = true;
         }
-      }
-      if (!reducedMotion() && (S.hov || S.cascading)) {
-        S.phase = now / 1000;
-        if (S.hov) more = true;
       }
       draw();
       if (more) ensureLoop();
@@ -4072,7 +4054,7 @@
           const at = s2w(pinch.mx, pinch.my);
           if (pinch.d > 4 && now.d > 4) S.cam.k = clamp((S.cam.k * now.d) / pinch.d, fitK * 0.65, 6.5);
           S.cam.x = at.x - (now.mx - W * 0.5) / S.cam.k;
-          S.cam.y = at.y - (now.my - H * 0.5) / S.cam.k;
+          S.cam.y = at.y - (now.my - midY()) / S.cam.k;
           pinch = now;
           draw();
           return;
@@ -4098,8 +4080,7 @@
       if (changed) {
         S.hov = h;
         canvas.style.cursor = h ? "pointer" : "grab";
-        if (h) ensureLoop();
-        else draw();
+        draw();
       }
     });
     function dropTouch(ev) {
@@ -4150,12 +4131,6 @@
     );
     packBtn.addEventListener("click", () => togglePack());
     cascadeBtn.addEventListener("click", () => toggleCascade());
-    cosmosBtn.addEventListener("click", () => {
-      S.cosmos = !S.cosmos;
-      cosmosBtn.setAttribute("aria-pressed", String(S.cosmos));
-      vp.classList.toggle("cosmos", S.cosmos);
-      draw();
-    });
     codeBtn.addEventListener("click", () => {
       S.drawerOpen = !S.drawerOpen;
       codeBtn.setAttribute("aria-pressed", String(S.drawerOpen));
@@ -4233,15 +4208,9 @@
       draw();
     }).observe(vp);
 
-    REGISTRY.set(fig.id, (cmd) => {
+    register(fig.id, (cmd) => {
       if (cmd.pack !== undefined) togglePack(Boolean(cmd.pack));
       if (cmd.cascade) toggleCascade(true);
-      if (cmd.cosmos !== undefined) {
-        S.cosmos = Boolean(cmd.cosmos);
-        cosmosBtn.setAttribute("aria-pressed", String(S.cosmos));
-        vp.classList.toggle("cosmos", S.cosmos);
-        draw();
-      }
       if (cmd.filter) {
         S.filter = cmd.filter;
         filterBtns.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.flt === S.filter)));
@@ -4300,11 +4269,7 @@
   }
 
   if (atlasFig && atlasUrl) {
-    fetch(atlasUrl)
-      .then((r) => {
-        if (!r.ok) throw new Error("Failed to load " + atlasUrl);
-        return r.json();
-      })
+    loadAtlas()
       .then((A) => window.inTurn(() => mountFig6(atlasFig, A)))
       .catch((err) => {
         console.error("[riemann-minimal] atlas load error:", err);
