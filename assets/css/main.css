@@ -280,6 +280,8 @@ a { color: inherit; }
 img, svg { max-width: 100%; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+/* Browsers ring a pressed SVG shape too, scaled up with the drawing. Keep the ring for the keyboard. */
+svg :focus:not(:focus-visible) { outline: none; }
 
 .link-icon {
   display: inline-block;
