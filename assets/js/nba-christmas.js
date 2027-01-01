@@ -13,7 +13,7 @@
   const pct = (v, d = 0) => v > 0 && v < .01 && !d ? '<1%' : v < 1 && v >= .995 && !d ? '>99%' : (v * 100).toFixed(d) + '%', other = p => (100 - Math.round(p * 100)) + '%', num = v => v.toLocaleString('en-US');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), noise = i => { const v = Math.sin(i * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v); };
   const range = (a, b, d = 1) => Array.from({ length: Math.floor((b - a) / d) + 1 }, (_, i) => a + i * d);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = () => innerWidth <= 700;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = () => matchMedia('(hover: none)').matches, small = () => innerWidth <= 700;
   const S = { game: 0, stat: 'pts' };
   let D; const full = p => D.names[p] ? D.names[p][zh ? 1 : 0] : p, name = p => esc(full(p));
   const last = p => { const n = full(p); return esc(zh ? n.split('·').pop() : n.replace(/ (Jr\.?|Sr\.?|I{2,3}|IV)$/, '').split(' ').slice(1).join(' ') || n); };
@@ -280,32 +280,71 @@
     const j = s.col(c.p); return j >= 0 && a[o + j + STAT[c.s][1]] >= c.n;
   }
   // The block of games fills from the left, column by column, so the width of the blue part is the chance.
-  const B = { n: 0, pick: -1, open: -1 };
+  const B = { n: 0, pick: -1, open: -1, ask: false, guess: null, misses: [] }; // ask: the answer is covered until the reader has guessed
   function makeAsk(f) {
-    f.dataset.made = 1;
+    f.dataset.made = 1; if (!f.next) f.cover = true; // the first question is a guess too
     body(f).innerHTML = `<p class="xm-line">${L('In', '在')} ${pickGame()} ${L('how often does all of this happen?', '这一场，下面这些同时发生的机会有多大？')}</p><div class="xm-conds"></div><div class="xm-add"><span aria-hidden="true">+</span><div class="q-tabs" role="group" aria-label="${L('Add a condition', '加一个条件')}" data-add>${Object.entries(KIND).map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div></div>
       <p class="xm-count"><b class="q-num"></b> <span></span></p><div class="xm-block" tabindex="0" role="application" aria-label="${L('The games that fit. Left and right arrow keys go through them.', '符合条件的比赛。按左右方向键逐场查看。')}"></div><p class="q-say xm-say"></p>
+      <div class="q-bar"><button type="button" class="q-go" data-riddle>${L('Give me one to guess', '出一题给我猜')}</button><span class="q-label" data-aim></span></div>
       ${more(L('One of these games in full', '其中一场的完整数据'), '<div class="xm-box"></div>')}${more(L('More questions for this game', '这场比赛还可以问'), '<div class="q-tabs xm-ideas"></div>')}`;
     const box = $('.xm-block', f), d = B.dots = field(box, L('3,000 simulated games as dots. The blue ones, on the left, meet every condition.', '3,000 场模拟比赛，一场一个点。左边蓝色的满足全部条件。'), [REST, ONE]); d.onSize = () => { if (B.n) layBlock(f, true); };
     d.over = (c, W, H) => {
       if (!B.n) return; c.fillStyle = FAINT; for (const v of [0, .25, .5, .75, 1]) { c.textAlign = v === 0 ? 'left' : v === 1 ? 'right' : 'center'; c.fillText(v * 100 + '%', v * W, H - 4); }
       if (B.apart != null) { const x = Math.round(B.apart * W) + .5, t = L(`${B.apartText} if unrelated`, `互不相关时 ${B.apartText}`), right = x + 6 + c.measureText(t).width < W; c.strokeStyle = c.fillStyle = INK; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, 2); c.lineTo(x, H - 18); c.stroke(); c.setLineDash([]); c.textAlign = right ? 'left' : 'right'; c.fillText(t, right ? x + 6 : x - 6, 12); }
-      mark(c, d, B.pick >= 0 ? B.pick : $('.xm-box', f).parentNode.open ? B.open : -1, B.pick >= 0 && score(B.sims.g, game(B.sims, B.pick)));
+      if (B.guess != null) {
+        const x = clamp(Math.round(B.guess / 100 * W), 1, W - 1), t = L(`your guess: ${B.guess}%`, `你猜 ${B.guess}%`), right = x + 8 + c.measureText(t).width < W, X = right ? x + 7 : x - 7;
+        c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 20); c.lineTo(x, H - 18); c.stroke(); c.textAlign = right ? 'left' : 'right'; c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = '#fff'; c.strokeText(t, X, 36); c.fillStyle = INK; c.fillText(t, X, 36); c.lineWidth = 1;
+      }
+      if (!B.ask) mark(c, d, B.pick >= 0 ? B.pick : $('.xm-box', f).parentNode.open ? B.open : -1, B.pick >= 0 && score(B.sims.g, game(B.sims, B.pick)));
     };
     $('.xm-box', f).parentNode.addEventListener('toggle', d.wake);
+    guessing(f, box, d);
     f.hold = probe(d, (i, loud) => { if (i === B.pick && !loud) return; B.pick = i; d.wake(); if (i >= 0) { box3(f, i, loud); } else $('.xm-say', f).textContent = B.told || ''; }, () => { const on = []; B.seat.forEach((s, i) => { if (B.on[i]) on[s] = i; }); return on; });
-    f.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('another' in b.dataset) { const on = range(0, B.n - 1).filter(i => B.on[i]), now = on.indexOf(B.open), i = on[(now + 1 + Math.floor(Math.random() * Math.max(1, on.length - 1))) % on.length]; if (on.length) { B.pick = i; f.hold(i); box3(f, i, true); $('[data-another]', f).focus({ preventScroll: true }); } } else if (b.dataset.idea) { conds = JSON.parse(b.dataset.idea); drawAsk(f); } });
+    f.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('another' in b.dataset) { const on = range(0, B.n - 1).filter(i => B.on[i]), now = on.indexOf(B.open), i = on[(now + 1 + Math.floor(Math.random() * Math.max(1, on.length - 1))) % on.length]; if (on.length) { B.pick = i; f.hold(i); box3(f, i, true); $('[data-another]', f).focus({ preventScroll: true }); } } else if (b.dataset.idea) { conds = JSON.parse(b.dataset.idea); drawAsk(f); } else if ('riddle' in b.dataset && B.sims) { if (B.ask) { B.ask = false; answer(f); } else { conds = riddle(B.sims); B.ask = true; drawAsk(f); } } });
+  }
+  // While a question is covered, the block is the answer sheet: point, tap or slide to where the blue part will end.
+  // These listeners run before the ones that read single games, and keep the event to themselves.
+  function guessing(f, box, d) {
+    let down = null; const at = e => clamp(Math.round((e.clientX - box.getBoundingClientRect().left) / (d.w || box.clientWidth || 1) * 100), 0, 100), show = v => { if (v !== B.guess) { B.guess = v; $('.xm-count span', f).textContent = L(`your guess: ${v}%`, `你猜 ${v}%`); d.wake(); } };
+    const on = (type, fn) => box.addEventListener(type, e => { if (!B.ask || box.classList.contains('lost')) return; e.stopImmediatePropagation(); fn(e); }, true);
+    on('pointerdown', e => { down = { x: e.clientX, on: e.pointerType === 'mouse' }; if (down.on) show(at(e)); });
+    on('pointermove', e => {
+      if (e.pointerType === 'mouse') { if (down || moved(e)) show(at(e)); return; }
+      if (!down || !down.on && Math.abs(e.clientX - down.x) <= 6) return; if (!down.on) { down.on = true; box.setPointerCapture(e.pointerId); } show(at(e));
+    });
+    on('pointerup', e => { if (!down) return; down = null; show(at(e)); reveal(f); }); on('pointercancel', () => { down = null; }); on('pointerleave', () => {});
+    on('keydown', e => {
+      const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 10, PageDown: -10 }[e.key];
+      if (by) { e.preventDefault(); show(clamp((B.guess ?? 50) + by * (e.shiftKey ? 10 : 1), 0, 100)); say(f, `${B.guess}%`); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (B.guess == null) show(50); reveal(f); }
+    });
+  }
+  const reveal = f => { B.ask = false; answer(f, B.guess); };
+  // A question for this game that nobody wrote down: two things at once, neither sure nor hopeless, tried on the games first.
+  function riddle(s) {
+    const g = s.g, any = a => a[Math.floor(Math.random() * a.length)], ps = starsOf(g).filter(p => p.play > .9), win = t => ({ k: 'win', v: t }), close = { k: 'margin', d: '<', n: 5 };
+    const pts = p => ({ k: 'player', p: p.id, s: 'pts', n: Math.max(10, Math.round(p.pts / 5) * 5 + any([-5, 0, 5])) }), few = (p, k) => ({ k: 'player', p: p.id, s: k, n: Math.max(LEAST[k], Math.round(p[k])) }); let q = conds;
+    for (let t = 0; t < 60; t++) {
+      const a = any(ps), b = any(ps.filter(p => p !== a)), other = a.t === g.home ? g.away : g.home;
+      q = any([[pts(a), win(a.t)], [pts(a), win(other)], [pts(a), pts(b)], [pts(a), few(a, 'reb')], [few(a, 'fg3'), win(a.t)], [pts(a), close], [win(a.t), { k: 'margin', d: '>', n: any([10, 15, 20]) }]]);
+      let hit = 0; for (let i = 0; i < s.n; i++) if (q.every(c => test(c, s, i * s.size))) hit++; if (hit > s.n * .04 && hit < s.n * .75 && JSON.stringify(q) !== JSON.stringify(conds)) break;
+    }
+    return q;
   }
   function drawAsk(f) {
     if (!f.dataset.made) makeAsk(f); const g = D.games[S.game]; $('[data-f="game"]', f).value = S.game;
-    if (f.dataset.g !== String(S.game)) { conds = f.next || starter(S.game); f.next = null; f.dataset.g = S.game; $('.xm-ideas', f).innerHTML = ideas(g).map(([t, q]) => `<button type="button" data-idea="${esc(JSON.stringify(q))}">${t}</button>`).join(''); }
+    if (f.dataset.g !== String(S.game)) { conds = f.next || starter(S.game); f.next = null; B.ask = !!f.cover; f.cover = false; f.dataset.g = S.game; $('.xm-ideas', f).innerHTML = ideas(g).map(([t, q]) => `<button type="button" data-idea="${esc(JSON.stringify(q))}">${t}</button>`).join(''); }
     $('.xm-conds', f).innerHTML = conds.map((c, i) => `<div class="xm-cond" data-i="${i}">${i ? `<em>${L('and', '并且')}</em>` : ''}${condition(c, g)}<button type="button" class="drop" aria-label="${L('Remove this condition', '去掉这个条件')}">×</button></div>`).join('') || `<p class="xm-cond">${L('Nothing yet. Add something below.', '还没有条件。在下面加一个。')}</p>`;
     $$('[data-add] button', f).forEach(b => { b.disabled = conds.length >= 5 || (b.dataset.k !== 'player' && b.dataset.k !== 'total' && conds.some(c => c.k === b.dataset.k)); }); answer(f);
   }
   let turn = 0;
-  async function answer(f) {
+  async function answer(f, guessed = null) {
     const g = D.games[S.game], my = ++turn, count = $('.xm-count', f); let s; try { s = await sims(g); } catch (e) { if (my === turn) { trouble($('.xm-block', f), () => answer(f)); $('.xm-say', f).textContent = ''; count.hidden = true; } return; } if (my !== turn) return; mended($('.xm-block', f)); count.hidden = false;
-    const n = s.n, one = conds.map(() => 0), fresh = B.n !== n; if (fresh) { B.n = n; B.on = new Uint8Array(n); B.seat = Uint16Array.from(range(0, n - 1).sort((a, b) => noise(a) - noise(b))); } const on = B.on; let both = 0; B.sims = s;
+    const n = s.n, one = conds.map(() => 0), fresh = B.n !== n; if (fresh) { B.n = n; B.on = new Uint8Array(n); B.seat = Uint16Array.from(range(0, n - 1).sort((a, b) => noise(a) - noise(b))); } const on = B.on; let both = 0; B.sims = s; B.guess = guessed; $$('.q-more', f).forEach(m => { m.style.visibility = B.ask ? 'hidden' : ''; });
+    $('[data-riddle]', f).textContent = B.ask ? L('Just show me', '直接看答案') : guessed == null && !B.misses.length ? L('Give me one to guess', '出一题给我猜') : L('Give me another', '再来一题');
+    if (B.ask) {
+      on.fill(0); B.apart = null; B.pick = -1; f.hold(-1); layBlock(f, fresh); $('b', count).textContent = '?'; $('span', count).textContent = '';
+      $('.xm-say', f).textContent = B.told = L(`How many of these ${num(n)} games? ${touch() ? 'Tap' : 'Click'} where you think the blue part will end.`, `这 ${num(n)} 场里会有多少？你觉得蓝色会到哪里，就点哪里。`); say(f, B.told); return;
+    }
     for (let i = 0; i < n; i++) { let ok = conds.length > 0; conds.forEach((c, j) => { if (test(c, s, i * s.size)) one[j]++; else ok = false; }); on[i] = ok ? 1 : 0; if (ok) both++; }
     const p = both / n, apart = one.reduce((x, v) => x * v / n, 1), much = p > 0 && apart > 0 ? p / apart : 1; B.apart = conds.length > 1 && p >= .004 ? apart : null; const luck = Math.sqrt(Math.max(apart * (1 - apart), 1e-6) / n), sure = Math.abs(p - apart) > 2 * luck; // more than counting alone explains
     // Every game keeps its order as far as possible: the ones that fit take the first seats, the rest fill the others.
@@ -313,8 +352,13 @@
     const ap = B.apartText = pct(apart, p < .1 ? 1 : 0), tie = B.apart == null ? '' : much > .93 && much < 1.07 ? L('These things hardly affect each other.', '这几件事几乎互不影响。') : !sure ? L(`If they had nothing to do with one another it would be ${ap}. A gap that small could be luck in ${num(n)} games.`, `如果这几件事毫无关系，会是 ${ap}。只有 ${num(n)} 场，这点差距可能只是运气。`)
       : much > 1 ? L(`These things help each other: if they had nothing to do with one another it would be ${ap}.`, `这几件事会互相促进：如果毫无关系，只有 ${ap}。`) : L(`These things get in each other’s way: if they had nothing to do with one another it would be ${ap}.`, `这几件事会互相妨碍：如果毫无关系，会有 ${ap}。`);
     const big = conds.length ? pct(p, p && p < .1 ? 1 : 0) : '?', of = conds.length ? L(`${num(both)} of ${num(n)} simulated games`, `${num(n)} 场模拟里有 ${num(both)} 场`) : ''; $('b', count).textContent = big; $('span', count).textContent = of;
+    let scored = ''; if (guessed != null) {
+      const off = guessed - p * 100, far = Math.round(Math.abs(off)); B.misses.push(Math.abs(off)); const mean = Math.round(B.misses.reduce((a, v) => a + v, 0) / B.misses.length);
+      scored = (!far ? L(`You said ${guessed}%, and that is right.`, `你猜 ${guessed}%，正好。`) : L(`You said ${guessed}%, which is ${far} ${far === 1 ? 'point' : 'points'} too ${off > 0 ? 'high' : 'low'}.`, `你猜 ${guessed}%，${off > 0 ? '高' : '低'}了 ${far} 个百分点。`));
+      if (B.misses.length > 1) $('[data-aim]', f).textContent = L(`${B.misses.length} guesses, ${mean} ${mean === 1 ? 'point' : 'points'} off on average`, `猜了 ${B.misses.length} 次，平均差 ${mean} 个百分点`);
+    }
     const absent = [...new Set(conds.filter(c => c.k === 'player' && s.col(c.p) < 0).map(c => full(c.p)))].map(v => L(`${v} is not expected to play, so there are no such games here.`, `${v}预计不出场，所以这里没有这样的比赛。`)).join(' ');
-    B.told = !conds.length ? L('Add a condition to ask a question.', '加一个条件，就能提问。') : [absent, !both && !absent ? L(`None of the ${num(n)} games did this. It can still happen, only rarely.`, `${num(n)} 场里一场都没有。不是不可能，只是很少见。`) : '', tie].filter(Boolean).join(' '); if (!B.told) B.told = L('Point at a dot to read that game.', '指着一个点，就能看那一场。'); $('.xm-say', f).textContent = B.told; say(f, `${conds.length ? `${big}${COMMA}${of}${STOP}` : ''}${B.told}`);
+    B.told = !conds.length ? L('Add a condition to ask a question.', '加一个条件，就能提问。') : [absent, !both && !absent ? L(`None of the ${num(n)} games did this. It can still happen, only rarely.`, `${num(n)} 场里一场都没有。不是不可能，只是很少见。`) : '', scored, tie].filter(Boolean).join(L(' ', '')); if (!B.told) B.told = L('Point at a dot to read that game.', '指着一个点，就能看那一场。'); $('.xm-say', f).textContent = B.told; say(f, `${conds.length ? `${big}${COMMA}${of}${STOP}` : ''}${B.told}`);
     box3(f, on.indexOf(1), false, true);
   }
   function layBlock(f, jump) {
@@ -462,7 +506,7 @@
     const a = e.target.closest('a.act[href^="#xm-"]');
     if (a) loaded.then(() => {
       const d = a.dataset, t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
-      if (d.q) { t.next = JSON.parse(d.q); t.dataset.g = ''; } if (d.p) t.next4 = d.p;
+      if (d.q) { t.next = JSON.parse(d.q); t.cover = 'guess' in d; t.dataset.g = ''; } if (d.p) t.next4 = d.p;
       if (d.stat) { S.stat = d.stat; P.pin = null; } if (t === slate) { hero.view = 'margin'; hero.light = 'all'; }
       if (d.game) choose(D.games.findIndex(g => g.home === d.game));
     });

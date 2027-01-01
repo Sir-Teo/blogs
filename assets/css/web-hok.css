@@ -29,6 +29,9 @@
 .hk-range { margin-top: 4px; } .hk .hk-grip { position: absolute; top: 0; left: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; } .hk .hk-grip:active { cursor: grabbing; }
 .hk-head { display: flex; align-items: center; gap: 16px; min-height: 48px; margin-bottom: 8px; } .hk-strands canvas { height: 400px; } .hk-story { margin-top: 8px; } .hk-story .q-label { margin-top: 4px !important; }
 
+/* call it: who wins this one? */
+.hk-line canvas { height: 260px; } .hk .hk-calls .t0 { color: var(--one); } .hk .hk-calls .t1 { color: var(--two); } .hk .hk-calls [aria-pressed="true"] { border-color: currentColor; opacity: 1; } .post-content .hk .hk-calls + .q-label { margin-top: 10px; } .hk .hk-calls [hidden] { display: none; }
+
 /* which hero wins */
 .hk-ranks { margin-top: 12px; } .post-content .hk .hk-axis { position: relative; height: 22px; margin: 0 48px 0 112px; color: var(--faint); font: 400 12px/1.4 var(--font-sans); } .hk-axis span { position: absolute; transform: translateX(-50%); }
 .hk-rows { position: relative; height: calc(var(--n) * 32px); transition: height .3s; } .hk-rows::before { content: ''; position: absolute; z-index: 1; inset: 0 48px 0 112px; background: linear-gradient(#a5a29e, #a5a29e) 50% 0 / 1px 100% no-repeat; pointer-events: none; }
@@ -46,7 +49,7 @@
   .post-content .hk .hk-two { min-height: 1.5em; } .post-content .hk .hk-map .q-label { min-height: 2.8em; } .hk-ranks { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 44px; } .hk-duel { position: sticky; top: 80px; align-self: start; }
 }
 @media (min-width: 800px) and (max-height: 640px) { .hk-roster { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 799px) { .hk-strands canvas { height: 330px; } .hk-duel { display: contents; } .hk-faces { position: sticky; z-index: 3; bottom: 0; grid-template-columns: 1fr 1fr; margin-top: 12px; padding: 8px 0; border-top: 1px solid var(--line); background: #fff; } .hk .hk-faces p { gap: 8px; } .hk-faces .q-num { min-width: 0; font-size: 26px; } }
+@media (max-width: 799px) { .hk-strands canvas { height: 330px; } .hk-line canvas { height: 220px; } .hk-calls { gap: 8px 10px; } .hk-duel { display: contents; } .hk-faces { position: sticky; z-index: 3; bottom: 0; grid-template-columns: 1fr 1fr; margin-top: 12px; padding: 8px 0; border-top: 1px solid var(--line); background: #fff; } .hk .hk-faces p { gap: 8px; } .hk-faces .q-num { min-width: 0; font-size: 26px; } }
 @media (max-width: 370px) { .hk-axis span:nth-child(even) { display: none; } .hk .hk-faces p { display: block; } }
 @media (prefers-reduced-motion: reduce) { .hk * { transition: none !important; } }
 .hk-notes { margin: 32px 0; font-size: 15px; } .hk-notes summary { min-height: 32px; cursor: pointer; font-family: var(--font-sans); font-weight: 600; }

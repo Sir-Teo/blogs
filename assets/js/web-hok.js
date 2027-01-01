@@ -134,7 +134,7 @@
       else set(said, note ? clock(note[0]) + colon + note[1] : S.t >= end ? L(`${SIDE[M.winner]} wins at ${clock(end)}, ${M.score[0]} kills to ${M.score[1]}.`, `${SIDE[M.winner]}在 ${clock(end)} 获胜，击杀 ${M.score[0]} 比 ${M.score[1]}。`) : past.length ? tell(past.at(-1)) : L('No kills yet. Everyone walks to their lane.', '还没有击杀，大家都在往自己的路上走。'));
       range.value = Math.floor(S.t); range.setAttribute('aria-valuetext', clock(S.t) + and + leadEl.textContent); }
     const tempo = () => { if (S.t > end - 3) return 1; const [quiet, close] = PACE[S.speed]; return bangs.some(t => S.t > t - 2.8 * close && S.t < t + 1.2 * close) ? close : quiet; };
-    const label = () => { set(go, S.play ? L('Pause', '暂停') : S.t >= end ? L('Play again', '重播') : L('Play the match', '播放比赛')); };
+    const label = () => { set(go, S.play ? L('Pause', '暂停') : S.t >= end ? L('Play again', '重播') : note && note[2] ? L('See how it ends', '看结局') : L('Play the match', '播放比赛')); };
     let pace = 12; const wake = motor(c, dt => { if (S.play) { const want = tempo(); pace += (want - pace) * Math.min(1, dt * (want < pace ? 5 : 2.5)); S.t = Math.min(end, S.t + dt * pace); if (S.t >= end) { S.play = false; label(); } } read(); draw(dt); if (!S.play && S.t >= end) say(f, said.textContent); return S.play; });
     const show = () => { read(); draw(); }, seek = t => { S.t = clamp(t, 0, end); pace = tempo(); label(); show(); }, play = on => { if (on && S.t >= end) S.t = 0; S.play = on; label(); wake(); };
     const pick = i => { S.pick = S.pick === i ? -1 : i; note = null; bots.forEach((b, k) => b.setAttribute('aria-pressed', k === S.pick)); show(); const h = M.heroes[S.pick]; say(f, h ? said.textContent + L(` It ends with ${h.k} kills, ${h.d} deaths and ${h.a} assists.`, `全场 ${h.k} 次击杀、${h.d} 次阵亡、${h.a} 次助攻。`) : ''); };
@@ -145,7 +145,9 @@
     c.addEventListener('click', e => { const i = nearest(e, 24); if (i >= 0 || S.pick >= 0) pick(i < 0 ? S.pick : i); }); c.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hover(nearest(e, 18)); }); c.addEventListener('pointerleave', () => hover(-1));
     // a link in the text always starts from a clean view, so the sentence and the picture agree
     f.jump = o => { if (S.pick >= 0) pick(S.pick); note = null; choose('fog', o.fog ?? 'all'); choose('speed', o.speed || 'normal'); if (o.t != null) seek(o.t); say(f, clock(S.t) + and + leadEl.textContent + stop); play(!!o.speed && !still.matches); };
-    f.draw = show; new ResizeObserver(show).observe(c); f.state = S; f.seek = seek; seek(kills[0].t + 1);
+    f.draw = show; new ResizeObserver(show).observe(c); f.state = S; f.seek = seek;
+    // It opens where the match looks decided, with the question that the rest of it answers.
+    const turn13 = 780; note = [turn13, L(`${SIDE[leadAt(turn13) > 0 ? 0 : 1]} is ${money(leadAt(turn13))} gold ahead, and the last three towers in front of Blue’s base are gone. Who wins?`, `${SIDE[leadAt(turn13) > 0 ? 0 : 1]}领先 ${money(leadAt(turn13))} 经济，蓝方基地前的最后三座塔都倒了。谁会赢？`), true]; seek(turn13);
   }
 
   // ------------------------------------------------------------------ 2. where each role goes, and what it does there
@@ -164,7 +166,7 @@
       bases(x, G, w); if (S.at) { x.strokeStyle = INK; x.lineWidth = 1.5; dot(x, G.x(S.at[0]), G.y(S.at[1]), LENS * G.k); x.stroke(); } return go < 1; }
     const wake = motor(c, draw);
     // how much of each side's living time was spent inside the ring
-    function lens() { if (!S.at) { at.textContent = L('A bigger dot is more time. Blue dots are mostly Blue’s bots, orange mostly Red’s, grey is both. Point at the map to read a spot.', '点越大，待得越久。蓝点多半是蓝方，橙点多半是红方，灰点是两边都去。指一下地图，可以看某处的数字。'); return; } const part = [0, 1].map(k => { let a = 0, all = 0; for (let i = 0; i < n * n; i++) { const v = to[k * n * n + i] ** 2, [x, y] = spot(i); all += v; if ((x - S.at[0]) ** 2 + (y - S.at[1]) ** 2 < LENS * LENS) a += v; } return pct(a / all, 1); }); at.textContent = L(`Inside the ring: Blue’s ${LANE[LANES[S.role]].toLowerCase()} bot spends ${part[0]} of its living time here, Red’s ${part[1]}.`, `圈里：蓝方${LANE[LANES[S.role]]}活着的时间有 ${part[0]} 在这里，红方是 ${part[1]}。`); }
+    function lens() { if (!S.at) { at.textContent = L(`A bigger dot is more time. Blue dots are mostly Blue’s bots, orange mostly Red’s, grey is both. ${matchMedia('(hover: none)').matches ? 'Tap' : 'Point at'} the map to read a spot.`, '点越大，待得越久。蓝点多半是蓝方，橙点多半是红方，灰点是两边都去。指一下地图，可以看某处的数字。'); return; } const part = [0, 1].map(k => { let a = 0, all = 0; for (let i = 0; i < n * n; i++) { const v = to[k * n * n + i] ** 2, [x, y] = spot(i); all += v; if ((x - S.at[0]) ** 2 + (y - S.at[1]) ** 2 < LENS * LENS) a += v; } return pct(a / all, 1); }); at.textContent = L(`Inside the ring: Blue’s ${LANE[LANES[S.role]].toLowerCase()} bot spends ${part[0]} of its living time here, Red’s ${part[1]}.`, `圈里：蓝方${LANE[LANES[S.role]]}活着的时间有 ${part[0]} 在这里，红方是 ${part[1]}。`); }
     function update(quiet) {
       from = now.slice(); to = heat(); go = quiet ? 1 : 0; const parts = part(S.role, S.phase), most = ORDER.map(k => [parts[k], k]).sort((a, b) => b[0] - a[0]), lane = LANE[LANES[S.role]], top = most[0][0]; rows.forEach((r, i) => { const v = parts[ORDER[i]]; $('u', r).style.width = v / .7 * 100 + '%'; $('b', r).textContent = v < .005 && v ? '<1%' : pct(v); r.classList.toggle('most', v === top); });
       said.textContent = L(`${lane} ${WHEN[S.phase]}: ${pct(top)} ${ACT[most[0][1]]}, then ${pct(most[1][0])} ${ACT[most[1][1]]}.`, `${lane}，${WHEN[S.phase]}：${pct(top)} 的时间在${ACT[most[0][1]]}，其次是${ACT[most[1][1]]}，占 ${pct(most[1][0])}。`); c.setAttribute('aria-label', L(`Map of where ${lane.toLowerCase()} bots are ${WHEN[S.phase]}. Arrow keys move a ring that reads one spot.`, `${lane}的机器人${WHEN[S.phase]}在哪里的地图。用方向键移动圆圈，读出某一处。`));
@@ -229,10 +231,46 @@
     f.jump = o => { Object.assign(S, o); S.i = 3; if (o.d == null) S.d = [6, 11, 11, 8][S.shot]; update(); fire([S.i]); }; f.draw = () => draw(); f.state = S; load([3], 1); new ResizeObserver(() => draw()).observe(c.parentElement); update();
   }
 
-  // ------------------------------------------------------------------ 4. gold leads: every match one line
+  // ------------------------------------------------------------------ 4. call it: one match, stopped early
+  // The reader sees the gold line of a real match up to some minute, names a winner, and then sees the rest.
+  const goldAt = (r, t) => { const g = r[5], k = Math.min(t, r[1]) / 30, i = Math.floor(k), stop = g.length - 2; if (i >= stop) { const span = r[1] / 30 - stop; return mix(g[stop], g[stop + 1], span > 0 ? clamp((k - stop) / span) : 1); } return mix(g[i], g[i + 1], k - i); };
+  async function call(f) {
+    const { rows, shown } = await get('matches.json'), FIRST = 6, STEP = 2, END = 23, done = new Set([shown]), S = { i: -1, cut: FIRST, said: -1, n: 0, mine: 0, lead: 0 };
+    body(f).innerHTML = `<p class="q-say hk-two" data-say></p><div class="hk-line"><canvas role="img"></canvas></div>
+      <div class="q-bar hk-calls"><button type="button" class="q-btn t0" data-side="0">${L('Blue wins', '蓝方赢')}</button><button type="button" class="q-btn t1" data-side="1">${L('Red wins', '红方赢')}</button><button type="button" class="q-btn" data-wait>${L('Wait two minutes', '再等两分钟')}</button><button type="button" class="q-go" data-next hidden>${L('Next match', '下一场')}</button></div><p class="q-label" data-tally></p>`;
+    const c = $('canvas', f), said = $('[data-say]', f), tally = $('[data-tally]', f), sides = [...f.querySelectorAll('[data-side]')], hold = $('[data-wait]', f), next = $('[data-next]', f); let open = 0, top = 2500;
+    const row = () => rows[S.i], until = () => mix(S.cut * 60, row()[1], ease(open)), over = () => S.said >= 0, ahead = () => goldAt(row(), S.cut * 60);
+    // The scale follows what is on show, so it gives nothing away.
+    const reach = t => { let m = 2000; for (let s = 0; s <= t; s += 15) m = Math.max(m, Math.abs(goldAt(row(), s))); return m * 1.2; };
+    function draw(dt = 0) {
+      const [x, w, h] = pen(c); if (!w || S.i < 0) return false; if (over() && open < 1) open = still.matches ? 1 : Math.min(1, open + dt / 1.6); const goal = reach(until()); top = over() && open < 1 || still.matches || !dt ? goal : top + (goal - top) * Math.min(1, dt * 12); if (Math.abs(top - goal) < 5) top = goal;
+      const r = row(), t = until(), low = h - 26, mid = low / 2, X = s => 8 + s / 60 / END * (w - 16), Y = g => mid - g / top * (mid - 12), rung = top > 9000 ? 5000 : top > 3600 ? 2000 : 1000;
+      x.lineWidth = 1; x.strokeStyle = HAIR; for (let g = rung; g < top * .98; g += rung) for (const s of [1, -1]) { seg(x, 0, Y(g * s), w, Y(g * s)); words(x, num(g), w - 2, Y(g * s) - 8, { align: 'right', halo: true }); } x.strokeStyle = '#a5a29e'; seg(x, 0, mid, w, mid);
+      const line = new Path2D(), full = new Path2D(); full.moveTo(X(0), mid); for (let s = 0; ; s = Math.min(t, s + 15)) { const g = goldAt(r, s); line[s ? 'lineTo' : 'moveTo'](X(s), Y(g)); full.lineTo(X(s), Y(g)); if (s >= t) break; } full.lineTo(X(t), mid); full.closePath();
+      for (const side of [0, 1]) { x.save(); x.beginPath(); x.rect(0, side ? mid : 0, w, mid); x.clip(); x.fillStyle = PALE[side]; x.fill(full); x.strokeStyle = TEAM[side]; x.lineWidth = 2; x.stroke(line); x.restore(); }
+      [L('Blue ahead on gold', '蓝方经济领先'), L('Red ahead on gold', '红方经济领先')].forEach((s, k) => words(x, s, 2, k ? low - 8 : 9, { ink: TEAM[k], halo: true }));
+      const cut = X(S.cut * 60); x.strokeStyle = INK; x.lineWidth = 1; x.setLineDash([3, 3]); seg(x, cut, 20, cut, low - 18); x.setLineDash([]); for (let m = 0; m <= 20; m += 5) if (Math.abs(X(m * 60) - cut) > 44) words(x, L(`${m} min`, `${m} 分`), m ? X(m * 60) : 2, h - 9, { align: m ? 'center' : 'left' }); words(x, L(`minute ${S.cut}`, `第 ${S.cut} 分钟`), clamp(cut, 26, w - 26), h - 9, { align: 'center', ink: INK, weight: 500 });
+      const px = X(t), py = Y(goldAt(r, t)); x.fillStyle = over() && open >= 1 ? TEAM[r[0]] : INK; dot(x, px, py, 5); x.fill(); if (over() && open >= 1) { const s = L(`${SIDE[r[0]]} wins`, `${SIDE[r[0]]}赢`), right = px + 80 < w - 44; words(x, s, right ? px + 10 : px - 10, clamp(py, 24, low - 24), { align: right ? 'left' : 'right', ink: TEAM[r[0]], weight: 500, size: 13, halo: true }); }
+      return over() && open < 1 || top !== goal; }
+    const wake = motor(c, draw);
+    function tell() {
+      const r = row(), g = ahead(), lead = g > 0 ? 0 : 1, flat = Math.abs(g) < 100, now = flat ? L(`Minute ${S.cut}: gold is even.`, `第 ${S.cut} 分钟，经济基本持平。`) : L(`Minute ${S.cut}: ${SIDE[lead]} is ${num(Math.abs(g))} gold ahead.`, `第 ${S.cut} 分钟，${SIDE[lead]}领先 ${num(Math.abs(g))} 经济。`);
+      if (!over()) said.textContent = now + L(' Who wins?', '谁会赢？'); else { const ok = S.said === r[0]; said.textContent = (ok ? L('Right. ', '猜对了。') : L('No. ', '猜错了。')) + L(`${SIDE[r[0]]} wins at ${clock(r[1])}`, `${SIDE[r[0]]}在 ${clock(r[1])} 获胜`) + (r[6][0] >= 1000 ? L(`, after being ${num(r[6][0])} gold behind.`, `，中途曾落后 ${num(r[6][0])} 经济。`) : stop); }
+      tally.textContent = S.n ? L(`Right so far: you ${S.mine} of ${S.n}, always backing the side ahead ${S.lead} of ${S.n}.`, `到现在，你猜对 ${S.mine} / ${S.n}；每次都押领先的一方，能对 ${S.lead} / ${S.n}。`) : L('The sooner you call it, the harder it is.', '猜得越早，越难猜。');
+      for (const b of sides) { b.disabled = over(); b.setAttribute('aria-pressed', String(S.said === +b.dataset.side)); } hold.hidden = over(); next.hidden = !over(); hold.disabled = (S.cut + STEP) * 60 > r[1] - 30; c.setAttribute('aria-label', L('Gold lead in one match. ', '一场比赛的经济差。') + said.textContent); }
+    const deal = () => { const left = rows.map((_, i) => i).filter(i => !done.has(i)); if (!left.length) { done.clear(); return deal(); } S.i = left[Math.floor(Math.random() * left.length)]; done.add(S.i); S.cut = FIRST; S.said = -1; open = 0; top = reach(FIRST * 60); tell(); draw(); };
+    f.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if ('side' in b.dataset) { const r = row(); S.said = +b.dataset.side; S.n++; S.mine += S.said === r[0]; S.lead += (ahead() > 0) === (r[0] === 0); tell(); next.focus({ preventScroll: true }); }
+      else if (b === hold) { S.cut += STEP; tell(); if (hold.disabled) sides[0].focus({ preventScroll: true }); } else { deal(); sides[0].focus({ preventScroll: true }); }
+      say(f, said.textContent + ' ' + tally.textContent); draw(); wake(); });
+    f.draw = () => draw(); f.state = S; f.jump = () => { if (over()) deal(); }; new ResizeObserver(() => draw()).observe(c); deal();
+  }
+
+  // ------------------------------------------------------------------ 5. gold leads: every match one line
   async function lead(f, D) {
     const { rows, shown } = await get('matches.json'), S = { min: 4, back: false, pick: -1 }, LAST = 16, END = 23, TOP = 13600, HEROES = new Map(D.heroes.map(h => [h.id, h]));
-    const value = (r, t) => { const g = r[5], k = Math.min(t, r[1]) / 30, i = Math.floor(k), stop = g.length - 2; if (i >= stop) { const span = r[1] / 30 - stop; return mix(g[stop], g[stop + 1], span > 0 ? clamp((k - stop) / span) : 1); } return mix(g[i], g[i + 1], k - i); };
+    const value = goldAt;
     const back = rows.map(r => r[6][0] >= 3000), order = rows.map((_, i) => i).filter(i => back[i]).sort((a, b) => rows[b][6][0] - rows[a][6][0]);
     const count = min => {
       const t = min * 60, on = rows.map((r, i) => [i, r]).filter(([, r]) => r[1] >= t).map(([i, r]) => [value(r, t), r[0], i]), right = v => v.filter(([g, w]) => (g > 0) === (w === 0)).length, ahead = on.filter(v => Math.abs(v[0]) >= .5), big = on.filter(v => Math.abs(v[0]) >= 5000), all = on.map(v => Math.abs(v[0])).sort((a, b) => a - b), late = on.filter(v => back[v[2]]);
@@ -281,10 +319,10 @@
     slider.addEventListener('input', () => set(+slider.value)); slider.addEventListener('change', () => say(f, sum()));
     f.addEventListener('click', e => { const b = e.target.closest('[data-see]'), k = e.target.closest('[data-set] [data-k]'); if (b) { const inside = story.contains(b); pick(b.dataset.see === 'next' ? order[(order.indexOf(S.pick) + 1) % order.length] : +b.dataset.see); say(f, S.pick < 0 ? '' : $('.q-say', story).textContent); if (inside) ($('[data-see]', story) || next).focus({ preventScroll: true }); } if (k) { only(+k.dataset.k); say(f, sum()); } });
     // a link in the text speaks about all the matches, so it also switches the filter off
-    f.jump = o => { if (o.min != null) { if (S.pick >= 0) pick(-1); only(0); set(o.min); say(f, sum()); } }; new ResizeObserver(() => { fit(); draw(); }).observe(c); f.draw = () => { fit(); draw(); }; f.state = S; fit(); tell(); card(); draw();
+    f.jump = o => { if (S.pick >= 0) pick(-1); only(o.back); if (o.min != null) set(o.min); say(f, sum()); }; new ResizeObserver(() => { fit(); draw(); }).observe(c); f.draw = () => { fit(); draw(); }; f.state = S; fit(); tell(); card(); draw();
   }
 
-  // ------------------------------------------------------------------ 5. which hero wins
+  // ------------------------------------------------------------------ 6. which hero wins
   function heroes(f, D) {
     // `preset` says the two on show were put there by the page, so the first tap starts afresh
     const S = { lane: 'all', a: 129, b: 538, preset: true }, all = D.heroes.map(h => { const e = 1.96 * Math.sqrt(h.win * (1 - h.win) / h.pairs) * h.sd; return { ...h, lo: h.win - e, hi: h.win + e, tone: h.win - e > .5 ? 'up' : h.win + e < .5 ? 'down' : 'even' }; }).sort((a, b) => b.win - a.win), by = id => all.find(h => h.id === id), A0 = .24, A1 = .76, pos = v => (clamp(v, A0, A1) - A0) / (A1 - A0) * 100;
@@ -304,7 +342,7 @@
   }
 
   // ------------------------------------------------------------------ wiring
-  const KINDS = { 'hk-match': match, 'hk-where': where, 'hk-dodge': dodge, 'hk-lead': lead, 'hk-heroes': heroes }, started = {};
+  const KINDS = { 'hk-match': match, 'hk-where': where, 'hk-dodge': dodge, 'hk-call': call, 'hk-lead': lead, 'hk-heroes': heroes }, started = {};
   function start(id) { const f = document.getElementById(id); if (!f) return Promise.reject(Error(id)); return started[id] || (started[id] = get('data.json').then(D => KINDS[id](f, D)).then(() => { f.classList.add('ready'); return f; }).catch(e => { delete started[id]; console.error(e); fail(f); throw e; })); }
   for (const id in KINDS) { const f = document.getElementById(id); if (f) near(f, () => { start(id).catch(() => {}); }); }
   if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('.hk.ready').forEach(f => f.draw && f.draw()));

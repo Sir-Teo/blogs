@@ -18,7 +18,7 @@
   // ---- 1. An office that isn't there --------------------------------------------------------------------------------
   function phone(fig) {
     const shapes = C.offices, MILE = shapes.MILE, U = G.build(fig), v = view(), move = glide(), CITY = [L('Atlanta', '亚特兰大'), L('New York', '纽约'), L('Chicago', '芝加哥')];
-    let P = shapes.equal.map(p => p.slice()), E = [1.02, .53], sum, hands = [], pays = []; move.set([...P.flat(), ...E]);
+    let P = shapes.equal.map(p => p.slice()), E = [1.02, .53], sum, hands = [], pays = [], found = false; move.set([...P.flat(), ...E]);
     const m = l => `${commas(l * MILE)} ${L('miles', '英里')}`, corner = c => C.angle(P[(c + 1) % 3], P[c], P[(c + 2) % 3]), names = () => shape.at === 'cities' ? CITY : ['A', 'B', 'C'];
     const work = () => {
       const plain = C.mst(P), best = C.fermat(...P), all = C.mst([...P, E]), arms = all.edges.filter(e => e.includes(3)).length, s = 1 - all.length / plain.length, gain = 1 - best.length / plain.length, extra = m(-s * plain.length); sum = { plain, best, all, arms, s };
@@ -26,13 +26,15 @@
       // region without dents around the best spot, so its edge can be found along rays.
       pays = []; if (best.corner < 0) for (let k = 0; k < 90; k++) { const d = [Math.cos(k * Math.PI / 45), Math.sin(k * Math.PI / 45)]; let a = 0, b = 3; for (let i = 0; i < 22; i++) { const t = (a + b) / 2, X = C.add(best.point, C.mul(d, t)); if (P.reduce((n, p) => n + C.dist(p, X), 0) < plain.length) a = t; else b = t; } pays.push(C.add(best.point, C.mul(d, a))); }
       U.num(s < -.0005 ? '+' + pct(-s) : pct(Math.max(0, s)), s < -.0005 ? L('added to the bill', '账单多了') : L('off the bill', '账单少了'));
+      // How good the spot is stays a hunt, warmer or colder, until the reader has found the best one.
+      if (gain - s < .0006) found = true;
       const bill = L(`${commas(plain.length * MILE)} miles of line become ${commas(all.length * MILE)}. `, `${commas(plain.length * MILE)} 英里的线路变成 ${commas(all.length * MILE)} 英里。`); let text;
       if (best.corner >= 0) { const c = best.corner, a = Math.floor(corner(c) + 1e-6); text = L(`No spot helps. The corner at ${names()[c]} is ${a}°, and 120° is the limit.${s < -.0005 ? ` This office adds ${extra}.` : ''}`, `放在哪里都没用。${names()[c]} 处的角有 ${a}°，而 120° 就是极限。${s < -.0005 ? `这间办公室反而多花 ${extra}。` : ''}`); }
       else if (gain < .004) text = L(`Hardly worth it. One corner is close to 120°, and even the best spot would save only ${pct(gain, 2)}.`, `几乎不值得。有一个角快到 120° 了，就算放在最好的位置也只能省 ${pct(gain, 2)}。`);
       else if (s < -.0005) text = L(`Bad spot. An office here adds ${extra}. Drag it into the shaded area.`, `位置不好，多花了 ${extra}。把它拖进浅蓝色的那片地方。`);
       else if (arms < 3 || s < .0005) text = L('No gain here. The empty office only pays once it is joined to all three.', '这里没有好处。空办公室要同时连上三家才划算。');
       else if (gain - s < .0006) text = bill + (s > .1339 ? L('Three roads at 120°: no three offices can save more.', '三条路两两成 120°，三间办公室最多也只能省这么多。') : L('Three roads at 120° is the best spot.', '三条路两两成 120°，这就是最好的位置。'));
-      else text = bill + L(`The best spot would take ${pct(gain)} off.`, `放在最好的位置能省 ${pct(gain)}。`);
+      else text = bill + (found ? L(`The best spot would take ${pct(gain)} off.`, `放在最好的位置能省 ${pct(gain)}。`) : L(`That is ${Math.min(99, Math.round(s / gain * 100))}% of the most it can save. Keep dragging.`, `已经省到了上限的 ${Math.min(99, Math.round(s / gain * 100))}%，再拖拖看。`));
       U.say(text);
       lengths.innerHTML = G.table(null, [[0, 1], [1, 2], [2, 0]].map(([a, b]) => [L(`${names()[a]} to ${names()[b]}`, `${names()[a]}到${names()[b]}`), m(C.dist(P[a], P[b])), L(`corner at ${names()[a]}: `, `${names()[a]} 处的角：`) + corner(a).toFixed(0) + '°']).concat([[L('Shortest links between the three', '三间之间最短的连法'), m(plain.length), ''], [L('With the empty office where it is', '空办公室在现在的位置'), m(all.length), (s < 0 ? '+' : '−') + pct(Math.abs(s))], [L('With it in the best spot', '空办公室在最好的位置'), m(best.length), '−' + pct(gain)]]));
       hands.forEach((h, i) => h.label(i < 3 ? L(`Office ${names()[i]}. Move it with the arrow keys`, `办公室 ${names()[i]}，用方向键移动`) : L(`Empty office, saving ${pct(s)}. Move it with the arrow keys`, `空办公室，省 ${pct(s)}，用方向键移动`)));
@@ -60,7 +62,7 @@
     hands.push(S.handle({ label: '', size: 52, get: () => v.px(E), set: (p, finger) => { E = v.at(p); const b = C.fermat(...P); if (finger && b.corner < 0 && C.dist(v.px(b.point), p) < 9) E = b.point; move.set([...P.flat(), ...E]); work(); } }));
     // When no spot helps, the empty office waits beside the wide corner instead of on top of it.
     const best = () => { const f = C.fermat(...P); if (f.corner < 0) return f.point; const c = P[f.corner], n = C.mul(C.add(P[(f.corner + 1) % 3], P[(f.corner + 2) % 3]), .5); return C.add(c, C.rot(C.mul(C.sub(n, c), .24 / (C.dist(n, c) || 1)), .75)); };
-    const go = s => { S.quiet(); if (s.shape) { P = shapes[s.shape].map(p => p.slice()); shape.set(s.shape); } const f = C.fermat(...P); move.to([...P.flat(), ...(s.at === 'best' || f.corner >= 0 ? best() : C.add(f.point, [.22, .1]))]); if (!move.busy) { E = move.value.slice(6); work(); } S.redraw(); };
+    const go = s => { S.quiet(); if (s.shape) { found = false; P = shapes[s.shape].map(p => p.slice()); shape.set(s.shape); } const f = C.fermat(...P); move.to([...P.flat(), ...(s.at === 'best' || f.corner >= 0 ? best() : C.add(f.point, [.22, .1]))]); if (!move.busy) { E = move.value.slice(6); work(); } S.redraw(); };
     G.button(U.bar, L('Find the best spot', '找最好的位置'), () => go({ at: 'best' }), 'q-go'); work(); return go;
   }
 
