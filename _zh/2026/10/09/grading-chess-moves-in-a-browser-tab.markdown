@@ -22,11 +22,67 @@ scripts:
 words: [web-chess]
 ---
 
-你刚丢了一个兵，算不算严重失误？Stockfish 能告诉你损失了多少个百分兵，一个百分兵就是百分之一个兵。可要说这一步到底有多糟，我还得知道，你原先是势均力敌，还是已经多了一个车。<span data-hunt="chess"></span>
+你刚丢了一个兵，算不算严重失误？Stockfish 能告诉你损失了多少个百分兵，一个百分兵就是百分之一个兵。可要说这一步到底有多糟，我还得知道，你原先是势均力敌，还是已经多了一个车。先猜猜这五步棋的评语。<span data-hunt="chess"></span>
 
-让 Stockfish 在 Web Worker 里跑起来倒容易。引擎用分数来搜索走法，怎样把它变成对棋手有用的评语才是难题。我还想跟它下棋。它全力下有 3,500 Elo 左右。怎么才能把它削弱到适合初学者的水平，又不让它动不动就白送一个后？
+<figure class="fig" id="wc-grade" style="--reserve: 480px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
+<figcaption>曲线把引擎分数换算成赢棋机会。答完以后，拖动任意一个圆点，试试自己的棋步。能不能找到一步棋，按兵算是严重失误，按赢棋机会算却只是良好？</figcaption>
+</figure>
+
+让 Stockfish 在浏览器里跑起来倒容易。引擎用分数来搜索走法，怎样把它变成对棋手有用的评语才是难题。我还想跟它下棋。它全力下有 3,500 Elo 左右。怎么才能把它削弱到适合初学者的水平，又不让它动不动就白送一个后？
 
 **web-chess** 在浏览器标签页里运行 Stockfish 18，可以下棋、导入棋谱、复盘。下面的图用的是应用自己的配置代码和评级代码，评估数据由同一版 Stockfish 在 Node 里跑出来，事先录好。
+
+## 从分数到评语 {#from-a-score-to-a-verdict}
+
+残局里势均力敌，丢一个兵可能就输掉整盘棋。已经多了一个车，再丢一个兵，几乎什么也不会变。百分兵分不清这两种情况，赢棋机会分得清。
+
+web-chess 用 Lichess 的那条曲线，把每个评估换算成赢棋机会，然后给每步棋打两次分：一次看丢了多少百分兵，一次看丢了多少赢棋机会，最后取较轻的那个评语。<a class="act" href="#wc-grade" data-before="0" data-after="-300">均势下丢三个兵</a>，赢棋机会从 50% 掉到 25%，两把尺子量出来都是严重失误（Blunder）。<a class="act" href="#wc-grade" data-before="1000" data-after="700">领先 10 个兵时同样丢三个兵</a>，机会从 98% 掉到 93%，评级是良好（Good）。
+
+就连<a class="act" href="#wc-grade" data-game="opera" data-ply="30">败局已定时走进将杀</a>（歌剧院对局的 `15…Nxd7`），评级也是良好。强制将杀在 Stockfish 那里报的是还剩几步，web-chess 把它存成 100 个兵的分数，所以只按兵数看，这步棋像是一场丢掉 90 个兵的灾难。这个凑出来的分数曾经把歌剧院对局的平均百分兵损失推到 316，而同一份报告里又写着零失误。赢棋机会曲线看到的才是实情：一个输定的局面，早结束了一步。
+
+## 用一个数概括一局棋 {#one-number-for-a-game}
+
+<figure class="fig" id="wc-accuracy" style="--reserve: 300px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
+<figcaption>把这位棋手某一步的准确率往下拖，看四种算法给出的总分怎么变。下方的灰条表示每一步的权重。</figcaption>
+</figure>
+
+把四十个单步分数变成一个准确率，看起来求个平均就行。web-chess 头七个月就是这么做的。麻烦在于，<a class="act" href="#wc-accuracy" data-set="one">四十步里的一次严重失误</a>几乎撼动不了平均值。三十九步稳稳的 95 分，加上一步输掉全局的 9.5 分，平均下来还有 93，看着像一局近乎完美的棋。
+
+web-chess 现在学 Lichess，改成对另外两个汇总值求平均。第一个是加权平均：赢棋机会大起大落时走的棋，分量更重；死水一潭的残局里那些例行走子，分量更轻。（权重就是前后几步里赢棋机会的标准差。）第二个是调和平均，最差的那步棋对它影响最大。在只有一次严重失误的那局里，每步棋的权重都一样，单靠调和平均就把分数从 93 拉到了 85。把失误的那根柱子拖回去，或者点一下它上方，只要这个错误不再致命，扣掉的分就回来了。
+
+## 复盘一局棋 {#reviewing-a-game}
+
+<figure class="fig wide" id="wc-review" style="--reserve: 640px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
+<figcaption>web-chess 复盘的两局棋，用的是 Stockfish 18，深度 16。棋子上的标记是刚走那步棋的评级，绿色箭头是引擎的选择。</figcaption>
+</figure>
+
+把两把评级的尺子和开局库放到一起，就是上面的复盘界面。默认显示的这局棋，是应用自己的两个等级之间下的：俱乐部级（Club）执白，中级（Intermediate）执黑。前十步势均力敌，之后局势倒向黑方，白方走 `19.Nxf6+` 时，黑方已经领先三个半兵。黑方本该吃回来，却走了 <a class="act" href="#wc-review" data-game="club" data-move="38">19…Kf8</a> 躲开，一步就丢掉 8.6 个兵和 66 个百分点的赢棋机会。两局棋里，只有这一步是严重失误。
+
+切换到<a class="act" href="#wc-review" data-game="opera" data-move="20">歌剧院对局</a>，黑方最差的两步棋（`6…Nf6` 和 `10…cxb5`）也只是欠准（Inaccuracy）。走完 `10…cxb5`，引擎已经认为黑方落后四个兵，赢棋机会约 19%。随后便是那段著名的精彩攻杀，黑方每步棋丢掉的赢棋机会，最多也就 4 个百分点左右。
+
+有一次，我差点凭一次测量就留下一处没用的改动。逐步复盘时，每按一次键，评估曲线都要重画。我把图里不变的那一半单独拆成一个组件，画一次就能反复用。第一次测，每次按键从 68 毫秒降到 43 毫秒，省了 37%。接着我把两个版本各测了五遍。
+
+<figure class="fig">
+<svg class="arch" viewBox="0 0 480 182" role="img" aria-label="点图：每个版本计时走五遍。拆分后，长帧共 597、789、1,091、1,152 和 2,958 毫秒，中位数 1,091。不拆分，553、553、806、1,347 和 2,919 毫秒，中位数 806。">
+<text class="lbl" x="0" y="13">走完 20 个半回合的长帧总时长，每个版本走五遍</text>
+<text class="bl mid" x="0" y="56">拆分</text>
+<text class="bl mid" x="0" y="106">不拆分</text>
+<path class="edge" d="M120 81 H460" style="stroke:var(--line)"/>
+<circle cx="187.7" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="209.4" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="243.6" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="250.6" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="455.2" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="182.7" cy="100" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="182.7" cy="112" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="211.3" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="272.7" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="450.8" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/>
+<path class="edge-strong" d="M243.6 40 V72" style="stroke:var(--accent);stroke-width:2"/>
+<text class="el" x="243.6" y="34">中位数 1,091 毫秒</text>
+<path class="edge-strong" d="M211.3 90 V122" style="stroke:var(--accent);stroke-width:2"/>
+<text class="el" x="211.3" y="136">中位数 806 毫秒</text>
+<path class="edge" d="M120 150 H460 M120 150 V154 M233.3 150 V154 M346.7 150 V154 M460 150 V154"/>
+<text class="el" x="120" y="170">0</text>
+<text class="el" x="233.3" y="170">1 秒</text>
+<text class="el" x="346.7" y="170">2 秒</text>
+<text class="el" x="460" y="170">3 秒</text>
+</svg>
+<figcaption>同样的 20 个半回合，每个版本各计时五遍。任何一个版本内部的波动都比两个版本之间的差距大，没做改动的那一版中位数还更低。</figcaption>
+</figure>
+
+那 37% 只是噪声，我撤回了改动。在这台机器上，得多跑几遍才知道到底快没快。
 
 ## 一个标签页，三种引擎 {#three-engines-in-one-tab}
 
@@ -98,62 +154,6 @@ words: [web-chess]
 我原以为很少需要退回单线程。结果有好长一段时间，每次分析都只用上了一个线程。启动时少了个包装脚本，多线程版本一加载就崩了。分析功能退回单线程接着跑，连个提示都没有。电脑对手没有退路，一步棋也没走过。补上脚本以后，深度 16 的搜索从每秒 443,000 个节点提高到每秒 350 万个。
 
 这篇文章写的是 2026 年 10 月时的 web-chess。从 12 月起，每个复盘引擎只用一个线程，配 16 MB 的置换表，并且每算一个局面之前都清空一次。这样，同一个引擎在同样的深度下，不管用什么设备，给出的评级都一样。“入门”（Beginner）下面也多了一个“启蒙”（Learner）等级。
-
-## 从分数到评语 {#from-a-score-to-a-verdict}
-
-<figure class="fig" id="wc-grade" style="--reserve: 330px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>改一改走棋<em>前</em>和<em>后</em>的分数。试着找一步棋，让 web-chess 用一把尺子量出严重失误，换一把尺子却评为良好。</figcaption>
-</figure>
-
-残局里势均力敌，丢一个兵可能就输掉整盘棋。已经多了一个车，再丢一个兵，什么也不会变。百分兵分不清这两种情况，赢棋机会分得清。
-
-web-chess 用 Lichess 的逻辑斯蒂曲线，把每个评估换算成赢棋机会，然后给每步棋打两次分：一次看丢了多少百分兵，一次看丢了多少赢棋机会，最后取较轻的那个评语。<a class="act" href="#wc-grade" data-before="0" data-after="-300">均势下丢三个兵</a>，赢棋机会从 50% 掉到 25%，两把尺子量出来都是严重失误（Blunder）。<a class="act" href="#wc-grade" data-before="1000" data-after="700">领先 10 个兵时同样丢三个兵</a>，机会从 98% 掉到 93%，评级是良好（Good）。
-
-就连<a class="act" href="#wc-grade" data-game="opera" data-ply="30">败局已定时走进将杀</a>（歌剧院对局的 `15…Nxd7`），评级也是良好。强制将杀在 Stockfish 那里报的是还剩几步，web-chess 把它存成 100 个兵的分数，所以按原始分数看，这步棋像是一场丢掉 90 个兵的灾难。这个占位的数值曾经把歌剧院对局的平均百分兵损失推到 316，而同一份报告里又写着零失误。赢棋机会曲线看到的才是实情：一个输定的局面，早结束了一步。
-
-## 用一个数概括一局棋 {#one-number-for-a-game}
-
-<figure class="fig" id="wc-accuracy" style="--reserve: 300px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>把这位棋手某一步的准确率往下拖，看四种算法给出的总分怎么变。下方的灰条表示每一步的权重。</figcaption>
-</figure>
-
-把四十个单步分数变成一个准确率，看起来求个平均就行。web-chess 头七个月就是这么做的。麻烦在于，<a class="act" href="#wc-accuracy" data-set="one">四十步里的一次严重失误</a>几乎撼动不了平均值。三十九步稳稳的 95 分，加上一步输掉全局的 9.5 分，平均下来还有 93，看着像一局近乎完美的棋。
-
-web-chess 现在学 Lichess，改成对另外两个汇总值求平均。第一个是加权平均：某步棋前后局势波动越大，权重就越高，波动用局部窗口内赢棋机会的标准差来量。所以，局势摇摆时走的棋，分量远远重过死水一潭的残局里那些例行走子。第二个是调和平均，最差的那步棋对它影响最大。在只有一次严重失误的那局里，每步棋的权重都一样，单靠调和平均就把分数从 93 拉到了 85。把失误的那根柱子拖回去，或者点一下它上方，只要这个错误不再致命，扣掉的分就回来了。
-
-## 复盘一局棋 {#reviewing-a-game}
-
-<figure class="fig wide" id="wc-review" style="--reserve: 640px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>web-chess 复盘的两局棋，用的是 Stockfish 18，深度 16。棋子上的标记是刚走那步棋的评级，绿色箭头是引擎的选择。</figcaption>
-</figure>
-
-把 worker 池、两把评级的尺子和开局库放到一起，就是上面的复盘界面。默认显示的这局棋，是应用自己的两个等级之间下的：俱乐部级（Club）执白，中级（Intermediate）执黑。前十步势均力敌，之后局势倒向黑方，白方走 `19.Nxf6+` 时，黑方已经领先三个半兵。黑方本该吃回来，却走了 <a class="act" href="#wc-review" data-game="club" data-move="38">19…Kf8</a> 躲开，一步就丢掉 8.6 个兵和 66 个百分点的赢棋机会。两局棋里，只有这一步是严重失误。
-
-切换到<a class="act" href="#wc-review" data-game="opera" data-move="20">歌剧院对局</a>，黑方最差的两步棋（`6…Nf6` 和 `10…cxb5`）也只是欠准（Inaccuracy）。走完 `10…cxb5`，引擎已经认为黑方落后四个兵，赢棋机会约 19%。随后便是那段著名的精彩攻杀，黑方每步棋丢掉的赢棋机会，最多也就 4 个百分点左右。
-
-有一次，我差点凭一次测量就留下一处没用的改动。逐步复盘时，每按一次键，评估曲线都要重画。我把图里不变的那一半单独拆成一个组件，画一次就能反复用。第一次测，每次按键从 68 毫秒降到 43 毫秒，省了 37%。接着我把两个版本各测了五遍。
-
-<figure class="fig">
-<svg class="arch" viewBox="0 0 480 182" role="img" aria-label="点图：每个版本计时走五遍。拆分后，长帧共 597、789、1,091、1,152 和 2,958 毫秒，中位数 1,091。不拆分，553、553、806、1,347 和 2,919 毫秒，中位数 806。">
-<text class="lbl" x="0" y="13">走完 20 个半回合的长帧总时长，每个版本走五遍</text>
-<text class="bl mid" x="0" y="56">拆分</text>
-<text class="bl mid" x="0" y="106">不拆分</text>
-<path class="edge" d="M120 81 H460" style="stroke:var(--line)"/>
-<circle cx="187.7" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="209.4" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="243.6" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="250.6" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="455.2" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="182.7" cy="100" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="182.7" cy="112" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="211.3" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="272.7" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="450.8" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/>
-<path class="edge-strong" d="M243.6 40 V72" style="stroke:var(--accent);stroke-width:2"/>
-<text class="el" x="243.6" y="34">中位数 1,091 毫秒</text>
-<path class="edge-strong" d="M211.3 90 V122" style="stroke:var(--accent);stroke-width:2"/>
-<text class="el" x="211.3" y="136">中位数 806 毫秒</text>
-<path class="edge" d="M120 150 H460 M120 150 V154 M233.3 150 V154 M346.7 150 V154 M460 150 V154"/>
-<text class="el" x="120" y="170">0</text>
-<text class="el" x="233.3" y="170">1 秒</text>
-<text class="el" x="346.7" y="170">2 秒</text>
-<text class="el" x="460" y="170">3 秒</text>
-</svg>
-<figcaption>同样的 20 个半回合，每个版本各计时五遍。任何一个版本内部的波动都比两个版本之间的差距大，没做改动的那一版中位数还更低。</figcaption>
-</figure>
-
-那 37% 只是噪声，我撤回了改动。在这台机器上，得多跑几遍才知道到底快没快。
 
 ## 故意下得差一点 {#playing-badly-on-purpose}
 

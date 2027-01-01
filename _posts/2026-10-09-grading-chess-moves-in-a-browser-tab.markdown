@@ -25,11 +25,67 @@ scripts:
   - /assets/js/web-chess.js
 ---
 
-You just lost a pawn. Was that a blunder? Stockfish can tell you what it cost in *centipawns*, hundredths of a pawn. To tell you how much it mattered, I need to know whether you were level or already a rook up.<span data-hunt="chess"></span>
+You just lost a pawn. Was that a blunder? Stockfish can tell you what it cost in *centipawns*, hundredths of a pawn. To tell you how much it mattered, I need to know whether you were level or already a rook up. Guess the verdict on five moves.<span data-hunt="chess"></span>
 
-Getting Stockfish to run in a Web Worker was the easy part. The hard part was turning a score that helps an engine search for moves into a useful verdict for a player. I also wanted to play against it. At full strength it plays at around 3,500 Elo. How do you make it weak enough for a beginner without having it give away its queen at random?
+<figure class="fig" id="wc-grade" style="--reserve: 480px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
+<figcaption>The curve turns an engine score into a chance of winning. Answer, then drag either dot to try moves of your own. Can you find one that is a Blunder by pawns and only Good by winning chances?</figcaption>
+</figure>
+
+Getting Stockfish to run in the browser was the easy part. The hard part was turning a score that helps an engine search for moves into a useful verdict for a player. I also wanted to play against it. At full strength it plays at around 3,500 Elo. How do you make it weak enough for a beginner without having it give away its queen at random?
 
 **web-chess** runs Stockfish 18 in the tab for playing, importing, and reviewing games. The figures below run the app's own sizing and grading code, on evaluations recorded from the same Stockfish build in Node.
+
+## From a score to a verdict
+
+Losing a pawn in a level endgame can cost you the game. Losing a pawn when you're already a rook up changes almost nothing. Centipawns can't tell those apart. Winning chances can.
+
+web-chess converts each evaluation into a winning chance with the curve that Lichess uses, grades every move twice (once on centipawns lost, once on winning chances lost), and reports the milder verdict. <a class="act" href="#wc-grade" data-before="0" data-after="-300">Three pawns from a level position</a> cuts your chances from 50% to 25%: a Blunder on both scales. <a class="act" href="#wc-grade" data-before="1000" data-after="700">The same three pawns at +10</a> takes you from 98% to 93% and is graded Good.
+
+Even <a class="act" href="#wc-grade" data-game="opera" data-ply="30">walking into mate when already lost</a> (`15…Nxd7` in the Opera Game) comes out Good. Stockfish reports a forced mate as a number of moves, which web-chess stores as a 100-pawn score, so by pawns alone this move looks like a 90-pawn catastrophe. That made-up score once pushed the Opera Game's average centipawn loss to 316 in a report that also counted zero mistakes. The winning-chance curve sees what actually happened: a lost position ended one move sooner.
+
+## One number for a game
+
+<figure class="fig" id="wc-accuracy" style="--reserve: 300px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
+<figcaption>Drag one move’s accuracy down and watch the four scores change. The grey bars show how much each of this player’s moves counts.</figcaption>
+</figure>
+
+Turning forty per-move scores into one accuracy number looks like a job for an average, and for its first seven months web-chess used one. The trouble is that <a class="act" href="#wc-accuracy" data-set="one">one blunder in forty moves</a> barely dents a mean. Thirty-nine solid moves at 95 and one game-losing blunder at 9.5 still average 93, which reads like a near-perfect game.
+
+Following Lichess, web-chess now averages two other summaries. The first gives more weight to moves made while the winning chances were swinging, and less to routine moves in a dead ending. (The weight is the standard deviation of winning chances over the moves around it.) The second is the harmonic mean, which the worst move dominates. In the one-blunder game, where every move carries the same weight, the harmonic mean alone pulls the score from 93 down to 85. Drag the blunder bar back up, or tap above it, and the penalty disappears as soon as the mistake stops being fatal.
+
+## Reviewing a game
+
+<figure class="fig wide" id="wc-review" style="--reserve: 640px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
+<figcaption>Two games as web-chess reviews them, Stockfish 18 at depth 16. The badge grades the move just played; the green arrow is the engine's choice.</figcaption>
+</figure>
+
+Put the two grading scales and the opening book together and you get the review above. The default game was played between two of the app's own levels, Club as White and Intermediate as Black. The game was level for ten moves, then swung to Black, who was three and a half pawns up when White played `19.Nxf6+`. Instead of recapturing, Black stepped away with <a class="act" href="#wc-review" data-game="club" data-move="38">19…Kf8</a>, giving up 8.6 pawns and 66 points of winning chances in one move: the only Blunder in either game.
+
+Switch to <a class="act" href="#wc-review" data-game="opera" data-move="20">the Opera Game</a> and Black's worst moves (`6…Nf6` and `10…cxb5`) are only Inaccuracies. After `10…cxb5` the engine already has Black four pawns down, with about a 19% chance of winning. None of its moves in the famous fireworks that follow costs more than about 4 points of that.
+
+One measurement almost persuaded me to keep a useless change. As you step through a game, the evaluation graph redraws on every key press. I put the half that never changes in a separate component so I could reuse it. In one run, time per key press fell from 68 ms to 43 ms, a 37% saving. Then I timed each build five times.
+
+<figure class="fig">
+<svg class="arch" viewBox="0 0 480 182" role="img" aria-label="Dot plot of five timed walks per build. With the split: 597, 789, 1,091, 1,152 and 2,958 milliseconds of long frames, median 1,091. Without it: 553, 553, 806, 1,347 and 2,919, median 806.">
+<text class="lbl" x="0" y="13">Long frames over one 20-ply walk, five walks per build</text>
+<text class="bl mid" x="0" y="56">with the split</text>
+<text class="bl mid" x="0" y="106">without it</text>
+<path class="edge" d="M120 81 H460" style="stroke:var(--line)"/>
+<circle cx="187.7" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="209.4" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="243.6" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="250.6" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="455.2" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="182.7" cy="100" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="182.7" cy="112" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="211.3" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="272.7" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="450.8" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/>
+<path class="edge-strong" d="M243.6 40 V72" style="stroke:var(--accent);stroke-width:2"/>
+<text class="el" x="243.6" y="34">median 1,091 ms</text>
+<path class="edge-strong" d="M211.3 90 V122" style="stroke:var(--accent);stroke-width:2"/>
+<text class="el" x="211.3" y="136">median 806 ms</text>
+<path class="edge" d="M120 150 H460 M120 150 V154 M233.3 150 V154 M346.7 150 V154 M460 150 V154"/>
+<text class="el" x="120" y="170">0</text>
+<text class="el" x="233.3" y="170">1 s</text>
+<text class="el" x="346.7" y="170">2 s</text>
+<text class="el" x="460" y="170">3 s</text>
+</svg>
+<figcaption>The same 20-ply walk, timed five times on each build. The spread inside either build is wider than the gap between them, and the build without the change has the lower median.</figcaption>
+</figure>
+
+The 37% was noise. I reverted the change. On this machine, I need more than one run before I can call anything faster.
 
 ## Three engines in one tab
 
@@ -101,62 +157,6 @@ Threads need shared memory, and browsers only allow it on cross-origin isolated 
 I expected the fallback to be rare. For a long time, every analysis ran on one thread. A missing startup script meant the multithreaded build crashed as soon as it loaded. Analysis carried on without a warning. The computer opponent had no fallback, so it never made a move. Once I fixed the startup wrapper, a depth-16 search went from 443,000 to 3.5 million nodes a second.
 
 This post describes web-chess as of October 2026. Since December, each review engine runs one thread with a 16 MB table cleared before every position, so the same engine at the same depth gives the same grades on any device. There is also a Learner level below Beginner.
-
-## From a score to a verdict
-
-<figure class="fig" id="wc-grade" style="--reserve: 330px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>Change the <em>before</em> and <em>after</em> scores. Find a move that web-chess calls a blunder on one scale and good on the other.</figcaption>
-</figure>
-
-Losing a pawn in a level endgame can cost you the game. Losing a pawn when you're already a rook up changes nothing. Centipawns can't tell those apart. Winning chances can.
-
-web-chess converts each evaluation into a winning chance with Lichess's logistic curve, grades every move twice (on centipawns lost and on winning chances lost), and reports the milder verdict. <a class="act" href="#wc-grade" data-before="0" data-after="-300">Three pawns from a level position</a> cuts your chances from 50% to 25%: a Blunder on both ladders. <a class="act" href="#wc-grade" data-before="1000" data-after="700">The same three pawns at +10</a> takes you from 98% to 93% and is graded Good.
-
-Even <a class="act" href="#wc-grade" data-game="opera" data-ply="30">walking into mate when already lost</a> (`15…Nxd7` in the Opera Game) comes out Good. Stockfish reports a forced mate as a number of moves, which web-chess stores as a 100-pawn score, so on the raw scale this move looks like a 90-pawn catastrophe. That sentinel once pushed the Opera Game's average centipawn loss to 316 in a report that also counted zero mistakes. The winning-chance curve sees what actually happened: a lost position ended one move sooner.
-
-## One number for a game
-
-<figure class="fig" id="wc-accuracy" style="--reserve: 300px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>Drag one move’s accuracy down and watch the four scores change. The grey bars show how much each of this player’s moves counts.</figcaption>
-</figure>
-
-Turning forty per-move scores into one accuracy number looks like a job for an average, and for its first seven months web-chess used one. The trouble is that <a class="act" href="#wc-accuracy" data-set="one">one blunder in forty moves</a> barely dents a mean. Thirty-nine solid moves at 95 and one game-losing blunder at 9.5 still average 93, which reads like a near-perfect game.
-
-Following Lichess, web-chess now averages two other summaries. The first weights each move by how volatile the game was around it (the standard deviation of winning chances over a local window), so moves made while the balance is swinging count far more than routine moves in a dead ending. The second is the harmonic mean, which the worst move dominates. In the one-blunder game, where every move carries the same weight, the harmonic mean alone pulls the score from 93 down to 85. Drag the blunder bar back up, or tap above it, and the penalty disappears as soon as the mistake stops being fatal.
-
-## Reviewing a game
-
-<figure class="fig wide" id="wc-review" style="--reserve: 640px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>Two games as web-chess reviews them, Stockfish 18 at depth 16. The badge grades the move just played; the green arrow is the engine's choice.</figcaption>
-</figure>
-
-Put the worker pool, the two grading ladders, and the opening book together and you get the review above. The default game was played between two of the app's own levels, Club as White and Intermediate as Black. The game was level for ten moves, then swung to Black, who was three and a half pawns up when White played `19.Nxf6+`. Instead of recapturing, Black stepped away with <a class="act" href="#wc-review" data-game="club" data-move="38">19…Kf8</a>, giving up 8.6 pawns and 66 points of winning chances in one move: the only Blunder in either game.
-
-Switch to <a class="act" href="#wc-review" data-game="opera" data-move="20">the Opera Game</a> and Black's worst moves (`6…Nf6` and `10…cxb5`) are only Inaccuracies. After `10…cxb5` the engine already has Black four pawns down, with about a 19% chance of winning. None of its moves in the famous fireworks that follow costs more than about 4 points of that.
-
-One measurement almost persuaded me to keep a useless change. As you step through a game, the evaluation graph redraws on every key press. I put the half that never changes in a separate component so I could reuse it. In one run, time per key press fell from 68 ms to 43 ms, a 37% saving. Then I timed each build five times.
-
-<figure class="fig">
-<svg class="arch" viewBox="0 0 480 182" role="img" aria-label="Dot plot of five timed walks per build. With the split: 597, 789, 1,091, 1,152 and 2,958 milliseconds of long frames, median 1,091. Without it: 553, 553, 806, 1,347 and 2,919, median 806.">
-<text class="lbl" x="0" y="13">Long frames over one 20-ply walk, five walks per build</text>
-<text class="bl mid" x="0" y="56">with the split</text>
-<text class="bl mid" x="0" y="106">without it</text>
-<path class="edge" d="M120 81 H460" style="stroke:var(--line)"/>
-<circle cx="187.7" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="209.4" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="243.6" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="250.6" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="455.2" cy="56" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="182.7" cy="100" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="182.7" cy="112" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="211.3" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="272.7" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/><circle cx="450.8" cy="106" r="5" style="fill:var(--fg);fill-opacity:0.72"/>
-<path class="edge-strong" d="M243.6 40 V72" style="stroke:var(--accent);stroke-width:2"/>
-<text class="el" x="243.6" y="34">median 1,091 ms</text>
-<path class="edge-strong" d="M211.3 90 V122" style="stroke:var(--accent);stroke-width:2"/>
-<text class="el" x="211.3" y="136">median 806 ms</text>
-<path class="edge" d="M120 150 H460 M120 150 V154 M233.3 150 V154 M346.7 150 V154 M460 150 V154"/>
-<text class="el" x="120" y="170">0</text>
-<text class="el" x="233.3" y="170">1 s</text>
-<text class="el" x="346.7" y="170">2 s</text>
-<text class="el" x="460" y="170">3 s</text>
-</svg>
-<figcaption>The same 20-ply walk, timed five times on each build. The spread inside either build is wider than the gap between them, and the build without the change has the lower median.</figcaption>
-</figure>
-
-The 37% was noise. I reverted the change. On this machine, I need more than one run before I can call anything faster.
 
 ## Playing badly on purpose
 

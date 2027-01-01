@@ -74,6 +74,20 @@
 .cells i.w1 { opacity: 1; } .cells i.w2 { opacity: 0.72; } .cells i.w3 { opacity: 0.5; } .cells i.w4 { opacity: 0.32; }
 
 /* ---------------------------------------------------------------- grade */
+.quiz { margin-bottom: 18px; }
+.post-content .quiz p { margin: 0; }
+.post-content .quiz-q { color: var(--fg); font: 500 17px/1.4 var(--sans); }
+.quiz-picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.quiz-picks .btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; }
+.quiz-picks .btn:disabled { opacity: 0.55; cursor: default; }
+.quiz-picks .btn.right { border-color: var(--fg); opacity: 1; font-weight: 600; }
+.quiz-picks .btn.wrong { text-decoration: line-through; }
+.quiz-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 40px; }
+.post-content .quiz-a { flex: 1 1 260px; color: var(--fg-2); font: 400 14.5px/1.45 var(--sans); }
+.quiz-foot .btn { min-height: 38px; }
+.quiz-foot .btn[hidden] { display: none; }
+.grade-answer.hide { visibility: hidden; }
+@media (max-width: 480px) { .quiz-picks { display: grid; grid-template-columns: 1fr 1fr; } .quiz-foot { min-height: 92px; align-content: start; } }
 .grade { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 @media (max-width: 680px) { .grade { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 .curve { display: block; width: 100%; height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
