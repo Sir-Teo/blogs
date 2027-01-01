@@ -141,6 +141,7 @@ zhWords(Object.assign([
 
 // 第一张图：多跑一遍，能多查几步
 zhWords({
+  'Move the token to': '把 token 移到', 'Open a part: math, code, tests': '打开一个部件：公式、代码、测试',
   'Passes through the middle': '中间那段跑几遍', '1 pass': '1 遍', '# passes': '# 遍', 'Steps in the chain': '线索有几步', 'Dashed line: guessing, 20%': '虚线：瞎猜，20%',
   'Answers right for chains of 1 to 10 steps with {a} passes. Guessing gets 20%.': '跑 {a} 遍时，1 到 10 步线索的正确率。瞎猜能对 20%。',
   'With 1 pass it is right more than half the time on chains of up to 2 steps. By four steps it does no better than guessing.': '只跑 1 遍，线索不超过 2 步时，一多半能答对。到了 4 步，就和瞎猜差不多了。',

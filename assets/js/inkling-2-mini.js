@@ -285,10 +285,12 @@
         <p class="ink-voiceover" data-role="voice"></p>
         <div class="ink-scrub-wrap">
           <input class="ink-scrubber" type="range" min="0" max="1000" step="1" value="0" data-role="scrub" aria-label="Scrub forward pass timeline">
+          <p class="ink-row-name">Move the token to</p>
           <div class="ink-chapters" data-role="chapters">
             ${CHAPTERS.map((ch, i) => `<button type="button" data-chap="${i}">${esc(ch.label)}</button>`).join('')}
           </div>
         </div>
+        <p class="ink-row-name">Open a part: math, code, tests</p>
         <div class="pills ink-views" role="group" aria-label="Inspect a part of the model">
           ${VIEWS.map(([key, label]) => `<button type="button" data-view="${key}" aria-pressed="false">${esc(label)}</button>`).join('')}
         </div>
@@ -599,8 +601,8 @@
       const scale = Math.min(CW / WW, CH / WH);
       const offX = (CW - WW * scale) / 2;
       const offY = (CH - WH * scale) / 2;
-      // For d_2027 the curve gauge matters as much as the orb, so centre between them.
-      followStage(offX + (ev.activeBox === 'd2027' ? 641 : ev.ox) * scale);
+      // For d_2027 the curve gauge matters too, so lean towards it while the orb and its label stay in view.
+      followStage(offX + (ev.activeBox === 'd2027' ? lerp(ev.ox, 641, 0.4) : ev.ox) * scale);
 
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.fillStyle = T.bg;

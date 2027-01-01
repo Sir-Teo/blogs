@@ -435,3 +435,4 @@
 .ink-hops .h-was { stroke: var(--ink); stroke-width: 1.5; }
 .ink-hops .h-chance { stroke: var(--faint); stroke-dasharray: 4 4; }
 @media (max-width: 600px) { .ink-hops .q-tabs { gap: 0 16px; } .ink-hops .q-say { min-height: 68px; } }
+.post-content .ink-row-name { margin: 8px 0 2px; color: var(--fg-3, #757270); font: 400 12px/1.4 var(--font-sans); }

@@ -43,7 +43,7 @@ words: [inkling-2-mini]
 
 在图里跟着一个 token 走。等它跑完中间 12 层，把滑块往回拖一点，看看<a class="act" href="#ink-mega" data-u="0.42">下一遍会读哪些块</a>。三个示例答案是我为了演示编的，架构和 Python 源码都取自发布的文件。点一下方块，就能看到公式和 `modeling_inkling2_loop.py` 里对应的代码。
 
-<figure class="fig wide ink-mega" id="ink-mega" data-src="{{ '/assets/data/inkling-2-mini/data.json' | relative_url }}" style="--reserve: 930px">
+<figure class="fig wide ink-mega" id="ink-mega" data-src="{{ '/assets/data/inkling-2-mini/data.json' | relative_url }}" style="--reserve: 984px">
 <figcaption><code>thinkingmachines/Inkling-2-Mini</code> 从提示词到输出的动画讲解，依据是 <code>config.json</code>、<code>model.safetensors.index.json</code>、<code>modeling_inkling2_loop.py</code> 和 Goodfire 的可解释性研究。选一个示例，拖动时间轴，或者点击任意方块和仪表，查看它的公式、循环次数的基准测试和 Python 源码。架构、大小和代码都来自发布的文件。每个提示词的推理步骤、token 概率、块混合权重、激活的专家、草稿 token 和 <code>d₂₀₂₇</code> 曲线都是示意，没有在模型上实测。</figcaption>
 </figure>
 
@@ -53,7 +53,7 @@ words: [inkling-2-mini]
 
 1. **<a class="act" href="#ink-mega" data-u="0.05">输入（`v₀`）</a>：**提示词里的每个 token（词表共 20.1 万个）变成一串数字，共 $$d = 2{,}304$$ 个。图像则切成 20×20 的小块，先经过一个 23 层的 Vision Transformer（2.92 亿参数）。做完 RMS 归一化，就是块 0（$$\mathbf{v}_0$$）。之后没有哪一层会改动它，后面每一层都能读到原样。
 2. **<a class="act" href="#ink-mega" data-u="0.17">前奏（`L0–L5`，1×）</a>：**六层只跑一次，输出加在一起，成为块 1（$$\mathbf{v}_1$$）。其中五层只往回看 1,024 个 token，最后的 `L5` 能看到全部。多数模型用 RoPE 标记词的先后，这里的每一层却根据自己的隐藏状态算出位置偏置（`d_rel = 16`，`rel_extent = 1024`），再配上四个短卷积，每个宽四个 token。代码里还有 attention sink、输出端的 sigmoid 门，以及带软上限的 SwiGLU（`4.0 / 25.0`）。
-3. **<a class="act" href="#ink-mega" data-u="0.40">循环核心（`L6–L17`，3×）</a>：**这里没有一条越加越大的残差向量。模型给每六层一块单独记一份累加和，每一层按学到的比例把这些累加和混在一起读。这就是**块注意力残差**（Block Attention Residuals）。<a class="act" href="#ink-mega" data-u="0.42">第 2 遍</a>和<a class="act" href="#ink-mega" data-u="0.62">第 3 遍</a>开始时，块列表**重置回前奏** $$[\mathbf{v}_0, \mathbf{v}_1]$$，再通过 48 个秩为 64 的门，读取第 $$t-1$$ 遍的核心块 $$[\mathbf{v}_2^{[t-1]}, \mathbf{v}_3^{[t-1]}]$$。这些门一共 2,830 万参数，占模型的 0.11%。每个门决定当前状态 $$\mathbf{x}$$ 保留多少（$$\boldsymbol{\kappa}$$），上一遍的消息 $$\mathbf{m}_s$$ 放进来多少（$$\boldsymbol{\gamma}$$）：
+3. **<a class="act" href="#ink-mega" data-u="0.40">循环核心（`L6–L17`，3×）</a>：**这里没有一条越加越大的残差向量。模型给每六层一块单独记一份累加和，每一层按学到的比例把这些累加和混在一起读。这就是**块注意力残差**（Block Attention Residuals）。<a class="act" href="#ink-mega" data-u="0.42">第 2 遍之前</a>和<a class="act" href="#ink-mega" data-u="0.62">第 3 遍之前</a>，块列表**重置回前奏** $$[\mathbf{v}_0, \mathbf{v}_1]$$，再通过 48 个秩为 64 的门，读取第 $$t-1$$ 遍的核心块 $$[\mathbf{v}_2^{[t-1]}, \mathbf{v}_3^{[t-1]}]$$。这些门一共 2,830 万参数，占模型的 0.11%。每个门决定当前状态 $$\mathbf{x}$$ 保留多少（$$\boldsymbol{\kappa}$$），上一遍的消息 $$\mathbf{m}_s$$ 放进来多少（$$\boldsymbol{\gamma}$$）：
 
    $$
    \boldsymbol{\kappa} = 1 - \tanh(\mathbf{F}\mathbf{z}), \qquad \boldsymbol{\gamma} = \tanh(\mathbf{G}\mathbf{z}), \qquad \mathbf{x}' = \boldsymbol{\kappa} \odot \mathbf{x} + \boldsymbol{\gamma} \odot \mathbf{m}_s.
