@@ -22,7 +22,7 @@
       let s = block(X(0), t, X(1) - X(0), b - t, '#f7f6f4') + line(X(.5), t, X(.5), b, GREY) + word('0', X(0), b + 16) + word('½', X(.5), b + 16, 'k') + word('1', X(1), b + 16) + word(L('zeros', '零点'), X(.5), 10);
       for (const z of P.zeros) if (z < TOP) s += dot(X(.5), Y(z), 3, BLUE); s += dot(X(1 - S.b), Y(S.g), 4, '#fff', RED, 1.5) + dot(X(S.b), Y(S.g), 8, RED, '#fff', 2); grip.put(X(S.b), Y(S.g));
       const m = curve(); s += block(l, V(band), R - l, V(-band) - V(band), PALE) + line(l, V(0), R, V(0), '#c9d3df') + word('0', l - 6, V(0) + 4, '', 'end') + word(num(band, 3), l - 6, V(band) + 4, '', 'end') + word(num(-band, 3), l - 6, V(-band) + 4, '', 'end');
-      for (const k of phone ? [2, 4, 6] : [2, 3, 4, 5, 6]) s += word(big(10 ** k), clamp(U(Math.log(10 ** k)), l + 10, R - (k > 5 ? 26 : 16)), b + 16); s += word('y', R, b + 30, '', 'end') + word(L('primes up to y, minus what’s expected', '不超过 y 的素数，减去预期值'), l, 10, '', 'start');
+      for (const k of phone ? [2, 4, 6] : [2, 3, 4, 5, 6]) s += word((k === 2 ? 'y = ' : '') + big(10 ** k), clamp(U(Math.log(10 ** k)), l + 10, R - (k > 5 ? 26 : 16)), b + 16); s += word(L('primes up to y, minus what’s expected', '不超过 y 的素数，减去预期值'), l, 10, '', 'start');
       // Inside the band in blue, outside in orange
       let d = ['', ''], was = -1; m.a.forEach((v, i) => { const side = Math.abs(v) > band ? 1 : 0, p = `${r1(U(mix(l0, l1, i / N)))} ${r1(V(v))}`; if (side !== was) { if (was >= 0) d[was] += `L${p}`; d[side] += `M${p}`; was = side; } else d[side] += `L${p}`; }); s += `<clipPath id="rh-wave-clip"><rect x="${l}" y="${t}" width="${R - l}" height="${b - t}"/></clipPath><g clip-path="url(#rh-wave-clip)">${path(d[0], BLUE, 1.5)}${path(d[1], RED, 1.5)}</g>`; tell(m); return [h, s];
     });
