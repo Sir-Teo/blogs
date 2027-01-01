@@ -4,11 +4,19 @@ zhWords({
   'Hard Floor': '零售保底', 'Realistic': '实际使用', 'Max Cap': '拉满上限', 'View': '视图', 'Value counted': '计入的价值', 'Presets': '预设',
   '$#/mo': '$#/月', '$#/mo (yr)': '$#/月（年付）', '+$#/mo': '+$#/月', '−$#/mo': '−$#/月', '{a} ($#/mo)': '{a}（$#/月）',
 
+  // Opening figure: the bills you already pay
+  'Bills you already pay': '你已经在付的账单', '# TB of storage <1>': '# TB 云存储 <1>', 'YouTube Lite <1>': 'YouTube Lite <1>', 'YouTube Family <1>': 'YouTube 家庭版 <1>', 'Health Premium <1>': 'Health Premium <1>', 'Home Premium <1>': 'Home Premium <1>', '# Colab units <1>': '# 个 Colab 单元 <1>', '$# of API calls': '$# 的 API 调用',
+  'AI plan': 'AI 套餐', 'You’d pay a month': '你每月要付', 'Nothing tapped yet, so every plan costs its full price.': '还没有点任何账单，所以每种套餐都是原价。',
+  '<1> replaces none of these bills. You’d pay the full $#.': '<1> 替不了其中任何一笔账单，你要付全价 $#。',
+  '<1> costs $# and replaces $# of bills. You’d be $# ahead every month.': '<1> 每月 $#，能替掉 $# 的账单，你每月反而省下 $#。',
+  '<1> costs $# and replaces $# of bills. You’d pay nothing for it.': '<1> 每月 $#，能替掉 $# 的账单，等于不花钱。',
+  '<1> costs $# and replaces $# of bills. You’d pay $# a month.': '<1> 每月 $#，能替掉 $# 的账单，你每月实付 $#。',
+
   // Figure 1: cube, frontier, bars
   'Media / Flow': '媒体 / Flow', '3D Cube': '3D 立方体', '2D Frontier': '2D 前沿图', 'Stacked Bars': '堆叠条形图', 'Annual': '年付',
   'Chart of twelve AI plans by monthly price, compute and media value, and hard retail floor. On realistic use Google AI Ultra 20x is highest at about $3,982 a month and ChatGPT Go lowest at $18.': '十二种 AI 套餐的图表，按月费、算力和媒体价值、零售保底价值排布。按实际使用算，Google AI Ultra 20x 最高，每月约 $3,982；ChatGPT Go 最低，只有 $18。',
   'PRICE ($5 → $500, log)': '价格（$5 → $500，对数）', 'MAX COMPUTE (log)': '算力上限（对数）', 'COMPUTE + MEDIA (log)': '算力 + 媒体（对数）', 'HARD FLOOR ($0 → $507)': '零售保底（$0 → $507）',
-  'DRAG TO ORBIT · CLICK SPHERE': '拖动旋转 · 点球查看', '1× break-even': '1× 回本线', 'Monthly subscription price (log scale)': '每月订阅价格（对数刻度）',
+  'DRAG TO TURN · TAP A BALL': '拖动旋转 · 点球查看', '1× break-even': '1× 回本线', 'Monthly subscription price (log scale)': '每月订阅价格（对数刻度）',
   'Floor <1> ({a}×) · Real <2> ({b}×) · Max <3>': '保底 <1>（{a}×） · 实际 <2>（{b}×） · 上限 <3>',
   'Hard Floor: $# (#×)': '零售保底：$#（#×）', 'Realistic: $# · Max: $#': '实际使用：$# · 上限：$#',
   '400 GB shared Google One cloud storage': '400 GB 可共享的 Google One 云存储',
@@ -38,6 +46,7 @@ zhWords({
   'Utilization': '利用率', 'Cache Hit': '缓存命中', 'Uncached Max': '无缓存拉满', 'Normal Dev': '日常开发', 'Casual': '轻度使用',
   'Bar chart of monthly API-priced compute for ten plans at the chosen utilization and cache hit rate. Google AI Ultra 20x has the second-highest ceiling at $9,483 a month against $737 for Claude Pro. A second view lists API prices for twelve models.': '条形图：在选定的利用率和缓存命中率下，十种套餐每月按 API 价格折算的算力。Google AI Ultra 20x 的上限排第二，每月 $9,483；Claude Pro 是 $737。另一个视图列出十二个模型的 API 价格。',
   '5h wall': '5h 限制', 'no 5h': '无 5h 限制',
+  'On Carbon, Google AI Pro gets <1> instead of <2>.': '换成 Carbon，Google AI Pro 只有 <1>，原来是 <2>。',
   'Effective burn: <1> of uncached cap · Claude Pro <2> ({a}×) · Ultra 20x <3> ({b}×)': '有效消耗：无缓存上限的 <1> · Claude Pro <2>（{a}×） · Ultra 20x <3>（{b}×）',
   'Red tick = monthly fee · sqrt axis': '红线 = 月费 · 平方根轴',
   'Dec 2026 API Price Spectrum': '2026 年 12 月 API 价格谱',
@@ -75,7 +84,7 @@ zhWords({
   'Ranking of twelve plans by monthly value minus price for the needs chosen above. The top plan is named in the line below.': '按上面选定的需求，用每月价值减去价格，给十二种套餐排名。下面一行写出排名第一的套餐。',
   '$0 NET': '净收益 $0', '{a} Breakdown': '{a} 价值构成', 'Fee $# → Realized $#': '月费 $# → 兑现 $#', '#× return': '#× 回报',
   'Coding & LLM': '编程与 LLM', 'Health/Home': '健康/家居', 'Veo Video': 'Veo 视频', 'Voice/Image': '语音/图像',
-  'Top pick: <1> (<2>) <3>': '首选：<1>（<2>）<3>',
+  'You picked: <1> (<2>)': '你选的是：<1>（<2>）', 'Top pick: <1> (<2>) <3>': '首选：<1>（<2>）<3>',
 
   // Figure 6: table
   'Company': '公司', 'All 12': '全部 12 种', 'Click any column header to sort': '点任意列标题排序', 'Plan table, scrolls sideways': '套餐表，可以左右滑动',

@@ -1,4 +1,4 @@
-/* Six open-paper HiDPI Canvas + 3D + spring-animated analytical instruments for
+/* An opening figure in plain DOM, then six open-paper HiDPI Canvas + 3D + spring-animated analytical instruments for
    "What every AI subscription actually buys you".
    Zero third-party libraries — pure vanilla Canvas 2D, 3D orbital projection,
    animated cubic-Bézier Sankey flows, 12-month credit rollover arcs, spring-
@@ -190,7 +190,128 @@
     };
   }
 
+  // A mouse points at a canvas, a finger taps it. After a tap the answer stays until the next tap somewhere else.
+  function pointAt(canvas, show, hide) {
+    canvas.addEventListener('pointermove', evt => { if (evt.pointerType !== 'touch') show(evt); });
+    canvas.addEventListener('pointerleave', evt => { if (evt.pointerType !== 'touch') hide(); });
+    canvas.addEventListener('click', show);
+    document.addEventListener('click', evt => { if (evt.target !== canvas) hide(); });
+  }
+
   const registry = {};
+
+  /* =========================================================================
+     OPENING FIGURE: TAP THE BILLS YOU ALREADY PAY
+     Only list prices here, no estimates. A plan counts for a bill when it covers what that bill buys.
+     ========================================================================= */
+  function mountBills(fig, data) {
+    const body = fig.querySelector('.ais-body');
+    const BILLS = [
+      { id: 'storage', label: '2 TB of storage', price: 10, covers: p => (p.hard.storageTB >= 2 ? 10 : 0) },
+      { id: 'lite', label: 'YouTube Lite', price: 8.99, covers: p => Math.min(8.99, p.hard.youtube) },
+      { id: 'family', label: 'YouTube Family', price: 26.99, covers: p => (p.hard.youtube >= 26.99 ? 26.99 : 0) },
+      { id: 'health', label: 'Health Premium', price: 9.99, covers: p => p.hard.health },
+      { id: 'home', label: 'Home Premium', price: 10, covers: p => Math.min(10, p.hard.home) },
+      { id: 'colab', label: '200 Colab units', price: 19.98, covers: p => Math.min(19.98, p.hard.colab) },
+      { id: 'api', label: '$200 of API calls', price: 200, covers: p => Math.min(200, p.hard.apiCredits) },
+    ];
+    const LOW = -60, HIGH = 200;          // the axis, in dollars; Pro 500 runs off the end
+    const at = v => ((clamp(v, LOW, HIGH) - LOW) / (HIGH - LOW)) * 100;
+    const picked = new Set();
+    let chosen = null;
+
+    const chips = el('div', { class: 'ais-bills', role: 'group', 'aria-label': 'Bills you already pay' });
+    const chipOf = {};
+    BILLS.forEach(b => {
+      const c = el('button', { type: 'button', 'aria-pressed': 'false' }, b.label + (b.id === 'api' ? '' : ' '));
+      if (b.id !== 'api') c.append(el('span', null, fmtUSD(b.price)));
+      c.addEventListener('click', () => {
+        if (picked.has(b.id)) picked.delete(b.id); else picked.add(b.id);
+        if (picked.has(b.id) && b.id === 'lite') picked.delete('family');
+        if (picked.has(b.id) && b.id === 'family') picked.delete('lite');
+        chosen = null;
+        update();
+      });
+      chips.append(c);
+      chipOf[b.id] = c;
+    });
+
+    const say = el('p', { class: 'ais-say', role: 'status' });
+    const top = el('div', { class: 'ais-net-top', 'aria-hidden': 'true' });
+    top.append(el('span', null, 'AI plan'), el('span', null, 'You’d pay a month'));
+    const list = el('ol', { class: 'ais-net' });
+    const rows = {};
+    data.plans.forEach(p => {
+      const btn = el('button', { type: 'button' });
+      const name = el('span', { class: 'n' });
+      name.append(el('i', { style: 'background:' + PROV_COL[p.provider] }), document.createTextNode(p.name));
+      const bar = el('span', { class: 'b', 'aria-hidden': 'true' });
+      const fill = el('i', { class: 'f' });
+      bar.append(fill, el('i', { class: 't', style: `left:${at(p.price)}%` }), el('i', { class: 'z', style: `left:${at(0)}%` }));
+      const net = el('span', { class: 'v' });
+      btn.append(name, bar, net);
+      btn.addEventListener('click', () => { chosen = p.id; update(); });
+      const li = el('li');
+      li.append(btn);
+      list.append(li);
+      rows[p.id] = { p, li, btn, fill, net, rank: -1 };
+    });
+    body.innerHTML = '';
+    body.append(chips, say, top, list);
+
+    function update() {
+      BILLS.forEach(b => chipOf[b.id].setAttribute('aria-pressed', picked.has(b.id) ? 'true' : 'false'));
+      const scored = data.plans.map((p, i) => {
+        const off = BILLS.reduce((sum, b) => sum + (picked.has(b.id) ? b.covers(p) : 0), 0);
+        return { p, i, off, net: Math.round((p.price - off) * 100) / 100 };
+      }).sort((a, b) => a.net - b.net || a.i - b.i);
+      const shown = scored.find(s => s.p.id === chosen) || (picked.size ? scored.find(s => s.off > 0) : null);
+      const held = document.activeElement;
+      const rowH = list.firstChild.offsetHeight || 32;
+      scored.forEach((s, rank) => {
+        const r = rows[s.p.id], ahead = s.net < 0;
+        const moved = r.rank < 0 || reducedMotion ? 0 : (r.rank - rank) * rowH;
+        list.append(r.li);
+        r.rank = rank;
+        if (moved) {
+          r.li.style.transition = 'none';
+          r.li.style.transform = `translateY(${moved}px)`;
+          requestAnimationFrame(() => requestAnimationFrame(() => { r.li.style.transition = ''; r.li.style.transform = ''; }));
+        }
+        const a = at(Math.min(0, s.net)), b = at(Math.max(0, s.net));
+        r.fill.style.left = a + '%';
+        r.fill.style.width = (b - a) + '%';
+        r.fill.style.background = ahead ? 'var(--good)' : '';
+        r.fill.classList.toggle('cut', s.net > HIGH);
+        r.net.textContent = ahead ? '+' + fmtUSDExact(-s.net) : s.net === 0 ? '$0' : fmtUSDExact(s.net);
+        r.net.classList.toggle('good', s.net <= 0);
+        r.btn.setAttribute('aria-pressed', shown === s ? 'true' : 'false');
+      });
+      if (held && list.contains(held) && document.activeElement !== held) held.focus({ preventScroll: true });
+      say.textContent = '';
+      if (!shown) { say.textContent = 'Nothing tapped yet, so every plan costs its full price.'; return; }
+      say.append(el('b', null, shown.p.name));
+      say.append(shown.off < 0.005
+        ? ` replaces none of these bills. You’d pay the full ${fmtUSDExact(shown.p.price)}.`
+        : shown.net === 0
+          ? ` costs ${fmtUSDExact(shown.p.price)} and replaces ${fmtUSDExact(shown.off)} of bills. You’d pay nothing for it.`
+        : shown.net < 0
+          ? ` costs ${fmtUSDExact(shown.p.price)} and replaces ${fmtUSDExact(shown.off)} of bills. You’d be ${fmtUSDExact(-shown.net)} ahead every month.`
+          : ` costs ${fmtUSDExact(shown.p.price)} and replaces ${fmtUSDExact(shown.off)} of bills. You’d pay ${fmtUSDExact(shown.net)} a month.`);
+    }
+    update();
+    fig.classList.add('ready');
+
+    const SETS = { google: ['storage', 'lite', 'health', 'home', 'colab'], api: ['api'] };
+    registry['ai-bills'] = {
+      act(cmd) {
+        picked.clear();
+        (SETS[cmd] || []).forEach(id => picked.add(id));
+        chosen = null;
+        update();
+      },
+    };
+  }
 
   /* =========================================================================
      FIGURE 1: DRAGGABLE 3D VALUE CUBE + 2D FRONTIER + STACKED BARS
@@ -269,6 +390,7 @@
       layerBtns.forEach(([id, b]) => b.setAttribute('aria-pressed', state.layer === id ? 'true' : 'false'));
       annualBtn.setAttribute('aria-pressed', state.annual ? 'true' : 'false');
       canvas.classList.toggle('draggable', state.view === 'cube');
+      legend.querySelectorAll('.sq').forEach(s => { s.hidden = state.view !== 'bars'; });
     }
 
     function updateReadout() {
@@ -445,7 +567,7 @@
       ctx.fillStyle = C.fg3;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
-      ctx.fillText('DRAG TO ORBIT · CLICK SPHERE', w - 6, 6);
+      ctx.fillText('DRAG TO TURN · TAP A BALL', w - 6, 6);
     }
 
     function drawScatter(ctx, w, h, C) {
@@ -869,12 +991,28 @@
     function sync() {
       bracketBtns.forEach(([id, b]) => b.setAttribute('aria-pressed', state.bracket === id ? 'true' : 'false'));
       layerBtns.forEach(([id, b]) => b.setAttribute('aria-pressed', state.layer === id ? 'true' : 'false'));
+      // A switch shows only where it changes something: the old storage prices and the cheaper clips are about Ultra.
+      const ultra = state.bracket !== 'budget' && state.bracket !== '20';
+      if (!ultra) state.legacyStorage = state.ultraVeo = false;
       legBtn.setAttribute('aria-pressed', state.legacyStorage ? 'true' : 'false');
       veoBtn.setAttribute('aria-pressed', state.ultraVeo ? 'true' : 'false');
-      veoBtn.hidden = state.layer === 'hard';
+      legBtn.hidden = !ultra;
+      veoBtn.hidden = !ultra || state.layer !== 'real';
+      micro.hidden = legBtn.hidden && veoBtn.hidden;
+      pulseUntil = performance.now() + 4000;
+      wake();
     }
 
     let hitZones = [];
+    // Dots run along the ribbons for a few seconds after a change, and only on screen.
+    let pulseId = 0, pulseUntil = 0, visible = false;
+    function wake() { if (!reducedMotion && visible && !pulseId && performance.now() < pulseUntil) pulseId = requestAnimationFrame(loop); }
+    function loop() {
+      state.phase = (state.phase + 0.0045) % 1;
+      pulseId = 0;
+      draw();
+      wake();
+    }
 
     function draw() {
       const { ctx, w, h } = setupCanvas(canvas);
@@ -975,7 +1113,7 @@
         ctx.fill();
 
         // Subtle animated pulse dot flowing along prominent ribbons
-        if (!reducedMotion && !dim && (rb.z1 - rb.z0) >= 6) {
+        if (!reducedMotion && !dim && performance.now() < pulseUntil && (rb.z1 - rb.z0) >= 6) {
           const t = (state.phase + (rb.y0 * 0.003)) % 1;
           const mt = 1 - t;
           const yMidL = (rb.y0 + rb.y1) * 0.5;
@@ -1070,7 +1208,7 @@
       `;
     }
 
-    canvas.addEventListener('pointermove', evt => {
+    pointAt(canvas, evt => {
       const rect = canvas.getBoundingClientRect();
       const mx = evt.clientX - rect.left, my = evt.clientY - rect.top;
       const hit = hitZones.find(z => mx >= z.x && mx <= z.x + z.w && my >= z.y && my <= z.y + z.h);
@@ -1090,25 +1228,17 @@
       } else {
         tip.hide();
       }
-    });
-    canvas.addEventListener('pointerleave', () => { state.hoverKey = null; tip.hide(); draw(); });
+    }, () => { if (state.hoverKey !== null) { state.hoverKey = null; draw(); } tip.hide(); });
 
-    // The pulse runs only while the figure is on screen.
-    let pulseId = 0;
-    function loop() {
-      state.phase = (state.phase + 0.0045) % 1;
-      draw();
-      pulseId = requestAnimationFrame(loop);
-    }
     window.addEventListener('resize', draw);
     sync();
     draw();
     if (!reducedMotion) {
       new IntersectionObserver(entries => {
-        const visible = entries[entries.length - 1].isIntersecting;
-        if (visible && !pulseId) pulseId = requestAnimationFrame(loop);
-        else if (!visible && pulseId) { cancelAnimationFrame(pulseId); pulseId = 0; }
-      }, { threshold: 0.05 }).observe(fig);
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible && !pulseUntil) pulseUntil = performance.now() + 4000;
+        wake();
+      }, { threshold: 0.3 }).observe(fig);
     }
     fig.classList.add('ready');
 
@@ -1330,7 +1460,7 @@
       const cPro = 737 * state.animEff;
       const gU20 = 9483 * state.animEff;
       readout.innerHTML = `
-        <span>Effective burn: <strong>${effPct}%</strong> of uncached cap · Claude Pro <strong class="c">${fmtUSD(cPro, 0)}/mo</strong> (${(cPro/20).toFixed(1)}×) · Ultra 20x <strong class="g">${fmtUSD(gU20, 0)}/mo</strong> (${(gU20/199.99).toFixed(1)}×)</span>
+        <span>${state.googleCarbon ? `On Carbon, Google AI Pro gets <strong class="g">${fmtUSD(173 * state.animEff, 0)}/mo</strong> instead of <strong>${fmtUSD(524 * state.animEff, 0)}/mo</strong>.` : `Effective burn: <strong>${effPct}%</strong> of uncached cap · Claude Pro <strong class="c">${fmtUSD(cPro, 0)}/mo</strong> (${(cPro/20).toFixed(1)}×) · Ultra 20x <strong class="g">${fmtUSD(gU20, 0)}/mo</strong> (${(gU20/199.99).toFixed(1)}×)`}</span>
         <span class="mono muted">Red tick = monthly fee · sqrt axis</span>
       `;
 
@@ -1407,7 +1537,7 @@
       else drawSpectrum(ctx, w, h, C);
     }
 
-    canvas.addEventListener('pointermove', evt => {
+    pointAt(canvas, evt => {
       const rect = canvas.getBoundingClientRect();
       const mx = evt.clientX - rect.left, my = evt.clientY - rect.top;
       const list = state.mode === 'tubes' ? tracked : data.apiRates;
@@ -1439,8 +1569,7 @@
       } else {
         tip.hide();
       }
-    });
-    canvas.addEventListener('pointerleave', () => { state.hoverRow = -1; tip.hide(); draw(); });
+    }, () => { if (state.hoverRow !== -1) { state.hoverRow = -1; draw(); } tip.hide(); });
 
     window.addEventListener('resize', draw);
     sync();
@@ -1718,7 +1847,7 @@
       `;
     }
 
-    canvas.addEventListener('pointermove', evt => {
+    pointAt(canvas, evt => {
       const rect = canvas.getBoundingClientRect();
       const mx = evt.clientX - rect.left, my = evt.clientY - rect.top;
       const padL = 52, padR = 14;
@@ -1738,8 +1867,7 @@
       } else {
         tip.hide();
       }
-    });
-    canvas.addEventListener('pointerleave', () => { state.hoverMo = -1; tip.hide(); draw(); });
+    }, () => { if (state.hoverMo !== -1) { state.hoverMo = -1; draw(); } tip.hide(); });
 
     window.addEventListener('resize', draw);
     sync();
@@ -2025,9 +2153,12 @@
       const best = scored[0];
       const cls = best.p.provider === 'google' ? 'g' : best.p.provider === 'anthropic' ? 'c' : 'o';
       const perObj = data.personas.find(x => x.id === activePersona);
-      readout.innerHTML = `
-        <span>Top pick: <strong class="${cls}">${best.p.name}</strong> (<span class="mono">${fmtSignedUSD(best.surplus)}/mo · ${best.mult.toFixed(1)}×</span>) <span class="muted">· ${perObj ? perObj.desc : 'Click any bar to inspect its breakdown.'}</span></span>
-      `;
+      const fcls = focused.p.provider === 'google' ? 'g' : focused.p.provider === 'anthropic' ? 'c' : 'o';
+      const parts = focused.parts.slice().sort((x, y) => y.val - x.val).map(x => `${(window.zhT || String)(x.label)} ${fmtUSD(x.val, 0)}`).join(' · ');
+      readout.innerHTML = focusPlanId
+        ? `<span>You picked: <strong class="${fcls}">${focused.p.name}</strong> (<span class="mono">${fmtSignedUSD(focused.surplus)}/mo · ${focused.mult.toFixed(1)}×</span>)</span>`
+        : `<span>Top pick: <strong class="${cls}">${best.p.name}</strong> (<span class="mono">${fmtSignedUSD(best.surplus)}/mo · ${best.mult.toFixed(1)}×</span>) <span class="muted">· ${perObj ? perObj.desc : 'Click any bar to inspect its breakdown.'}</span></span>`;
+      if (!isDesk) readout.append(el('span', { class: 'mono' }, parts));      // the ring has no room on a phone
 
       if (stillMoving) animId = requestAnimationFrame(draw);
       else animId = 0;
@@ -2037,7 +2168,7 @@
       if (!animId) animId = requestAnimationFrame(draw);
     }
 
-    canvas.addEventListener('pointerdown', evt => {
+    canvas.addEventListener('click', evt => {
       const rect = canvas.getBoundingClientRect();
       const mx = evt.clientX - rect.left, my = evt.clientY - rect.top;
       const listW = rect.width >= 620 ? rect.width * 0.62 : rect.width;
@@ -2183,6 +2314,7 @@
      BOOT & PROSE .act TRIGGERS
      ========================================================================= */
   const MOUNTERS = {
+    bills: mountBills,
     landscape: mountLandscape,
     anatomy: mountAnatomy,
     compute: mountCompute,
@@ -2213,6 +2345,7 @@
   function boot() {
     const figs = Array.prototype.slice.call(document.querySelectorAll('figure.fig.ais[data-ais]'));
     if (!figs.length) return;
+    const early = {};                     // links pressed before their figure was ready
     const src = figs[0].getAttribute('data-src');
     if (!src) return;
 
@@ -2225,6 +2358,7 @@
           try {
             fn(fig, data);
             addStatus(fig);
+            if (early[fig.id]) { registry[fig.id].act(early[fig.id]); announce(fig); }
           } catch (err) {
             console.error(err);
             window.figureFailed(fig);
@@ -2240,7 +2374,7 @@
       link.addEventListener('click', evt => {
         const targetId = (link.getAttribute('href') || '').replace(/^#/, '');
         const cmd = link.getAttribute('data-do');
-        if (!targetId || !registry[targetId]) return;
+        if (!registry[targetId]) { early[targetId] = cmd; return; }
         evt.preventDefault();
         registry[targetId].act(cmd);
         const targetEl = document.getElementById(targetId);
