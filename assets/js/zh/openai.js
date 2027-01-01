@@ -104,7 +104,7 @@ zhWords({
   'Kaplan–Meier survival S(k): share of chats reaching turn k': 'Kaplan–Meier 生存率 S(k)：走到第 k 轮的对话占比', 'Continuation probability P(turn k+1 | turn k) — Lindy effect': '继续概率 P(第 k+1 轮 | 第 k 轮)：林迪效应',
   '69.0% continue past Turn 6': '69.0% 过了第 6 轮还会继续', '39.8% reach Turn 2': '39.8% 走到第 2 轮',
   'Kaplan-Meier conversation survival curve and turn-continuation probability from Turn 1 to Turn 12': '第 1 到第 12 轮的 Kaplan–Meier 对话生存曲线和继续概率',
-  'Turn #': '第 # 轮', '<1>: survival <2> · continuation <3>': '<1>：生存率 <2> · 继续率 <3>',
+  'Turn #': '第 # 轮', '<1>: reached by <2> · go on <3>': '<1>：<2> 走到这里 · <3> 继续',
   '<1> ({n} chats active): <2> to Turn {k}, while <3> at this depth': '<1>（还有 {n} 个对话）：<2>第 {k} 轮，<3>', '#% continue': '#% 会走到', '#% fork': '#% 在这一层分叉',
   'My prompts: <1> vs. <2> · 5,311 work sessions (<3>)': '我的提示词：<1>，<2> · 5,311 个工作时段（<3>）', '15w median': '中位数 15 词', '225.4w mean': '平均 225.4 词', '98s median follow-up': '追问间隔中位数 98 秒',
 

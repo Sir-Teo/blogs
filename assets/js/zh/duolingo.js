@@ -25,7 +25,7 @@ zhWords({
 
   // The calendar
   'Year filter': '按年份筛选', 'All (#d)': '全部（# 天）', '# (#d)': '#1（#2 天）', 'Fewer': '较少', 'More items': '道具较多', 'Calendar of active days': '活跃日日历', 'Calendar heat map of # active days.': '# 个活跃日的日历热力图。',
-  'Longest run: <1> (Feb 10 – Mar 13, 2024) · busiest: <2>': '最长连续 <1>（2024年2月10日 – 3月13日） · 最多一天 <2>', '# days': '# 天', '# items': '# 件道具', 'No store items activated on this date': '这一天没有启用商店道具',
+  'No store items activated on this date': '这一天没有启用商店道具',
   'Mon, {a}': '{a}，周一', 'Tue, {a}': '{a}，周二', 'Wed, {a}': '{a}，周三', 'Thu, {a}': '{a}，周四', 'Fri, {a}': '{a}，周五', 'Sat, {a}': '{a}，周六', 'Sun, {a}': '{a}，周日',
   // Every mix of items that shares a day
   '<1> XP boost': '<1> 个 XP 加成', '<1> XP boosts': '<1> 个 XP 加成', '<1> day item': '<1> 个全天道具', '<1> day items': '<1> 个全天道具', '<1> gem item': '<1> 个宝石道具',
@@ -71,7 +71,7 @@ zhWords({
   'Super plan': 'Super 套餐', '# mo': '# 个月', 'Monthly': '月付', 'Yearly': '年付', 'Family, yearly': '家庭年付', 'Free trial': '免费试用', 'Free trial + Family, yearly': '免费试用 + 家庭年付', 'Yearly →': '年付 →', 'Yearly (to Jun ’27) →': '年付（到2027年6月）→',
   'XP boosts': 'XP 加成', 'up to 60 min': '最长 60 分钟', 'Day & week': '全天道具', 'passes': '周通行证', 'One-offs': '零星购买',
   '7-day wager': '7 天赌注', '7-day gem wager (Dec ’24)': '7 天宝石赌注（2024年12月）', 'Streak repair + freeze': '连胜修复 + 激冻', 'Streak repair + freeze (Nov 9, ’26)': '连胜修复 + 激冻（2026年11月9日）',
-  '<1> Super plans · <2> XP boosts · <3> day items · <4> streak repair': '<1> 个 Super 套餐 · <2> 个 XP 加成 · <3> 个全天道具 · <4> 次连胜修复',
+  '<1> Super plans and a trial · <2> XP boosts · <3> day items · <4> streak repair': '<1> 个 Super 套餐和一次试用 · <2> 个 XP 加成 · <3> 个全天道具 · <4> 次连胜修复',
   'XP boosts (up to 60 min)': 'XP 加成（最长 60 分钟）', 'Day-long items': '全天道具', 'Wager & streak repair': '赌注和连胜修复',
   'Timeline of Super subscriptions, monthly XP boost counts, day-long items, and one-off streak events.': 'Super 订阅、每月 XP 加成数量、全天道具和零星连胜事件的时间线。',
   '<1> day items · <2> week passes': '<1> 个全天道具 · <2> 个周通行证', 'Plan: <1>': '套餐：<1>', 'no paid plan (3-month gap)': '没有付费套餐（空了 3 个月）',

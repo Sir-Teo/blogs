@@ -8,6 +8,7 @@
   const $ = (s, e = document) => e.querySelector(s);
   const all = (s, e = document) => [...e.querySelectorAll(s)];
   const num = (n, d = 0) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+  const isZh = document.documentElement.lang.startsWith('zh'), L = (en, zh) => isZh ? zh : en;
   const pct = (n, d = 0) => num(n * 100, d) + '%';
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const DAY = 864e5;
@@ -109,7 +110,7 @@
       }
       if (mode === 'calendar') {
         const a = x0 + (ms('2020-06-20') - t0) / (t1 - t0) * pw, b = x0 + (ms('2024-01-02') - t0) / (t1 - t0) * pw;
-        s += rect(a, top, b - a, by + bh - top, 'gap-band') + text(x0, by - 7, 'Weekly XP', 'ink');
+        s += rect(a, top, b - a, by + bh - top, 'gap-band') ;
         s += text((a + b) / 2, by + bh * 0.44, '3½ years without a lesson', 'ink', 'middle');
         s += text((a + b) / 2, by + bh * 0.44 + 15, 'Jun 2020 – Jan 2024', '', 'middle');
         for (let y = 2021; y <= 2026; y++) {
@@ -117,7 +118,6 @@
           s += line(xx, by + bh, xx, by + bh + 5, 'axis') + text(xx, by + bh + 18, y, '', 'middle');
         }
       } else {
-        s += text(x0, by - 7, 'Weekly XP', 'ink');
         // Mark the 2020 -> 2024 break after week index 1
         const gx = (X(1) + X(2)) / 2;
         s += line(gx, top, gx, by + bh, 'bench');
@@ -186,6 +186,7 @@
       const sx = X(sel), sy = ty(tierVal(weeks[sel]));
       s += line(sx, top, sx, by + bh, 'cursor');
       s += circle(sx, sy, 3.8, 'dot amber');
+      s += text(x0, by - 7, 'Weekly XP', 'ink halo');
       s += rect(x0, top, pw, by + bh - top, 'hit');
 
       geo = { X, n, x0, pw };
@@ -232,7 +233,7 @@
       draw();
     });
     ui.view.addEventListener('pointermove', ev => {
-      if (!$('svg', ui.view) || !geo) return;
+      if (!$('svg', ui.view) || !geo || resting(ev)) return;
       const [x] = local(ui.view, ev);
       const idx = nearest(x);
       if (ev.buttons === 1 && dragStart !== null && Math.abs(idx - dragStart) >= 1) {
@@ -284,10 +285,41 @@
       ['all', 'All 149 weeks'],
       ['first', '2024 climb'],
       ['second', '2026 climb'],
+      ['cost', L('What a promotion cost', '升一级要多少 XP')],
     ], preset));
+    const ups2 = weeks.map((w, i) => [w, i]).filter(([w]) => w.result === 'up');
+    const topUps = ups2.filter(([w]) => w.tier === 8), ordinal = ['first', 'second', 'third', 'fourth'];
     let geo = null;
 
+    // Every week that ended in a promotion: how much XP it took, league by league.
+    function drawCost() {
+      const w = width(ui.view), x0 = w < 480 ? 74 : 84, pw = w - x0 - 16, top = 30, rh = w < 480 ? 26 : 27, ph = rh * 9;
+      const lo = Math.log10(100), hi = Math.log10(7000), X = v => x0 + (Math.log10(v) - lo) / (hi - lo) * pw, Y = r => top + ph - (r + 0.5) * rh;
+      if (weeks[sel].result !== 'up') sel = topUps[topUps.length - 1][1];
+      const cur = weeks[sel];
+      let s = text(x0, 12, L('XP in the week I was promoted (log scale)', '晋级那一周的 XP（对数刻度）'), 'ink');
+      for (const v of [100, 200, 500, 1000, 2000, 5000]) s += line(X(v), top, X(v), top + ph, 'grid') + text(X(v), top + ph + 16, v >= 1000 ? v / 1000 + 'k' : v, '', 'middle');
+      for (let r = 0; r < 9; r++) s += line(x0, Y(r), x0 + pw, Y(r)) + text(x0 - 8, Y(r) + 4, D.tiers[r], r === cur.tier ? 'strong' : '', 'end');
+      const pos = [];
+      const cls = { 2024: 'dot amber', 2025: 'dot mid', 2026: 'dot blue' };
+      [...ups2].sort((a, b) => (a[1] === sel) - (b[1] === sel)).forEach(([wk, i]) => {
+        const x = X(wk.xp), y = Y(wk.tier); pos.push([x, y, i]);
+        s += circle(x, y, i === sel ? 6.5 : 4.2, cls[wk.week.slice(0, 4)] + (i === sel ? ' picked' : ''));
+      });
+      s += text(X(cur.xp) + (X(cur.xp) > x0 + pw * 0.75 ? -11 : 11), Y(cur.tier) - 8, num(cur.xp), 'strong halo', X(cur.xp) > x0 + pw * 0.75 ? 'end' : 'start');
+      s += rect(x0 - 8, top, pw + 20, ph, 'hit');
+      geo = { pos };
+      ui.summary.innerHTML = L(`From Obsidian to Diamond: `, `黑曜石升钻石：`) + topUps.map(([wk]) => `<b>${num(wk.xp)}</b>`).join(', ') + ' XP';
+      ui.view.innerHTML = legend([['amber round', '2024'], ['mid round', '2025'], ['blue round', '2026']]) +
+        svg(w, top + ph + 24, L('XP earned in each of the 53 weeks that ended in a promotion, by league and year.', '53 次晋级各自那一周的 XP，按段位和年份画出。'), s);
+      const k = topUps.findIndex(([, i]) => i === sel), to = D.tiers[cur.tier + 1];
+      ui.out.innerHTML = `<span><strong>${L(`Week of ${fmt(cur.week)}`, `${cur.week.slice(0, 4)}年${+cur.week.slice(5, 7)}月${+cur.week.slice(8)}日那一周`)}</strong></span><span class="ink">${k >= 0
+        ? L(`my ${ordinal[k]} time into Diamond`, `第${'一二三四'[k]}次升上钻石`) : L(`${D.tiers[cur.tier]} to ${to}`, `${ZH[cur.tier]}升${ZH[cur.tier + 1]}`)}</span><span><strong>${num(cur.xp)} XP</strong></span>`;
+    }
+    const ZH = ['青铜', '白银', '黄金', '蓝宝石', '红宝石', '绿宝石', '紫水晶', '珍珠', '黑曜石', '钻石'];
+
     function draw() {
+      if (preset === 'cost') { drawCost(); return; }
       const w = width(ui.view), side = w >= 540;
       const x0 = w < 480 ? 74 : 84, histW = side ? Math.min(138, Math.round(w * 0.22)) : 0;
       const gapX = side ? 20 : 0, pw = w - x0 - histW - gapX - 8, hx = x0 + pw + gapX;
@@ -302,7 +334,7 @@
       // Rows + right-hand marginal histogram
       const maxC = Math.max(...counts);
       rows.forEach((name, r) => {
-        const y = Y(r), activeRow = focusTier === r || rowOf(weeks[sel]) === r;
+        const y = Y(r), activeRow = focusTier === null ? rowOf(weeks[sel]) === r : focusTier === r;
         s += line(x0, y, x0 + pw, y, r === 9 ? 'bench' : 'grid');
         s += text(x0 - 8, y + 4, name, activeRow ? 'strong' : (r >= 9 ? 'ink' : ''), 'end');
         if (side && counts[r] > 0) {
@@ -334,7 +366,7 @@
 
       // Week dots (a minimum radius keeps low-XP weeks visible, so area is not proportional)
       weeks.forEach((wk, i) => {
-        const r = rowOf(wk), rad = i === sel ? 5.2 : 1.9 + Math.sqrt(wk.xp / 5833) * 3.1;
+        const r = rowOf(wk), rad = i === sel && focusTier === null ? 5.2 : 1.9 + Math.sqrt(wk.xp / 5833) * 3.1;
         const dim = focusTier !== null && focusTier !== r ? ' style="opacity:0.22"' : '';
         const cls = wk.kind === 'tournament' ? 'dot blue'
           : wk.result === 'up' ? 'dot blue'
@@ -364,7 +396,7 @@
         }
       });
 
-      s += line(X(sel), top, X(sel), top + ph, 'cursor');
+      if (focusTier === null) s += line(X(sel), top, X(sel), top + ph, 'cursor');
       s += rect(x0, top, pw, ph, 'hit');
       geo = { X, n, x0, pw };
 
@@ -404,7 +436,13 @@
       press(ui.el, v);
       draw();
     });
-    hover(ui.view, x => {
+    hover(ui.view, (x, y) => {
+      if (preset === 'cost') {
+        let b = -1, bd = 22;
+        geo.pos.forEach(([px, py, i]) => { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; b = i; } });
+        if (b >= 0 && b !== sel) { sel = b; draw(); }
+        return;
+      }
       if (!geo || x < geo.x0 || x > geo.x0 + geo.pw) return;
       focusTier = null;
       let b = 0, bd = 1e9;
@@ -414,11 +452,15 @@
       }
       if (b !== sel) { sel = b; draw(); }
     });
-    keys(ui.view, 'Weekly league path', d => { focusTier = null; sel = clamp(sel + d, 0, weeks.length - 1); draw(); });
+    keys(ui.view, 'Weekly league path', d => {
+      if (preset === 'cost') { const k = ups2.findIndex(([, i]) => i === sel); sel = ups2[clamp(k + d, 0, ups2.length - 1)][1]; draw(); return; }
+      focusTier = null; sel = clamp(sel + d, 0, weeks.length - 1); draw(); });
 
     fig.duoAction = a => {
       focusTier = a.view === 'time' ? 6 : null;
-      if (a.span) {
+      if (a.view === 'cost') {
+        preset = 'cost';
+      } else if (a.span) {
         preset = a.span.startsWith('2024') ? 'first' : 'second';
       } else {
         preset = 'all';
@@ -454,6 +496,17 @@
     ], focus));
 
     const years = ['2024', '2025', '2026'], last = D.generated;
+    // The longest unbroken run that ends in a year, or in any of them.
+    function longest(y) {
+      let n = 0, best = [0, ''];
+      keysAll.forEach((k, i) => {
+        n = i && ms(k) - ms(keysAll[i - 1]) === DAY ? n + 1 : 1;
+        if (n > best[0] && (y === 'all' || k.startsWith(y))) best = [n, k];
+      });
+      const day = t => { const d = new Date(t); return L(`${MON[d.getUTCMonth()]} ${d.getUTCDate()}`, `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`); };
+      const a = day(ms(best[1]) - (best[0] - 1) * DAY), b = day(ms(best[1])), yr = best[1].slice(0, 4);
+      return [best[0], L(`${a} – ${b}, ${yr}`, `${yr}年${a} – ${b}`), days[busiest(y === 'all' ? '' : y)]];
+    }
     const shade = c => c >= 7 ? 1 : c >= 4 ? 0.78 : c >= 2 ? 0.54 : 0.32;
     let cells = [];
 
@@ -481,7 +534,8 @@
         s += '</g>';
       });
 
-      ui.summary.innerHTML = `Longest run: <span class="blue">33 days</span> (Feb 10 – Mar 13, 2024) · busiest: <b>18 items</b>`;
+      const [run, when, most] = longest(focus);
+      ui.summary.innerHTML = L(`Longest run: <span class="blue">${run} days</span> (${when}) · busiest: <b>${most} items</b>`, `最长连续 <span class="blue">${run} 天</span>（${when}） · 最多一天 <b>${most} 件道具</b>`);
       ui.view.innerHTML = `<div class="duo-legend"><span>Fewer</span><span class="ramp"><i aria-hidden="true"></i>More items</span></div>` +
         svg(w, 16 + 3 * (yh + gapY) - gapY + 4, `Calendar heat map of ${keysAll.length} active days.`, s);
       say(kinds[sel] || []);
@@ -690,6 +744,7 @@
     const passes = months.map(mo => count('pass', mo));
     const nb = ev.filter(e => e.kind === 'boost').length, nd = ev.filter(e => e.kind === 'day').length, np = ev.filter(e => e.kind === 'pass').length;
 
+    const ONCE = isZh ? { 'Streak repair': '连胜修复', 'Streak freeze': '连胜激冻', 'Gem wager (7 days)': '7 天宝石赌注' } : {};
     let filter = 'all', sel = months.indexOf('2024-02');
     const ui = shell(fig, tabs('Item type', [
       ['all', `All items (${num(ev.length)})`],
@@ -716,10 +771,11 @@
       s += text(x0 - 8, y + 14, 'Super plan', 'ink', 'end');
       D.subscriptions.forEach(sub => {
         if (sub.plan === 'Free trial') return; // 3-day trial before Family plan
-        const a = T(sub.start), b = Math.min(T(sub.end), x0 + pw), fam = sub.plan.startsWith('Family');
-        s += rect(a, y + 2, Math.max(4, b - a), 18, fam ? 'span family' : 'span', 'rx="3"');
-        const label = sub.plan === 'Monthly' ? (w < 540 ? '' : '1 mo') : sub.plan + (sub.end > D.generated ? (w < 480 ? ' →' : ' (to Jun ’27) →') : '');
-        if (label && b - a > 34) s += text(a + 6, y + 15, label, fam ? 'amber' : 'blue');
+        const a = T(sub.start), b = Math.min(T(sub.end), x0 + pw);
+        s += rect(a, y + 2, Math.max(4, b - a), 18, 'span', 'rx="3"');
+        const label = sub.plan === 'Monthly' ? '1 mo' : sub.plan + (sub.end > D.generated ? (w < 480 ? ' →' : ' (to Jun ’27) →') : '');
+        if (sub.plan === 'Monthly') { if (b - a > 26) s += text((a + b) / 2, y + 15, label, 'blue', 'middle'); }
+        else if (b - a > 34) s += text(a + 6, y + 15, label, 'blue');
       });
       y += 34;
 
@@ -775,7 +831,7 @@
       s += rect(x0, 0, pw, totalH, 'hit');
       geo = { X, cw, x0, pw };
 
-      ui.summary.innerHTML = `<b>4</b> Super plans · <span class="blue">${num(nb)}</span> XP boosts · <b>${nd}</b> day items · <span class="amber">1</span> streak repair`;
+      ui.summary.innerHTML = `<b>3</b> Super plans and a trial · <span class="blue">${num(nb)}</span> XP boosts · <b>${nd}</b> day items · <span class="amber">1</span> streak repair`;
       ui.view.innerHTML = legend([
         ['soft', 'Super plan'],
         ['blue', 'XP boosts (up to 60 min)'],
@@ -788,7 +844,16 @@
     function say() {
       const mo = months[sel], d = new Date(ms(mo + '-01'));
       const plan = D.subscriptions.filter(s => s.start.slice(0, 7) <= mo && s.end.slice(0, 7) >= mo).map(s => s.plan).join(' + ') || 'no paid plan (3-month gap)';
-      ui.out.innerHTML = `<span><strong>${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}</strong></span><span class="ink"><strong>${boosts[sel]}</strong> XP boosts</span><span><strong>${dayItems[sel]}</strong> day items · <strong>${passes[sel]}</strong> week passes</span><span>Plan: <strong>${plan}</strong></span>`;
+      const inMonth = ev.filter(e => e.t.startsWith(mo));
+      const once = inMonth.filter(e => e.kind === 'streak' || e.kind === 'wager');
+      const onceWords = once.length ? L(`<strong>${once.map(e => e.label).join(' and ').replace('and S', 'and s')}</strong> on ${fmt(once[0].t, false)}`,
+        `${+once[0].t.slice(5, 7)}月${+once[0].t.slice(8)}日 <strong>${once.map(e => ONCE[e.label] || e.label).join('、')}</strong>`) : '';
+      const rest = inMonth.length - boosts[sel] - dayItems[sel] - passes[sel] - once.length;
+      ui.out.innerHTML = `<span><strong>${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}</strong></span>` +
+        (once.length ? `<span class="amber">${onceWords}</span>` : '') +
+        `<span class="ink"><strong>${boosts[sel]}</strong> XP boosts</span><span><strong>${dayItems[sel]}</strong> day items · <strong>${passes[sel]}</strong> week passes</span>` +
+        (rest ? `<span>${L(`<strong>${rest}</strong> more not drawn`, `另有 <strong>${rest}</strong> 件没有画出来`)}</span>` : '') +
+        `<span>Plan: <strong>${plan}</strong></span>`;
     }
 
     bindTabs(ui.el, v => {
@@ -1029,6 +1094,10 @@
       });
       if (b && b !== sel) { sel = b; draw(); }
     });
+    keys(ui.view, L('Path steps and skills', '路径步骤和技能'), d => {
+      const list = pts.map(p => p[2]).filter(k => mode === 'path' || filter === 'all' || k.kind === filter), at = list.indexOf(sel);
+      if (list.length) { sel = list[at < 0 ? (d > 0 ? 0 : list.length - 1) : clamp(at + d, 0, list.length - 1)]; draw(); }
+    });
     fig.duoAction = a => {
       if (a.view) { mode = a.view; sel = null; press(ui.el, mode); }
       draw();
@@ -1038,6 +1107,7 @@
   }
 
   // ------------------------------------------------------------------- boot
+  const early = {}; // the last link pressed for a figure that was not ready yet
   const figures = {
     'duo-run': run,
     'duo-ladder': ladder,
@@ -1054,7 +1124,7 @@
     return window.inTurns(Object.entries(figures), ([id, mount]) => {
       const fig = document.getElementById(id);
       if (!fig) return;
-      try { mount(fig, D); } catch (e) { console.error(id, e); window.figureFailed(fig); }
+      try { mount(fig, D); if (early[id]) fig.duoAction(early[id]); } catch (e) { console.error(id, e); window.figureFailed(fig); }
     });
   }).catch(e => {
     console.error(e);
@@ -1069,5 +1139,6 @@
     if (!a) return;
     const fig = document.getElementById(a.getAttribute('href').slice(1));
     if (fig && fig.duoAction) fig.duoAction(a.dataset);
+    else if (fig) early[fig.id] = a.dataset;
   });
 })();

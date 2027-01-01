@@ -131,6 +131,15 @@
   background: var(--subtle);
 }
 
+@media (pointer: coarse) { .goog :is(.goog-actions, .goog-subpills) button { min-height: 38px; padding-inline: 12px; } }
+.goog :is(.goog-rows, .goog-dots) { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
+.goog-chart .sleepband { fill: rgba(24, 24, 23, 0.05); }
+.goog-chart .ping { opacity: 0.72; }
+.goog-chart .ping.on { fill: var(--g-blue); }
+.goog-chart .ping.amber { fill: var(--g-amber); }
+.goog-chart .ping.soft { fill: var(--fg-2); }
+.goog-chart .pingsel { fill: none; stroke: var(--fg); stroke-width: 1.5; }
+
 /* ----------------------------------------------------- 3D paper stages */
 .goog-3d-stage {
   position: relative;

@@ -1,5 +1,5 @@
 /* Figures for the Duolingo post. Uses main.css tokens plus one accent blue for
-   study activity and one warm amber for demotions, wagers, and streak repairs. */
+   study activity and one warm amber for demotions, 2024 promotions, wagers, and streak repairs. */
 
 .duo {
   --duo-blue: var(--accent);
@@ -184,9 +184,9 @@
 .duo-chart .dot.mid { fill: var(--duo-bar); stroke: var(--duo-blue); stroke-width: 1.2; }
 .duo-chart .dot.blue { fill: var(--duo-blue); stroke: var(--duo-blue); }
 .duo-chart .dot.amber { fill: var(--duo-amber); stroke: var(--duo-amber); }
+.duo-chart .dot.picked { stroke: var(--fg); stroke-width: 1.8; }
 .duo-chart .dot.hollow { fill: var(--bg); stroke-width: 1.6; }
 .duo-chart .span { fill: var(--duo-soft); stroke: var(--duo-blue); stroke-width: 1; }
-.duo-chart .span.family { fill: var(--duo-amber-soft); stroke: var(--duo-amber); }
 .duo-chart .span.trial { fill: var(--subtle); stroke: var(--fg-3); stroke-dasharray: 2 2; }
 .duo-chart .wedge { fill: var(--duo-fill); transition: fill 0.12s; }
 .duo-chart .wedge.on { fill: var(--duo-blue); }

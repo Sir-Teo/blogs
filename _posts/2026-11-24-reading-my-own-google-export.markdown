@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Reading my own Google export"
-summary: "I made 496 YouTube searches. Google sent back 3,742 rows."
+summary: "My YouTube search history has 3,742 rows. Guess how many of them I typed."
 series: exports
 tags: [google takeout, youtube, personal-data, privacy, data-visualization]
 description: >-
@@ -20,18 +20,22 @@ scripts:
   - /assets/js/google.js
 ---
 
-I searched YouTube 496 times. So why did my search history have 3,742 rows?
+My YouTube search history has 3,742 rows. How many of them did I type? Have a guess before you read on.
 
-Google had filed ads under searches. In `watch-history.html`, Google Ads accounted for more than half the entries (3,906 of 7,270 rows). In `search-history.html`, ads accounted for 86.7% (3,244 of 3,742 rows). I found 3,189 of the same ad impressions in both files. Just the duplicates outnumbered my real searches more than six to one.
+<figure class="fig wide goog" id="goog-rows" data-src="{{ '/assets/data/google/overview.json' | relative_url }}" style="--reserve: 300px">
+<figcaption>Each square is one row of the file. Once you’ve guessed, they sort themselves into what I typed and what I didn’t.</figcaption>
+</figure>
+
+I searched YouTube **496 times**. Google had filed ads under searches. In `search-history.html`, ads are 3,244 of the 3,742 rows, or 86.7%. In `watch-history.html`, they’re more than half, 3,906 of 7,270. And <a class="act" href="#goog-rows" data-dup="1">3,189 of the ads</a> are in both files. Just those duplicates outnumber my real searches more than six to one.
 
 Those two files came from Google Takeout. The three zips I received unpacked into seven files totaling 41.1 MB. Alongside the YouTube watch and search histories were an 8.5-year account ledger, a 270-day login table, a list of devices, Timeline settings and 28 days of raw server access logs.
 
-Every figure below runs in the browser on one aggregated file built from the export. My email, phone number, IP addresses, account ID, birthday, and exact home suburbs never leave my machine.
+Every figure here runs in the browser on one aggregated file built from the export. My email, phone number, IP addresses, account ID, birthday, and exact home suburbs never leave my machine.
 
 ## More ads than videos, until October 23
 
 <figure class="fig wide goog" id="goog-ads" data-src="{{ '/assets/data/google/overview.json' | relative_url }}" style="--reserve: 380px">
-<figcaption>Look for the last bars below the line. They count Google Ads. The bars above it count YouTube and YouTube Music plays in October and November 2026. The small chart at the top shows ads per video over 18 months. Scrub the replay below to see the final 39-second burst.</figcaption>
+<figcaption>October and November 2026, a bar a day. Videos and music go up from the line, ads go down. The small chart on top is the number of ads per video over 18 months, and the strip at the bottom is the last 39 seconds of ads. <span class="only-hover">Point at any day.</span><span class="only-touch">Tap any day.</span></figcaption>
 </figure>
 
 On March 3, 2026, when I was seeing one ad for every ten videos, YouTube popped up a survey asking me to rate my recent ad experience. I clicked *Good*. Over the next six months, the average climbed from 0.10 ads per organic video to 3.76 in September. The daily count peaked at <a class="act" href="#goog-ads" data-day="2026-10-11">106 ads in a single day</a> on October 11.
@@ -40,79 +44,77 @@ Almost three-fifths of the ads came within sixty seconds of the previous one as 
 
 Then came the cliff. On <a class="act" href="#goog-ads" data-day="2026-10-19">October 19</a>, YouTube Music suddenly appears after sixteen months at zero, and ads stop.
 
-Four nights later, `ChangeHistory.html` shows my Google One membership dropping off at 8:10 pm EDT. Hit <a class="act" href="#goog-ads" data-day="2026-10-23" data-replay="1">Replay Oct 23 23:48</a> to watch what leaked through that 3-hour-41-minute lapse: six ads fired in 39 seconds ending on a Liberty Mutual commercial at 11:48:49 pm, and 149 seconds later Google One switched back on.
+Four nights later, `ChangeHistory.html` shows my Google One membership dropping off at 8:10 pm EDT. <a class="act" href="#goog-ads" data-day="2026-10-23" data-replay="1">Replay that night</a> to see what got through before it came back 3 hours and 41 minutes later: seven ads, six of them in 39 seconds, ending with Liberty Mutual at 11:48:49 pm. Google One switched back on 149 seconds after that.
 
 Across the next 31 days and more than a thousand plays, Google logged zero ads. Counting from October 19, my daily pace jumped from 4.3 organic plays a day to 33.6. I had held Google One since November 2025 with ads still running, so membership alone does not explain the October 19 cliff.
 
 ## From English to Chinese, and then to myself
 
 <figure class="fig wide goog" id="goog-culture" data-src="{{ '/assets/data/google/overview.json' | relative_url }}" style="--reserve: 330px">
-<figcaption>Left: my 16 most-watched of 1,076 YouTube channels, ringed by a sample of dots standing for the 787 one-off channels. Right: concentric vinyl repeat grooves for my top eight YouTube Music tracks with an interactive tonearm and 33⅓ RPM turntable.</figcaption>
+<figcaption>The circles are my 16 most-watched of 1,076 YouTube channels, with their number of plays. The specks around them stand for the 787 channels I watched once. The record holds my eight most-played songs, one groove each. The longer the groove, the more often I played it. <span class="only-hover">Point at</span><span class="only-touch">Tap</span> a circle or a groove.</figcaption>
 </figure>
 
 In 2025, YouTube was mostly an English habit: Chinese titles stayed under 10% of my watch history. A sudden February 2026 blip was 48 Japanese Shorts from a single creator (`mimi kiddy`) in two minutes.
 
 Then, across summer 2026, Chinese variety shows, food channels (`丹牛食`, `元气八眉菌`), and Mandopop took over, hitting 71.0% of all YouTube videos in September before my own channel became <a class="act" href="#goog-culture" data-ch="0">#1 overall with 179 views</a> (147 of them in November while checking edits and uploads).
 
-The two surfaces behave differently. On YouTube Video, 91.8% of plays are unique videos across 1,076 distinct channels, and 787 of those channels—73.1%—show up once and never again.
+The two surfaces behave differently. On YouTube Video, 91.8% of plays are unique videos across 1,076 distinct channels, and 787 of those channels, 73.1%, show up once and never again.
 
-Switch your gaze to the turntable on the right and <a class="act" href="#goog-culture" data-spin="1">spin the vinyl</a>: on YouTube Music, 25.2% of plays are repeats, against 8.2% on YouTube Video, led by <a class="act" href="#goog-culture" data-song="0">It Was A Good Day</a> (17 plays) and <a class="act" href="#goog-culture" data-song="1">Out of Time</a> (14 plays).
+Music is where I go back. <a class="act" href="#goog-culture" data-spin="1">Play the record</a> and the arm moves in from my most-played song to the eighth. A quarter of my plays on YouTube Music (25.2%) are repeats, against 8.2% for videos. At the top are <a class="act" href="#goog-culture" data-song="0">It Was A Good Day</a> (17 plays) and <a class="act" href="#goog-culture" data-song="1">Out of Time</a> (14 plays).
 
 ## Five clocks inside one Google account
 
 <figure class="fig wide goog" id="goog-rhythm" data-src="{{ '/assets/data/google/overview.json' | relative_url }}" style="--reserve: 430px">
-<figcaption>Draggable 3D circadian helix of all 7,259 YouTube videos (blue), YouTube Music tracks (teal), and Google Ads (amber) across 531 days and 24 hours. Drag to orbit, look down the empty 4–5 am sleep corridor, or sweep chronologically.</figcaption>
+<figcaption>Every video, song and ad over 531 days. Each column is a day, with midnight at the top. The pale band is 4 to 6 am. <span class="only-hover">Move across it</span><span class="only-touch">Tap</span> to read one day.</figcaption>
 </figure>
 
 Why was my midnight peak showing up at 11 pm? Every summer play was an hour early. Takeout prints every timestamp in fixed UTC-5 (`EST`) all year, even in July, shifting summer wall-clock time backward by an hour.
 
-Toggle <a class="act" href="#goog-rhythm" data-raw="1">Show EST −1h bug</a> to watch every daylight-saving point, about 5,800 of the 7,259, rotate by an hour in 3D, or <a class="act" href="#goog-rhythm" data-sweep="1">sweep the 18-month timeline</a> to watch the golden ad shell swell through September and stop dead on October 23.
+Look at the pale band, and then at <a class="act" href="#goog-rhythm" data-raw="1">the same dots as Google exported them</a>. About 5,800 of the 7,259 slide up an hour. With the clock put right, the band is empty: I didn’t play a single video or song between 4 and 6 am in 18 months. Now look at <a class="act" href="#goog-rhythm" data-only="2">only the ads</a>. They thicken through the summer of 2026 and stop dead on October 23.
 
-Once corrected to true Eastern time, the helix reveals a stark hollow corridor: zero organic YouTube plays at 4 am or 5 am across all 18 months.
-
-Inside this single Google account, five separate clocks run at once—YouTube Video and Search both peak at midnight (317 watches and 18.1% of searches), YouTube Music spikes at 8 am and 4–5 pm (35.0% in two afternoon commute hours), Android TV stays silent from 1 am through 8 am before peaking at 7 pm (1,049 pings), and background machine pings never sleep at all.
+There are five clocks in this one account. Videos and searches both peak at midnight (317 plays, and 18.1% of searches). Music peaks at 8 am and again at 4 and 5 pm, two commute hours that hold 35.0% of it. The Android TV is silent from 1 am through 8 am and busiest at 7 pm. The requests that machines send in the background never sleep.
 
 ## How a two-minute preview becomes a 39-video drift
 
 <figure class="fig wide goog" id="goog-sessions" data-src="{{ '/assets/data/google/overview.json' | relative_url }}" style="--reserve: 280px">
-<figcaption>Interactive arc replay of six real sessions showing same-topic loops (blue) versus topic jumps and search query stems (amber). Select a session or press Replay to trace each hop.</figcaption>
+<figcaption>Six real sessions, one dot per video or song. A blue arc stays on the topic, an amber one jumps, and an amber stem is a search. Pick a session and replay it.</figcaption>
 </figure>
 
-Grouping consecutive organic plays separated by 30 minutes or less yields 854 sessions. Almost three-quarters (73.0%) start cold on the recommendation feed with zero search queries and average 3.13 videos. The remaining 27.0% that involve a search run nearly twice as deep, averaging 6.07 plays.
+If I count plays less than half an hour apart as one sitting, I have 854 of them. Almost three-quarters (73.0%) have no search at all, just whatever YouTube put in front of me, and last 3.1 plays on average. The ones with a search last nearly twice as long, 6.1 plays.
 
-Even without video durations in Takeout, the inter-play gaps reveal each surface's format: 39.2% of YouTube Video gaps are under 60 seconds (median 101 seconds, dominated by Shorts and previews), while 49.5% of YouTube Music gaps cluster tightly in the 2-to-5-minute song window (median 178 seconds).
+Takeout doesn’t say how long I watched, but the time between plays gives it away. For videos, 39.2% of the gaps are under a minute, mostly Shorts and previews. For music, half of them (49.5%) are two to five minutes, the length of a song.
 
-Select <a class="act" href="#goog-sessions" data-xray="0" data-play="1">Midnight 39-video drift</a> to replay a real late-night rabbit hole on November 12: it opens on *Nathan For You*, veers through NBA clips and classical piano, slides into The Weeknd and 2Pac, pivots into PS6 and GTA 6 queries, and lands on a Russell Westbrook interview 109 minutes later. Contrast that with <a class="act" href="#goog-sessions" data-xray="2" data-play="1">48 Shorts in two minutes</a> from February 27 or <a class="act" href="#goog-sessions" data-xray="3" data-play="1">30 rapid clicks on my own uploads</a> in nine minutes.
+Replay <a class="act" href="#goog-sessions" data-xray="0" data-play="1">a 39-video drift</a> from the night of November 12. It opens on *Nathan For You*, veers through NBA clips and classical piano, slides into The Weeknd and 2Pac, pivots into PS6 and GTA 6 queries, and lands on a Russell Westbrook interview 109 minutes later. Contrast that with <a class="act" href="#goog-sessions" data-xray="2" data-play="1">48 Shorts in two minutes</a> from February 27 or <a class="act" href="#goog-sessions" data-xray="3" data-play="1">30 rapid clicks on my own uploads</a> in nine minutes.
 
 ## Location History was off. My login table mapped the year anyway.
 
 <figure class="fig wide goog" id="goog-geo" data-src="{{ '/assets/data/google/overview.json' | relative_url }}" style="--reserve: 430px">
-<figcaption>Draggable 3D travel globe reconstructed from 270 days of Google Account login IP geolocations with Location History turned off. Drag to spin 360° or press Replay 270 days to watch the year unfold.</figcaption>
+<figcaption>Where Google saw my account sign in, over 270 days, with Location History turned off. A bigger dot had more logins. Drag to turn the globe, <span class="only-hover">point at</span><span class="only-touch">tap</span> a place, or replay the year.</figcaption>
 </figure>
 
-`Timeline/Settings.json` is unambiguous: Location History is off (`historyEnabled: false`), Timeline is off (`timelineEnabled: false`), saved history was deleted on May 5, 2024, and my phone reports `hasSavedTimelineData: false`.
+`Timeline/Settings.json` is unambiguous: Location History is off (`historyEnabled: false`), Timeline is off, the saved history was deleted on May 5, 2024, and my phone reports that it has none.
 
-Then I opened `SubscriberInfo.html`. Its security login table keeps 2,058 timestamped logins from February 26 through November 23, 2026, each stamped with an IP geolocation across 53 raw city and region strings (grouped here to metro areas).
+Then I opened `SubscriberInfo.html`. Its security login table keeps 2,058 timestamped logins from February 26 through November 23, 2026, each with a place worked out from its IP address. I’ve grouped the 53 place names into metro areas.
 
-Fully 67.5% of the entire table—1,390 logins—are non-interactive background token refreshes I never typed a password for. The iOS Google Maps app alone generated 1,019 of them, 100% in the background, followed by 261 from iOS YouTube and 61 from iOS Chrome.
+I never typed a password for 1,390 of them, or 67.5%. Those are apps renewing their sign-in by themselves. Google Maps on my phone did it 1,019 times, YouTube 261 times and Chrome 61.
 
-Press <a class="act" href="#goog-geo" data-replay="1">Replay 270 days</a> or spin the globe to <a class="act" href="#goog-geo" data-hub="Black Hills">Black Hills</a>: those logins, most of them silent, trace my 2026 travel calendar without GPS—San Francisco, New York, Austin, Honolulu in June, Dallas in July, Lake Tahoe in August, a September loop through Denver, Wyoming, and South Dakota, Minneapolis in October, Toronto, and Los Angeles.
+<a class="act" href="#goog-geo" data-replay="1">Replay the 270 days</a> and my 2026 trips draw themselves, without GPS: San Francisco, New York, Austin, Honolulu in June, Dallas in July, Lake Tahoe in August, a September loop through Denver, Wyoming and <a class="act" href="#goog-geo" data-hub="Black Hills">the Black Hills</a>, then Minneapolis, Toronto and Los Angeles in October.
 
-IP geolocation is still noisy: mobile carrier gateways pull some pings toward regional hubs mid-trip, and rotating around the North Pole to <a class="act" href="#goog-geo" data-hub="Guangdong">Guangdong, China</a> reveals three interactive `Chrome on Linux` remote server logins, two of them on October 16 while my phone sat in Los Angeles.
+Not every dot is me. Phone carriers route some traffic through a hub in another city. And on the far side of the globe, in <a class="act" href="#goog-geo" data-hub="Guangdong">Guangdong, China</a>, are three logins from Chrome on a remote Linux server, two of them on October 16 while my phone was in Los Angeles.
 
 ## 212,345 server handshakes in 28 days
 
 <figure class="fig wide goog" id="goog-pings" data-src="{{ '/assets/data/google/overview.json' | relative_url }}" style="--reserve: 430px">
-<figcaption>Draggable 3D isometric seismograph of all 672 individual hours in Access Log Activity across 28 days. Drag to orbit or hover any column to inspect the exact hour.</figcaption>
+<figcaption>Each dot is one hour, and its area is the number of requests. Days run across, hours run down. The pale band is 2 to 7 am. <span class="only-hover">Point at</span><span class="only-touch">Tap</span> any hour.</figcaption>
 </figure>
 
-The single largest file in the archive is a 28 MB CSV covering just four weeks (October 27 to November 23): 212,345 authenticated requests across 642 IP addresses, or one handshake every eleven seconds.
+The single largest file in the archive is a 28 MB CSV covering just four weeks (October 27 to November 23): 212,345 requests to Google made as me, from 642 IP addresses. That’s one every eleven seconds.
 
-The low blue ridges are ordinary daytime traffic from my Mac, iOS devices and TV. Two spikes dwarf them. A headless `Chrome on Linux` run sent 34,231 requests on <a class="act" href="#goog-pings" data-day="2026-11-01" data-hour="9">November 1</a> (5,668 in a single hour at 9 am, including 2,641 Drive hits). Then came 50,288 requests with an empty user-agent field on <a class="act" href="#goog-pings" data-day="2026-11-05" data-hour="19">November 4 and 5</a>.
+The small blue dots are ordinary traffic from my Mac, phone and TV. Two bursts dwarf them. Chrome running on Linux without a screen sent 34,231 requests on <a class="act" href="#goog-pings" data-day="2026-11-01" data-hour="9">November 1</a> (5,668 in a single hour at 9 am, including 2,641 Drive hits). Then came 50,288 requests that didn’t say what program sent them, on <a class="act" href="#goog-pings" data-day="2026-11-05" data-hour="19">November 4 and 5</a>.
 
-Tilt to the <a class="act" href="#goog-pings" data-angle="sleep">2–7 am sleep trench</a> to separate the human from the daemons: between 2 am and 7 am, human-driven apps (YouTube, Chrome Sync, Maps, Search) drop to 0.8% of their daily traffic and Android TV hits zero, while blank-UA and Linux traffic puts 17.6% of its volume inside the sleep hours.
+<a class="act" href="#goog-pings" data-sleep="1">Keep only 2 to 7 am</a> and you can tell me from the machines. In those hours the apps I use (YouTube, Chrome Sync, Maps, Search) send 0.8% of their day’s requests, and the TV none. The Linux and nameless traffic sends 17.6%.
 
-Across the whole file, 91.6% of rows are labeled simply `Product Name = Other`, and the busiest individual seconds slam into a flat ceiling at exactly 64 rows per second (15 times on Mac Chrome, never 65).
+Across the whole file, 91.6% of rows are labeled simply `Product Name = Other`, and no second has more than 64. Chrome on my Mac hit exactly 64 fifteen times, and never 65, so I’d guess that’s a limit.
 
 ## Four clocks of retention
 
@@ -122,7 +124,7 @@ Across the whole file, 91.6% of rows are labeled simply `Product Name = Other`, 
 
 The log that covers the least time has the most entries. The <a class="act" href="#goog-account" data-layer="3">final 28-day sliver</a> is just 0.9% of my account's 8.5-year age, yet it holds 94.2% of every row in the archive (212,345 of 225,443 total records).
 
-The other layers hold far less while reaching further back: <a class="act" href="#goog-account" data-layer="2">270 days</a> for 2,058 logins and 39 OS-fragmented device tokens across roughly five physical machines, <a class="act" href="#goog-account" data-layer="1">18 months</a> for 11,012 YouTube rows, and all the way to <a class="act" href="#goog-account" data-layer="0">May 9, 2018</a> for the 28-row Account Change History.
+The other layers hold far less while reaching further back: <a class="act" href="#goog-account" data-layer="2">270 days</a> for 2,058 logins and 39 device entries for roughly five real machines, <a class="act" href="#goog-account" data-layer="1">18 months</a> for 11,012 YouTube rows, and all the way to <a class="act" href="#goog-account" data-layer="0">May 9, 2018</a> for the 28-row Account Change History.
 
 I went looking for things I’d done on purpose. Most of what filled those seven files happened on its own. Ads turned up in my search history. Maps refreshed its login as I crossed state lines with Timeline off. In four weeks my devices made 212,345 requests to Google’s servers. I barely noticed.
 
@@ -140,6 +142,8 @@ The source is a three-part Google Takeout export generated on November 23, 2026 
 *Sessions* (`854`) group chronological organic plays separated by 30 minutes or less; a session counts as *searched* (`231`) if any of the `496` organic search queries falls between 5 minutes before the first play and the final play.
 
 *Metro hubs* group `53` raw IP-geolocation strings from `SubscriberInfo.html` into regional metros (folding Boston-area suburbs into `Greater Boston, MA`) and flag interactive `Chrome on Linux` entries in China separately as remote hosts.
+
+The coastlines on the globe are from Natural Earth, in the public domain.
 
 [Aggregated data (JSON)]({{ '/assets/data/google/overview.json' | relative_url }})
 

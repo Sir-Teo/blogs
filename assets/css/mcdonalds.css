@@ -1,5 +1,4 @@
-/* Seven single-form minimalist interactive visualizations for "Reading my own McDonald's export".
-   Zero chrome bloat: one hairline header, one unobstructed interactive stage, one hairline readout. */
+/* The seven figures of "Reading my own McDonald's export": a header line, the drawing, and a line that says what is on show. */
 
 figure.fig.mcd {
   --m-blue: var(--accent);
@@ -150,21 +149,24 @@ svg.mcd-chart .zone-band.hi { fill: var(--m-red); opacity: 0.08; }
 
 .mcd-tray-item { cursor: pointer; transition: transform 150ms ease, opacity 150ms ease; }
 
-/* 3D Canvas Stage (shared by 3D Helix, 3D Atlas, 3D Kolmogorov Manifold) */
-.mcd-canvas-wrap {
-  position: relative;
-  width: 100%;
-  border-radius: 6px;
-  cursor: grab;
-  touch-action: pan-y;
-  background: radial-gradient(ellipse at 50% 48%, var(--m-paper) 0%, transparent 74%);
-}
-.mcd-canvas-wrap:active { cursor: grabbing; }
-.mcd-canvas-wrap canvas { display: block; width: 100%; height: auto; }
-.mcd-canvas-hint {
-  position: absolute; right: 8px; bottom: 6px;
-  font: 400 12px/1 var(--mono); color: var(--fg-3); pointer-events: none; opacity: 0.85;
-}
+/* The map: states fill in as the line reaches them */
+.mcd-chart.mcd-map { cursor: default; overflow: hidden; }
+.mcd-map :is(.state, .leg) { vector-effect: non-scaling-stroke; }
+.mcd-map .state { fill: #f6f5f3; stroke: #fff; stroke-width: 1; transition: fill 300ms ease; }
+.mcd-map .state.been { fill: #e0e6ee; }
+.mcd-map .leg { fill: none; stroke: var(--fg); stroke-width: 1; opacity: 0.34; }
+.mcd-map .leg.hot { stroke-width: 1.8; opacity: 0.8; }
+.mcd-map .leg.dim { opacity: 0.08; }
+.mcd-map .leg.now { stroke-width: 2; opacity: 1; }
+.mcd-map .leg.lost { stroke: var(--m-red); stroke-width: 1.5; opacity: 0.75; }
+.mcd-map .lostdot { fill: var(--bg); stroke: var(--m-red); stroke-width: 1.6; }
+.mcd-map .town { cursor: pointer; }
+.mcd-map .town .dot { fill: var(--m-amber); stroke: var(--bg); stroke-width: 1.2; }
+.mcd-map .town.home .dot { fill: var(--m-blue); }
+.mcd-map .town.hot .dot { stroke: var(--fg); stroke-width: 1.8; }
+.mcd-map .town.dim { opacity: 0.35; }
+svg.mcd-map text { font-size: 12px; }
+.mcd-odo { min-width: 13em; text-align: right; font-family: var(--sans); font-variant-numeric: tabular-nums; }
 
 /* Slim minimalist timeline scrubber (matches google.css) */
 .mcd-scrub-row {
@@ -215,7 +217,7 @@ svg.mcd-chart .zone-band.hi { fill: var(--m-red); opacity: 0.08; }
 .mcd-coupon-strip.is-low .c-eye { color: var(--m-teal); }
 .mcd-coupon-strip.is-hm .c-eye { color: var(--m-red); }
 .mcd-coupon-strip .c-title { font: 600 0.88rem/1.25 var(--sans); color: var(--fg); }
-.mcd-coupon-strip .c-slug { font: 400 12px/1.2 var(--mono); color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
+.mcd-coupon-strip .c-slug { font: 400 12px/1.2 var(--mono); color: var(--fg-3); overflow-wrap: anywhere; }
 .mcd-coupon-strip .c-right { text-align: right; padding-left: 0.8rem; border-left: 1px dashed var(--line-2); }
 .mcd-coupon-strip .c-num { font: 700 1.4rem/1 var(--mono); color: var(--fg); display: block; }
 .mcd-coupon-strip.is-low .c-num { color: var(--m-teal); }
@@ -283,4 +285,4 @@ details.mcd-methods { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px so
 details.mcd-methods summary { cursor: pointer; font-weight: 600; color: var(--fg); }
 details.mcd-methods p { margin: 0.65rem 0 0; }
 
-@media (max-width: 480px) { .mcd-coupon-strip .c-slug { white-space: normal; overflow-wrap: anywhere; } svg.mcd-chart text.mono { font-size: 12.5px; } }
+@media (max-width: 480px) { svg.mcd-chart text.mono { font-size: 12.5px; } }

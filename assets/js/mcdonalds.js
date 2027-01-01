@@ -1,5 +1,4 @@
-/* Seven single-form minimalist interactive visualizations for "Reading my own McDonald's export".
-   Zero third-party dependencies — vanilla SVG, two draggable 3D Canvas sculptures, and subtle WebAudio. */
+/* The seven figures of "Reading my own McDonald's export". Plain SVG, no libraries. */
 (function () {
   'use strict';
 
@@ -8,6 +7,9 @@
   const WDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const isZh = /^zh/.test(document.documentElement.lang), L = (en, zh) => isZh ? zh : en; // newer figures carry both languages; the others go through js/zh/mcdonalds.js
+  const zhPlace = s => (isZh && window.zhT ? window.zhT(s) : null) || s;
+  const ymZh = d => `${+d.slice(0, 4)}年${+d.slice(5, 7)}月`, fmtDateL = d => L(fmtDate(d), `${ymZh(d)}${+d.slice(8, 10)}日`);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const fmtMoney = v => '$' + Number(v).toFixed(2);
@@ -18,52 +20,6 @@
   const fmtDateShort = d => { const [, m, dd] = d.split('-'); return `${MONTHS[+m - 1]} ${+dd}`; };
   const fmtHr = h => h === 0 ? '12 am' : h < 12 ? `${h} am` : h === 12 ? 'noon' : `${h - 12} pm`;
   const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  /* ------------------------------------------------------------- WebAudio (lazy, user-gesture only) */
-  const Sound = (() => {
-    let ctx = null, lastChime = 0;
-    const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
-    function ensure() {
-      if (reducedMotion) return null;
-      if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        try { ctx = new AC(); } catch { return null; }
-      }
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      return ctx;
-    }
-    function tick() {
-      const c = ensure(); if (!c) return;
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(1180, c.currentTime);
-      g.gain.setValueAtTime(0.03, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.03);
-      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.035);
-    }
-    function latch() {
-      const c = ensure(); if (!c) return;
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(440, c.currentTime);
-      o.frequency.exponentialRampToValueAtTime(150, c.currentTime + 0.16);
-      g.gain.setValueAtTime(0.055, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.18);
-      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.2);
-    }
-    function chime(idx, warm = false) {
-      const c = ensure(); if (!c) return;
-      const now = c.currentTime;
-      if (now - lastChime < 0.045) return;
-      lastChime = now;
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = warm ? 'triangle' : 'sine';
-      o.frequency.setValueAtTime(SCALE[Math.abs(idx) % SCALE.length], now);
-      g.gain.setValueAtTime(0.038, now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-      o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.2);
-    }
-    return { tick, latch, chime };
-  })();
 
   /* ------------------------------------------------------------- DOM / SVG / Theme helpers */
   function el(tag, attrs, text) {
@@ -90,39 +46,6 @@
       if (Math.abs(w - last) >= 4) { last = w; fn(); }
     }).observe(node);
   }
-  function readTheme(fig) {
-    const cs = getComputedStyle(fig);
-    const root = getComputedStyle(document.documentElement);
-    const get = (k, fb) => (cs.getPropertyValue(k) || root.getPropertyValue(k) || fb).trim();
-    const bg = get('--bg', '#ffffff');
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    return {
-      dark: isDark, bg,
-      fg: get('--fg', isDark ? '#f0ede8' : '#181817'),
-      fg2: get('--fg-2', isDark ? '#b5b0a6' : '#55544e'),
-      fg3: get('--fg-3', isDark ? '#7d786f' : '#85837c'),
-      line: get('--line', isDark ? 'rgba(255,255,255,0.11)' : 'rgba(24,24,23,0.11)'),
-      line2: get('--line-2', isDark ? 'rgba(255,255,255,0.20)' : 'rgba(24,24,23,0.20)'),
-      blue: get('--m-blue', isDark ? '#7aa7ff' : '#1b59c8'),
-      teal: get('--m-teal', isDark ? '#49b6a4' : '#1d6f63'),
-      amber: get('--m-amber', isDark ? '#e2a24a' : '#8a5700'),
-      red: get('--m-red', isDark ? '#e56b5d' : '#b53a2d'),
-      sans: get('--sans', 'system-ui, -apple-system, sans-serif'),
-      mono: get('--mono', 'ui-monospace, SFMono-Regular, monospace'),
-    };
-  }
-  function rgba(hexOrRgb, a) {
-    const s = hexOrRgb.trim();
-    if (s.startsWith('#')) {
-      const n = s.length === 4
-        ? [parseInt(s[1] + s[1], 16), parseInt(s[2] + s[2], 16), parseInt(s[3] + s[3], 16)]
-        : [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
-      return `rgba(${n[0]},${n[1]},${n[2]},${a})`;
-    }
-    const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-    return m ? `rgba(${m[1]},${m[2]},${m[3]},${a})` : s;
-  }
-
   /* An inline link scrolls its figure under a resting cursor, which fires hover events. Ignore
      hover until the pointer moves, so the link's selection stays. */
   let lastPt = null, heldPt = null;
@@ -198,123 +121,8 @@
     });
   }
 
-  /* ------------------------------------------------------------- Shared Draggable 3D Canvas Engine */
-  const themeWatchers = [];
-  new MutationObserver(() => themeWatchers.forEach(fn => fn())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-  function makeCanvas3D(container, heightPx, initCam, drawFn, hoverFn, clickFn, hintText, label) {
-    const wrap = h('div', 'mcd-canvas-wrap');
-    const canvas = document.createElement('canvas');
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', label);
-    const hint = h('div', 'mcd-canvas-hint', hintText || 'drag to orbit · hover or click');
-    wrap.append(canvas, hint);
-    container.appendChild(wrap);
-
-    const cam = {
-      yaw: initCam.yaw, pitch: initCam.pitch, dist: initCam.dist || 2.5,
-      tYaw: initCam.yaw, tPitch: initCam.pitch, tDist: initCam.dist || 2.5,
-      cx: initCam.cx || 0, cz: initCam.cz || 0,
-      tCx: initCam.cx || 0, tCz: initCam.cz || 0,
-      fW: initCam.fW || 0.72, fH: initCam.fH || 1.32, cyFrac: initCam.cyFrac || 0.56, tCyFrac: initCam.cyFrac || 0.56,
-    };
-    let cw = 700, ch = heightPx, dpr = Math.min(2, window.devicePixelRatio || 1);
-    let dragging = false, moved = false, lx = 0, ly = 0, downX = 0, downY = 0;
-    let mx = -1, my = -1, raf = 0, cachedTheme = null, pulse = 0, keepAlive = null;
-
-    function resize() {
-      const r = wrap.getBoundingClientRect();
-      cw = Math.max(280, Math.round(r.width || 700));
-      ch = cw < 460 ? Math.round(heightPx * 0.85) : heightPx;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(cw * dpr);
-      canvas.height = Math.round(ch * dpr);
-      canvas.style.width = cw + 'px';
-      canvas.style.height = ch + 'px';
-      schedule();
-    }
-    function project(x, y, z) {
-      const dx = x - cam.cx, dz = z - cam.cz;
-      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-      const x1 = dx * cy - dz * sy, z1 = dx * sy + dz * cy;
-      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-      const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp + cam.dist;
-      const f = Math.min(cw * cam.fW, ch * cam.fH);
-      const s = f / Math.max(0.45, z2);
-      return { x: cw / 2 + x1 * s, y: ch * cam.cyFrac - y2 * s, z: z2, s };
-    }
-    function render() {
-      const fig = wrap.closest('figure');
-      if (!cachedTheme) cachedTheme = readTheme(fig || document.body);
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cw, ch);
-      drawFn(ctx, cw, ch, project, cachedTheme, mx, my, pulse);
-    }
-    function tick() {
-      raf = 0;
-      const moving =
-        Math.abs(cam.yaw - cam.tYaw) > 0.002 ||
-        Math.abs(cam.pitch - cam.tPitch) > 0.002 ||
-        Math.abs(cam.dist - cam.tDist) > 0.003 ||
-        Math.abs(cam.cx - cam.tCx) > 0.002 ||
-        Math.abs(cam.cz - cam.tCz) > 0.002 ||
-        Math.abs(cam.cyFrac - cam.tCyFrac) > 0.002;
-      if (moving && !dragging) {
-        cam.yaw = lerp(cam.yaw, cam.tYaw, 0.16);
-        cam.pitch = lerp(cam.pitch, cam.tPitch, 0.16);
-        cam.dist = lerp(cam.dist, cam.tDist, 0.16);
-        cam.cx = lerp(cam.cx, cam.tCx, 0.16);
-        cam.cz = lerp(cam.cz, cam.tCz, 0.16);
-        cam.cyFrac = lerp(cam.cyFrac, cam.tCyFrac, 0.16);
-      }
-      render();
-      if ((moving && !dragging) || (keepAlive && keepAlive())) schedule();
-    }
-    function schedule() { if (!raf) raf = requestAnimationFrame(tick); }
-
-    wrap.addEventListener('pointerdown', e => { dragging = true; moved = false; lx = downX = e.clientX; ly = downY = e.clientY; wrap.setPointerCapture(e.pointerId); });
-    wrap.addEventListener('pointermove', e => {
-      const r = wrap.getBoundingClientRect();
-      mx = e.clientX - r.left; my = e.clientY - r.top;
-      if (dragging) {
-        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 4) moved = true;
-        cam.yaw += (e.clientX - lx) * 0.0075;
-        cam.pitch = clamp(cam.pitch + (e.clientY - ly) * 0.0065, 0.18, 1.54);
-        cam.tYaw = cam.yaw; cam.tPitch = cam.pitch;
-        lx = e.clientX; ly = e.clientY;
-      }
-      if (hoverFn && !hoverHeld()) hoverFn(mx, my);
-      schedule();
-    });
-    wrap.addEventListener('pointerup', e => {
-      if (dragging && !moved && clickFn) { const r = wrap.getBoundingClientRect(); clickFn(e.clientX - r.left, e.clientY - r.top); schedule(); }
-      dragging = false;
-    });
-    wrap.addEventListener('pointercancel', () => { dragging = false; });
-    wrap.addEventListener('pointerleave', () => { dragging = false; mx = -1; my = -1; if (hoverFn) hoverFn(-1, -1); schedule(); });
-
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(wrap);
-    let onScreen = true;
-    if (typeof IntersectionObserver !== 'undefined') new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; }).observe(wrap);
-    themeWatchers.push(() => { cachedTheme = null; render(); });
-    resize();
-
-    return {
-      wrap, canvas, cam, hint, render: schedule,
-      isOnScreen: () => onScreen,
-      setKeepAlive(fn) { keepAlive = fn; },
-      setPulse(p) { pulse = p; schedule(); },
-      flyTo(yaw, pitch, dist = 2.45, cx = 0, cz = 0, cyFrac = initCam.cyFrac || 0.56) {
-        cam.tYaw = yaw; cam.tPitch = pitch; cam.tDist = dist; cam.tCx = cx; cam.tCz = cz; cam.tCyFrac = cyFrac;
-        if (reducedMotion) { cam.yaw = yaw; cam.pitch = pitch; cam.dist = dist; cam.cx = cx; cam.cz = cz; cam.cyFrac = cyFrac; }
-        schedule();
-      },
-    };
-  }
-
   /* ============================================================================
-     FIGURE 1 (#mcd-journey): Drag-Brush 52-Month Mirror Timeline + Gliding Spend Dot + 17s Pulse
+     FIGURE 2 (#mcd-journey): Drag-Brush 52-Month Mirror Timeline + Gliding Spend Dot + 17s Pulse
      ============================================================================ */
   function buildJourney(fig, data) {
     const shell = makeShell(fig, 'Monthly visits, spend and marketing pushes', [
@@ -371,7 +179,7 @@
       svg.appendChild(el('rect', { x: bosX, y: mt, width: ml + pw - bosX, height: H - mt - mb, fill: 'var(--m-blue)', opacity: 0.032 }));
 
       for (const [xx, cls] of [[optX, 'bench red'], [phX, 'bench'], [bosX, 'bench blue']]) {
-        svg.appendChild(el('line', { class: cls, x1: xx.toFixed(1), y1: mt - 4, x2: xx.toFixed(1), y2: H - mb }));
+        svg.appendChild(el('line', { class: cls, x1: xx.toFixed(1), y1: xx === phX ? mt + 32 : mt - 4, x2: xx.toFixed(1), y2: H - mb }));
       }
       if (!narrow) {
         svg.appendChild(el('text', { class: 'small amber', x: (ml + optX) / 2, y: mt - 10, 'text-anchor': 'middle' }, 'Dormant · 663d · 83 pushes'));
@@ -493,6 +301,7 @@
 
       function updateReadout() {
         if (replaySec !== null) {
+          curCol.style.display = curLine.style.display = 'none';
           cumDot.setAttribute('cx', xAt(22).toFixed(1)); cumDot.setAttribute('cy', cumY(22).toFixed(1));
           const ev = replaySec < 17 ? '17:38:24 UTC (+0s) · Paid $9.99 at Manhattan kiosk'
             : replaySec < 34 ? '17:38:41 UTC (+17s) · Switched Push Notifications OFF (83 → 0 forever)'
@@ -501,7 +310,7 @@
           return;
         }
         if (brush) {
-          curCol.setAttribute('x', -99); curLine.setAttribute('x1', -99); curLine.setAttribute('x2', -99);
+          curCol.style.display = curLine.style.display = 'none';
           cumDot.setAttribute('cx', xAt(brush[1]).toFixed(1)); cumDot.setAttribute('cy', cumY(brush[1]).toFixed(1));
           const slice = months.slice(brush[0], brush[1] + 1);
           const totOrd = slice.reduce((a, m) => a + m.orders, 0);
@@ -551,14 +360,12 @@
       brush = null; dormantSpan = false; hoverIdx = 22; replaySec = 0;
       shell.btns.replay17.textContent = '❚❚ Stop';
       shell.btns.replay17.setAttribute('aria-pressed', 'true');
-      let lastTs = performance.now(), latched = false;
+      let lastTs = performance.now();
       function step(now) {
         if (replaySec === null) return;
-        const dt = Math.min(0.08, (now - lastTs) / 1000); lastTs = now;
-        const prev = Math.floor(replaySec);
+        const dt = clamp((now - lastTs) / 1000, 0, 0.08); // a late frame can carry an earlier time than the press
+        lastTs = now;
         replaySec += dt * 7.5;
-        if (Math.floor(replaySec) !== prev && replaySec < 17) Sound.tick();
-        if (!latched && replaySec >= 17) { latched = true; Sound.latch(); }
         if (replaySec >= 43) { stopReplay(); draw(); return; }
         draw();
         replayRaf = requestAnimationFrame(step);
@@ -575,12 +382,12 @@
     return {
       announce: shell.announce,
       setEra(k) { stopReplay(); brush = ERAS[k] ? [...ERAS[k]] : null; dormantSpan = k === 'dormant'; draw(); },
-      replay17() { startReplay17(); },
+      replay17() { stopReplay(); startReplay17(); },
     };
   }
 
   /* ============================================================================
-     FIGURE 2 (#mcd-rhythm): Twin Synchronized 24-Hour Watch Dials (Home vs. Road + Linked Mon–Sun)
+     FIGURE 3 (#mcd-rhythm): Twin Synchronized 24-Hour Watch Dials (Home vs. Road + Linked Mon–Sun)
      ============================================================================ */
   function buildRhythm(fig, data) {
     const shell = makeShell(fig, 'Order times at home and on the road', [
@@ -589,13 +396,12 @@
       { cls: 'hollow', label: '11p–7a empty (0)' },
     ], [
       { key: 'sweep', label: '▶ Sweep 24h', cls: 'accent', pressed: false },
-      { key: 'snd', label: '♪ Sound', pressed: false },
     ]);
 
     const orders = data.orders;
     let activeHr = 19;    // 0..23 synchronized hand position (starts at 7 pm peak!)
     let lockedWd = null;  // 0..6 weekday cross-filter (null = all days)
-    let sweeping = false, soundOn = false, sweepTimer = 0;
+    let sweeping = false, sweepTimer = 0;
 
     const svg = el('svg', { class: 'mcd-chart', role: 'img', 'aria-label': 'Two 24-hour dials. At home orders peak at 6 to 7 pm with none at breakfast; on the road they cluster around 11 am and noon' });
     shell.stage.appendChild(svg);
@@ -803,24 +609,12 @@
       draw();
       sweepTimer = setInterval(() => {
         activeHr = (activeHr + 1) % 24;
-        if (soundOn) {
-          const hc = orders.filter(o => o.is_home && o.local_hour === activeHr).length;
-          const rc = orders.filter(o => !o.is_home && o.local_hour === activeHr).length;
-          if (hc > 0) Sound.chime(Math.floor(activeHr / 3), false);
-          if (rc > 0) Sound.chime(Math.floor(activeHr / 3) + 2, true);
-        }
         draw();
         if (activeHr === 23) { stopSweep(); }
       }, reducedMotion ? 340 : 210);
     }
 
     shell.btns.sweep.addEventListener('click', startSweep);
-    shell.btns.snd.addEventListener('click', () => {
-      soundOn = !soundOn;
-      shell.btns.snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-      shell.btns.snd.textContent = soundOn ? '♪ Sound ON' : '♪ Sound';
-      if (soundOn) Sound.chime(4);
-    });
     bindKeys(shell, d => { stopSweep(); activeHr = (activeHr + d + 24) % 24; draw(); });
     observeWidth(shell.stage, draw);
     draw();
@@ -828,296 +622,232 @@
     return {
       announce: shell.announce,
       filterWeekday(wd, focusHr) { stopSweep(); lockedWd = wd; if (focusHr !== undefined) activeHr = focusHr; draw(); },
-      startSweep() { soundOn = true; shell.btns.snd.setAttribute('aria-pressed', 'true'); shell.btns.snd.textContent = '♪ Sound ON'; if (!sweeping) startSweep(); },
+      startSweep() { if (!sweeping) startSweep(); },
     };
   }
 
   /* ============================================================================
-     FIGURE 3 (#mcd-atlas): Draggable 3D USA Road-Trip Atlas + Live Hop Distance Badge
+     FIGURE 1 (#mcd-atlas): All 71 stops in order on a flat map. Play draws the line; the slider walks it by hand.
      ============================================================================ */
-  const US_OUTLINE = [
-    [-124.7, 48.4], [-122.4, 49.0], [-117.0, 49.0], [-104.0, 49.0], [-95.2, 49.0],
-    [-95.0, 48.6], [-89.5, 48.0], [-84.8, 46.5], [-82.5, 45.8], [-82.4, 43.0],
-    [-83.0, 42.3], [-80.5, 42.0], [-79.0, 43.2], [-76.2, 44.0], [-74.8, 45.0],
-    [-71.5, 45.0], [-70.2, 45.9], [-69.2, 47.4], [-67.8, 47.0], [-67.0, 44.9],
-    [-68.2, 44.3], [-70.3, 43.6], [-70.8, 42.4], [-69.9, 41.7], [-71.5, 41.3],
-    [-73.7, 40.9], [-74.0, 40.5], [-74.9, 38.9], [-75.5, 39.6], [-75.1, 38.5],
-    [-76.0, 36.9], [-75.5, 35.2], [-78.0, 33.9], [-80.8, 32.1], [-81.4, 30.7],
-    [-80.1, 26.0], [-80.4, 25.2], [-81.8, 25.9], [-82.7, 27.9], [-84.0, 30.0],
-    [-87.5, 30.3], [-89.4, 29.2], [-91.2, 29.5], [-93.8, 29.7], [-95.2, 29.0],
-    [-97.2, 27.8], [-97.2, 25.9], [-99.5, 27.5], [-101.4, 29.7], [-103.3, 29.0],
-    [-106.5, 31.8], [-111.0, 31.3], [-114.8, 32.7], [-117.1, 32.5], [-118.4, 33.8],
-    [-120.6, 34.6], [-121.9, 36.6], [-122.5, 37.8], [-124.2, 40.5], [-124.5, 42.8],
-    [-124.0, 46.2], [-124.7, 48.4],
-  ];
-  const GREAT_LAKES = [
-    [[-92.1, 46.8], [-90.0, 47.9], [-85.0, 47.5], [-84.6, 46.5], [-87.5, 46.5], [-92.1, 46.8]],
-    [[-87.8, 41.7], [-87.9, 44.8], [-85.0, 45.8], [-85.8, 43.2], [-86.8, 41.7], [-87.8, 41.7]],
-  ];
-  const US_REGIONS = [
-    [[-104.0, 49.0], [-104.0, 32.0]],
-    [[-95.2, 49.0], [-94.6, 36.5], [-94.0, 29.7]],
-    [[-82.5, 42.0], [-82.0, 36.5], [-81.0, 32.1]],
-  ];
+  // Albers equal-area for the lower 48, in units of Earth radii.
+  const toMap = (() => {
+    const r = Math.PI / 180, s1 = Math.sin(29.5 * r), n = (s1 + Math.sin(45.5 * r)) / 2, c = 1 - s1 * s1 + 2 * n * s1;
+    const rho = lat => Math.sqrt(c - 2 * n * Math.sin(lat * r)) / n, r0 = rho(38);
+    return (lon, lat) => { const a = n * (lon + 96) * r, p = rho(lat); return [p * Math.sin(a), p * Math.cos(a) - r0]; };
+  })();
+  // Points along the shortest way over the globe, so the long legs bend as a flight would.
+  function legPoints(a, b) {
+    const r = Math.PI / 180, v = p => [Math.cos(p.lat * r) * Math.cos(p.lon * r), Math.cos(p.lat * r) * Math.sin(p.lon * r), Math.sin(p.lat * r)];
+    const A = v(a), B = v(b), w = Math.acos(clamp(A[0] * B[0] + A[1] * B[1] + A[2] * B[2], -1, 1));
+    if (w < 1e-6) return [toMap(a.lon, a.lat), toMap(b.lon, b.lat)];
+    const k = Math.max(2, Math.ceil(w * 40)), out = [];
+    for (let i = 0; i <= k; i++) {
+      const p = Math.sin((1 - i / k) * w) / Math.sin(w), q = Math.sin((i / k) * w) / Math.sin(w);
+      const x = A[0] * p + B[0] * q, y = A[1] * p + B[1] * q, z = A[2] * p + B[2] * q;
+      out.push(toMap(Math.atan2(y, x) / r, Math.atan2(z, Math.hypot(x, y)) / r));
+    }
+    return out;
+  }
 
   function buildAtlas(fig, data) {
-    const shell = makeShell(fig, 'Map of 71 stops', [
-      { cls: 'blue', label: 'Franchise (35)' },
-      { cls: 'teal', label: 'LAX MCOPCO' },
-      { cls: 'red', label: 'HQ / IP ghosts' },
+    const shell = makeShell(fig, L('Map of 71 stops', '71 站的地图'), [
+      { cls: 'blue', label: L('Near home', '本地') },
+      { cls: 'amber', label: L('On the road', '路上') },
     ], [
-      { key: 'play', label: '▶ Play 23,812 mi', cls: 'accent', pressed: false },
-      { key: 'ghosts', label: 'IP ghosts (13/33)', cls: 'red-act', pressed: false },
-      { key: 'snd', label: '♪ Sound', pressed: false },
+      { key: 'play', label: L('Play the 71 stops', '播放这 71 站'), cls: 'accent', pressed: false },
+      { key: 'zoom', label: L('Zoom to the Northeast', '放大东北部'), pressed: false },
+      { key: 'ghosts', label: L('Where my phone said I was', '手机以为我在哪儿'), cls: 'red-act', pressed: false },
     ]);
-
-    const locs = data.locations, orders = data.orders, trips = data.trips;
-    const wrongArcs = data.mixpanel_orders.filter(m => m.wrong_state);
-
-    let showGhosts = false, soundOn = false, scrubMax = orders.length, playing = false, playTimer = 0;
-    let hoveredLoc = null, lockedLoc = null, hoveredArc = null, hitLocs = [], hitArcs = [];
-
-    const toPlane = (lon, lat) => [((lon + 96.2) / 29.0) * 1.18, ((38.6 - lat) / 14.5) * 0.68];
-
-    const stage3d = makeCanvas3D(
-      shell.stage, 410, { yaw: -0.20, pitch: 0.78, dist: 2.38 },
-      (ctx, cw, ch, project, th, mx, my, pulse) => {
-        hitLocs = []; hitArcs = [];
-        ctx.save();
-        ctx.strokeStyle = rgba(th.line, 0.55); ctx.lineWidth = 0.7;
-        for (const lon of [-120, -110, -100, -90, -80, -70]) {
-          const [x0, z0] = toPlane(lon, 25), [x1, z1] = toPlane(lon, 49);
-          const p0 = project(x0, 0, z0), p1 = project(x1, 0, z1);
-          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-        }
-        for (const lat of [30, 35, 40, 45]) {
-          const [x0, z0] = toPlane(-124, lat), [x1, z1] = toPlane(-67, lat);
-          const p0 = project(x0, 0, z0), p1 = project(x1, 0, z1);
-          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-        }
-        ctx.beginPath();
-        US_OUTLINE.forEach(([lon, lat], i) => { const [x, z] = toPlane(lon, lat); const p = project(x, -0.032, z); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
-        ctx.closePath(); ctx.fillStyle = th.dark ? 'rgba(0,0,0,0.45)' : 'rgba(24,24,23,0.07)'; ctx.fill();
-
-        ctx.beginPath();
-        US_OUTLINE.forEach(([lon, lat], i) => { const [x, z] = toPlane(lon, lat); const p = project(x, 0, z); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
-        ctx.closePath(); ctx.fillStyle = th.dark ? 'rgba(255,255,255,0.045)' : 'rgba(255,255,255,0.88)'; ctx.fill();
-        ctx.strokeStyle = rgba(th.line2, 0.95); ctx.lineWidth = 1.25; ctx.stroke();
-
-        ctx.strokeStyle = rgba(th.line, 0.72); ctx.lineWidth = 0.7;
-        for (const seg of US_REGIONS) { ctx.beginPath(); seg.forEach(([lon, lat], i) => { const [x, z] = toPlane(lon, lat); const p = project(x, 0, z); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }); ctx.stroke(); }
-        ctx.strokeStyle = rgba(th.line2, 0.62); ctx.lineWidth = 0.85;
-        for (const lake of GREAT_LAKES) { ctx.beginPath(); lake.forEach(([lon, lat], i) => { const [x, z] = toPlane(lon, lat); const p = project(x, 0, z); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }); ctx.stroke(); }
-
-        const visibleOrders = orders.slice(0, scrubMax);
-        const focusCity = (hoveredLoc || lockedLoc)?.city || null;
-        const visitCounts = new Map();
-        for (const o of visibleOrders) { const k = `${o.city}|${o.state}`; visitCounts.set(k, (visitCounts.get(k) || 0) + 1); }
-
-        let activeHopApex = null, activeHopMi = 0;
-        for (let i = 1; i < visibleOrders.length; i++) {
-          const a = visibleOrders[i - 1], b = visibleOrders[i];
-          if (a.city === b.city && a.state === b.state) continue;
-          const [ax, az] = toPlane(a.lon, a.lat), [bx, bz] = toPlane(b.lon, b.lat);
-          const peak = Math.min(0.42, 0.07 + Math.hypot(bx - ax, bz - az) * 0.22);
-          ctx.beginPath();
-          let midP = null;
-          for (let s = 0; s <= 18; s++) {
-            const t = s / 18;
-            const pr = project(lerp(ax, bx, t), Math.sin(t * Math.PI) * peak, lerp(az, bz, t));
-            if (s === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
-            if (s === 9) midP = pr;
-          }
-          const touches = focusCity && (a.city === focusCity || b.city === focusCity);
-          const isLatest = i === visibleOrders.length - 1;
-          const isRecent = i >= visibleOrders.length - 3;
-          ctx.strokeStyle = rgba(th.blue, isLatest && scrubMax < orders.length ? 0.92 : (touches ? 0.78 : (focusCity ? 0.09 : (isRecent ? 0.62 : 0.22))));
-          ctx.lineWidth = (isLatest && scrubMax < orders.length) ? 2.4 : (touches || isRecent ? 1.8 : 0.95);
-          ctx.stroke();
-          if (isLatest && scrubMax < orders.length && b.hop_mi >= 120 && midP) { activeHopApex = midP; activeHopMi = b.hop_mi; }
-        }
-        if (activeHopApex) {
-          const ht = `+${fmtInt(activeHopMi)} mi`;
-          ctx.font = `600 11px ${th.mono}`; ctx.textAlign = 'center';
-          ctx.lineWidth = 3.8; ctx.strokeStyle = th.bg; ctx.strokeText(ht, activeHopApex.x, activeHopApex.y - 7);
-          ctx.fillStyle = th.blue; ctx.fillText(ht, activeHopApex.x, activeHopApex.y - 7);
-        }
-
-        if (showGhosts) {
-          const activeIds = new Set(visibleOrders.map(o => o.idx));
-          for (const arc of wrongArcs) {
-            if (!activeIds.has(arc.idx)) continue;
-            const [ax, az] = toPlane(arc.lon, arc.lat), [bx, bz] = toPlane(arc.ip_lon, arc.ip_lat);
-            const peak = Math.min(0.62, 0.13 + Math.hypot(bx - ax, bz - az) * 0.30);
-            const isHot = hoveredArc && hoveredArc.idx === arc.idx, isSD = arc.err_mi > 2000;
-            ctx.beginPath(); let midScreen = null;
-            for (let s = 0; s <= 28; s++) {
-              const t = s / 28, pr = project(lerp(ax, bx, t), Math.sin(t * Math.PI) * peak, lerp(az, bz, t));
-              if (s === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
-              if (s === 14) midScreen = pr;
-            }
-            ctx.setLineDash(isHot || isSD ? [] : [3.5, 3]);
-            ctx.strokeStyle = rgba(isSD ? th.red : th.amber, isHot ? 1 : (isSD ? 0.88 : 0.62));
-            ctx.lineWidth = isHot ? 2.8 : (isSD ? 2.2 : 1.3); ctx.stroke(); ctx.setLineDash([]);
-            if (isSD) {
-              const tp = (pulse % 1 + 1) % 1, bp = project(lerp(ax, bx, tp), Math.sin(tp * Math.PI) * peak, lerp(az, bz, tp));
-              ctx.beginPath(); ctx.arc(bp.x, bp.y, 4.0, 0, Math.PI * 2); ctx.fillStyle = th.red; ctx.fill();
-              ctx.beginPath(); ctx.arc(bp.x, bp.y, 8.5, 0, Math.PI * 2); ctx.strokeStyle = rgba(th.red, 0.35); ctx.lineWidth = 1.2; ctx.stroke();
-            }
-            const dest = project(bx, 0, bz);
-            ctx.beginPath(); ctx.arc(dest.x, dest.y, isSD ? 5.0 : 3.4, 0, Math.PI * 2);
-            ctx.fillStyle = th.bg; ctx.fill(); ctx.strokeStyle = isSD ? th.red : th.amber; ctx.lineWidth = 1.7; ctx.stroke();
-            if (midScreen) hitArcs.push({ arc, x: midScreen.x, y: midScreen.y, dx: dest.x, dy: dest.y });
-            if (isSD && dest.x > 0 && dest.x < cw && dest.y > 0 && dest.y < ch) {
-              const sdTxt = cw < 440 ? 'San Diego IP (2,579 mi)' : 'San Diego IP (2,579 mi error)';
-              ctx.font = `600 11px ${th.sans}`; const tw = ctx.measureText(sdTxt).width;
-              const lx = clamp(dest.x + 12, tw / 2 + 8, cw - tw / 2 - 8), ly = clamp(dest.y + 16, 14, ch - 10);
-              ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = th.bg; ctx.strokeText(sdTxt, lx, ly);
-              ctx.fillStyle = th.red; ctx.fillText(sdTxt, lx, ly);
-            }
-          }
-        }
-
-        const latestStopCity = visibleOrders[visibleOrders.length - 1]?.city;
-        const pillars = locs.map(loc => {
-          const [px, pz] = toPlane(loc.lon, loc.lat);
-          const v = visitCounts.get(`${loc.city}|${loc.state}`) || 0;
-          return { loc, v, base: project(px, 0, pz), top: project(px, v > 0 ? (0.055 + Math.sqrt(v) * 0.115) : 0, pz) };
-        }).filter(p => p.v > 0).sort((a, b) => b.base.z - a.base.z);
-
-        for (const p of pillars) {
-          const isHot = focusCity === p.loc.city || (scrubMax < orders.length && p.loc.city === latestStopCity);
-          const col = p.loc.is_mcopco ? th.teal : (p.loc.city.includes('Global HQ') ? th.red : th.blue);
-          const half = clamp(2.2 + Math.sqrt(p.v) * 0.65, 2.5, 4.6) * (isHot ? 1.28 : 1);
-          if (isHot) {
-            ctx.beginPath(); ctx.ellipse(p.base.x, p.base.y, half * 3.1, half * 1.5, 0, 0, Math.PI * 2);
-            ctx.strokeStyle = rgba(col, 0.45); ctx.lineWidth = 1.2; ctx.stroke();
-          }
-          ctx.beginPath(); ctx.ellipse(p.base.x, p.base.y, half * 2.1, half * 1.0, 0, 0, Math.PI * 2);
-          ctx.fillStyle = rgba(col, isHot ? 0.34 : 0.15); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(p.base.x - half, p.base.y); ctx.lineTo(p.base.x, p.base.y + half * 0.45);
-          ctx.lineTo(p.top.x, p.top.y + half * 0.45); ctx.lineTo(p.top.x - half, p.top.y); ctx.closePath();
-          ctx.fillStyle = rgba(col, isHot ? 0.96 : 0.84); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(p.base.x, p.base.y + half * 0.45); ctx.lineTo(p.base.x + half, p.base.y);
-          ctx.lineTo(p.top.x + half, p.top.y); ctx.lineTo(p.top.x, p.top.y + half * 0.45); ctx.closePath();
-          ctx.fillStyle = rgba(col, isHot ? 0.72 : 0.56); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(p.top.x, p.top.y - half * 0.45); ctx.lineTo(p.top.x + half, p.top.y);
-          ctx.lineTo(p.top.x, p.top.y + half * 0.45); ctx.lineTo(p.top.x - half, p.top.y); ctx.closePath();
-          ctx.fillStyle = th.bg; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = isHot ? 2 : 1.4; ctx.stroke();
-          hitLocs.push({ loc: p.loc, v: p.v, x: p.top.x, y: p.top.y, bx: p.base.x, by: p.base.y });
-        }
-
-        const anchors = new Set(cw < 440
-          ? ['Greater Boston, MA', 'Philadelphia, PA', 'Chicago Global HQ, IL', 'Houston (NASA Pkwy), TX', 'Los Angeles (LAX), CA']
-          : ['Greater Boston, MA', 'Philadelphia, PA', 'Chicago Global HQ, IL', 'Houston (NASA Pkwy), TX', 'Douglas, WY', 'Los Angeles (LAX), CA']);
-        const placedBoxes = [];
-        ctx.font = `500 11px ${th.sans}`;
-        for (const p of pillars) {
-          const isHot = focusCity === p.loc.city;
-          if (!anchors.has(p.loc.city) && !isHot) continue;
-          if (p.top.x < -10 || p.top.x > cw + 10 || p.top.y < 10 || p.top.y > ch - 10) continue;
-          const shortName = p.loc.city.replace('Greater Boston, MA', `Boston (${p.v})`).replace('Philadelphia, PA', `Philly (${p.v})`)
-            .replace('Chicago Global HQ, IL', 'Chicago HQ').replace('Houston (NASA Pkwy), TX', 'Houston')
-            .replace('Douglas, WY', 'Wyoming').replace('Los Angeles (LAX), CA', cw < 440 ? 'LAX' : 'LAX (MCOPCO)');
-          const tw = ctx.measureText(shortName).width;
-          let lx = p.top.x, ly = p.top.y - 10;
-          if (p.loc.city.includes('Philadelphia')) { lx = p.top.x - tw * 0.5 - 12; ly = p.top.y + 3; }
-          lx = clamp(lx, tw / 2 + 8, cw - tw / 2 - 8); ly = clamp(ly, 14, ch - 10);
-          const box = { x0: lx - tw / 2 - 2, x1: lx + tw / 2 + 2, y0: ly - 10, y1: ly + 3 };
-          if (!isHot && placedBoxes.some(b => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)) continue;
-          placedBoxes.push(box);
-          ctx.textAlign = 'center'; ctx.lineWidth = 3.8; ctx.strokeStyle = th.bg; ctx.strokeText(shortName, lx, ly);
-          ctx.fillStyle = p.loc.is_mcopco ? th.teal : (p.loc.city.includes('Global HQ') ? th.red : th.fg);
-          ctx.fillText(shortName, lx, ly);
-        }
-        ctx.restore();
-      },
-      (mx, my) => {
-        if (mx < 0) { hoveredLoc = null; hoveredArc = null; updateReadout(); return; }
-        let bestL = null, bd = 22;
-        for (const hl of hitLocs) { const d = Math.min(Math.hypot(mx - hl.x, my - hl.y), Math.hypot(mx - hl.bx, my - hl.by)); if (d < bd) { bd = d; bestL = hl.loc; } }
-        if (bestL) { hoveredLoc = bestL; hoveredArc = null; updateReadout(); return; }
-        let bestA = null, bda = 22;
-        for (const ha of hitArcs) { const d = Math.min(Math.hypot(mx - ha.x, my - ha.y), Math.hypot(mx - ha.dx, my - ha.dy)); if (d < bda) { bda = d; bestA = ha.arc; } }
-        hoveredLoc = null; hoveredArc = bestA; updateReadout();
-      },
-      (cx, cy) => {
-        let bestL = null, bd = 24;
-        for (const hl of hitLocs) { const d = Math.min(Math.hypot(cx - hl.x, cy - hl.y), Math.hypot(cx - hl.bx, cy - hl.by)); if (d < bd) { bd = d; bestL = hl.loc; } }
-        lockedLoc = (bestL && lockedLoc && lockedLoc.city === bestL.city) ? null : bestL;
-        updateReadout();
-      },
-      'drag to orbit · click a city',
-      '3D map of the United States linking 71 stops in 15 states, 23,812 miles in order, with most visits around Boston, Philadelphia and New York'
-    );
-
-    if (!reducedMotion) {
-      let ph = 0.25;
-      setInterval(() => { if (showGhosts && !document.hidden && stage3d.isOnScreen()) { ph = (ph + 0.015) % 1; stage3d.setPulse(ph); } }, 65);
-    }
-
-    const scRow = h('div', 'mcd-scrub-row');
-    const slider = document.createElement('input');
-    slider.type = 'range'; slider.min = 1; slider.max = orders.length; slider.value = orders.length;
-    slider.setAttribute('aria-label', 'Scrub 71 stops chronologically');
-    const odoLbl = h('span', '', '');
-    scRow.append(slider, odoLbl);
-    shell.stage.appendChild(scRow);
-
-    function updateReadout() {
-      const vis = orders.slice(0, scrubMax), o = vis[vis.length - 1];
-      const stCnt = new Set(vis.map(x => x.state)).size;
-      odoLbl.textContent = `${scrubMax}/71 · ${fmtInt(o.cum_mi)} mi · ${stCnt}/15 states · ${fmtMoney(o.cum_spend)}`;
-      if (hoveredArc) {
-        setReadout(shell.readout, `<strong>${fmtDate(hoveredArc.date)}</strong> · Kiosk: ${escHtml(hoveredArc.city)} → <span class="red">Mixpanel IP: ${escHtml(hoveredArc.ip_label)}</span>`, `<span class="red">${fmtInt(hoveredArc.err_mi)} miles off</span>`);
-        return;
-      }
-      const loc = hoveredLoc || lockedLoc;
-      if (loc) {
-        const note = loc.note ? ` · <span class="ink">${escHtml(loc.note)}</span>` : '';
-        setReadout(shell.readout, `<strong>${escHtml(loc.city)}</strong> · ${loc.visits} visit${loc.visits === 1 ? '' : 's'} (${fmtMoney(loc.spend)})${note}`, `${loc.first.slice(0, 7)} → ${loc.last.slice(0, 7)}`);
-        return;
-      }
-      if (showGhosts) {
-        setReadout(shell.readout, '<strong>Mixpanel IP Ghosts ON</strong> · Carrier IPs guessed the <span class="red">wrong state 13 of 33 times (39.4%)</span>', 'Worst miss: Boston → San Diego (2,579 mi)');
-      } else {
-        setReadout(shell.readout, `<strong>Stop #${o.idx}: ${escHtml(o.city)}</strong> (${fmtDate(o.date)} · ${fmtMoney(o.spend)})`, `${fmtInt(o.cum_mi)} miles across ${stCnt} states`);
-      }
-    }
-
-    function stopPlay() { playing = false; clearInterval(playTimer); shell.btns.play.textContent = '▶ Play 23,812 mi'; shell.btns.play.setAttribute('aria-pressed', 'false'); }
-    slider.addEventListener('input', () => { stopPlay(); scrubMax = parseInt(slider.value, 10); updateReadout(); stage3d.render(); });
-    shell.btns.ghosts.addEventListener('click', () => { showGhosts = !showGhosts; shell.btns.ghosts.setAttribute('aria-pressed', showGhosts ? 'true' : 'false'); updateReadout(); stage3d.render(); });
-    shell.btns.snd.addEventListener('click', () => { soundOn = !soundOn; shell.btns.snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); shell.btns.snd.textContent = soundOn ? '♪ Sound ON' : '♪ Sound'; if (soundOn) Sound.chime(4); });
-    shell.btns.play.addEventListener('click', () => {
-      if (playing) { stopPlay(); return; }
-      lockedLoc = null; playing = true; scrubMax = 1; slider.value = 1;
-      shell.btns.play.textContent = '❚❚ Pause'; shell.btns.play.setAttribute('aria-pressed', 'true');
-      playTimer = setInterval(() => {
-        scrubMax += 1;
-        if (soundOn) Sound.chime(scrubMax, !orders[scrubMax - 1].is_home);
-        if (scrubMax >= orders.length) { scrubMax = orders.length; slider.value = scrubMax; updateReadout(); stage3d.render(); stopPlay(); return; }
-        slider.value = scrubMax; updateReadout(); stage3d.render();
-      }, reducedMotion ? 160 : 88);
+    const orders = data.orders, N = orders.length, trips = data.trips, wrong = data.mixpanel_orders.filter(m => m.wrong_state);
+    const place = s => zhPlace(s), NE = [-81.5, 38.6, -66.8, 46.2], USA = [-124.8, 24.6, -66.9, 49.2];
+    // One dot per town. Its home or road colour comes from the orders made there.
+    const towns = data.locations.map(l => ({ ...l, at: toMap(l.lon, l.lat), home: orders.some(o => o.city === l.city && o.is_home) }));
+    const townOf = new Map(towns.map(t => [t.city, t]));
+    const legs = orders.slice(1).map((o, i) => {
+      const a = townOf.get(orders[i].city), b = townOf.get(o.city);
+      return a === b ? null : { pts: legPoints(a, b), a, b };
     });
-    bindKeys(shell, d => { stopPlay(); lockedLoc = null; showGhosts = false; shell.btns.ghosts.setAttribute('aria-pressed', 'false'); scrubMax = clamp(scrubMax + d, 1, orders.length); slider.value = scrubMax; updateReadout(); stage3d.render(); });
-    updateReadout();
+    const SHORT = { 'Greater Boston, MA': 'Boston', 'Philadelphia, PA': 'Philadelphia', 'Jersey City, NJ': 'Jersey City', 'Chicago Global HQ, IL': 'Chicago HQ', 'Houston (NASA Pkwy), TX': 'Houston', 'Los Angeles (LAX), CA': 'LAX' };
+    const shortName = t => place(SHORT[t.city] || t.city.replace(/, [A-Z]{2}$/, ''));
 
+    let at = N, part = 1, playing = false, raf = 0, last = 0, ghosts = false, picked = null, over = null, trip = null;
+    let box = null, want = USA, zoomRaf = 0, W = 0, H = 0;
+    const svg = el('svg', { class: 'mcd-chart mcd-map', role: 'img', 'aria-label': L('Map of the United States. A line joins 71 stops in 15 states in order, 23,812 miles, most of them around Boston, Philadelphia and New York', '美国地图。一条线按时间顺序连起 15 个州的 71 站，共 23,812 英里，多数在波士顿、费城和纽约一带') });
+    const land = el('g'), lines = el('g'), now = el('path', { class: 'leg now' }), lost = el('g'), dots = el('g'), names = el('g');
+    svg.append(land, lines, now, lost, dots, names);
+    const states = {};
+    for (const [k, rings] of Object.entries(data.shapes ? data.shapes.states : {})) {
+      let d = '';
+      for (const ring of rings) {
+        let x = 0, y = 0;
+        for (let i = 0; i < ring.length; i += 2) { x += ring[i]; y += ring[i + 1]; const p = toMap(x / data.shapes.scale, y / data.shapes.scale); d += (i ? 'L' : 'M') + (p[0] * 1000).toFixed(1) + ',' + (p[1] * 1000).toFixed(1); }
+        d += 'Z';
+      }
+      land.appendChild(states[k] = el('path', { class: 'state', d }));
+    }
+    const pathOf = pts => pts.map((p, i) => (i ? 'L' : 'M') + (p[0] * 1000).toFixed(1) + ',' + (p[1] * 1000).toFixed(1)).join('');
+    const legEls = legs.map(l => { if (!l) return null; const e = el('path', { class: 'leg', d: pathOf(l.pts) }); lines.appendChild(e); return e; });
+    const lostEls = wrong.map(m => {
+      const e = el('path', { class: 'leg lost', d: pathOf(legPoints(m, { lat: m.ip_lat, lon: m.ip_lon })) }), c = el('circle', { class: 'lostdot', r: 4 });
+      lost.append(e, c); return { m, e, c, at: toMap(m.ip_lon, m.ip_lat) };
+    });
+    const dotEls = towns.map(t => {
+      const g = el('g', { class: 'town' + (t.home ? ' home' : '') }), c = el('circle', { class: 'dot' });
+      g.appendChild(c); dots.appendChild(g); return { t, g, c };
+    });
+    shell.stage.appendChild(svg);
+
+    // ---- where things are on screen
+    const view = b => { // the frame, in map units, that holds a box of longitudes and latitudes
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (let i = 0; i <= 8; i++) for (const lat of [b[1], b[3]]) { const p = toMap(b[0] + (b[2] - b[0]) * i / 8, lat); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+      const k = Math.min((W - 16) / (x1 - x0), (H - 16) / (y1 - y0));
+      return [(x0 + x1) / 2, (y0 + y1) / 2, k];
+    };
+    const px = p => [W / 2 + (p[0] - box[0]) * box[2], H / 2 + (p[1] - box[1]) * box[2]];
+    function frame() {
+      const k = box[2] / 1000, t = `translate(${(W / 2 - box[0] * box[2]).toFixed(2)},${(H / 2 - box[1] * box[2]).toFixed(2)}) scale(${k.toFixed(5)})`;
+      for (const g of [land, lines, now]) g.setAttribute('transform', t);
+      for (const l of lostEls) { l.e.setAttribute('transform', t); const p = px(l.at); l.c.setAttribute('cx', p[0].toFixed(1)); l.c.setAttribute('cy', p[1].toFixed(1)); }
+      paint();
+    }
+    function go(b, jump) {
+      want = b; const to = view(b), from = box || to; cancelAnimationFrame(zoomRaf); zoomRaf = 0;
+      if (jump || reducedMotion || !box) { box = to; frame(); return; }
+      let t = 0, before = performance.now();
+      const step = ts => {
+        t = Math.min(1, t + clamp(ts - before, 0, 50) / 420); before = ts;
+        const e = t * t * (3 - 2 * t), k = Math.exp(lerp(Math.log(from[2]), Math.log(to[2]), e));
+        box = [lerp(from[0], to[0], e), lerp(from[1], to[1], e), k]; frame();
+        if (t < 1) zoomRaf = requestAnimationFrame(step);
+      };
+      zoomRaf = requestAnimationFrame(step);
+    }
+
+    // ---- what is drawn so far
+    function paint() {
+      const seen = orders.slice(0, at), count = new Map(), been = new Set();
+      for (const o of seen) { count.set(o.city, (count.get(o.city) || 0) + 1); been.add(o.state); }
+      for (const k in states) states[k].classList.toggle('been', been.has(k));
+      const focus = over || picked, set = trip ? new Set(trip.cities) : null;
+      legEls.forEach((e, i) => {
+        if (!e) return; const done = i < at - 1 && !(i === at - 2 && part < 1);
+        e.style.display = done ? '' : 'none';
+        const l = legs[i], hot = focus ? l.a === focus || l.b === focus : set ? set.has(l.a.city) || set.has(l.b.city) : false;
+        e.classList.toggle('hot', hot); e.classList.toggle('dim', !hot && !!(focus || set || ghosts));
+      });
+      const cur = part < 1 ? legs[at - 2] : null; now.style.display = cur ? '' : 'none';
+      if (cur) {
+        const f = part * (cur.pts.length - 1), i = Math.floor(f), a = cur.pts[i], b = cur.pts[Math.min(i + 1, cur.pts.length - 1)];
+        now.setAttribute('d', pathOf([...cur.pts.slice(0, i + 1), [lerp(a[0], b[0], f - i), lerp(a[1], b[1], f - i)]]));
+      }
+      lost.style.display = ghosts ? '' : 'none';
+      const here = at < N || playing ? townOf.get(orders[at - 1].city) : null, big = Math.min(1, W / 700);
+      for (const { t, g, c } of dotEls) {
+        const n = count.get(t.city) || 0, p = px(t.at); g.style.display = n && !(t === here && part < 1 && n === 1) ? '' : 'none';
+        c.setAttribute('cx', p[0].toFixed(1)); c.setAttribute('cy', p[1].toFixed(1)); c.setAttribute('r', ((3 + 2.3 * Math.sqrt(n)) * (0.75 + 0.25 * big)).toFixed(1));
+        g.classList.toggle('hot', t === focus || t === here); g.classList.toggle('dim', !!(ghosts || (focus && t !== focus) || (set && !set.has(t.city))));
+      }
+      label(count, here, focus, set); tell(been.size, here);
+    }
+    const FIRST = ['Greater Boston, MA', 'Philadelphia, PA', 'Chicago Global HQ, IL', 'Los Angeles (LAX), CA', 'Houston (NASA Pkwy), TX', 'Douglas, WY', 'Hinckley, MN', 'Calais, ME', 'Jersey City, NJ', 'Virginia Beach, VA'];
+    function label(count, here, focus, set) {
+      names.innerHTML = ''; const placed = [], rank = t => (t === focus || t === here ? 100 : 0) + (set && set.has(t.city) ? 50 : 0) + (FIRST.includes(t.city) ? 20 - FIRST.indexOf(t.city) : 0) + t.visits / 20;
+      const wide = s => [...s].reduce((a, ch) => a + (ch > '\u2e7f' ? 12 : 6.4), 0);
+      const put = (txt, p, r, cls, must) => {
+        const w = wide(txt); if (p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H) return;
+        for (const [dx, dy, anchor] of [[r + 4, 4, 'start'], [-r - 4, 4, 'end'], [0, -r - 5, 'middle'], [0, r + 13, 'middle']]) {
+          const x = p[0] + dx, y = p[1] + dy, x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2, b = [x0 - 2, y - 11, x0 + w + 2, y + 4];
+          if (b[0] < 0 || b[2] > W || b[1] < 0 || b[3] > H) continue;
+          if (placed.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue;
+          placed.push(b); names.appendChild(el('text', { class: 'halo ' + cls, x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': anchor }, txt)); return;
+        }
+        if (must) { const x = clamp(p[0], w / 2 + 4, W - w / 2 - 4); placed.push([x - w / 2, p[1] - 24, x + w / 2, p[1] - 8]); names.appendChild(el('text', { class: 'halo ' + cls, x: x.toFixed(1), y: (p[1] - 12).toFixed(1), 'text-anchor': 'middle' }, txt)); }
+      };
+      const shown = towns.filter(t => count.get(t.city)).sort((a, b) => rank(b) - rank(a));
+      for (const { c } of dotEls) { const x = +c.getAttribute('cx'), y = +c.getAttribute('cy'), r = +c.getAttribute('r'); if (c.parentNode.style.display !== 'none') placed.push([x - r * .7, y - r * .7, x + r * .7, y + r * .7]); }
+      if (ghosts) { for (const t of [...new Set(lostEls.map(l => l.m.ip_label))]) { const l = lostEls.find(x => x.m.ip_label === t); put(place(t.replace(/, [A-Z]{2}$| \(state IP\)$/g, '')), px(l.at), 4, 'red', t === 'San Diego, CA'); } return; }
+      const all = box[2] > view(USA)[2] * 1.6;
+      for (const t of shown) { const vip = t === focus || t === here; if (vip || all || (FIRST.includes(t.city) && !(W < 460 && ['Calais, ME', 'Jersey City, NJ', 'Hinckley, MN'].includes(t.city)))) put(shortName(t) + (t.visits > 3 && !playing && at === N ? ` ${t.visits}` : ''), px(t.at), +dotEls.find(d => d.t === t).c.getAttribute('r'), vip ? 'ink strong' : '', vip); }
+    }
+
+    // ---- the line of words underneath, and the controls
+    const row = h('div', 'mcd-scrub-row'), slider = document.createElement('input'), odo = h('span', 'mcd-odo');
+    slider.type = 'range'; slider.min = 1; slider.max = N; slider.value = N; slider.setAttribute('aria-label', L('Walk through the 71 stops in order', '按时间顺序走过 71 站'));
+    row.append(slider, odo); shell.stage.appendChild(row);
+    function tell(nStates, here) {
+      const o = orders[at - 1], prev = orders[Math.max(0, at - 2)], mi = part < 1 ? prev.cum_mi + (o.cum_mi - prev.cum_mi) * part : o.cum_mi;
+      odo.textContent = L(`${fmtInt(mi)} miles, ${nStates} ${nStates === 1 ? 'state' : 'states'}`, `${fmtInt(mi)} 英里，${nStates} 个州`); slider.value = at;
+      slider.setAttribute('aria-valuetext', `${fmtDateL(o.date)}, ${place(o.city)}`);
+      const f = over || picked;
+      if (f) {
+        const note = TOWN_NOTE[f.city], when = f.visits === 1 ? fmtDateL(f.first) : L(`${fmtYM(f.first.slice(0, 7))} to ${fmtYM(f.last.slice(0, 7))}`, `${ymZh(f.first)}到${ymZh(f.last)}`);
+        setReadout(shell.readout, `<strong>${escHtml(place(f.city))}</strong> · ${L(`${f.visits} ${f.visits === 1 ? 'visit' : 'visits'}, ${fmtMoney(f.spend)}`, `${f.visits} 次，${fmtMoney(f.spend)}`)}${note ? ` · ${L(note[0], note[1])}` : ''}`, when);
+      } else if (trip) setReadout(shell.readout, `<strong>${L(TRIP[trip.key][0], TRIP[trip.key][1])}</strong> · ${L(TRIP[trip.key][2], TRIP[trip.key][3])}`, '');
+      else if (ghosts) setReadout(shell.readout, L('Each red line runs from the restaurant to where Mixpanel put my phone. <strong>13 of 33 visits</strong> landed in the wrong state.', '每条红线从餐厅出发，连到 Mixpanel 以为我手机所在的地方。<strong>33 次里有 13 次</strong>连州都错了。'), L('Furthest off: 2,579 miles', '最远偏了 2,579 英里'));
+      else setReadout(shell.readout, `<strong>${L(`Stop ${at}`, `第 ${at} 站`)}: ${escHtml(place(o.city))}</strong>`.replace(window.zhT ? ': ' : '\0', '：'), `${fmtDateL(o.date)} · ${fmtMoney(o.spend)}`);
+    }
+    const press = (k, on) => shell.btns[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+    function stop() { cancelAnimationFrame(raf); raf = 0; playing = false; part = 1; shell.btns.play.textContent = L('Play the 71 stops', '播放这 71 站'); press('play', false); }
+    const clear = () => { over = picked = trip = null; ghosts = false; press('ghosts', false); };
+    const zoomed = b => { press('zoom', b === NE); shell.btns.zoom.textContent = b === USA ? L('Zoom to the Northeast', '放大东北部') : L('See the whole map', '看整张地图'); };
+    function play() {
+      if (playing) { stop(); paint(); return; }
+      stop(); clear(); if (want !== USA && want !== NE) { go(USA); zoomed(USA); }
+      if (at >= N) at = 1;
+      playing = true; shell.btns.play.textContent = L('Pause', '暂停'); press('play', true); last = performance.now(); let wait = 260; part = 1; paint();
+      const step = ts => {
+        if (!playing) return; const dt = clamp(ts - last, 0, 60); last = ts;
+        if (wait > 0) wait -= dt;
+        else if (part >= 1) {
+          if (at >= N) { stop(); paint(); shell.announce(); return; }
+          at += 1; part = legs[at - 2] && !reducedMotion ? 0 : 1; if (part === 1) wait = 45; paint();
+        } else { // a long leg takes longer, up to about a second
+          part = Math.min(1, part + dt / (90 + Math.sqrt(orders[at - 1].hop_mi) * 11)); if (part === 1) wait = 45; paint();
+        }
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    shell.btns.play.addEventListener('click', play);
+    shell.btns.zoom.addEventListener('click', () => { const b = want === USA ? NE : USA; trip = null; go(b); zoomed(b); });
+    shell.btns.ghosts.addEventListener('click', () => { const on = !ghosts; stop(); clear(); at = N; ghosts = on; press('ghosts', on); if (on && want !== USA) { go(USA); zoomed(USA); } paint(); });
+    slider.addEventListener('input', () => { stop(); clear(); at = clamp(parseInt(slider.value, 10) || 1, 1, N); paint(); });
+    bindKeys(shell, d => { stop(); clear(); at = clamp(at + d, 1, N); paint(); });
+    const near = (e, reach) => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * (W / (r.width || W)), y = (e.clientY - r.top) * (H / (r.height || H)); let best = null, bd = reach;
+      for (const { t, g, c } of dotEls) { if (g.style.display === 'none') continue; const d = Math.hypot(x - c.getAttribute('cx'), y - c.getAttribute('cy')) - c.getAttribute('r') * .6; if (d < bd) { bd = d; best = t; } }
+      return best;
+    };
+    svg.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || playing || ghosts || hoverHeld()) return; const t = near(e, 12); if (t !== over) { over = t; paint(); } });
+    svg.addEventListener('pointerleave', () => { if (over) { over = null; paint(); } });
+    svg.addEventListener('click', e => { const t = near(e, 24); stop(); const same = t && t === picked; clear(); picked = same ? null : t; paint(); shell.announce(); });
+
+    const size = () => { W = stageW(shell.stage); H = Math.round(Math.min(W * (W < 520 ? .74 : .62), 500)); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); box = null; go(want, true); };
+    observeWidth(shell.stage, size); size();
     return {
       announce: shell.announce,
       focusTrip(key) {
-        stopPlay(); scrubMax = orders.length; slider.value = scrubMax; showGhosts = false; shell.btns.ghosts.setAttribute('aria-pressed', 'false');
-        const tr = trips.find(t => t.key === key);
-        if (tr) {
-          stage3d.flyTo(tr.yaw, tr.pitch, tr.dist, tr.cx, tr.cz);
-          hoveredLoc = hoveredArc = null; lockedLoc = locs.find(l => tr.cities.includes(l.city)) || null;
-          setReadout(shell.readout, `<strong>${escHtml(tr.title)}</strong> · ${escHtml(tr.story)}`, escHtml(tr.dates));
-        }
+        stop(); clear(); at = N; trip = trips.find(t => t.key === key) || null; if (!trip) return;
+        const ts = trip.cities.map(c => townOf.get(c)).filter(Boolean), lo = ts.map(t => t.lon), la = ts.map(t => t.lat), m = ts.length > 3 ? 1 : 3.5;
+        go([Math.min(...lo) - m, Math.min(...la) - m * .7, Math.max(...lo) + m, Math.max(...la) + m * .7]); zoomed(null);
       },
-      focusGhosts() { stopPlay(); scrubMax = orders.length; slider.value = scrubMax; showGhosts = true; lockedLoc = null; shell.btns.ghosts.setAttribute('aria-pressed', 'true'); stage3d.flyTo(-0.20, 0.78, 2.38, 0, 0); updateReadout(); },
-      startPlay() { if (!playing) shell.btns.play.click(); },
+      focusGhosts() { if (!ghosts) shell.btns.ghosts.click(); },
+      startPlay() { if (!playing) play(); },
     };
   }
+  const TOWN_NOTE = {
+    'Philadelphia, PA': ['the city’s soda tax shows up in every order’s points', '每一单的积分里都看得出这座城市的汽水税'],
+    'Greater Boston, MA': ['seven restaurants, shown as one dot', '七家餐厅，合成一个点'],
+    'Manhattan, NY': ['the first order, June 20, 2024', '第一单在这里，2024年6月20日'],
+    'Los Angeles (LAX), CA': ['the only one McDonald’s runs itself', '唯一一家麦当劳直营店'],
+    'Chicago Global HQ, IL': ['Chocolate Hazelnut McPops from the Spanish menu', '点了西班牙菜单上的巧克力榛子 McPops'],
+  };
+  const TRIP = {
+    maine: ['Maine and the White Mountains', '缅因州和白山', 'two stops on July 12: Gorham at 8:59 am, North Conway at 3:15 pm', '7 月 12 日一天两站：8:59 在戈勒姆，15:15 在北康韦'],
+    chicago: ['Chicago, February 15, 2026', '芝加哥，2026年2月15日', 'the restaurant at McDonald’s headquarters, after 75 days without an order', '麦当劳总部的餐厅，之前 75 天一单都没有'],
+    lax: ['Near LAX, October 13–15, 2026', 'LAX 附近，2026年10月13–15日', 'four visits in three days', '三天去了四次'],
+  };
 
   /* ============================================================================
      FIGURE 4 (#mcd-menu): Wide Interactive Architectural Serving Tray
@@ -1368,7 +1098,7 @@
       if (!narrow) {
         const mar26 = bau.findIndex(m => m.m === '2026-03');
         if (mar26 >= 0) {
-          svg.appendChild(el('text', { class: 'teal small halo', x: xAt(mar26).toFixed(1), y: bB0 + 9, 'text-anchor': 'middle' }, '0 visits → +10pp back'));
+          svg.appendChild(el('text', { class: 'teal small halo', x: (xAt(mar26 + 1) + 9).toFixed(1), y: bB0 + 42 }, '0 visits → +10pp back'));
         }
       }
 
@@ -1551,12 +1281,20 @@
         const x = xAt(i), y = st.lane === 'server' ? ySrv : yApp;
         const isErr = st.tag === 'error' || st.tag === 'bug';
         const col = isErr ? 'var(--m-red)' : st.tag === 'pay' ? 'var(--m-teal)' : (st.lane === 'server' ? 'var(--m-amber)' : 'var(--m-blue)');
-        laneSvg.appendChild(el('circle', { cx: x.toFixed(1), cy: y, r: i === curStep ? 6.2 : (isErr ? 4.8 : 3.6), fill: i <= curStep ? col : 'var(--bg)', stroke: col, 'stroke-width': 1.7, opacity: i <= curStep ? 1 : 0.45 }));
-        const hit = el('circle', { cx: x.toFixed(1), cy: y, r: 12, fill: 'transparent', style: 'cursor:pointer' });
+        laneSvg.appendChild(el('circle', { cx: x.toFixed(1), cy: y, r: i === curStep ? 6.2 : isErr ? 4.8 : clamp(pw / steps.length * .42, 1.6, 3.6), fill: i <= curStep ? col : 'var(--bg)', stroke: col, 'stroke-width': 1.7, opacity: i <= curStep ? 1 : 0.45 }));
+        const hit = el('circle', { cx: x.toFixed(1), cy: y, r: 12, fill: 'transparent', style: 'cursor:pointer', display: pw / steps.length < 10 ? 'none' : null });
         hit.addEventListener('pointerenter', () => { if (!playing && !hoverHeld() && curStep !== i) { curStep = i; drawSession(); } });
         hit.addEventListener('click', () => { stopPlay(); curStep = i; drawSession(); });
         laneSvg.appendChild(hit);
       });
+
+      if (pw / steps.length < 10) { // too many to hit one by one: the nearest event to the pointer
+        const strip = el('rect', { class: 'hit', x: ml - 8, y: mt + 14, width: pw + 16, height: ySrv - mt + 10 });
+        const at = e => { const b = laneSvg.getBoundingClientRect(); return clamp(Math.round(((e.clientX - b.left) * (W / (b.width || W)) - ml) / pw * (steps.length - 1)), 0, steps.length - 1); };
+        strip.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !playing && !hoverHeld()) { const i = at(e); if (i !== curStep) { curStep = i; drawSession(); } } });
+        strip.addEventListener('click', e => { stopPlay(); curStep = at(e); drawSession(); });
+        laneSvg.appendChild(strip);
+      }
 
       const call = SESSION_CALLOUTS[sess.id];
       const specIdx = call ? steps.findIndex(st => st.tag === call.tag) : -1;
@@ -1564,7 +1302,7 @@
         const lbl = el('text', { class: 'red halo small', y: yApp - 18, 'text-anchor': 'middle' }, call.lbl);
         laneSvg.appendChild(lbl);
         const half = lbl.getComputedTextLength() / 2;
-        lbl.setAttribute('x', Math.min(Math.max(xAt(specIdx), ml + half), W - half - 2).toFixed(1));
+        lbl.setAttribute('x', Math.min(Math.max(xAt(specIdx), ml + half), W - mr - half).toFixed(1));
       }
       laneSvg.appendChild(el('text', { class: 'mono small', x: ml, y: H - 7 }, `${steps[0].ts} (+0s)`));
       laneSvg.appendChild(el('text', { class: 'mono small', x: ml + pw, y: H - 7, 'text-anchor': 'end' }, `${steps[steps.length - 1].ts} (+${sess.duration_s}s)`));
@@ -1604,233 +1342,92 @@
   }
 
   /* ============================================================================
-     FIGURE 7 (#mcd-mirror): Draggable 3D Kolmogorov Cake Manifold + Pulsing Beacon + Axis Ticks
+     FIGURE 7 (#mcd-mirror): McDonald's two guesses per category beside what I bought. Sorting is the point:
+     by its score cake comes first, by what I bought it drops out of sight.
      ============================================================================ */
+  const ML_NAME = {
+    'Cakes': ['Cake', '蛋糕'], 'Potato Sides': ['Fries', '薯条'], 'Burgers / Sandwiches': ['Burgers', '汉堡'], 'Sharing and Bundles': ['Bundles', '套餐'], 'Ice Cream': ['Ice cream', '冰淇淋'],
+    'Carbonated Beverages': ['Soda', '汽水'], 'Nuggets': ['Nuggets', '麦乐鸡'], 'Coffee': ['Coffee', '咖啡'], 'Other Breakfast': ['Other breakfast', '其他早餐'], 'Breakfast Multiple Product Bundles': ['Breakfast bundles', '早餐套餐'],
+    'Dessert Pies': ['Pies', '派'], 'Breakfast Sandwiches': ['Breakfast sandwiches', '早餐汉堡'], 'Non-Food Products': ['Not food', '非食品'], 'Teas': ['Tea', '茶'], 'Non-Carbonated Beverages': ['Other drinks', '其他饮料'], 'Wraps': ['Wraps', '卷饼'], 'Other Sides': ['Other sides', '其他小食'],
+  };
   function buildMirror(fig, data) {
-    const shell = makeShell(fig, 'Predicted against actual purchases by category', [
-      { cls: 'red', label: 'P(30d) > P(90d)' },
-      { cls: 'blue', label: 'Valid (height = orders)' },
-      { cls: 'hollow', label: '0-order ghost' },
+    const shell = makeShell(fig, L('What McDonald’s expects me to buy, and what I bought', '麦当劳预测我会买什么，我实际买了什么'), [
+      { cls: 'blue', label: L('next 30 days', '未来 30 天') },
+      { cls: 'hollow', label: L('next 90 days', '未来 90 天') },
+      { cls: 'red', label: L('30 days above 90: can’t be', '30 天高过 90 天：不可能') },
     ], [
-      { key: 'topdown', label: 'Top-down 2D', pressed: false },
-      { key: 'churn', label: '+ Churn (6%, 3%)', pressed: false },
+      { key: 'score', label: L('Sort by its guess', '按它的预测排'), pressed: true },
+      { key: 'real', label: L('Sort by what I bought', '按我实际买的排'), pressed: false },
     ]);
-
-    let isTopDown = false, showChurn = false, hoveredItem = null, lockedItem = null, hitNodes = [];
-
-    const m3d = makeCanvas3D(
-      shell.stage, 412,
-      { yaw: -0.58, pitch: 0.56, dist: 3.05, fW: 0.76, fH: 1.24, cyFrac: 0.68 },
-      (ctx, cw, ch, project, th, mx, my, pulse) => {
-        hitNodes = [];
-        const toX = p90 => (p90 - 0.5) * 1.9, toZ = p30 => (0.5 - p30) * 1.9, toY = ord => (ord / 31) * 0.72;
-
-        ctx.save();
-        const c00 = project(toX(0), 0, toZ(0)), c10 = project(toX(1), 0, toZ(0)), c11 = project(toX(1), 0, toZ(1)), c01 = project(toX(0), 0, toZ(1));
-        ctx.beginPath(); ctx.moveTo(c00.x, c00.y); ctx.lineTo(c10.x, c10.y); ctx.lineTo(c11.x, c11.y); ctx.closePath();
-        ctx.fillStyle = th.dark ? 'rgba(255,255,255,0.03)' : 'rgba(24,24,23,0.025)'; ctx.fill();
-        ctx.beginPath(); ctx.moveTo(c00.x, c00.y); ctx.lineTo(c01.x, c01.y); ctx.lineTo(c11.x, c11.y); ctx.closePath();
-        ctx.fillStyle = rgba(th.red, th.dark ? 0.14 : 0.085); ctx.fill();
-
-        ctx.strokeStyle = rgba(th.line2, 0.7); ctx.lineWidth = 0.75;
-        for (const p of [0, 0.25, 0.5, 0.75, 1.0]) {
-          const a = project(toX(p), 0, toZ(0)), b = project(toX(p), 0, toZ(1));
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          const c = project(toX(0), 0, toZ(p)), d = project(toX(1), 0, toZ(p));
-          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+    const list = data.ml.products.map(p => ({ ...p, bad: p.p30 > p.p90 })), churn = { cat: 'churn', p30: data.ml.churn_30, p90: data.ml.churn_90, churn: true };
+    let by = 'score', pick = null, odd = false, extra = false, y = new Map(), raf = 0;
+    const svg = el('svg', { class: 'mcd-chart', role: 'img', 'aria-label': L('Seventeen categories, each with a 30-day and a 90-day chance and the orders I made in a year. Cake has the highest chance, 100%, and no orders', '十七个品类，每个都有 30 天和 90 天的概率，以及我一年里的订单数。蛋糕的概率最高，100%，订单是零') });
+    shell.stage.appendChild(svg);
+    const name = p => p.churn ? L('Leaving (churn)', '流失') : L(ML_NAME[p.cat][0], ML_NAME[p.cat][1]), pc = v => Math.round(v * 100) + '%';
+    const order = () => { const a = [...list].sort(by === 'score' ? (p, q) => q.p30 - p.p30 : (p, q) => q.actual_365 - p.actual_365 || q.p90 - p.p90); if (extra) a.push(churn); return a; };
+    function draw() {
+      const W = stageW(shell.stage), small = W < 520, RH = small ? 30 : 26, rows = order(), top = 24, H = top + rows.length * RH + 24, left = small ? 142 : 168, right = small ? 62 : 190, pw = W - left - right, X = v => left + v * pw, maxN = 31;
+      svg.innerHTML = ''; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      for (const v of small ? [0, .5, 1] : [0, .25, .5, .75, 1]) { svg.appendChild(el('line', { class: 'grid', x1: X(v), y1: top, x2: X(v), y2: H - 22 })); svg.appendChild(el('text', { class: 'small', x: X(v), y: H - 7, 'text-anchor': 'middle' }, pc(v))); }
+      svg.appendChild(el('text', { class: 'small', x: left, y: 12 }, L(small ? 'its guess' : 'McDonald’s guess that I’ll buy it', small ? '它的预测' : '麦当劳预测我会买的概率')));
+      svg.appendChild(el('text', { class: 'small', x: W - right + 20, y: 12 }, L(small ? 'bought' : 'orders in the last 365 days', small ? '实际' : '过去 365 天的订单数')));
+      rows.forEach((p, i) => {
+        const cy = y.has(p.cat) ? y.get(p.cat) : i, Y = top + (cy + .5) * RH, hot = pick === p.cat || (odd && p.bad), dim = (pick || odd) && !hot, g = el('g', { opacity: dim ? .35 : 1 });
+        if (pick === p.cat) g.appendChild(el('rect', { x: 0, y: Y - RH / 2, width: W, height: RH, fill: 'var(--m-paper)' }));
+        g.appendChild(el('text', { class: hot ? 'strong' : '', x: left - 12, y: Y + 4, 'text-anchor': 'end', style: 'font-size:13px' }, name(p)));
+        const c = p.churn ? 'var(--m-amber)' : p.bad ? 'var(--m-red)' : 'var(--m-blue)';
+        g.appendChild(el('line', { x1: X(p.p90), y1: Y, x2: X(p.p30), y2: Y, stroke: c, 'stroke-width': 2, opacity: .45 }));
+        g.appendChild(el('circle', { cx: X(p.p90), cy: Y, r: 4.5, fill: 'var(--bg)', stroke: c, 'stroke-width': 1.6 }));
+        g.appendChild(el('circle', { cx: X(p.p30), cy: Y, r: 5, fill: c }));
+        if (!p.churn) {
+          const n = p.actual_365, bw = n / maxN * (right - 50);
+          if (!small && n) g.appendChild(el('rect', { x: W - right + 20, y: Y - 5, width: bw, height: 10, fill: 'var(--m-fill-strong)' }));
+          g.appendChild(el('text', { class: 'ink' + (hot ? ' strong' : ''), x: W - right + 20 + (small || !n ? 0 : bw + 6), y: Y + 4, style: 'font-size:13px' }, String(n)));
         }
-
-        const wH = 0.28, w00 = project(toX(0), wH, toZ(0)), w11 = project(toX(1), wH, toZ(1));
-        ctx.beginPath(); ctx.moveTo(c00.x, c00.y); ctx.lineTo(c11.x, c11.y); ctx.lineTo(w11.x, w11.y); ctx.lineTo(w00.x, w00.y); ctx.closePath();
-        ctx.fillStyle = rgba(th.red, th.dark ? 0.12 : 0.07); ctx.fill();
-        ctx.strokeStyle = rgba(th.red, 0.72); ctx.lineWidth = 1.35; ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.moveTo(c00.x, c00.y); ctx.lineTo(c11.x, c11.y); ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = rgba(th.red, 0.35); ctx.lineWidth = 0.9;
-        ctx.beginPath(); ctx.moveTo(w00.x, w00.y); ctx.lineTo(w11.x, w11.y); ctx.stroke();
-
-        // Crisp floor axis labels & 0% / 100% corner ticks
-        ctx.font = `500 11px ${th.mono}`; ctx.fillStyle = th.fg3; ctx.textAlign = 'center';
-        const lbl90 = project(toX(0.55), 0, toZ(-0.11));
-        ctx.fillText('P(≤90d) →', clamp(lbl90.x, 40, cw - 40), clamp(lbl90.y, 14, ch - 8));
-        const lbl30 = project(toX(-0.13), 0, toZ(isTopDown ? 0.3 : 0.52));
-        ctx.fillText('P(≤30d) →', clamp(lbl30.x, 40, cw - 40), clamp(lbl30.y, 14, ch - 8));
-        for (const [tx, tz, str] of [[0, -0.06, '0%'], [1, -0.06, '100%'], [-0.07, 1, '100%']]) {
-          const tp = project(toX(tx), 0, toZ(tz));
-          ctx.fillText(str, clamp(tp.x, 18, cw - 18), clamp(tp.y, 14, ch - 8));
-        }
-
-        const impLbl = project(toX(0.20), 0.02, toZ(0.84));
-        ctx.font = `600 11px ${th.sans}`; ctx.fillStyle = th.red;
-        ctx.fillText(cw < 460 ? 'IMPOSSIBLE ZONE' : 'IMPOSSIBLE ZONE: P(30d) > P(90d)', clamp(impLbl.x, 96, cw - 96), clamp(impLbl.y, 16, ch - 12));
-
-        const list = [...data.ml.products];
-        if (showChurn) list.push({ cat: 'Churn (6%, 3%)', p30: data.ml.churn_30, p90: data.ml.churn_90, actual_365: 0, impossible: false, churn: true, note: 'Backwards only if churn means leaving within the window' });
-
-        const activeIt = hoveredItem || lockedItem;
-        const nodes = list.map(it => {
-          const x = toX(it.p90), z = toZ(it.p30), y = toY(it.actual_365);
-          return { it, base: project(x, 0, z), top: project(x, y, z), diagBase: project(toX(it.p90), 0, toZ(it.p90)) };
-        }).sort((a, b) => b.base.z - a.base.z);
-
-        for (const n of nodes) {
-          const it = n.it, isHot = activeIt && activeIt.cat === it.cat;
-          const col = it.impossible ? th.red : it.churn ? th.amber : (it.actual_365 > 0 ? th.blue : th.fg3);
-          if (it.impossible) {
-            ctx.beginPath(); ctx.moveTo(n.base.x, n.base.y); ctx.lineTo(n.diagBase.x, n.diagBase.y);
-            ctx.strokeStyle = rgba(th.red, 0.55); ctx.lineWidth = 1.4; ctx.setLineDash([2.5, 2.5]); ctx.stroke(); ctx.setLineDash([]);
-          }
-          if (it.actual_365 > 0) {
-            const half = isHot ? 5.6 : 4.2;
-            ctx.beginPath(); ctx.ellipse(n.base.x, n.base.y, half * 1.9, half * 0.9, 0, 0, Math.PI * 2);
-            ctx.fillStyle = rgba(col, isHot ? 0.28 : 0.16); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(n.base.x - half, n.base.y); ctx.lineTo(n.base.x, n.base.y + half * 0.45);
-            ctx.lineTo(n.top.x, n.top.y + half * 0.45); ctx.lineTo(n.top.x - half, n.top.y); ctx.closePath();
-            ctx.fillStyle = rgba(col, isHot ? 0.98 : 0.80); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(n.base.x, n.base.y + half * 0.45); ctx.lineTo(n.base.x + half, n.base.y);
-            ctx.lineTo(n.top.x + half, n.top.y); ctx.lineTo(n.top.x, n.top.y + half * 0.45); ctx.closePath();
-            ctx.fillStyle = rgba(col, isHot ? 0.76 : 0.52); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(n.top.x, n.top.y - half * 0.45); ctx.lineTo(n.top.x + half, n.top.y);
-            ctx.lineTo(n.top.x, n.top.y + half * 0.45); ctx.lineTo(n.top.x - half, n.top.y); ctx.closePath();
-            ctx.fillStyle = th.bg; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = isHot ? 2 : 1.5; ctx.stroke();
-          } else {
-            const isCake = it.cat === 'Cakes';
-            if (isCake) {
-              const pr = 9 + (pulse % 1) * 10;
-              ctx.beginPath(); ctx.arc(n.base.x, n.base.y, pr, 0, Math.PI * 2);
-              ctx.strokeStyle = rgba(th.red, Math.max(0.08, 0.55 * (1 - (pulse % 1)))); ctx.lineWidth = 1.4; ctx.stroke();
-              ctx.beginPath(); ctx.arc(n.base.x, n.base.y, 11.5, 0, Math.PI * 2);
-              ctx.strokeStyle = rgba(th.red, 0.35); ctx.lineWidth = 1.2; ctx.setLineDash([2.5, 2.5]); ctx.stroke(); ctx.setLineDash([]);
-            }
-            ctx.beginPath(); ctx.arc(n.base.x, n.base.y, isCake ? 6.2 : (isHot ? 5.8 : 4.4), 0, Math.PI * 2);
-            ctx.fillStyle = it.impossible || it.churn ? col : th.bg; ctx.fill();
-            ctx.strokeStyle = it.impossible || it.churn ? th.bg : th.fg3; ctx.lineWidth = 1.6; ctx.stroke();
-          }
-          hitNodes.push({ it, x: n.top.x, y: n.top.y, bx: n.base.x, by: n.base.y });
-        }
-
-        const showSet = new Set(['Cakes', 'Potato Sides', 'Carbonated Beverages', 'Nuggets', 'Coffee', 'Breakfast Multiple Product Bundles', 'Churn (6%, 3%)']);
-        const placed = [];
-        ctx.font = `600 11px ${th.sans}`;
-        const labelNodes = nodes
-          .filter(n => showSet.has(n.it.cat) || (activeIt && activeIt.cat === n.it.cat))
-          .sort((a, b) => (a.it.cat === 'Cakes' ? -1 : b.it.cat === 'Cakes' ? 1 : b.it.actual_365 - a.it.actual_365));
-        for (const n of labelNodes) {
-          const it = n.it, isHot = activeIt && activeIt.cat === it.cat;
-          const lbl = it.cat === 'Cakes' ? 'Cakes: 100% > 99% (0 orders!)'
-            : it.cat === 'Potato Sides' ? 'Fries (31)'
-            : it.cat === 'Carbonated Beverages' ? 'Drinks (29)'
-            : it.cat === 'Nuggets' ? 'Nuggets (27)'
-            : it.cat === 'Coffee' ? 'Coffee 52%>32%'
-            : it.cat === 'Breakfast Multiple Product Bundles' ? 'Bkfst Bundles' : it.cat;
-          const tw = ctx.measureText(lbl).width;
-          let align = 'center', lx = n.top.x, ly = n.top.y - 11, leader = null;
-          if (it.cat === 'Cakes') {
-            align = 'right'; lx = clamp(n.base.x - 36, tw + 10, cw - 10); ly = clamp(n.base.y - 18, 18, ch - 12);
-            leader = [n.base.x - 6, n.base.y - 5, lx + 4, ly - 3];
-          } else if (it.cat === 'Potato Sides') {
-            align = 'center'; lx = clamp(n.top.x + 2, tw / 2 + 8, cw - tw / 2 - 8); ly = clamp(n.top.y - 11, 16, ch - 12);
-          } else if (it.cat === 'Carbonated Beverages' || it.cat === 'Nuggets') {
-            align = 'left'; lx = clamp(n.top.x + 16, 8, cw - tw - 8); ly = clamp(n.top.y + (it.cat === 'Nuggets' ? 12 : 2), 18, ch - 12);
-            leader = [n.top.x + 5, n.top.y, lx - 3, ly - 3];
-          } else if (it.cat === 'Coffee') {
-            align = 'right'; lx = clamp(n.base.x - 14, tw + 8, cw - 8); ly = clamp(n.base.y + 4, 18, ch - 12);
-            leader = [n.base.x - 4, n.base.y, lx + 3, ly - 3];
-          } else {
-            lx = clamp(n.top.x, tw / 2 + 8, cw - tw / 2 - 8); ly = clamp(n.top.y - 11, 16, ch - 12);
-          }
-          const x0 = align === 'left' ? lx - 2 : (align === 'right' ? lx - tw - 2 : lx - tw / 2 - 2);
-          const x1 = align === 'left' ? lx + tw + 2 : (align === 'right' ? lx + 2 : lx + tw / 2 + 2);
-          const box = { x0, x1, y0: ly - 10, y1: ly + 3 };
-          if (!isHot && it.cat !== 'Cakes' && placed.some(b => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)) continue;
-          placed.push(box);
-          if (leader) {
-            ctx.beginPath(); ctx.moveTo(leader[0], leader[1]); ctx.lineTo(leader[2], leader[3]);
-            ctx.strokeStyle = rgba(it.impossible ? th.red : th.blue, 0.5); ctx.lineWidth = 1; ctx.stroke();
-          }
-          ctx.textAlign = align; ctx.lineWidth = 4; ctx.strokeStyle = th.bg; ctx.strokeText(lbl, lx, ly);
-          ctx.fillStyle = it.impossible ? th.red : it.churn ? th.amber : th.blue; ctx.fillText(lbl, lx, ly);
-        }
-        ctx.restore();
-      },
-      (mx, my) => {
-        if (mx < 0) { hoveredItem = null; updateReadout(); return; }
-        let best = null, bd = 24;
-        for (const hn of hitNodes) { const d = Math.min(Math.hypot(mx - hn.x, my - hn.y), Math.hypot(mx - hn.bx, my - hn.by)); if (d < bd) { bd = d; best = hn.it; } }
-        hoveredItem = best; updateReadout();
-      },
-      (cx, cy) => {
-        let best = null, bd = 24;
-        for (const hn of hitNodes) { const d = Math.min(Math.hypot(cx - hn.x, cy - hn.y), Math.hypot(cx - hn.bx, cy - hn.by)); if (d < bd) { bd = d; best = hn.it; } }
-        lockedItem = best; updateReadout();
-      },
-      'drag to orbit · click a tower or dot',
-      '3D plot of predicted purchase chance in 30 days against 90 days for 17 categories. Five have a higher 30-day chance, led by Cakes at 100% against 99%'
-    );
-
-    if (!reducedMotion) {
-      let ph = 0;
-      setInterval(() => { if (!document.hidden && m3d.isOnScreen()) { ph = (ph + 0.022) % 1; m3d.setPulse(ph); } }, 75);
+        const hit = el('rect', { class: 'hit', x: 0, y: Y - RH / 2, width: W, height: RH });
+        hit.addEventListener('click', e => { odd = false; pick = pick === p.cat && e.pointerType === 'touch' ? null : p.cat; draw(); shell.announce(); });
+        hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !raf && !hoverHeld() && pick !== p.cat) { pick = p.cat; odd = false; draw(); } });
+        g.appendChild(hit); svg.appendChild(g);
+      });
+      const p = rows.find(r => r.cat === pick), cake = by === 'score' ? 1 : rows.findIndex(r => r.cat === 'Cakes') + 1;
+      if (!p) {
+        if (odd) setReadout(shell.readout, L('<strong>Five of 17</strong> are the wrong way round: more likely in 30 days than in 90.', '<strong>17 个里有 5 个</strong>反了：30 天内的概率比 90 天内还高。'), '');
+        else setReadout(shell.readout, by === 'score' ? L('McDonald’s is surest about <strong>cake</strong>. I didn’t buy one all year.', '麦当劳最有把握的是<strong>蛋糕</strong>。我一年里一次也没买过。') : L(`By what I bought, cake falls from <strong>1st</strong> to <strong>${cake}th of 17</strong>.`, `按我实际买的排，蛋糕从<strong>第 1</strong> 掉到<strong>第 ${cake}</strong>，一共 17 个。`), '');
+      } else if (p.churn) setReadout(shell.readout, L('<strong>Leaving:</strong> 6% in the next 30 days, 3% in the next 90.', '<strong>流失：</strong>未来 30 天 6%，未来 90 天 3%。'), L('Backwards too, if it means leaving within that time', '如果指的是在这段时间内离开，那也反了'));
+      else setReadout(shell.readout, L(`<strong>${name(p)}:</strong> ${pc(p.p30)} in 30 days, ${pc(p.p90)} in 90. I ordered ${p.actual_365 ? `it ${p.actual_365} ${p.actual_365 === 1 ? 'time' : 'times'}` : 'none'} in a year.`, `<strong>${name(p)}：</strong>30 天内 ${pc(p.p30)}，90 天内 ${pc(p.p90)}。我一年里${p.actual_365 ? `点了 ${p.actual_365} 次` : '一次也没点'}。`), p.bad ? `<span class="red">${L('Impossible', '不可能')}</span>` : '');
     }
-
-    function updateReadout() {
-      const it = hoveredItem || lockedItem;
-      if (it) {
-        const v = it.churn ? '<span class="amber">depends on the definition</span>' : it.impossible ? `<span class="red">IMPOSSIBLE (+${Math.round((it.p30 - it.p90) * 100)}pp)</span>` : `<span class="blue">${it.actual_365} actual orders in 365d</span>`;
-        setReadout(shell.readout, `<strong>${escHtml(it.cat)}</strong> · P(30d)=${Math.round(it.p30 * 100)}%, P(90d)=${Math.round(it.p90 * 100)}% · ${v}`, escHtml(it.note || `${it.actual_365} orders in 365d`));
-      } else {
-        setReadout(shell.readout, '<strong>5 of 17 cross the crimson wall</strong> · <span class="red">Cakes 100% > 99% (0 orders)</span>', 'CLV: Can’t Lose (Downgraded)');
-      }
+    function sort(k) {
+      by = k; pick = null; odd = false; for (const b of ['score', 'real']) shell.btns[b].setAttribute('aria-pressed', b === k ? 'true' : 'false');
+      const goal = new Map(order().map((p, i) => [p.cat, i])), from = new Map(goal); for (const [c, v] of y) from.set(c, v); cancelAnimationFrame(raf); raf = 0;
+      if (reducedMotion) { y = goal; draw(); return; }
+      let t = 0, before = performance.now();
+      const step = ts => { t = Math.min(1, t + clamp(ts - before, 0, 50) / 600); before = ts; const e = t * t * (3 - 2 * t); y = new Map([...goal].map(([c, v]) => [c, lerp(from.get(c), v, e)])); raf = t < 1 ? requestAnimationFrame(step) : 0; draw(); };
+      raf = requestAnimationFrame(step);
     }
-
-    function churnReadout() {
-      setReadout(shell.readout, '<strong>Churn Probability of Customer</strong> · 6% (next 30 days), 3% (next 90 days)', 'Backwards only if churn means leaving within the window');
-    }
-
-    function setTopDown(on) {
-      isTopDown = on;
-      shell.btns.topdown.setAttribute('aria-pressed', on ? 'true' : 'false');
-      m3d.hint.hidden = on;
-      if (on) m3d.flyTo(0.0, 1.52, stageW(shell.stage) < 460 ? 2.4 : 3.0, 0, 0, 0.47);
-      else m3d.flyTo(-0.58, 0.56, 3.05, 0, 0);
-    }
-    shell.btns.topdown.addEventListener('click', () => setTopDown(!isTopDown));
-    shell.btns.churn.addEventListener('click', () => {
-      showChurn = !showChurn;
-      shell.btns.churn.setAttribute('aria-pressed', showChurn ? 'true' : 'false');
-      if (showChurn) churnReadout();
-      else {
-        if (lockedItem && lockedItem.churn) lockedItem = null;
-        hoveredItem = null; updateReadout();
-      }
-      m3d.render();
-    });
-    bindKeys(shell, d => {
-      const list = data.ml.products, i = list.findIndex(p => lockedItem && p.cat === lockedItem.cat);
-      hoveredItem = null; lockedItem = list[i < 0 ? (d > 0 ? 0 : list.length - 1) : (i + d + list.length) % list.length];
-      updateReadout(); m3d.render();
-    });
-    updateReadout();
-
+    const settle = () => { cancelAnimationFrame(raf); raf = 0; y = new Map(order().map((p, i) => [p.cat, i])); };
+    shell.btns.score.addEventListener('click', () => sort('score')); shell.btns.real.addEventListener('click', () => sort('real'));
+    svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && pick && !raf && !hoverHeld()) { pick = null; draw(); } });
+    bindKeys(shell, d => { const a = order(), i = a.findIndex(p => p.cat === pick); odd = false; pick = a[i < 0 ? (d > 0 ? 0 : a.length - 1) : (i + d + a.length) % a.length].cat; draw(); });
+    settle(); observeWidth(shell.stage, draw); draw();
     return {
       announce: shell.announce,
-      showChurn() {
-        showChurn = true; shell.btns.churn.setAttribute('aria-pressed', 'true'); m3d.render();
-        churnReadout();
-      },
-      showTopDown() { hoveredItem = lockedItem = null; updateReadout(); setTopDown(true); },
+      showChurn() { extra = true; settle(); pick = 'churn'; odd = false; draw(); },
+      showOdd() { pick = null; odd = true; draw(); },
+      sortReal() { sort('real'); },
     };
   }
 
   /* ------------------------------------------------------------- Bootstrap & Wire All Inline Action Links */
   const BUILDERS = { journey: buildJourney, rhythm: buildRhythm, atlas: buildAtlas, menu: buildMenu, deals: buildDeals, kiosk: buildKiosk, mirror: buildMirror };
 
-  function wireActions(apis) {
+  function wireActions(ready) {
     document.querySelectorAll('a.act[data-do]').forEach(link => {
-      link.addEventListener('click', e => {
+      link.addEventListener('click', async e => {
         const href = link.getAttribute('href') || '';
         const target = href.startsWith('#') ? document.querySelector(href) : null;
         if (target) { e.preventDefault(); target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); }
-        const doKey = link.getAttribute('data-do');
+        const doKey = link.getAttribute('data-do'), apis = await ready; // a press before the figures are drawn is kept for them
+        if (!apis) return;
         holdHover();
         switch (doKey) {
           case 'era-dormant': apis.journey && apis.journey.setEra('dormant'); break;
@@ -1859,7 +1456,8 @@
           case 'sess-bailout': apis.kiosk && apis.kiosk.openSession('2026-08-30'); break;
           case 'sess-lax': apis.kiosk && apis.kiosk.openSession('2026-10-13'); break;
           case 'ml-churn': apis.mirror && apis.mirror.showChurn(); break;
-          case 'ml-topdown': apis.mirror && apis.mirror.showTopDown(); break;
+          case 'ml-odd': apis.mirror && apis.mirror.showOdd(); break;
+          case 'ml-real': apis.mirror && apis.mirror.sortReal(); break;
         }
         const api = apis[href.replace('#mcd-', '')];
         if (api) api.announce();
@@ -1872,19 +1470,21 @@
     if (!figs.length) return;
     const src = figs[0].getAttribute('data-src');
     if (!src) return;
-    fetch(src)
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(data => {
-        const apis = {};
+    const load = url => fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    // The state outlines only sit behind the map, so without them it still draws.
+    wireActions(Promise.all([load(src), load(src.replace('overview', 'states')).catch(() => null)])
+      .then(([data, shapes]) => {
+        const apis = {}; data.shapes = shapes;
         return window.inTurns(figs, fig => {
           const kind = fig.getAttribute('data-mcd');
           if (BUILDERS[kind]) apis[kind] = BUILDERS[kind](fig, data);
-        }).then(() => wireActions(apis));
+        }).then(() => apis);
       })
       .catch(err => {
         console.error('Failed to initialize McDonald’s visualizations:', err);
         figs.forEach(f => window.figureFailed(f));
-      });
+        return null;
+      }));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

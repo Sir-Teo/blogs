@@ -11,6 +11,12 @@
   const pct = (n, d = 0) => num(n * 100, d) + '%';
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const DAY = 864e5;
+  const isZh = /^zh/.test(document.documentElement.lang), L = (en, zh) => isZh ? zh : en; // newer parts carry both languages; the rest go through js/zh/openai.js
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // A link scrolls its figure under a resting mouse. That is not the reader pointing at something.
+  let heldAt = null, lastAt = null;
+  const settled = e => { if (e.type === 'click') return true; if (heldAt && Math.hypot(e.clientX - heldAt[0], e.clientY - heldAt[1]) < 3) return false; heldAt = null; return true; };
+  addEventListener('pointermove', e => { lastAt = [e.clientX, e.clientY]; }, { capture: true, passive: true });
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const ms = s => Date.parse((s.length === 7 ? s + '-01' : s.slice(0, 10)) + 'T00:00:00Z');
@@ -77,7 +83,7 @@
     return [(ev.clientX - r.left) * vb.width / r.width, (ev.clientY - r.top) * vb.height / r.height];
   }
   function hover(view, pick) {
-    view.addEventListener('pointermove', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
+    view.addEventListener('pointermove', ev => { if ($('svg', view) && settled(ev)) pick(...local(view, ev), ev); });
     view.addEventListener('click', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
   }
   function keys(view, name, step) {
@@ -98,7 +104,12 @@
     const oct26Idx = months.findIndex(m => m.m === '2026-10');
     const era2Idx = months.findIndex(m => m.m === '2024-05');
     const era3Idx = months.findIndex(m => m.m === '2025-08');
-    let mode = 'prompts', sel = peakIdx, range = null, dragStart = null, geo = null;
+    let mode = 'prompts', sel = peakIdx, range = null, dragStart = null, geo = null, move = null, raf = 0;
+    const share = { // each month's bar as a part of the axis
+      prompts: m => m.prompts / 1800,
+      tokens: m => (m.freshTok + m.resentTok + m.outTok + m.reasTok) / 7500000,
+      thinking: m => m.thinkSec / 3600 / 27,
+    };
 
     const ui = shell(fig, tabs('Metric', [
       ['prompts', 'Prompts & chats'],
@@ -126,6 +137,21 @@
           ['soft', 'Reasoning reply share (top)'],
         ]);
       }
+    }
+
+    // The same months, counted another way: every bar goes from its old height to its new one.
+    function change(v) {
+      if (!share[v] || v === mode) return;
+      const from = months.map(share[mode]), to = months.map(share[v]);
+      mode = v; press(ui.bar, v); cancelAnimationFrame(raf); raf = 0; move = null;
+      if (still) return;
+      let t = 0, before = performance.now(); move = from;
+      const step = ts => {
+        t = Math.min(1, t + clamp(ts - before, 0, 50) / 650); before = ts;
+        const e = t * t * (3 - 2 * t); move = t < 1 ? from.map((a, i) => a + (to[i] - a) * e) : null;
+        draw(); raf = t < 1 ? requestAnimationFrame(step) : 0;
+      };
+      raf = requestAnimationFrame(step);
     }
 
     function draw() {
@@ -178,7 +204,10 @@
       });
       s += `<path d="${rArea}" class="area"/><path d="${rLine}" class="step blue"/>`;
 
-      if (mode === 'prompts') {
+      if (move) {
+        s += line(x0, by + bh, x0 + pw, by + bh, 'axis');
+        move.forEach((v, i) => { const bar = clamp(v, 0, 1) * bh; s += rect(X(i) - bw / 2, by + bh - bar, bw, bar, i === sel ? 'bar amber' : 'bar on', 'rx="1"'); });
+      } else if (mode === 'prompts') {
         const maxV = 1800, yy = v => by + bh - (v / maxV) * bh;
         for (const [v, lbl] of [[0, '0'], [600, '600'], [1200, '1.2k'], [1800, '1.8k']]) {
           s += line(x0, yy(v), x0 + pw, yy(v), v === 0 ? 'axis' : 'grid');
@@ -286,7 +315,7 @@
       draw();
     });
     ui.view.addEventListener('pointermove', ev => {
-      if (!$('svg', ui.view)) return;
+      if (!$('svg', ui.view) || !settled(ev)) return;
       const [x] = local(ui.view, ev);
       const i = idxAt(x);
       if (dragStart !== null && ev.buttons === 1) {
@@ -297,12 +326,12 @@
     });
     window.addEventListener('pointerup', () => { dragStart = null; });
     keys(ui.view, 'Monthly prompts, thinking hours and tokens', d => { range = null; sel = clamp(sel + d, 0, n - 1); draw(); });
-    bindTabs(ui.bar, v => { mode = v; press(ui.bar, v); draw(); });
+    bindTabs(ui.bar, v => { change(v); draw(); });
     observe(ui.view, draw);
     draw();
 
     fig._setAct = ds => {
-      if (ds.view) { mode = ds.view; press(ui.bar, mode); }
+      if (ds.view) change(ds.view);
       range = ds.range ? ds.range.split(',') : null;
       if (ds.month) {
         const i = months.findIndex(m => m.m === ds.month);
@@ -590,7 +619,7 @@
         ui.out.innerHTML = `<span><strong>${esc(cur.slug)}</strong> (${esc(cur.family)})</span><span>Active: <span class="ink">${fmtDate(cur.first)} – ${fmtDate(cur.last)}</span></span><span>Nodes: <strong>${num(cur.nodes)}</strong> · Final replies: <strong>${num(cur.replies)}</strong> · Est. API value: <span class="amber">~$${num(cur.apiCost, 0)}</span></span>`;
         all('[data-slug]', ui.view).forEach(g => {
           g.addEventListener('click', () => { selSlug = Number(g.dataset.slug); draw(); });
-          g.addEventListener('pointerenter', () => { selSlug = Number(g.dataset.slug); draw(); });
+          g.addEventListener('pointerenter', ev => { if (settled(ev) && selSlug !== Number(g.dataset.slug)) { selSlug = Number(g.dataset.slug); draw(); } });
         });
         return;
       }
@@ -695,6 +724,10 @@
       ['models', 'By model & effort (log₁₀)'],
     ], mode));
 
+    const PHONE_LABELS = {
+      'Minecraft Explainer Video': L('Minecraft video', 'Minecraft 视频'), 'RelFlow competitor analysis': L('RelFlow report', 'RelFlow 分析'), 'TabPFN Explainer Video': L('TabPFN video', 'TabPFN 视频'),
+      'Competitor Analysis Benchmark': L('Benchmark', '竞品测评'), 'Compare OPT Volume': L('OPT volume', 'OPT 对比'), 'Poker Solver PowerPoint': L('Poker slides', '扑克幻灯片'),
+    };
     const CLEAN_LABELS = {
       'Minecraft Explainer Video': 'Minecraft explainer video',
       'RelFlow competitor analysis': 'RelFlow competitor analysis',
@@ -725,7 +758,7 @@
           const y = top + i * rowH, cy = y + rowH / 2, isSel = i === selXray;
           if (isSel) s += rect(2, y + 1, w - 4, rowH - 2, 'gap-band', 'rx="2"');
           const clean = CLEAN_LABELS[x.title] || x.title;
-          const shortTitle = w < 500 && clean.length > 15 ? clean.slice(0, 14) + '…' : clean;
+          const shortTitle = w < 500 ? PHONE_LABELS[x.title] || clean : clean;
           s += `<g data-i="${i}">`;
           s += text(x0 - 8, cy + 4, shortTitle, isSel ? 'strong' : 'ink', 'end');
           const m = x.seq.length, sw = pw / m;
@@ -853,7 +886,7 @@
 
     const ui = shell(fig, tabs('Structure view', [
       ['trees', 'Branching trees (1,641)'],
-      ['survival', 'Kaplan–Meier survival'],
+      ['survival', L('Who reaches the next turn', '有多少走到下一轮')],
     ], mode));
 
     function layoutTree(nodes) {
@@ -937,8 +970,8 @@
       }
 
       ui.leg.innerHTML = legend([
-        ['blue', 'Kaplan–Meier survival S(k): share of chats reaching turn k'],
-        ['amber', 'Continuation probability P(turn k+1 | turn k) — Lindy effect'],
+        ['blue', L('Share of chats that reach this turn', '走到这一轮的对话占比')],
+        ['amber', L('Chance of going on to the next', '继续到下一轮的概率')],
       ]);
       const x0 = 46, pw = w - x0 - 14, top = 18, bh = 188, H = top + bh + 28;
       const sn = surv.length, X = i => x0 + (i / (sn - 1)) * pw, yy = v => top + bh - clamp(v, 0, 1) * bh;
@@ -974,13 +1007,13 @@
       });
 
       if (w >= 520) {
-        s += text(X(5) + 6, yy(surv[5].contRate) - 8, '69.0% continue past Turn 6', 'amber halo');
+        s += text(X(5) + 8, yy(surv[5].contRate) + 20, '69.0% continue past Turn 6', 'amber halo');
         s += text(X(1) + 8, yy(surv[1].survival) + 14, '39.8% reach Turn 2', 'blue halo');
       }
 
-      ui.view.innerHTML = svg(w, H, 'Kaplan-Meier conversation survival curve and turn-continuation probability from Turn 1 to Turn 12', s);
+      ui.view.innerHTML = svg(w, H, L('Share of conversations that reach each turn, and the chance of going on to the next, from turn 1 to turn 12', '走到第 1 到第 12 轮的对话占比，以及继续到下一轮的概率'), s);
       const cur = surv[selK];
-      ui.summary.innerHTML = `<b>Turn ${cur.k}</b>: survival <span class="blue">${pct(cur.survival, 1)}</span> · continuation <span class="amber">${pct(cur.contRate, 1)}</span>`;
+      ui.summary.innerHTML = `<b>Turn ${cur.k}</b>: reached by <span class="blue">${pct(cur.survival, 1)}</span> · go on <span class="amber">${pct(cur.contRate, 1)}</span>`;
       ui.out.innerHTML = `<span><strong>Turn ${cur.k}</strong> (${num(cur.atRisk)} chats active): <strong>${pct(cur.contRate, 1)} continue</strong> to Turn ${cur.k + 1}, while <strong>${pct(cur.forkRate, 1)} fork</strong> at this depth</span><span>My prompts: <strong>15w median</strong> vs. <strong>225.4w mean</strong> · 5,311 work sessions (<strong>98s median follow-up</strong>)</span>`;
       all('[data-i]', ui.view).forEach(g => g.addEventListener('click', () => { selK = Number(g.dataset.i); draw(); }));
     }
@@ -1309,10 +1342,10 @@
         const H = stripTop + stripH + 22;
         ui.view.innerHTML = svg(w, H, `Four-year ChatGPT activity calendar (2023–2026) and 24-hour prompt strip for ${selDay}`, s);
         ui.summary.innerHTML = `<b>1,114 active days</b> (81.5%) · longest streak: <span class="blue">252 days</span>`;
-        ui.out.innerHTML = `<span>Selected: <strong>${fmtDate(selDay)}</strong> — <strong>${num(rec[0])} prompts</strong> (<span class="blue">${num(rec[1])} reasoning</span>, ${num(rec[0] - rec[1])} standard)</span><span>Longest unbroken run: <strong>252 days</strong> (Mar 7 – Nov 13, 2026)</span>`;
+        ui.out.innerHTML = `<span>Selected: <strong>${fmtDate(selDay)}</strong> — <strong>${num(rec[0])} prompt${rec[0] === 1 ? '' : 's'}</strong> (<span class="blue">${num(rec[1])} reasoning</span>, ${num(rec[0] - rec[1])} standard)</span><span>Longest unbroken run: <strong>252 days</strong> (Mar 7 – Nov 13, 2026)</span>`;
 
         all('[data-day]', ui.view).forEach(el => {
-          el.addEventListener('pointerenter', ev => { if (ev.buttons === 0) { selDay = el.dataset.day; draw(); } });
+          el.addEventListener('pointerenter', ev => { if (ev.buttons === 0 && settled(ev) && selDay !== el.dataset.day) { selDay = el.dataset.day; draw(); } });
           el.addEventListener('click', () => { selDay = el.dataset.day; draw(); });
         });
         all('[data-cal-yr]', ui.leg).forEach(b => {
@@ -1400,7 +1433,7 @@
         ui.out.innerHTML = `<span><strong>${hourLabel(selHour)} ET</strong>${marks(`: <strong>${num(hrs[selHour])} prompts</strong> (${pct(hrs[selHour] / tot, 1)})`)}</span><span>Afternoon peak (3 pm): <span class="blue">1,762</span> · Night peak (11 pm): <span class="blue">1,943</span> · Sleep trough (4–7 am): <strong>367</strong> (1.5%)</span>`;
         all('[data-i]', ui.view).forEach(el => {
           el.addEventListener('click', () => { selHour = Number(el.dataset.i); draw(); });
-          el.addEventListener('pointerenter', () => { selHour = Number(el.dataset.i); draw(); });
+          el.addEventListener('pointerenter', ev => { if (settled(ev) && selHour !== Number(el.dataset.i)) { selHour = Number(el.dataset.i); draw(); } });
         });
         return;
       }
@@ -1468,22 +1501,32 @@
       }
     });
 
-    let mode = 'arbitrage', sel = months.findIndex(m => m.m === '2026-10'), selK = 5, geo = null;
+    let mode = 'context', sel = months.findIndex(m => m.m === '2026-10'), selK = 0, shown = 1, timer = 0, geo = null;
 
     const ui = shell(fig, tabs('Economics view', [
+      ['context', L('What a follow-up costs', '追问一句要读多少')],
       ['arbitrage', 'Billed ($784) vs. API (~$1,100)'],
-      ['context', 'Quadratic context tax (69.9%)'],
     ], mode));
+    const askBar = document.createElement('div'); askBar.className = 'oai-ask';
+    askBar.innerHTML = '<button type="button" class="btn"></button>'; ui.view.after(askBar);
+    const askBtn = $('button', askBar), stopAsk = () => { clearInterval(timer); timer = 0; };
+    askBtn.addEventListener('click', () => { stopAsk(); shown = shown >= surv.length ? 1 : shown + 1; selK = shown - 1; draw(); });
+    // A link asks the follow-ups one after another until it reaches its turn.
+    function askUpTo(k) {
+      stopAsk(); if (still || k <= 1) { shown = k; selK = k - 1; return; }
+      shown = 1; selK = 0; timer = setInterval(() => { shown += 1; selK = shown - 1; if (shown >= k) stopAsk(); draw(); }, 320);
+    }
 
     function draw() {
-      const w = width(ui.view);
+      const w = width(ui.view); askBar.hidden = mode !== 'context';
       if (mode === 'context') {
+        askBtn.textContent = shown >= surv.length ? L('Start over', '重新开始') : L('Ask a follow-up', '再追问一句');
         ui.leg.innerHTML = legend([
-          ['ink', 'Fresh prompt tokens at turn k'],
-          ['amber', 'Re-transmitted prior history tokens at turn k'],
-          ['line', 'Cumulative input tokens through turn k (quadratic growth)'],
+          ['ink', L('new question', '新问题')],
+          ['amber', L('the conversation so far, read again', '前面的对话，再读一遍')],
+          ['line', L('all input so far', '到目前为止的全部输入')],
         ]);
-        const x0 = 48, rCol = w >= 520 ? 44 : 14, pw = w - x0 - rCol, top = 22, bh = 184, H = top + bh + 28;
+        const x0 = 48, rCol = w >= 520 ? 44 : 30, pw = w - x0 - rCol, top = 38, bh = 184, H = top + bh + 28;
         const sn = surv.length, stepW = pw / sn, bw = Math.min(32, stepW * 0.58);
         const X = i => x0 + (i + 0.5) * stepW;
         const maxTok = 8000, maxCum = 48000;
@@ -1495,45 +1538,45 @@
           s += line(x0, yy(v), x0 + pw, yy(v), v === 0 ? 'axis' : 'grid');
           s += text(x0 - 6, yy(v) + 4, lbl, '', 'end');
         }
-        if (w >= 520) {
+        {
           for (const [cv, clbl] of [[16000, '16k'], [32000, '32k'], [48000, '48k']]) {
-            s += text(x0 + pw + 6, yCum(cv) + 4, clbl, 'small blue');
+            s += text(x0 + pw + 4, yCum(cv) + 4, clbl, 'small blue');
           }
         }
-        s += text(x0, top - 7, w < 500 ? 'Per-turn vs. cumulative input tokens' : 'Per-turn input window (bars, left axis) & cumulative input tokens (blue curve, right axis)', 'ink strong');
+        s += text(x0, top - 24, w < 500 ? L('Tokens read: this turn, and in all', '读入的 token：这一轮，和总共') : L('Tokens the model reads: bars for this turn (left axis), line for all turns so far (right axis)', '模型读入的 token：柱子是这一轮（左轴），线是到目前为止的总和（右轴）'), 'ink strong');
 
         let cumPath = '';
         surv.forEach((r, i) => {
           const xx = X(i), hF = (r.freshTok / maxTok) * bh, hR = (r.resentTok / maxTok) * bh;
           const y0 = top + bh, isSel = i === selK;
           const cumV = r.cumTok || (r.freshTok + r.resentTok) * (i + 1);
-          cumPath += (i === 0 ? 'M' : 'L') + `${f(xx)},${f(yCum(cumV))}`;
+          if (i < shown) cumPath += (i === 0 ? 'M' : 'L') + `${f(xx)},${f(yCum(cumV))}`;
           s += `<g data-i="${i}">`;
-          s += rect(xx - bw / 2, y0 - hF, bw, hF, 'bar ink', 'rx="1"');
-          s += rect(xx - bw / 2, y0 - hF - hR, bw, hR, isSel ? 'bar on' : 'bar amber', 'rx="1"');
-          if (w >= 460 || isSel || i === 0 || i % 2 === 1) {
-            s += text(xx, y0 - hF - hR - 5, pct(r.resentShare, 0), isSel ? 'blue strong' : 'small', 'middle');
+          if (isSel && shown > 1) s += line(xx, top, xx, y0, 'cursor');
+          if (i < shown) {
+            s += rect(xx - bw / 2, y0 - hF, bw, hF, 'bar ink', 'rx="1"');
+            s += rect(xx - bw / 2, y0 - hF - hR, bw, hR, 'bar amber', 'rx="1"');
           }
           s += text(xx, top + bh + 18, w < 540 ? `T${r.k}` : `Turn ${r.k}`, isSel ? 'strong' : 'small', 'middle');
           s += rect(xx - stepW / 2, top, stepW, bh, 'hit');
           s += `</g>`;
         });
         s += `<path d="${cumPath}" class="step blue" style="stroke-width:2.1"/>`;
-        surv.forEach((r, i) => {
+        surv.slice(0, shown).forEach((r, i) => {
           const xx = X(i), cumV = r.cumTok || 0;
           s += circle(xx, yCum(cumV), i === selK ? 4.2 : 2.8, 'dot blue');
         });
-        if (w >= 540) {
-          const lastC = surv[sn - 1];
-          s += text(x0 + 10, top + 22, `By Turn 10: ${num(lastC.cumTok / 1000, 1)}k cumulative input tokens (49× Turn 1)`, 'blue halo');
-        }
+        const end = surv[shown - 1]; // how much it has read in all, at the tip of the line
+        if (shown > 1) s += text(X(shown - 1) - 8, yCum(end.cumTok) - 9, L(`${num(end.cumTok / 1000, 1)}k in all`, `总共 ${num(end.cumTok / 1000, 1)}k`), 'blue halo', 'end');
 
         geo = null;
-        ui.view.innerHTML = svg(w, H, 'Multi-turn context re-transmission tokens and cumulative quadratic token growth from Turn 1 to Turn 10', s);
+        ui.view.innerHTML = svg(w, H, L('Input tokens at each turn of a conversation, and in all, up to turn 10', '对话每一轮读入的 token，以及累计读入，到第 10 轮'), s);
         const cur = surv[selK];
         ui.summary.innerHTML = `<b>~69.9% of input tokens</b> (~34.0M / 48.6M) are re-sent history`;
-        ui.out.innerHTML = `<span><strong>Turn ${cur.k}</strong> window: <strong>${num(cur.freshTok)} fresh</strong> + <span class="amber">${num(cur.resentTok)} re-sent</span> (<strong>${pct(cur.resentShare, 1)} history</strong>) · Cumulative through Turn ${cur.k}: <span class="blue">${num(cur.cumTok)} input tokens</span></span>`;
-        all('[data-i]', ui.view).forEach(g => g.addEventListener('click', () => { selK = Number(g.dataset.i); draw(); }));
+        ui.out.innerHTML = `<span>${cur.k === 1
+          ? L(`One question: the model reads <strong>${num(cur.cumTok)} tokens</strong>. Ask it something else and see what happens.`, `只问一句：模型读 <strong>${num(cur.cumTok)} 个 token</strong>。再问一句看看。`)
+          : L(`<strong>Turn ${cur.k}:</strong> ${num(cur.freshTok)} new tokens, and <span class="amber">${num(cur.resentTok)}</span> read again. ${num(cur.cumTok)} in all, <span class="blue">${num(cur.cumTok / surv[0].cumTok, cur.cumTok / surv[0].cumTok < 10 ? 1 : 0)} times</span> the first question.`, `<strong>第 ${cur.k} 轮：</strong>新的 ${num(cur.freshTok)} 个 token，再读一遍的 <span class="amber">${num(cur.resentTok)}</span> 个。总共 ${num(cur.cumTok)} 个，是只问一句的 <span class="blue">${num(cur.cumTok / surv[0].cumTok, cur.cumTok / surv[0].cumTok < 10 ? 1 : 0)} 倍</span>。`)}</span>`;
+        all('[data-i]', ui.view).forEach(g => g.addEventListener('click', () => { stopAsk(); selK = Number(g.dataset.i); shown = Math.max(shown, selK + 1); draw(); }));
         return;
       }
 
@@ -1576,7 +1619,7 @@
       });
       s += `<path d="${paidPath}" class="step amber" style="stroke-dasharray:none;stroke-width:2"/>`;
 
-      if (w >= 540) {
+      if (w >= 540 && Math.abs(X(sel) - X(months.findIndex(m => m.m === '2026-10')) + 90) > 92) {
         const octIdx = months.findIndex(m => m.m === '2026-10');
         if (octIdx >= 0) {
           s += text(X(octIdx) - 8, yy(months[octIdx].apiCost) + 8, '~$127 API value (Oct ’26)', 'amber halo', 'end');
@@ -1611,57 +1654,51 @@
       if (i !== sel) { sel = i; draw(); }
     });
     keys(ui.view, 'API value, charges and re-sent context', d => {
-      if (mode === 'context') selK = clamp(selK + d, 0, surv.length - 1);
+      if (mode === 'context') { stopAsk(); selK = clamp(selK + d, 0, surv.length - 1); shown = Math.max(shown, selK + 1); }
       else sel = clamp(sel + d, 0, n - 1);
       draw();
     });
-    bindTabs(ui.bar, v => { mode = v; press(ui.bar, v); draw(); });
+    bindTabs(ui.bar, v => { stopAsk(); mode = v; press(ui.bar, v); draw(); });
     observe(ui.view, draw);
     draw();
 
     fig._setAct = ds => {
-      if (ds.view) { mode = ds.view; press(ui.bar, mode); }
+      stopAsk(); if (ds.view) { mode = ds.view; press(ui.bar, mode); }
       if (ds.month) {
         const i = months.findIndex(m => m.m === ds.month);
         if (i >= 0) sel = i;
       }
-      if (ds.k !== undefined) selK = clamp(Number(ds.k) - 1, 0, surv.length - 1);
+      if (ds.k !== undefined) askUpTo(clamp(Number(ds.k), 1, surv.length));
       draw();
     };
   }
 
   // ----------------------------------------------------------------- boot
-  fetch(first.dataset.src)
+  const ready = fetch(first.dataset.src)
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(D => {
-      const builders = {
-        'oai-run': run,
-        'oai-atlas': atlas,
-        'oai-models': models,
-        'oai-thinking': thinking,
-        'oai-trees': trees,
-        'oai-drift': drift,
-        'oai-rhythm': rhythm,
-        'oai-arbitrage': arbitrage,
-      };
-      return window.inTurns(Object.entries(builders), ([id, fn]) => {
-        const fig = document.getElementById(id);
-        if (fig) fn(fig, D);
-      });
-    })
-    .then(() => {
-      all('a.act[href^="#oai-"]').forEach(a => {
-        a.addEventListener('click', ev => {
-          const fig = $(a.getAttribute('href'));
-          if (fig && fig._setAct) {
-            ev.preventDefault();
-            fig._setAct(a.dataset);
-            fig.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        });
-      });
-    })
+    .then(D => window.inTurns(Object.entries({
+      'oai-run': run,
+      'oai-atlas': atlas,
+      'oai-models': models,
+      'oai-thinking': thinking,
+      'oai-trees': trees,
+      'oai-drift': drift,
+      'oai-rhythm': rhythm,
+      'oai-arbitrage': arbitrage,
+    }), ([id, fn]) => {
+      const fig = document.getElementById(id);
+      if (fig) fn(fig, D);
+    }))
     .catch(() => {
       all('figure.oai').forEach(fig => window.figureFailed(fig));
     });
+  // A press before the figures are drawn scrolls there at once and is carried out when they are.
+  all('a.act[href^="#oai-"]').forEach(a => a.addEventListener('click', async ev => {
+    const fig = $(a.getAttribute('href'));
+    if (!fig) return;
+    ev.preventDefault();
+    fig.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+    await ready; heldAt = lastAt;
+    if (fig._setAct) fig._setAct(a.dataset);
+  }));
 })();

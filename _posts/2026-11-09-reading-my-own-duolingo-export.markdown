@@ -25,6 +25,8 @@ You can request a copy of the data Duolingo keeps about you. My zip held sixty f
 
 I made the account on May 5, 2020. Then I didn't use it for three and a half years. Everything below comes from what happened after I came back.
 
+The first time I made Diamond, the top league, I earned <a class="act" href="#duo-ladder" data-view="cost" data-week="2024-03-04">5,272 XP</a> that week. The fourth time it took <a class="act" href="#duo-ladder" data-view="cost" data-week="2026-09-27">266</a>.
+
 Every figure runs in the browser on one aggregated file built from the export. The script that builds it keeps only dates, counts, tiers, and two months of lesson times. My email, IP addresses, device tokens, and birthdate are not in it.
 
 ## One sprint and a long tail
@@ -40,14 +42,14 @@ Then came <a class="act" href="#duo-run" data-view="weeks" data-range="2024-01-0
 ## Climbing the ladder, again and again
 
 <figure class="fig wide duo" id="duo-ladder" data-src="{{ '/assets/data/duolingo/overview.json' | relative_url }}" style="--reserve: 330px">
-<figcaption>Every league week since January 2024 across the ten leagues and the Diamond Tournament, paired with total weeks spent at each tier. Bigger dots mean more weekly XP; blue dots promoted, amber dots demoted, and hollow dots stayed put.</figcaption>
+<figcaption>Every league week since January 2024 across the ten leagues and the Diamond Tournament, paired with total weeks spent at each tier. Bigger dots mean more weekly XP; blue dots promoted, amber dots demoted, and hollow dots stayed put. The last view keeps only the promotions and shows the XP each one took.</figcaption>
 </figure>
 
 Duolingo sorts you into a 30-person league every week. Finish near the top and you move up; finish near the bottom and you drop. When I came back I started in Bronze and <a class="act" href="#duo-ladder" data-span="2024-01-09,2024-03-11" data-week="2024-03-11">went up nine weeks in a row</a>, reaching Diamond on March 11. I lasted one week there. That ten-week run cost 40,705 XP, about 4,000 a week and more than 5,000 in three of them.
 
 After that I settled into the middle. <a class="act" href="#duo-ladder" data-view="time">Amethyst</a> is where I spent the most weeks (34), and I ended up with 53 promotions against 44 demotions.
 
-I touched Diamond for one week each in July 2024 and January 2026. The latest climb is the one I find more interesting. Starting in <a class="act" href="#duo-ladder" data-span="2026-08-02,2026-11-09" data-week="2026-10-05">August 2026</a>, I went from Ruby back to Diamond and into the Diamond Tournament. This week I'm in its third round. In March 2024 the week that got me into Diamond took 5,272 XP. In September 2026 the same promotion took 266. I was doing about a twentieth of the work. Either my leagues got much quieter, or the people around me were also coasting.
+I touched Diamond for one week each in July 2024 and January 2026. The latest climb is the one I find more interesting. Starting in <a class="act" href="#duo-ladder" data-span="2026-08-02,2026-11-09" data-week="2026-10-05">August 2026</a>, I went from Ruby back to Diamond and into the Diamond Tournament. This week I'm in its third round. In March 2024 the week that got me into Diamond took <a class="act" href="#duo-ladder" data-view="cost" data-week="2024-03-04">5,272 XP</a>. In September 2026 the same promotion took <a class="act" href="#duo-ladder" data-view="cost" data-week="2026-09-27">266</a>. I was doing about a twentieth of the work. Either my leagues got much quieter, or the people around me were also coasting.
 
 ## 532 days
 
@@ -108,7 +110,7 @@ The timestamps in `inventory.csv` have no AM or PM, so only their dates are publ
 
 A league week is dated by its first recorded activity. A week's result compares its league with the next league week. *Active days* are UTC days with at least one store item activated. They miss lesson days without one, and an evening that runs past midnight UTC can count twice.
 
-XP boosts are timed items lasting 60 minutes or less. Another 36 items from the 12 o'clock hour could not be classified, probably because their expiry hour wraps from 12 to 1. Many are likely boosts, so 1,025 is a floor. Day-long items last between one hour and three days; week passes come from the trial program. League XP (128,780) includes every course, so it's higher than the per-course total (127,555).
+XP boosts are timed items lasting 60 minutes or less. Another 36 items from the 12 o'clock hour could not be classified, probably because their expiry hour wraps from 12 to 1. Many are likely boosts, so 1,025 is a floor. Figure 5 leaves out 139 items that fit none of its groups, most of them unclassified. Day-long items last between one hour and three days; week passes come from the trial program. League XP (128,780) includes every course, so it's higher than the per-course total (127,555).
 
 [Aggregated data (JSON)]({{ '/assets/data/duolingo/overview.json' | relative_url }})
 
