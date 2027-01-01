@@ -1263,7 +1263,7 @@
             },
           }, [
             h('code', { text: ex[0] + ' → ' + ex[2] }),
-            h('span', { text: flatName(ex[1]) + ' → ' + flatName(ex[3]) }),
+            h('span', { text: (window.zhT || String)(flatName(ex[1])) + ' → ' + (window.zhT || String)(flatName(ex[3])) }),
           ]);
           exBox.appendChild(btn);
         });
