@@ -48,6 +48,11 @@
   // The article from the top down, giving way to scrolling and taps every 30ms.
   let later=false;
   function renderAll() {
+    // Markdown leaves an equation on lines of its own as bare text between the paragraphs.
+    for(const node of [...article.childNodes]) {
+      const tex=node.nodeType===3&&/^\s*\\\[([\s\S]+)\\\]\s*$/.exec(node.data);if(!tex)continue;
+      const block=document.createElement('div');block.className='math-display';block.dataset.tex=tex[1].trim();node.replaceWith(block);
+    }
     const parts=[...article.children];let i=0;
     (function step() {
       const began=performance.now();later=true;
