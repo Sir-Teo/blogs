@@ -2432,7 +2432,11 @@
       if (a === 'zin') { smoothZoomBy(1.55); syncTouchAction(); }
       else if (a === 'zout') { smoothZoomBy(1 / 1.55); syncTouchAction(); }
       else if (a === 'fit') { fitSelection(true); syncTouchAction(); requestDraw(); }
-      else if (a === 'full') { S.cascade = -1; S.cascadeFreeze = false; fitFullNow(true); S.dirtyDom = true; requestDraw(); }
+      else if (a === 'full') { // back to how the map opened
+        toggleDrawer(false);
+        selectTheorem(defaultThm, { fit: false });
+        fitFullNow(true);
+      }
       else if (a === 'code') toggleDrawer();
       else if (a === 'fs') setFullscreen(!S.fullscreen);
     }
@@ -2928,12 +2932,13 @@
   }
 
   // ------------------------------------------------------------------- boot
+  let asked = null; // a link in the text that was pressed before the map arrived
   const atlasUrl = rootFig.dataset.src;
   fetch(atlasUrl).then(r => {
     if (!r.ok) throw Error('atlas unavailable');
     return r.json();
   }).then(A => {
-    try { mountCosmos(rootFig, A, atlasUrl); } catch (e) { console.error('rh-mega', e); window.figureFailed(rootFig); }
+    try { mountCosmos(rootFig, A, atlasUrl); if (asked && rootFig.rhAction) rootFig.rhAction(asked); } catch (e) { console.error('rh-mega', e); window.figureFailed(rootFig); }
   }).catch(e => {
     console.error(e);
     window.figureFailed(rootFig);
@@ -2943,7 +2948,7 @@
     const a = ev.target.closest('a.act[href="#rh-mega"]');
     if (!a) return;
     ev.preventDefault();
-    if (rootFig && rootFig.rhAction) rootFig.rhAction(a.dataset);
+    if (rootFig.rhAction) rootFig.rhAction(a.dataset); else asked = a.dataset;
     rootFig.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   });
 })();

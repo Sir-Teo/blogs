@@ -1043,6 +1043,12 @@
 @media (max-width: 480px) {
   .post-content .katex-display { font-size: 0.78em; }
 }
+/* On a wide page the description gets a line of its own, so nothing under the map is cut */
+@media (min-width: 721px) {
+  .post-content .rh-foot { flex-wrap: wrap; min-height: 4.6em; align-content: flex-start; font-size: 13px; }
+  .rh-foot .ink { order: 1; flex: 1 0 100%; overflow: visible; white-space: normal; }
+  .rh-foot .rh-ft-meta > span { flex: 0 1 auto; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+}
 @media print {
   .rh-hud-tr, .rh-hud-bot, .rh-mob-zoom, .rh-drawer, .rh-sheet-scrim { display: none; }
   .rh-body { break-inside: avoid; }

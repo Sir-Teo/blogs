@@ -1,0 +1,10 @@
+/* Drawings, handles and tables of the quiet figures that use quiet-kit.js. Load it after quiet.css. */
+.post-content .qk :is(p, ul) { margin: 0; } .qk [hidden] { display: none !important; }
+.qk-pic { position: relative; -webkit-user-select: none; user-select: none; touch-action: pan-y; } .qk-pic svg { width: 100%; }
+.qk-pic svg text { fill: var(--faint); font: 400 12px var(--font-sans); } .qk-pic svg text.k { fill: var(--ink); } .qk-pic svg text.one { fill: var(--one); font-weight: 500; } .qk-pic svg text.two { fill: var(--two); font-weight: 500; } .qk-pic svg text.halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.qk .qk-grip { position: absolute; top: 0; left: 0; width: 48px; height: 48px; margin: -24px; border-radius: 50%; cursor: grab; touch-action: none; } .qk .qk-grip:active { cursor: grabbing; } .qk .qk-grip:focus-visible { border-radius: 50%; outline-offset: -8px; }
+.qk .qk-pic + .q-say { margin-top: 10px; } .post-content .qk .q-say { min-height: 3em; }
+.qk .q-more p { max-width: 62ch; padding-bottom: 10px; color: var(--soft); font: 400 14px/1.55 var(--font-sans); } .qk .q-more p b { color: var(--ink); font-weight: 500; }
+.qk .q-table { margin-bottom: 10px; } .qk .q-table td { vertical-align: top; } .qk .q-table :is(th, td):not(:first-child) { text-align: right; } .qk .q-table :is(th, td):last-child { padding-right: 0; }
+.qk-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px 40px; align-items: center; }
+@media (max-width: 700px) { .post-content .qk .q-say { min-height: 4.5em; } .qk-pair { grid-template-columns: minmax(0, 1fr); } .qk-scroll { overflow-x: auto; } }
