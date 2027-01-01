@@ -3326,6 +3326,7 @@
     };
 
     let W = 900, H = 600, fitK = 0.36;
+    let atHome = true; // the whole ring or line is in view, so a new width fits it again
     const sourceCache = new Map();
 
 
@@ -3368,6 +3369,7 @@
     }
 
     function flyTo(wx, wy, k, instant = false) {
+      atHome = false;
       if (instant || reducedMotion()) {
         S.cam.x = wx; S.cam.y = wy; S.cam.k = k; S.camTarget = null;
         draw();
@@ -3385,6 +3387,7 @@
       } else {
         flyTo(0, 0, fitK, instant);
       }
+      atHome = true;
     }
 
     function togglePack(forcePacked) {
@@ -3551,7 +3554,7 @@
     }
 
     function draw() {
-      const T = readTokens();
+      const T = loopTokens || readTokens();
       W = Math.max(300, vp.clientWidth || 880);
       H = Math.max(360, vp.clientHeight || 600);
       const ctx = setupCanvas(canvas, W, H);
@@ -3947,7 +3950,7 @@
     }
 
     /* ---- Animation Loop (on-demand — zero idle CPU!) ---- */
-    let rafId = 0;
+    let rafId = 0, lastTick = 0, loopTokens = null;
     function ensureLoop() {
       if (rafId) return;
       rafId = requestAnimationFrame(tick);
@@ -3955,6 +3958,14 @@
     function tick(now) {
       rafId = 0;
       let more = false;
+      // Where a frame takes longer than this, the moves in between can't be seen: go straight to where they end.
+      if (lastTick && now - lastTick > 180) {
+        if (S.camTarget) S.camTarget.dur = 1;
+        if (S.unpackAnim) S.unpackStart = now - 2000;
+        if (S.cascading) S.cascadeStart = Math.min(S.cascadeStart, now);
+      }
+      lastTick = now;
+      loopTokens = loopTokens || readTokens();
       if (S.camTarget) {
         const p = clamp((now - S.camTarget.t0) / S.camTarget.dur, 0, 1);
         const e = easeInOut(p);
@@ -3983,7 +3994,7 @@
         }
       }
       draw();
-      if (more) ensureLoop();
+      if (more) ensureLoop(); else { lastTick = 0; loopTokens = null; }
     }
 
     /* ---- Hit-testing, Pan & Zoom ---- */
@@ -4052,6 +4063,7 @@
         if (pinch && touches.size === 2) {
           const now = pinchState();
           const at = s2w(pinch.mx, pinch.my);
+          atHome = false;
           if (pinch.d > 4 && now.d > 4) S.cam.k = clamp((S.cam.k * now.d) / pinch.d, fitK * 0.65, 6.5);
           S.cam.x = at.x - (now.mx - W * 0.5) / S.cam.k;
           S.cam.y = at.y - (now.my - midY()) / S.cam.k;
@@ -4068,6 +4080,7 @@
           return;
         }
         if (pan.moved) {
+          atHome = false;
           S.cam.x = pan.cx0 - dx / S.cam.k;
           S.cam.y = pan.cy0 - dy / S.cam.k;
           draw();
@@ -4114,6 +4127,7 @@
       const sx = ev.clientX - r.left, sy = ev.clientY - r.top;
       const before = s2w(sx, sy);
       const factor = Math.exp(-ev.deltaY * 0.0022);
+      atHome = false;
       S.cam.k = clamp(S.cam.k * factor, fitK * 0.65, 6.5);
       const after = s2w(sx, sy);
       S.cam.x += before.x - after.x;
@@ -4200,12 +4214,12 @@
       }
     });
 
-    REDRAWS.push(draw);
+    REDRAWS.push(() => { loopTokens = null; draw(); });
     new ResizeObserver(() => {
       W = Math.max(300, vp.clientWidth || 880);
       H = Math.max(360, vp.clientHeight || 600);
       fitK = computeFitK();
-      draw();
+      if (atHome) resetView(true); else draw();
     }).observe(vp);
 
     register(fig.id, (cmd) => {

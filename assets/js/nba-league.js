@@ -219,6 +219,16 @@
         return true;
       },
       reserve(l, t, r, b) { boxes.push({ l, r, t, b }); },
+      // The same candidate spots, those that cover the fewest dots first.
+      clearest(ctx, txt, cands, font, dots) {
+        ctx.font = readable(font);
+        const w = ctx.measureText(txt).width;
+        const covered = ([x, y, al]) => {
+          const l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x;
+          return dots.filter(d => d.x + d.r > l && d.x - d.r < l + w && d.y + d.r > y - 7 && d.y - d.r < y + 7).length;
+        };
+        return cands.map(c => [covered(c), c]).sort((a, b) => a[0] - b[0]).map(c => c[1]);
+      },
       // The first candidate spot that fits. A forced label takes its first spot if none does.
       pick(ctx, txt, cands, font, force = false) {
         const spot = cands.find(([x, y, al]) => this.tryPlace(ctx, txt, x, y, al, font));
@@ -736,7 +746,7 @@
           }
 
           const placer = createLabelPlacer(4, 2);
-          const toLabel = [];
+          const toLabel = [], dots = [];
           list.forEach(t => {
             const sh = (t.win_diff || 0) * 1.15 * snapBlend;
             const x = clamp(sx(t.off + sh), pad.l + 6, pad.l + pw - 6);
@@ -764,6 +774,7 @@
             ctx.stroke();
 
             hits.push({ type: 'team', id: t.abbr, x, y, r: r + 8 });
+            dots.push({ x, y, r });
             if (isAct || isPhi || PRIORITY_TEAMS.has(t.abbr)) toLabel.push({ t, x, y, r, isAct, isPhi, col, dim });
           });
 
@@ -773,8 +784,8 @@
             const font = `${isAct || isPhi ? '600 10.5px' : '500 9.8px'} ${C.sans}`;
             const candidates = isPhi
               ? [[x - r - 6, y, 'right'], [x + r + 6, y, 'left'], [x, y - r - 9, 'center']]
-              : [[x + r + 5, y, 'left'], [x - r - 5, y, 'right'], [x, y - r - 8, 'center'], [x, y + r + 9, 'center']];
-            for (const [lx, ly, al] of candidates) {
+              : [[x + r + 5, y, 'left'], [x - r - 5, y, 'right'], [x, y - r - 8, 'center'], [x, y + r + 9, 'center'], [x - 2, y - r - 8, 'left'], [x + 2, y - r - 8, 'right']];
+            for (const [lx, ly, al] of placer.clearest(ctx, lbl, candidates, font, dots)) {
               if (lx < pad.l + 4 || lx > W - 8 || ly < pad.t + 6 || ly > pad.t + ph - 4) continue;
               if (placer.tryPlace(ctx, lbl, lx, ly, al, font, isAct || isPhi)) {
                 const tc = isAct ? C.fg : isPhi ? C.gold : dim ? rgba(C.fg3, 0.4) : col === C.slate ? C.fg2 : col;
@@ -2515,6 +2526,8 @@
           const KEY_CAP = new Set(['SAS', 'BOS', 'DET', 'PHI', 'ORL', 'NYK', 'GSW', 'DEN', 'OKC', 'MIN', 'PHX', 'CHA', 'WAS', 'SAC']);
           const placer = createLabelPlacer(4, 2);
           const toLabel = [];
+          const dots = [];
+          placer.reserve(wallX - 2, pad.t, W, pad.t + ph); // the red zone keeps its own words
           if (!small) placer.reserve(firstX - 122, pad.t + ph - 18, firstX, pad.t + ph); // the name of the first apron
 
           (D.teams || []).forEach(t => {
@@ -2543,17 +2556,18 @@
             ctx.strokeStyle = isAct ? C.fg : C.bg; ctx.lineWidth = isAct ? 1.8 : 1.1; ctx.stroke();
 
             hits.push({ t, x, y, r: r + 8 });
+            dots.push({ x, y, r });
             if (isAct || isPhi || KEY_CAP.has(t.abbr)) toLabel.push({ t, x, y, r, isAct, isPhi, col, dim });
           });
 
           toLabel.sort((a, b) => (b.isAct ? 3 : b.t.abbr === 'SAS' ? 2 : b.isPhi ? 1 : 0) - (a.isAct ? 3 : a.t.abbr === 'SAS' ? 2 : a.isPhi ? 1 : 0) || b.t.pay27 - a.t.pay27);
           toLabel.forEach(({ t, x, y, r, isAct, isPhi, col, dim }) => {
-            const lbl = t.abbr === 'SAS' ? `SAS (+$${t.rookie_surplus.toFixed(small ? 0 : 1)}M${small ? '' : ' rookie'})` : isPhi ? 'PHI ★ LeBron' : t.abbr === 'OKC' ? 'OKC (123 out)' : t.abbr;
+            const lbl = t.abbr === 'SAS' ? `SAS (+$${t.rookie_surplus.toFixed(small ? 0 : 1)}M${small ? '' : ' rookie'})` : isPhi ? 'PHI ★ LeBron' : t.abbr === 'OKC' ? (small ? 'OKC' : 'OKC (123 out)') : t.abbr;
             const font = `${isAct || t.abbr === 'SAS' || isPhi ? '600 10.4px' : '500 9.6px'} ${C.sans}`;
             const cands = t.pay27 >= 205
-              ? [[x - r - 6, y, 'right'], [x, y - r - 9, 'center'], [x, y + r + 9, 'center']]
+              ? [[x - r - 6, y, 'right'], [x, y - r - 9, 'center'], [x, y + r + 9, 'center'], [x + r + 6, y, 'left']]
               : [[x + r + 6, y, 'left'], [x - r - 6, y, 'right'], [x, y - r - 9, 'center']];
-            const spot = placer.pick(ctx, lbl, cands, font, isAct || t.abbr === 'SAS' || isPhi);
+            const spot = placer.pick(ctx, lbl, isPhi ? cands : placer.clearest(ctx, lbl, cands, font, dots), font, isAct || t.abbr === 'SAS' || isPhi);
             if (spot) {
               const [lx, ly, al] = spot;
               labelCanvas(ctx, lbl, lx, ly, isAct ? C.fg : isPhi ? C.gold : dim ? rgba(C.fg3, 0.38) : col, C.bg, al, font);

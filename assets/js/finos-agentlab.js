@@ -705,7 +705,18 @@
   }
 
   // ---- The prompt's rungs -----------------------------------------------------
+  // On a phone the chart is drawn to the width it has, so that the two totals can be compared
+  // without scrolling sideways. Crossing that width draws it again.
   function rungs(fig, data) {
+    var phone = window.matchMedia('(max-width: 600px)');
+    drawRungs(fig, data, phone.matches, 'new');
+    if (phone.addEventListener) phone.addEventListener('change', function () {
+      var order = fig.fa.order();
+      fig.querySelector('.fig-body').remove();
+      drawRungs(fig, data, phone.matches, order);
+    });
+  }
+  function drawRungs(fig, data, narrow, first) {
     var body = mount(fig);
     var d = data.copilot, r = d.rungs, turns = d.turns;
     var fixed = [['system', r.system], ['commands', r.commands], ['policy', r.policy.agent]];
@@ -729,7 +740,8 @@
     var R = { new: requests('new'), old: requests('old') };
     function followups(o) { return R[o].slice(1).reduce(function (a, q) { return a + q.anew; }, 0); }
 
-    var W = 680, LW = 52, FW = 128, BRK = 18, RIGHT = 92, RH = 26, top = 40;
+    var W = narrow ? Math.max(300, Math.min(540, body.clientWidth || 340)) : 680;
+    var LW = narrow ? 46 : 52, FW = narrow ? 56 : 128, BRK = 18, RIGHT = narrow ? 82 : 92, RH = 26, top = narrow ? 56 : 40;
     var TX = LW + FW + BRK, TW = W - TX - RIGHT;
     var maxTail = Math.max.apply(null, R.old.map(function (q) { return q.tailSum; }));
     var ts = TW / maxTail, fs = FW / fixedSum;
@@ -737,7 +749,7 @@
     var H = SUMY + 2 * SRH + 8;
 
     var ctl = h('div', { class: 'fig-controls' });
-    var tb = tabs('Order', [['new', 'the order shipped'], ['old', 'the order before it']], 'new', function (v) { draw(v, true); });
+    var tb = tabs('Order', [['new', 'the order shipped'], ['old', 'the order before it']], first, function (v) { draw(v, true); });
     ctl.appendChild(tb.el);
     body.appendChild(ctl);
     body.appendChild(legend([
@@ -745,12 +757,13 @@
       ['var(--r-history)', 'the conversation so far'], ['var(--r-context)', 'context, with its clock'],
       ['var(--bg)', 'the newest question', 'hollow'], ['color-mix(in srgb, var(--ok) 30%, transparent)', 'the previous request, unchanged'], ['transparent', 'sent anew', 'redline'],
     ]));
-    var el = svg('svg', { class: 'chart rungs', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Six requests of one conversation: a fixed block of system messages, then the conversation, context and question, with the part identical to the previous request marked, in the order shipped and the order before it.' }, pan(body, 'Six turns of one conversation', '14px'));
+    var el = svg('svg', { class: 'chart rungs' + (narrow ? ' fits' : ''), viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Six requests of one conversation: a fixed block of system messages, then the conversation, context and question, with the part identical to the previous request marked, in the order shipped and the order before it.' }, narrow ? body.appendChild(h('div', { class: 'pan', style: 'margin-top:14px' })) : pan(body, 'Six turns of one conversation', '14px'));
 
     // Axis: the fixed rungs squeezed into one block, then a break, then the
     // part that moves at a readable scale.
-    text(el, LW, top - 22, fmt(fixedSum) + ' chars', 'ax strong', 'start');
-    text(el, LW, top - 10, 'identical every turn', 'ax', 'start');
+    var HEAD = narrow ? 18 : 0; // on a phone the two lines stand above the axis numbers
+    text(el, LW, top - 22 - HEAD, fmt(fixedSum) + ' chars', 'ax strong', 'start');
+    text(el, LW, top - 10 - HEAD, 'identical every turn', 'ax', 'start');
     [0, 1000, 2000].forEach(function (v) {
       if (v * ts > TW) return;
       svg('line', { class: 'gl', x1: TX + v * ts, y1: top - 4, x2: TX + v * ts, y2: top + turns.length * RH }, el);
@@ -780,15 +793,16 @@
 
     // The total sent anew over the five follow-ups, both orders, always.
     var sumMax = Math.max(followups('new'), followups('old'));
-    var sscale = (W - LW - FW - 120) / sumMax;
-    text(el, LW, SUMY - 10, 'sent anew over turns 2 to 6', 'ax strong', 'start');
+    var SX = narrow ? 116 : LW + FW; // where the two total bars begin
+    var sscale = (W - SX - (narrow ? 48 : 120)) / sumMax;
+    text(el, narrow ? 0 : LW, SUMY - 10, 'sent anew over turns 2 to 6', 'ax strong', 'start');
     var sums = ['new', 'old'].map(function (o, k) {
       var y = SUMY + k * SRH;
       var g = svg('g', { class: 'sum' }, el);
       var hit = svg('rect', { class: 'hit', x: 0, y: y, width: W, height: SRH }, g);
-      text(g, LW + FW - 8, y + 15, o === 'new' ? 'the order shipped' : 'the order before it', 'sl', 'end');
-      var bar = svg('rect', { class: 'sbar', x: LW + FW, y: y + 5, width: followups(o) * sscale, height: SRH - 10, rx: 1 }, g);
-      text(g, LW + FW + followups(o) * sscale + 8, y + 15, fmt(followups(o)), 'sn', 'start');
+      text(g, narrow ? 0 : SX - 8, y + 15, o === 'new' ? 'the order shipped' : 'the order before it', 'sl', narrow ? 'start' : 'end');
+      var bar = svg('rect', { class: 'sbar', x: SX, y: y + 5, width: followups(o) * sscale, height: SRH - 10, rx: 1 }, g);
+      text(g, SX + followups(o) * sscale + 8, y + 15, fmt(followups(o)), 'sn', 'start');
       hit.addEventListener('click', function () { tb.set(o); });
       return { o: o, g: g };
     });
@@ -805,6 +819,7 @@
       };
     }
     function draw(order, animate) {
+      shown = order;
       if (anim) anim.stop();
       var qsx = R[order];
       var from = rows.map(function (row) { return row.cur; });
@@ -833,8 +848,9 @@
       if (animate && !REDUCE && from[0]) { anim = timeline(); anim.run([{ at: 0, dur: 650, fn: frame }]); }
       else frame(1);
     }
-    draw('new', false);
-    fig.fa = { set: function (o) { if (o.order) tb.set(o.order); } };
+    var shown = first;
+    draw(first, false);
+    fig.fa = { set: function (o) { if (o.order) tb.set(o.order); }, order: function () { return shown; } };
   }
 
   // ---- Specialists -------------------------------------------------------------

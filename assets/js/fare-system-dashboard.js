@@ -71,7 +71,7 @@ function anomalyChart(d,m,w,cl){
  g+=path(rows.map((r,i)=>[xx(i),yy(r.expected)]),'dash-expected-line')+path(rows.flatMap((r,i)=>Number.isFinite(r.amount)?[[xx(i),yy(r.amount)]]:[]),'dash-price-line');
  g+=line(xx(14),y,xx(14),y+ph,'dash-cursor');
  if(scored)g+=dot(xx(14),yy(rows[14].amount),4,'dash-price-dot')+t(xx(14)-7,yy(rows[14].amount)+19,cash(rows[14].amount),'dash-value dash-price','end');
- else g+=t(xx(14)-7,y+ph-10,'No fresh quote','dash-tick','end');
+ else g+=t(xx(14)-7,y+10,'No fresh quote','dash-tick','end');
  [[0,'Oct 13'],[7,'Oct 20'],[14,'Oct 27']].forEach(([i,label])=>g+=t(xx(i),y+ph+24,label,'dash-tick',i===0?'start':i===14?'end':'middle'));
  return svg(w,207,'Daily observations of the same November 17 departure. The last point is '+(scored?'220 dollars; confirmation evidence is listed separately below.':'unknown because the selected source is missing or stale.'),g,cl);
 }
