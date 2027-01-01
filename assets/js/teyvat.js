@@ -1,632 +1,261 @@
+/* =========================================================================
+   The Genshin Impact post: five figures over two data sets.
+
+   #gi-time     699 events, one line for each nation. Pick a question and press
+                "Why?" to walk back from cause to cause. Fits the page: time runs
+                right on a wide screen and down on a phone.
+   #gi-story    the whole story in fifteen chapters.
+   #gi-wiki     525 pages, one at a time.
+   #gi-quests   492 quest recaps, a dot for each, and the threads through them.
+   #gnoses      seven lines that end up in one place.
+
+   teyvat-wiki.json holds names, dates and links. Its texts, and the quest
+   recaps in teyvat.json, are fetched when a reader first needs them.
+   Addresses that open a place: #story-c9, #event-<id>, #wiki-<id>, #quest-<id>.
+   ========================================================================= */
 (() => {
   'use strict';
-  const root = document.getElementById('teyvat');
+  const K = window.StoryKit, { T, t, esc, zh } = K, $ = id => document.getElementById(id), root = $('gi-time');
   if (!root) return;
-  const $ = selector => root.querySelector(selector);
-  const atlas = $('.ty-atlas');
-  const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-  const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f'’".-]/g,'').toLowerCase();
-  const regions = ['Mondstadt','Liyue','Inazuma','Sumeru','Fontaine','Natlan','Nod-Krai','Snezhnaya'];
-  const colors = ['#70f2d2','#ffd077','#d0a6ff','#bcf18c','#81d6ff','#ff9872','#f1b8df','#bfeaff'];
-  const kinds = { Journey:'Main story', History:'History', Character:'Characters', Tribe:'Tribes', World:'World quests', Hangout:'Hangouts', Event:'Events', Commission:'Commissions' };
-  const labels = { WQ:'World quest', EQ:'Event', LQ:'Story quest', IQ:'Commission / errand', AQ:'Archon quest' };
-  const icon = path => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true">'+path+'</svg>';
-  const spark = 'M0 -8 Q1 -1 6 0 Q1 1 0 8 Q-1 1 -6 0 Q-1 -1 0 -8Z';
-  const repeat = (n,d) => Array.from({length:n},(_,i)=>'<path transform="rotate('+360*i/n+')" d="'+d+'"/>').join('');
-  // Original miniature emblems. Each is drawn around (0,0), in a 40-unit square.
-  const crests = [
-    [-1,1].map(s=>'<path transform="scale('+s+' 1)" d="M0 16Q-2 3 -11 1Q-17 -1 -18 -12Q-14 -7 -9 -7Q-1 -6 0 1 M-15 -6Q-8 -3 -6 -3L-2 3 M-14 3Q-6 4 -5 10L-11 7"/>').join('')+'<path d="M0 -16L3 -10L0 -6L-3 -10Z"/>',
-    '<path d="M0 -18L18 0L0 18L-18 0Z M-11 0L0 -11L11 0L0 11L-6 5L0 -1L4 3M-11 0L-7 4M0 -11L0 -6"/>',
-    repeat(3,'M0 -4C-14 -3 -12 -18 2 -17Q-5 -13 3 -8Q9 -3 4 1')+'<circle r="2"/>',
-    repeat(3,'M0 3Q-12 -4 0 -18Q10 -5 0 3L0 -10')+repeat(3,'M8 -4L14 -8'),
-    '<path d="M0 -18C-3 -11 -14 -2 -14 4A14 14 0 0 0 14 4C14 -2 3 -11 0 -18Z M-14 4C-5 -7 8 -6 8 4A7 7 0 1 1 -5 0Q-3 -4 2 -2"/>',
-    '<path d="M-3 16Q-18 10 -11 -6Q-10 1 -7 1Q-1 -5 -4 -18Q6 -13 6 -2L11 -7Q19 9 4 16Q10 8 0 2Q1 6 -3 9Q-6 12 -3 16Z"/>',
-    '<path d="M7 -15A16 16 0 1 0 15 7A14 14 0 0 1 7 -15Z"/><path d="'+spark+'" transform="translate(8 -3)"/>',
-    repeat(6,'M0 0V-18 M-5 -13L0 -9L5 -13 M0 -6L5 -3')
-  ];
-  async function load(url) {
-    const response = await fetch(url);
-    if (!response.ok) throw Error(response.status);
-    return response.json();
-  }
-  // A link pressed before the atlas is ready goes to the figure at once and opens its story later.
-  let early=null;
-  const hold = e => {
-    const link=e.target.closest('a.act[href="#teyvat"]');
-    if(!link) return;
-    e.preventDefault();
-    early=link;
-    root.scrollIntoView();
-  };
-  document.addEventListener('click',hold);
-  Promise.all([load(root.dataset.src),load(root.dataset.quests)]).then(start).catch(error => {
-    document.removeEventListener('click',hold);
-    console.error(error);
-    for (const fig of [root,document.getElementById('gnoses')]) {
-      if (!fig) continue;
-      fig.firstElementChild.hidden=true;
-      window.figureFailed(fig);
-    }
-  });
+  const comma = zh ? '，' : ', ', stop = zh ? '：' : ': ', url = root.dataset;
+  let act = () => {};
+  const go = K.links('a[data-gi]', a => act(a.dataset.gi));
+  K.load(url.src).then(D => window.inTurn ? window.inTurn(() => start(D)) : start(D)).catch(e => { console.error(e); ['gi-time', 'gi-story', 'gi-wiki', 'gi-quests', 'gnoses'].forEach(i => { const f = $(i); if (f) { f.querySelectorAll('.sk-wait').forEach(n => n.remove()); window.figureFailed(f); } }); });
 
-  const pause = () => window.inTurn(() => {});
-  async function start([{stories, paths, people}, quests]) {
-    const portrait = p => `<span aria-hidden="true" class="ty-face" style="--px:${(p.slot%12)*100/11}%;--py:${Math.floor(p.slot/12)*10}%"></span>`;
-    people.forEach((p,slot)=>{
-      p.slot=slot;
-      for(const id of p.ids) (quests[id].people ??= []).push(p);
-    });
-    const recap = new Map(stories.flatMap(s => s.ids.map(id=>[id,s])));
-    const index = Object.keys(quests).map(id =>
-      ({ids:[id], title:quests[id].title, kind:'Index', body:'', r:recap.get(id).r, story:recap.get(id)}))
-      .sort((a,b)=>a.title.localeCompare(b.title,'en'));
-    const aliases = [
-      ['scaramouche','wanderer','balladeer','kuni kuzushi','kabukimono'],
-      ['raiden shogun','ei','beelzebul'],['childe','tartaglia','ajax'],
-      ['tsaritsa','anastasya'],['columbina','damselette'],['lord of the night','yohualtecuhtin'],
-      ['morax','rex lapis','zhongli'],['venti','barbatos'],['nahida','kusanali','buer'],
-      ['pierro','the jester'],['capitano','thrain'],['sandrone','marionette'],
-      ['arlecchino','peruere','the knave'],['dottore','the doctor'],['signora','rosalyne'],
-      ['teyvat chapter interlude','interlude chapter']
-    ];
-    const byId = new Map();
-    await window.inTurns(stories.concat(index), s => {
-      s.id = (s.kind==='Index'?'q':'')+s.ids[0];
-      s.items = s.era ? [{label:s.era,title:s.title}] : s.ids.map(i=>quests[i]);
-      const names=s.items.flatMap(q=>q.cast||[]).map(n=>normalize(n));
-      function order(p) {
-        if (normalize(s.title).startsWith(normalize(p.name.split(' ').at(-1))+' ')) return -1;
-        const i=names.indexOf(normalize(p.name));
-        return i<0 ? names.length : i;
-      }
-      s.people=[...new Set(s.items.flatMap(q=>q.people||[]))].sort((a,b)=>order(a)-order(b));
-      s.keywords = normalize([...(s.routes||[]).flat(), ...s.people.flatMap(p=>p.en?[p.name,p.en]:[p.name]), s.title, s.body, regions[s.r], s.kind, ...s.ids, ...s.items.flatMap(q =>
-        [q.title,q.label,...(q.cast||[]),...(q.parts||[])])].join(' '));
-      const words = ' '+s.keywords.replace(/[^a-z0-9]+/g,' ')+' ';
-      for(const names of aliases) {
-        if(names.some(name=>words.includes(' '+name+' '))) s.keywords+=' '+names.join(' ');
-      }
-      byId.set(s.id,s);
-    });
-    people.forEach(p=>{
-      p.count=new Set(p.ids.map(id=>recap.get(id))).size;
-      // Translated data keeps the English name in "en", so either name finds a person.
-      const name=normalize(p.en||p.name);
-      p.terms=(p.en ? normalize(p.name)+' ' : '')+name+' '+(aliases.find(set=>set.includes(name))||[]).join(' ');
-    });
-    await pause();
-    atlas.innerHTML = `
-      <div class="ty-mast"><span><b>✧</b> Teyvat <i>/</i> Story atlas</span>
-          <div class="ty-views" role="group" aria-label="Explore the atlas">
-            <button data-view="map" aria-pressed="true">Star map</button>
-            <button data-view="cast" aria-pressed="false">Cast</button>
-            <button data-view="paths" aria-pressed="false">Threads</button>
-          </div>
-          <button type="button" data-action="expand" aria-label="Expand atlas" title="Expand atlas">${icon('<path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>')}</button>
-      </div>
-      <div class="ty-sky">
-        <div class="ty-map" role="group" aria-label="Regions and story stars"></div>
-        <section class="ty-shelf" hidden>
-          <div class="ty-lookup"><input type="search" aria-label="Filter the gallery" autocomplete="off"><span role="status"></span></div>
-          <div class="ty-gallery"></div>
-        </section>
-        <div class="ty-tip" hidden></div>
-        <div class="ty-bottom"><span class="ty-route"></span><button data-action="clear" hidden>Clear ×</button><button data-action="reset">↺ &nbsp; Reset</button></div>
-      </div>
-      <div class="ty-controls">
-        <label>${icon('<circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/>')}<input type="search" aria-label="Search every story and quest" placeholder="Search characters, quests…" autocomplete="off"></label>
-        <div class="ty-tabs" role="group" aria-label="Story types">
-          ${Object.entries({All:'All stories',...kinds,Index:'Index'}).map(([k,v])=>`<button data-kind="${k}">${v}</button>`).join('')}
-        </div>
-        <select class="ty-type" aria-label="Story type">
-          ${Object.entries({All:'All stories',...kinds,Index:'Index'}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}
-        </select>
-        <select class="ty-thread" aria-label="Follow a storyline"><option value="-1">Threads…</option>
-          ${paths.map((p,i)=>`<option value="${i}">${esc(p.title)}</option>`).join('')}
-        </select>
-      </div>
-      <div class="ty-book">
-        <div class="ty-directory">
-          <div class="ty-count" role="status"></div>
-          <div class="ty-list" role="group" aria-label="Stories"></div>
-        </div>
-        <div class="ty-reader">
-          <div class="ty-nav"><span></span><a class="ty-link" aria-label="Link to this story" title="Link to this story">${icon('<path d="M10 14l4-4m-7 0L4 13a5 5 0 007 7l3-3m-4-10l3-3a5 5 0 017 7l-3 3"/>')}</a><button data-action="prev" aria-label="Previous story">←</button><button data-action="next" aria-label="Next story">→</button></div>
-          <div class="ty-page" tabindex="0" role="region" aria-label="Story text"></div>
-        </div>
-      </div>`;
-    const map = $('.ty-map'), tip = $('.ty-tip'), list = $('.ty-list'), page = $('.ty-page');
-    const input = $('.ty-controls input'), select = $('.ty-thread'), type = $('.ty-type');
-    let region = -1, kind = 'All', path = -1, current = stories[0], results = stories;
-    const trail=[];
-    let dots = new Map(), person = null, view = 'map';
-    const shelf=$('.ty-shelf'), lookup=$('.ty-lookup input'), gallery=$('.ty-gallery');
-    const sortedPeople=[...people].sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  const LANE = { world: ['The whole world', '#8b8378'], khaenriah: ['Khaenri’ah', '#6a4a36'], mondstadt: ['Mondstadt', '#169a84'], liyue: ['Liyue', '#c48a0d'], inazuma: ['Inazuma', '#8a50cf'], sumeru: ['Sumeru', '#5a9a22'], fontaine: ['Fontaine', '#2a62c9'], natlan: ['Natlan', '#dd5027'], nodkrai: ['Nod-Krai', '#c4519d'], snezhnaya: ['Snezhnaya', '#3fa3cc'] };
+  const ORDER = Object.keys(LANE), REGION = ['mondstadt', 'liyue', 'inazuma', 'sumeru', 'fontaine', 'natlan', 'nodkrai', 'snezhnaya'];
+  const TYPE = { person: ['People', 'Person'], god: ['Gods and dragons', 'God or great power'], group: ['Groups', 'Group'], place: ['Places', 'Place'], idea: ['Ideas and events', 'Idea'], people: ['Kinds of beings', 'Kind of being'], thing: ['Things', 'Thing'] };
+  const KIND = { Journey: 'Main story', Character: 'Character story', Hangout: 'Hangout story', World: 'World story', Tribe: 'Tribe story', Commission: 'Commission story', Event: 'Limited event', History: 'History' };
+  // Five questions a new player asks, and the causes behind each, latest first. Every step is a link in the data.
+  const ASK = [
+    ['Why does a dragon attack Mondstadt?', 't08-stormterror-attack t07-stormterror t05-durin t05-gold-monsters t05-sinners t05-vessel t04-sibling-crowned t04-sibling-summoned t04-ship-crash', 'Eight steps back from the first dragon fight, and it is your own ship that falls out of the sky.'],
+    ['Why won’t your twin come home?', 't08-sibling-abyss t06-twin-joins t06-order t05-khaenriah-falls t05-gods-summoned t04-irmin-abyss t01-nibelung-returns t01-moons-raised t01-saint-warning', 'The quarrel your twin has joined is older than people.'],
+    ['Why is Inazuma closed?', 't07-decree t06-euthymia t05-makoto-dies t05-gods-summoned t04-secrets-beyond-sky t04-irmin-king', 'It goes back to the last king of a country that no longer exists.'],
+    ['Why does Fontaine flood?', 't09-flood t01-original-sin t01-egeria t01-sovereigns-fall t01-four-shades t01-arrival', 'Fontaine’s flood starts with the day heaven arrived.'],
+    ['Why do the Fatui want the Gnoses?', 't07-lazzo t06-fatui t05-anastasya t05-belyi-tsar t02-tsar-archon', 'A ruler of the north wanted to bring down heaven long before there were any Fatui.']
+  ].map(q => [q[0], q[1].split(' '), q[2]]);
 
-    function browse() {
-      const term=normalize(lookup.value.trim()), cast=view==='cast';
-      const cards=cast ? sortedPeople.filter(p=>p.terms.includes(term)).map(p=>
-        `<button data-person="${p.slot}">${portrait(p)}<strong>${esc(p.name)}</strong><small>${p.count} ${p.count===1?'story':'stories'}</small></button>`
-      ) : paths.map((p,i)=>{
-        const steps=p.ids.map(id=>byId.get(id));
-        if(!normalize(p.title).includes(term) && !steps.some(s=>s.keywords.includes(term))) return '';
-        const points=steps.map((s,j)=>[6+228*j/(steps.length-1), 8+s.r*4]);
-        const line=`<svg viewBox="0 0 240 44" aria-hidden="true"><polyline points="${points.join(' ')}" stroke="#98b4d0" fill="none"/>
-          ${steps.map((s,j)=>`<circle fill="${colors[s.r]}" cx="${points[j][0]}" cy="${points[j][1]}" r="3.6"/>`).join('')}</svg>`;
-        return `<button data-path="${i}"><strong>${esc(p.title)}</strong>${line}
-          <small>${regions[steps[0].r]} → ${regions[steps.at(-1).r]} · ${steps.length} stories</small></button>`;
-      }).filter(Boolean);
-      gallery.className='ty-gallery ty-grid-'+view;
-      gallery.innerHTML=cards.join('')||'<span>No matches</span>';
-      gallery.scrollTop=0;
-      $('.ty-lookup span').textContent=cards.length+(cast?' characters':' threads');
-    }
-    function changeView(value) {
-      view=value;
-      map.hidden=view!=='map';
-      tip.hidden=true;
-      shelf.hidden=!map.hidden;
-      root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
-      if(map.hidden) {
-        lookup.value='';
-        lookup.placeholder=view==='cast'?'Find a character…':'Find a thread or story…';
-        browse();
-      } else drawSky();
-    }
-    lookup.addEventListener('input',browse);
-    const groups = regions.map((_,i)=>stories.filter(s=>s.r===i));
+  function start(D) {
+    const EV = D.events, E = {}, EN = Object.fromEntries(D.entries.map(e => [e.id, e])), CH = D.chapters;
+    EV.forEach((e, i) => { E[e.id] = e; e.n = i; e.from = []; e.c = LANE[e.lanes[0]][1]; }); EV.forEach(e => e.to.forEach(i => E[i].from.push(e.id)));
+    D.entries.forEach(e => { e.ev = []; }); EV.forEach(e => e.who.forEach(w => EN[w].ev.push(e.id)));
+    let words; const W = () => words || (words = K.load(url.words).catch(e => { words = null; throw e; }));
+    let atlas; const A = () => atlas || (atlas = K.load(url.stories).then(a => { a.by = {}; a.stories.forEach((s, i) => { s.n = i; s.id = s.ids[0]; s.ids.forEach(q => { a.by[q] = s; }); }); return a; }).catch(e => { atlas = null; throw e; }));
+    let index; const Q = () => index || (index = K.load(url.quests).catch(e => { index = null; throw e; }));
+    const land = l => T(LANE[l][0]), lands = e => e.lanes.map(land).join(comma), sorry = `<p class="q-say">${t('This could not load. Check your connection and try again.')}</p>`;
+    // [[entry|words]] is a name with a page. [event:id|words] is an event, numbered as the chapter numbers it.
+    const rich = (s, at, num) => esc(s).replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, i, w) => i === at || !EN[i] ? w || (EN[i] ? esc(EN[i].name) : i) : `<button type="button" class="gi-name" data-wiki="${i}">${w || esc(EN[i].name)}</button>`).replace(/\[event:([\w-]+)\|([^\]]+)\]/g, (_, i, w) => `<button type="button" data-ev="${i}" aria-expanded="false">${w}${num ? `<sup>${num.indexOf(i) + 1}</sup>` : ''}</button>`);
+    const paras = (s, at) => s.split('~~').map(p => `<p>${rich(p, at)}</p>`).join('');
+    const names = l => `<div class="sk-chips gi-who">${l.map(i => `<button type="button" data-wiki="${i}">${esc(EN[i].name)}</button>`).join('')}</div>`;
+    const to = (i, attr = 'event') => `<button type="button" class="sk-to" data-${attr}="${i}">${esc(E[i].title)}<em>${esc(E[i].when)}</em></button>`;
+    const many = (l, n, f) => l.slice(0, n).map(f).join('') + (l.length > n ? `<details class="gi-more"><summary>${t(`# more`.replace('#', l.length - n))}</summary>${l.slice(n).map(f).join('')}</details>` : '');
+    const src = l => `<details class="gi-more gi-src"><summary>${t('Sources')}</summary><p><span>${t('Written in my own words from the Genshin Impact Wiki')}</span>${stop}${l.map(p => `<a href="https://genshin-impact.fandom.com/wiki/${encodeURIComponent(p.replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(p)}</a>`).join(comma)}${zh ? '。' : '.'}</p></details>`;
+    const sure = e => e.sure === 'inferred' ? `<p class="q-label">${t('The game hints at this and never says it outright.')}</p>` : e.sure === 'disputed' ? `<p class="q-label">${t('Accounts of this inside the game disagree.')}</p>` : '';
 
-    function drawSky() {
-      const w = map.clientWidth, h = map.clientHeight;
-      const visible=new Set(results.map(s=>s.story||s));
-      if (!w || !h) return;
-      const narrow = w < 810, cols = narrow ? 4 : 8, step = w/cols;
-      const u = Math.min(step/162, h/(narrow ? 375 : 260),1.28);
-      const centers = regions.map((_,i) => ({
-        x:step*((narrow && i>3 ? 7-i : i)+0.5),
-        y:narrow ? h*(i>3 ? .69 : .255) + (i%2? -8:8) : h*[.45,.275,.463,.317,.49,.306,.435,.255][i]
-      }));
-      const curve = centers.map(({x,y},i)=>{
-        if(!i) return `M${x} ${y}`;
-        const p=centers[i-1], bend=narrow && i===4 ? step*.45 : (x-p.x)*.5;
-        return `C${p.x+bend} ${p.y} ${x-(narrow && i===4 ? -bend:bend)} ${y} ${x} ${y}`;
-      }).join(' ');
-      let svg = `<svg width="${w}" height="${h}" aria-hidden="true"><defs>
-        <radialGradient id="ty-halo"><stop stop-color="white" stop-opacity=".36"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-        <path id="ty-spark" d="${spark}"/></defs>
-        <path d="${curve}" stroke="#e0d3aa" stroke-width="4" opacity=".18" fill="none"/>
-        <path d="${curve}" stroke="#f8ecca" stroke-width="1.3" opacity=".9" fill="none"/>
-        <path d="${curve}" stroke="white" stroke-width="2.4" stroke-dasharray="2 10" opacity=".8" fill="none"/>`;
-      let buttons = '';
-      dots = new Map();
-      centers.forEach(({x,y},r)=>{
-        const color=colors[r], group=groups[r];
-        // Keep the main route nearest the crest. The outer ring holds short accounts.
-        const rings=[group.filter(s=>s.kind==='Journey'),group.filter(s=>s.kind!=='Journey'&&!s.short),group.filter(s=>s.short)];
-        let arcs='',stars='';
-        rings.forEach((ring,k)=>ring.forEach((s,j)=>{
-          const a=(-207+234*(j+.5)/ring.length)*Math.PI/180;
-          const radius=[42,59,75][k]+Math.sin((j+1)*21+r)*2;
-          const dx=Math.cos(a)*radius*u, dy=Math.sin(a)*radius*u;
-          dots.set(s.id,{x:x+dx,y:y+dy});
-          const main=s.kind==='Journey', selected=s===(current?.story||current);
-          const lit=visible.has(s);
-          const size=(selected ? 1.2 : main ? .87 : s.short ? .32 : .46)*Math.max(u,.52);
-          arcs += !j?'M':'L';
-          arcs += (x+dx)+' '+(y+dy)+' ';
-          stars += `<g class="ty-star" data-star="${s.id}" transform="translate(${x+dx} ${y+dy})" opacity="${lit ? 1 : .19}">
-            <circle r="${size*11}" fill="url(#ty-halo)"/>
-            <use href="#ty-spark" transform="scale(${size})" fill="${main||selected?'#fffbd8':color}"/>
-            ${selected?'<circle r="11" fill="none" stroke="#ffda86"/>':''}
-            <circle r="${Math.max(2.9,(main?7:4)*u)}" fill="transparent"/></g>`;
-        }));
-        const hit=group.some(s=>visible.has(s));
-        svg+=`<path fill="none" stroke="${color}" opacity="${hit ? .41 : .12}" d="${arcs}"/>${stars}`;
-        buttons+=`<button data-region="${r}" aria-pressed="${region===r}" aria-label="${regions[r]}, ${group.length} stories"
-          class="ty-seal ${(current?.story||current)?.r===r?'is-here':''} ${!hit?'is-faint':''}" style="left:${x}px;top:${y}px;--tone:${color};--d:${Math.max(36,62*u)}px">
-          <svg viewBox="-34 -34 68 68" aria-hidden="true" fill="none" stroke="currentColor">
-          <circle r="29" fill="#0c2047"/><circle r="26" opacity=".6"/><circle r="32" stroke-dasharray="1 5.28"/>
-          <g fill="currentColor" stroke="none">${repeat(4,'M0 -34L3 -29L0 -24L-3 -29Z')}</g>
-          <g stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">${crests[r]}</g></svg>
-          <span>${regions[r]}</span></button>`;
-      });
-      if(path>=0 || person || input.value.trim()) {
-        const points=Array.from(visible,s=>dots.get(s.id)).filter(Boolean);
-        if(points.length>1 && points.length<36) {
-          svg+=`<polyline fill="none" stroke="#ffdf95" stroke-width="1.6" opacity=".82" points="${points.map(p=>p.x+','+p.y).join(' ')}" pointer-events="none"/>`;
+    /* ------------------------------------------------ every event, and why */
+    const time = (() => {
+      const box = K.mount(root, `
+        <div class="sk-chips gi-ask" role="group" aria-label="${t('Pick a question')}">${ASK.map((q, i) => `<button type="button" data-ask="${i}" aria-pressed="false">${t(q[0])}</button>`).join('')}</div>
+        <div class="sk-pic gi-map"></div>
+        <div class="gi-now"></div>
+        <div class="gi-tools"><div class="sk-find"></div><label><span class="q-sr">${t('Follow one nation')}</span><select class="q-pick"><option value="">${t('All nations')}</option>${ORDER.map(l => `<option value="${l}">${t(LANE[l][0])}</option>`).join('')}</select></label>${K.stepper('event', '')}</div>`);
+      const q = s => box.querySelector(s), pic = q('.gi-map'), now = q('.gi-now'), count = q('.sk-count'), pick = q('select');
+      let M = null, trail = [], ask = -1, hover = null, lane = '', turn = 0;
+      const cur = () => trail[trail.length - 1];
+      function layout(w) {
+        const wide = w > 700, pad = wide ? 96 : 12, LS = wide ? 33 : (w - 108) / 9, off = wide ? 20 : 64, U = wide ? w - pad - 14 : Math.round(w * 1.75), top = wide ? 0 : 74;
+        const per = D.eras.map((_, i) => EV.filter(e => e.era === i)), min = D.eras.map(e => wide ? K.textWidth(T(e.short), 12) + 12 : 26), free = U - min.reduce((a, b) => a + b); let a = wide ? pad : top; const era = [], at = {};
+        per.forEach((l, i) => { const size = min[i] + free * l.length / EV.length; era.push([a, size]); l.forEach((e, k) => { at[e.id] = a + 5 + (k + .5) / l.length * (size - 8); }); a += size; });
+        const L = Object.fromEntries(ORDER.map((l, i) => [l, off + i * LS])), H = wide ? off + LS * 9 + 42 : top + U + 6;
+        return { w, wide, era, H, L, LS, xy: (id, l) => wide ? [at[id], L[l || E[id].lanes[0]]] : [L[l || E[id].lanes[0]], at[id]] };
+      }
+      const curve = (a, b) => { const p = M.xy(a), q = M.xy(b); if (M.wide) { const m = (q[0] - p[0]) * .5, h = p[1] === q[1] ? Math.min(30, 6 + Math.abs(q[0] - p[0]) * .12) : 0; return `M${p.map(n => n.toFixed(1))}C${(p[0] + m).toFixed(1)} ${(p[1] - h).toFixed(1)} ${(q[0] - m).toFixed(1)} ${(q[1] - h).toFixed(1)} ${q.map(n => n.toFixed(1))}`; } const m = (q[1] - p[1]) * .5, h = p[0] === q[0] ? Math.min(24, 6 + Math.abs(q[1] - p[1]) * .12) * (p[0] > M.w - 40 ? -1 : 1) : 0; return `M${p.map(n => n.toFixed(1))}C${(p[0] + h).toFixed(1)} ${(p[1] + m).toFixed(1)} ${(q[0] + h).toFixed(1)} ${(q[1] - m).toFixed(1)} ${q.map(n => n.toFixed(1))}`; };
+      function draw(w) {
+        const m = M = layout(w || M.w), R = m.wide ? [0, 2.1, 2.9, 4.8] : [0, 1.5, 2.1, 3.7], end = m.era[13][0] + m.era[13][1]; let back = '', lines = '', dots = '';
+        m.era.forEach(([a, s], i) => { const n = t(D.eras[i].short); back += m.wide ? `${i ? `<path d="M${a.toFixed(1)} 8V${m.H - 30}" stroke="#efedea"/>` : ''}<text x="${(a + s / 2).toFixed(1)}" y="${m.H - 12}" text-anchor="middle">${n}</text>` : `<path d="M0 ${a.toFixed(1)}H${m.w}" stroke="#e9e6e2"/>`; });
+        ORDER.forEach(l => { const v = m.L[l]; lines += m.wide ? `<path d="M${m.era[0][0]} ${v.toFixed(1)}H${end.toFixed(1)}" stroke="${LANE[l][1]}" stroke-opacity=".34" stroke-width="1.5"/><text class="nm" x="${m.era[0][0] - 10}" y="${(v + 4).toFixed(1)}" text-anchor="end" fill="${LANE[l][1]}">${l === 'world' ? t('Everywhere') : t(LANE[l][0])}</text>` : `<path d="M${v.toFixed(1)} ${m.era[0][0]}V${end.toFixed(1)}" stroke="${LANE[l][1]}" stroke-opacity=".34" stroke-width="1.5"/><text class="nm" transform="translate(${(v + 3).toFixed(1)} ${m.era[0][0] - 7}) rotate(-52)" fill="${LANE[l][1]}">${l === 'world' ? t('Everywhere') : t(LANE[l][0])}</text>`; });
+        const web = [[], [], [], []]; let k = 0; EV.forEach(e => e.to.forEach(i => web[k++ % 4].push(curve(e.id, i))));
+        EV.forEach(e => { const p = m.xy(e.id); dots += `<circle data-k="${e.id}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${R[e.imp]}" fill="${e.c}"/>`; });
+        const tags = m.wide ? '' : m.era.map(([a], i) => `<text class="era" x="0" y="${(a + 11).toFixed(1)}">${t(D.eras[i].short.split(/, |、|，/)[0])}</text>`).join('');
+        pic.innerHTML = `<svg viewBox="0 0 ${m.w} ${Math.ceil(m.H)}" height="${Math.ceil(m.H)}" role="img" aria-label="${t('699 events in order, on one line for each nation. The buttons below step through them.')}"><g class="ticks">${back}</g><g class="web">${web.map(p => `<path d="${p.join('')}" fill="none" stroke="#3a3a55" stroke-opacity="${m.wide ? .05 : .036}"/>`).join('')}</g>${lines}${tags}<g class="dots">${dots}</g><g class="on"></g></svg>`; paint();
+      }
+      function paint() {
+        if (!M) return; const g = pic.querySelector('.on'), id = cur(), e = E[id], r = M.wide ? 7.5 : 6.5; let h = '';
+        pic.querySelector('.dots').classList.toggle('dim', !!id || !!lane); pic.querySelectorAll('.dots .hot').forEach(n => n.classList.remove('hot')); if (lane) EV.forEach(v => { if (v.lanes.includes(lane)) { const n = pic.querySelector(`.dots [data-k="${v.id}"]`); n.classList.add('hot'); } });
+        if (id) {
+          const thin = (a, b, c) => `<path d="${curve(a, b)}" fill="none" stroke="${c}" stroke-width="1.6"/>`; e.from.forEach(i => { if (i !== trail[trail.length - 2]) h += thin(i, id, E[i].c); }); e.to.forEach(i => { if (i !== trail[trail.length - 2]) h += thin(id, i, e.c); });
+          [...e.from, ...e.to].forEach(i => { const p = M.xy(i); h += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${M.wide ? 4.5 : 3.6}" fill="${E[i].c}"/>`; });
+          for (let i = 1; i < trail.length; i++) { const [a, b] = E[trail[i]].n < E[trail[i - 1]].n ? [trail[i], trail[i - 1]] : [trail[i - 1], trail[i]]; h += `<path d="${curve(a, b)}" fill="none" stroke="#fff" stroke-width="${M.wide ? 7 : 6}"/><path d="${curve(a, b)}" fill="none" stroke="#282828" stroke-width="${M.wide ? 3 : 2.6}"${i === trail.length - 1 ? ' class="fresh" pathLength="1"' : ''}/>`; }
+          trail.slice(0, -1).forEach(i => { const p = M.xy(i); h += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r - 1.5}" fill="${E[i].c}" stroke="#282828" stroke-width="2"/>`; });
+          const p = M.xy(id); h += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r + 1}" fill="${e.c}" stroke="#282828" stroke-width="3"/>`;
         }
+        const k = hover && hover !== id ? hover : id; if (k) { const p = M.xy(k), s = E[k].title, max = M.w - 8; let n = s, tw = K.textWidth(n, 13, 500) + 16; while (tw > max) { n = n.slice(0, -6) + '…'; tw = K.textWidth(n, 13, 500) + 16; } const x = Math.max(2, Math.min(M.w - tw - 2, p[0] - tw / 2)), y = p[1] - 40 < 0 ? p[1] + 15 : p[1] - 39; h += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${tw.toFixed(1)}" height="25" rx="4" fill="#282828"/><text class="tag" x="${(x + tw / 2).toFixed(1)}" y="${(y + 17).toFixed(1)}" text-anchor="middle">${esc(n)}</text>`; }
+        g.innerHTML = h;
       }
-      const active=map.contains(document.activeElement) ? document.activeElement.dataset.region : null;
-      map.innerHTML=svg+'</svg>'+buttons;
-      if(active) $('[data-region="'+active+'"]').focus({preventScroll:true});
-      tip.hidden=true;
-    }
-    function filter(keep, preserveTrail=false) {
-      if(!preserveTrail) trail.length=0;
-      const query=normalize(input.value.trim()).split(/\s+/).filter(Boolean);
-      // Short names like Ei would otherwise match words like “their”.
-      const matches = s => query.every(q => quests[q] ? s.ids.includes(q) : /^[a-z0-9]{2}$/.test(q)
-        ? s.keywords.split(/[^a-z0-9]+/).includes(q)
-        : s.keywords.includes(q));
-      const pool=path>=0 ? paths[path].ids.map(i=>byId.get(i)) : kind==='Index' ? index : stories;
-      results=pool.filter(s=>(region<0 || region===s.r) && (kind==='All'||kind===s.kind) && (!person || s.people.includes(person)) && matches(s));
-      current=results.includes(keep)?keep:results[0];
-      select.value=String(path);
-      type.value=kind;
-      root.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind && path<0));
-      $('[data-action=clear]').hidden=!person;
-      $('.ty-route').textContent=person?person.name:path>=0?paths[path].title:region>=0?regions[region]:query.length?'Search results':kind==='Index'?'Quest index':kind==='All'?`${stories.length} stories  ·  ${paths.length} threads`:kinds[kind];
-      $('.ty-count').textContent=results.length.toLocaleString('en-US')+' '+(results.length===1?'entry':'entries')+(person?' · '+person.name:'')+(region>=0?' in '+regions[region]:'');
-      list.innerHTML=results.map((s,i)=>`<button data-open="${s.id}" tabindex="-1" style="--tone:${colors[s.r]||'#b9c3d4'}">
-        <span>${String(i+1).padStart(2,'0')}</span><span>${esc(s.title)}<small>${esc(s.body ? regions[s.r]+' · '+kinds[s.kind] : 'Index · '+labels[s.items[0].type])}</small></span></button>`).join('');
-      list.scrollLeft=list.scrollTop=0;
-      show();
-    }
-    function revealRow() {
-      const row=list.querySelector('[aria-current]');
-      if(!row) return;
-      const y=row.offsetTop, x=row.offsetLeft;
-      if(x<list.scrollLeft || x+row.offsetWidth>list.scrollLeft+list.clientWidth) list.scrollLeft=x;
-      if(y<list.scrollTop || y+row.offsetHeight>list.scrollTop+list.clientHeight) list.scrollTop=y-list.clientHeight/3;
-    }
-    // One list row is in the tab order at a time. Arrow keys move between rows.
-    function setTabStop(row) {
-      list.querySelector('[tabindex="0"]')?.setAttribute('tabindex','-1');
-      row?.setAttribute('tabindex','0');
-    }
-    function show() {
-      const i=results.indexOf(current), s=current;
-      list.querySelector('[aria-current]')?.removeAttribute('aria-current');
-      list.children[i]?.setAttribute('aria-current','true');
-      setTabStop(list.children[i]);
-      revealRow();
-      $('[data-action=prev]').disabled=i<=0;
-      $('[data-action=next]').disabled=i<0||i===results.length-1;
-      $('.ty-link').hidden=!s;
-      if(s) $('.ty-link').href='#teyvat-'+s.id;
-      drawSky();
-      page.scrollTop=0;
-      if(!s) {
-        $('.ty-nav span').textContent='No matches';
-        page.innerHTML='<p>Try another name, or <button data-action="reset">reset the atlas</button>.</p>';
-        return;
+      const best = id => { const c = ask >= 0 ? ASK[ask][1] : [], i = c.indexOf(id); if (i >= 0 && c[i + 1]) return c[i + 1]; if (i >= 0) return null; return E[id].from.slice().sort((a, b) => E[b].imp - E[a].imp || E[b].n - E[a].n)[0]; };
+      async function card() {
+        const id = cur(), e = E[id], mine = ++turn, prev = trail[trail.length - 2], why = best(id), steps = ask >= 0 ? trail.length - 1 : 0, last = ask >= 0 && id === ASK[ask][1][ASK[ask][1].length - 1];
+        count.textContent = T(`${e.n + 1} of ${EV.length}`); box.querySelectorAll('[data-ask]').forEach((b, i) => b.setAttribute('aria-pressed', i === ask)); now.style.setProperty('--c', e.c);
+        now.innerHTML = `<div class="gi-say">${prev ? `<button type="button" class="sk-back" data-back>${K.arrow(-1)}<span>${esc(E[prev].title)}</span></button>` : ''}<p class="q-label">${esc(e.when)}</p><h3 tabindex="-1">${esc(e.title)}</h3><div class="gi-text"><p class="q-label">${t('Loading…')}</p></div>${last ? `<p class="gi-end">${t(ASK[ask][2])}</p>` : ''}${why ? `<button type="button" class="q-go gi-why" data-why="${why}">${t(steps ? 'And why did that happen?' : 'Why did that happen?')}</button>` : e.from.length ? '' : last ? '' : `<p class="gi-end">${t('No earlier cause is known. This is where it starts.')}</p>`}</div>
+          <div class="gi-links"><div>${e.from.length ? `<h4>${t('Because of')}</h4>${many(e.from.slice().sort((a, b) => E[b].imp - E[a].imp), M.wide ? 4 : 3, i => to(i, 'step'))}` : ''}</div><div>${e.to.length ? `<h4>${t('Which led to')}</h4>${many(e.to.slice().sort((a, b) => E[b].imp - E[a].imp), M.wide ? 4 : 3, i => to(i, 'step'))}` : ''}</div></div>`;
+        try { const w = (await W()).events[id]; if (mine !== turn) return; now.querySelector('.gi-text').innerHTML = paras(w.text) + sure(e);
+          const c = CH.findIndex(c => c.ev.includes(id)); now.insertAdjacentHTML('beforeend', `<div class="gi-rest"><p class="q-label">${esc(lands(e))}</p>${e.who.length ? names(e.who.slice(0, 8)) : ''}${c >= 0 ? `<button type="button" class="sk-go" data-chapter="${CH[c].id}">${t('Chapter ' + (c + 1))}${stop}${esc(CH[c].title)}</button>` : ''}${w.told.slice(0, 3).map(i => `<button type="button" class="sk-go" data-quest="${i}">${t('Quest')}${stop}${esc(D.told[i] || i)}</button>`).join('')}${src(w.src)}</div>`); } catch (x) { if (mine === turn) now.querySelector('.gi-text').innerHTML = sorry; }
       }
-      $('.ty-nav span').textContent=(s.story?'Quest index':regions[s.r]+'  /  '+kinds[s.kind])+'  ·  '+(i+1)+' of '+results.length;
-      const lead=s.items[0], story=s.story||s;
-      const target=byId.get(s.related);
-      const connection=s.note ? `<div class="ty-note" style="--tone:${colors[target.r]}">
-        <div>${esc(s.note)}</div>
-        <button data-story="${target.id}"><svg width="25" height="25" viewBox="-21 -21 42 42" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true">${crests[target.r]}</svg>${esc(target.title)} →</button>
-      </div>` : '';
-      const choices=story.routes?`<div class="ty-choices" style="--tone:${colors[s.r]}">
-        <div>Alternate endings · ${story.routes.length}</div>
-        ${story.routes.map(([route,outcome],n)=>`<details ${n?'':'open'}><summary>${esc(route)}</summary><p>${esc(outcome)}</p></details>`).join('')}
-        <a href="${story.guide}" target="_blank" rel="noopener">Dialogue choices for each ending ↗</a>
-      </div>`:'';
-      const more=s.people.length-4;
-      const portraits=s.people.map(p=>`<button data-person="${p.slot}" title="Follow ${esc(p.name)} through ${p.count} stories">${portrait(p)}${esc(p.name)}</button>`).join('');
-      const related=paths.map((p,j)=>p.ids.includes(story.id)?`<button data-path="${j}" aria-pressed="${j===path}">${esc(p.title)}</button>`:'').join('');
-      const cast=[...new Set(s.items.flatMap(q=>q.cast||[]))].filter(n=>!s.people.some(p=>(' '+p.terms+' ').includes(' '+normalize(n)+' '))).slice(0,8);
-      const links=s.era ? `<a href="https://teyvatica.com/lore/${s.id}" target="_blank" rel="noopener">Teyvatica · ${esc(s.id.replaceAll('-',' '))} ↗</a>` : s.items.map((q,j)=>{
-        const url=q.slug?'https://teyvatica.com/dialogue/'+q.slug:q.aza?'https://genshin.aza.gg/quest/'+s.ids[j]+'?l=en':'';
-        return `<div>${url?`<a href="${url}" target="_blank" rel="noopener">${esc(q.title)} ↗</a>`:`<span>${esc(q.title)}</span>`}
-          ${q.parts?.length?'<small>'+q.parts.map(esc).join(' · ')+'</small>':''}</div>`;
-      }).join('');
-      const track=path<0 ? '' : '<div class="ty-track" role="group" aria-label="Thread progress">'+results.map((item,n)=>
-        `<button data-open="${item.id}" aria-label="${esc(item.title)}" title="${esc(item.title)}" aria-current="${item===s}" style="--tone:${colors[item.r]}">${n+1}</button>`).join('')+'</div>';
-      page.innerHTML=`
-        ${trail.length?`<button class="ty-back" data-action="back">← Back to ${esc(trail.at(-1).current.title)}</button>`:''}
-        ${track}
-        <div class="ty-banner" style="--bx:${s.r%2*100}%;--by:${Math.floor(s.r/2)*100/3}%;--tone:${colors[s.r]}">
-        <div class="ty-meta">${esc([lead.label, s.body && lead.title!==s.title ? lead.title : '', lead.v?'v'+lead.v:''].filter(Boolean).join(' · '))}</div>
-        <div class="ty-title" role="heading" aria-level="2" aria-live="polite">${esc(s.title)}</div>
-        </div>
-        ${portraits?`<div class="ty-speakers" role="group" aria-label="Follow a character">
-          ${portraits}${more>0?`<button data-action="speakers" data-total="${more}" aria-expanded="false">+${more} more</button>`:''}
-        </div>`:''}
-        ${s.story?`<div class="ty-related"><button data-story="${story.id}">Part of · ${esc(story.title)} →</button></div>`:''}
-        ${story.body.split('~~').map(t=>'<p>'+esc(t)+'</p>').join('')}
-        ${cast.length?'<div class="ty-cast">Voices &nbsp; '+cast.map(name=>`<button data-name="${esc(name)}">${esc(name)}</button>`).join(' · ')+'</div>':''}
-        ${choices}
-        ${connection}
-        ${related?'<div class="ty-related">'+related+'</div>':''}
-        ${s.era ? `<div class="ty-related"><button data-story="${s.related}">In the game · ${esc(byId.get(s.related).title)} →</button></div>` : ''}
-        <details ${s.body?'':'open'}><summary>${s.era ? 'Historical source' : (s.ids.length>1?'Quests and sources · '+s.ids.length:'Quest source')}</summary>${links}</details>
-        ${results[i+1]?`<button class="ty-continue" data-action="next">Next &nbsp; ${esc(results[i+1].title)} →</button>`:''}`;
-    }
-    function reset() {
-      person=null;
-      region=path=-1;
-      kind='All';
-      input.value='';
-    }
-    function step(delta) {
-      const next=results[results.indexOf(current)+delta];
-      if(next) {current=next; show();}
-    }
-    function focusReader() {
-      const nav=$('.ty-nav').getBoundingClientRect();
-      if(nav.bottom>innerHeight-110 || nav.top<$('.ty-mast').offsetHeight) $('.ty-book').scrollIntoView({block:'start'});
-    }
-    function follow(i) {
-      if(view!=='map') changeView('map');
-      reset();
-      path=Number(i);
-      filter();
-      focusReader();
-    }
-    function setKind(value) {
-      path=-1;
-      kind=value;
-      filter();
-    }
-    type.addEventListener('change',()=>setKind(type.value));
-    function search(name) {
-      reset();
-      input.value=name;
-      filter();
-    }
-    function expand() {
-      const reading=atlas.scrollTop>0;
-      const open=atlas.classList.toggle('ty-expanded');
-      document.documentElement.classList.toggle('ty-lock',open);
-      const b=$('[data-action=expand]');
-      b.title=open?'Close expanded atlas':'Expand atlas';
-      b.setAttribute('aria-label',b.title);
-      b.innerHTML=open?'×':icon('<path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>');
-      atlas.scrollTop=0;
-      if(!open) (reading ? $('.ty-book') : root).scrollIntoView();
-    }
-    atlas.addEventListener('click',e=>{
-      const target=e.target.closest('button,[data-star]');
-      if(!target) return;
-      const d=target.dataset;
-      if(d.view) {
-        changeView(d.view);
-        atlas.scrollTop=0;
+      function set(l, a = -1) { trail = l; ask = a; hover = null; paint(); card(); }
+      const pickEvent = (id, scroll) => { set([id]); if (scroll) K.show(pic, 80); };
+      const step = id => { trail.push(id); if (trail.length > 40) trail.shift(); paint(); card(); const h = now.querySelector('h3'), r = now.getBoundingClientRect(); if (r.top > innerHeight - 160 || r.top < 0) K.show(M.wide ? pic : now, 80); h.focus({ preventScroll: true }); };
+      const nearest = ev => { const r = pic.getBoundingClientRect(), x = (ev.clientX - r.left) * M.w / r.width, y = (ev.clientY - r.top) * M.w / r.width; let b = [M.wide ? 18 : 22, null]; for (const e of EV) { if (lane && !e.lanes.includes(lane)) continue; const p = M.xy(e.id), d = Math.hypot(p[0] - x, p[1] - y) - e.imp * 1.5; if (d < b[0]) b = [d, e.id]; } return b[1]; };
+      pic.addEventListener('click', ev => { const k = nearest(ev); if (k) set([k]); });
+      pic.addEventListener('pointermove', ev => { if (ev.pointerType === 'touch') return; const k = nearest(ev); if (k !== hover) { hover = k; pic.style.cursor = k ? 'pointer' : ''; paint(); } }); pic.addEventListener('pointerleave', () => { if (hover) { hover = null; paint(); } });
+      pick.addEventListener('change', () => { lane = pick.value; if (lane) { const f = EV.find(e => e.lanes[0] === lane); set([f.id]); } else paint(); });
+      box.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.ask) set([ASK[d.ask][1][0]], +d.ask); else if (d.why) step(d.why); else if (d.step && b.classList.contains('sk-to')) { if (ask >= 0 && d.step !== best(cur())) ask = -1; step(d.step); } else if ('back' in d) { trail.pop(); paint(); card(); } else if (d.step) { const l = lane ? EV.filter(e => e.lanes.includes(lane)) : EV, i = l.indexOf(E[cur()]); set([l[(i + +d.step + l.length) % l.length].id]); } else press(b); });
+      K.finder(q('.sk-find'), { label: 'Search 699 events', items: () => EV.map(e => e.item || (e.item = { n: e.title, g: LANE[e.lanes[0]][0], id: e.id, c: e.imp })), pick: h => pickEvent(h.id, 1) });
+      K.onWidth(pic, draw); if (!M) draw(pic.clientWidth || 358); set([ASK[0][1][0]], 0);
+      return { open: id => pickEvent(id, 1), nation: l => { pick.value = lane = l; set([EV.find(e => e.lanes[0] === l).id]); K.show(pic, 80); } };
+    })();
+
+    /* --------------------------------------------------------- the story */
+    let story; K.near($('gi-story'), () => {
+      story = K.reader($('gi-story'), {
+        chapters: CH, key: 'gi-chapter', hint: t('Press an underlined phrase to read that event. Dotted names have a page of their own.'),
+        paras: c => W().then(w => w.chapters[c.id].map(p => ({ html: rich(p, '', c.ev) }))), art: c => window.teyvatArt ? window.teyvatArt(c.id) : '',
+        stop: id => ({ c: E[id].c, when: E[id].when, title: E[id].title }),
+        note: async id => { const e = E[id], w = (await W()).events[id]; return `<p class="q-label">${esc(e.when)}</p><h4>${esc(e.title)}</h4>${paras(w.text)}${sure(e)}<button type="button" class="sk-go" data-event="${id}">${t('What caused it, and what came next')}</button>`; },
+        press: b => press(b)
+      }); later('story');
+    });
+
+    /* ---------------------------------------------------------- the wiki */
+    let wiki; K.near($('gi-wiki'), () => {
+      const box = K.mount($('gi-wiki'), `<div class="sk-find"></div><div class="q-tabs" role="group" aria-label="${t('Kind of page')}"><button type="button" data-tab="">${t('Start here')}</button>${Object.entries(TYPE).map(([k, v]) => `<button type="button" data-tab="${k}">${t(v[0])}</button>`).join('')}</div><div class="sk-index"></div><article class="gi-page"></article>`), page = box.querySelector('.gi-page'), list = box.querySelector('.sk-index'), seen = [];
+      let tab = '', wide = false, at = '', back = {}, turn = 0;
+      const score = e => e.ev.length + (back[e.id] ? back[e.id].length : 0);
+      function shelf() {
+        box.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
+        const chip = e => `<button type="button" data-wiki="${e.id}" aria-pressed="${e.id === at}" style="--c:${LANE[e.land][1]}"><i></i>${esc(e.name)}</button>`, all = tab ? D.entries.filter(e => e.type === tab).sort((a, b) => score(b) - score(a)) : D.start.map(i => EN[i]).filter(Boolean), few = tab ? 10 : 12;
+        list.innerHTML = wide && all.length > few ? ORDER.map(l => [l, all.filter(e => e.land === l)]).filter(r => r[1].length).map(([l, r]) => `<h4>${t(LANE[l][0])}</h4><div class="sk-chips">${r.map(chip).join('')}</div>`).join('') : `<div class="sk-chips">${all.slice(0, few).map(chip).join('')}${all.length > few ? `<button type="button" data-wide>${t(`All ${all.length}`)}</button>` : ''}</div>`;
       }
-      if(d.action==='speakers') {
-        const open=target.parentNode.classList.toggle('ty-all-speakers');
-        target.setAttribute('aria-expanded',String(open));
-        target.textContent=open?'Show fewer':'+'+d.total+' more';
+      async function open(id, o = {}) {
+        const e = EN[id]; if (!e) return; if (o.keep && at) { seen.push(at); if (seen.length > 30) seen.shift(); } else if (!o.back) seen.length = 0; at = id; const mine = ++turn; shelf(); if (o.scroll) K.show(box.querySelector('.q-tabs'), 90);
+        const p = seen[seen.length - 1], head = `${p ? `<button type="button" class="sk-back" data-back>${K.arrow(-1)}<span>${esc(EN[p].name)}</span></button>` : ''}<p class="q-label"><i style="--c:${LANE[e.land][1]}"></i>${t(TYPE[e.type][1])} · ${t(LANE[e.land][0])}</p><h3 tabindex="-1">${esc(e.name)}</h3>`; page.innerHTML = head + `<p class="gi-one">${rich(e.one).replace(/<[^>]+>/g, '')}</p><p class="q-label">${t('Loading…')}</p>`; if (o.scroll) { K.show(page, 90); page.querySelector('h3').focus({ preventScroll: true }); }
+        try { const all = await W(); if (!back.done) { back = { done: 1 }; for (const k in all.entries) for (const m of new Set([...(all.entries[k].body + JSON.stringify(all.entries[k].facts)).matchAll(/\[\[([\w-]+)/g)].map(m => m[1]))) if (m !== k && EN[m]) (back[m] = back[m] || []).push(k); shelf(); } if (mine !== turn) return; const w = all.entries[id], b = (back[id] || []).slice().sort((x, y) => (back[y] || []).length - (back[x] || []).length), own = id.replace('-', '');
+          page.innerHTML = head + `<p class="gi-one">${rich(e.one, id)}</p><div class="gi-body"><div class="gi-text">${paras(w.body, id)}</div><dl>${e.aka && e.aka.length ? `<div><dt>${t('Also called')}</dt><dd>${e.aka.map(esc).join(comma)}</dd></div>` : ''}${w.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${rich(v, id)}</dd></div>`).join('')}</dl></div>
+            ${LANE[own] && own !== 'world' ? `<button type="button" class="sk-go" data-nation="${own}">${t('See its history on the timeline')}</button>` : ''}
+            <div class="gi-cols">${e.ev.length ? `<div><h4>${t('On the timeline')}</h4>${many(e.ev, 5, i => to(i))}</div>` : ''}${w.told.length ? `<div><h4>${t('Told in the game')}</h4>${many(w.told, 5, i => `<button type="button" class="sk-to" data-quest="${i}">${esc(D.told[i] || i)}</button>`)}</div>` : ''}</div>
+            ${b.length ? `<h4>${t('Pages that mention it')}</h4>${names(b.slice(0, 10))}` : ''}${src(w.src)}`; } catch (x) { console.error(x); if (mine === turn) page.innerHTML = head + sorry; }
       }
-      if(d.person) {
-        const previous=current?.story||current;
-        reset();
-        person=people[Number(d.person)];
-        changeView('map');
-        filter(previous);
-        focusReader();
-      }
-      if(d.action==='back' && trail.length) {
-        const state=trail.pop();
-        ({region,kind,path,person}=state);
-        input.value=state.query;
-        filter(state.current,true);
-        page.scrollTop=state.top;
-        page.focus({preventScroll:true});
-        focusReader();
-      }
-      if(d.action==='clear') { person=null; filter(current); }
-      if(d.action==='reset'){reset();changeView('map');filter();}
-      if(d.action==='expand') expand();
-      if(d.action==='next'||d.action==='prev') {
-        const wasPage=page.contains(target);
-        step(d.action==='next'?1:-1);
-        if(wasPage) {
-          page.focus({preventScroll:true});
-          focusReader();
+      box.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.tab != null) { wide = tab === d.tab ? !wide : false; tab = d.tab; shelf(); } else if ('wide' in d) { wide = true; shelf(); } else if ('back' in d) open(seen.pop(), { back: 1, scroll: 1 }); else if (d.wiki) { const top = b.closest('.sk-index'); if (top) wide = false; open(d.wiki, top ? { scroll: 0 } : { keep: 1, scroll: 1 }); } else press(b); });
+      K.finder(box.querySelector('.sk-find'), { label: 'Search 525 pages', items: () => D.entries.map(e => e.item || (e.item = { n: e.name, g: TYPE[e.type][1], id: e.id, k: [...(e.aka || []), e.en || ''].join(' '), c: e.ev.length })), pick: h => open(h.id) });
+      wiki = { open }; if (!later('wiki')) open('gnosis');
+    });
+
+    /* -------------------------------------------------------- the quests */
+    let quests; K.near($('gi-quests'), () => {
+      const fig = $('gi-quests'), box = K.mount(fig, `<div class="sk-pic gi-sky"><p class="q-label">${t('Loading…')}</p></div><div class="sk-find"></div><div class="q-tabs" role="group" aria-label="${t('What to follow')}">${[['thread', 'Threads'], ['who', 'People'], ['land', 'Nations']].map(([k, n]) => `<button type="button" data-tab="${k}">${t(n)}</button>`).join('')}</div><div class="sk-index"></div><div class="gi-path"></div>`);
+      A().then(a => build(a)).catch(e => { console.error(e); box.querySelector('.gi-sky').innerHTML = sorry; });
+      function build(a) {
+        const S = a.stories, P = a.paths, who = a.people.map(p => ({ n: p.name, en: p.en, l: [...new Set(p.ids.map(i => a.by[i]))].filter(Boolean).sort((x, y) => x.n - y.n) })).sort((x, y) => y.l.length - x.l.length), KO = Object.keys(KIND), REG = REGION.map((l, r) => S.filter(s => s.r === r).sort((x, y) => KO.indexOf(x.kind) - KO.indexOf(y.kind) || x.n - y.n));
+        const pic = box.querySelector('.gi-sky'), list = box.querySelector('.sk-index'); let tab = 'thread', wide = false, now = '', lit = [], at = null, hover = null, M, full = null;
+        function draw(w) {
+          const cols = w > 700 ? 8 : 4, cw = w / cols, r = cols === 8 ? 3.5 : 3, rh = cw + 34, pos = {}; let h = '', nm = '';
+          REG.forEach((l, i) => { const cx = (i % cols + .5) * cw, cy = Math.floor(i / cols) * rh + cw / 2 + 2, b = K.bunch(l.length, r, Math.min(1.5, (cw / 2 - 5) / (r * Math.sqrt(l.length)))); l.forEach((s, k) => { pos[s.id] = [cx + b[k][0], cy + b[k][1]]; h += `<circle data-s="${s.id}" cx="${pos[s.id][0].toFixed(1)}" cy="${pos[s.id][1].toFixed(1)}" r="${r}" fill="${LANE[REGION[i]][1]}"/>`; }); nm += `<text x="${cx.toFixed(1)}" y="${(cy + cw / 2 + 17).toFixed(1)}" text-anchor="middle" fill="${LANE[REGION[i]][1]}">${t(LANE[REGION[i]][0])}</text>`; });
+          M = { w, pos, r, H: Math.ceil(rh * (8 / cols)) }; pic.innerHTML = `<svg viewBox="0 0 ${w} ${M.H}" height="${M.H}" role="img" aria-label="${t('492 quests, a dot for each, in one bunch for each nation')}"><g class="dots">${h}</g>${nm}<g class="on"></g></svg>`; paint();
         }
-      }
-      if(d.region) {
-        const r=Number(d.region);
-        const again=r===region;
-        if(path>=0) reset();
-        region=again?-1:r;
-        filter();
-        $('[data-region="'+r+'"]').focus({preventScroll:true});
-        focusReader();
-      }
-      if(d.kind) setKind(d.kind);
-      if(d.path) follow(d.path);
-      if(d.name) {
-        search(d.name);
-        focusReader();
-      }
-      if(d.open||d.star||d.story) {
-        const s=byId.get(d.open||d.star||d.story);
-        if(d.story) {
-          trail.push({region,kind,path,person,current,query:input.value,top:page.scrollTop});
-          reset();
-          filter(s,true);
-          page.focus({preventScroll:true});
+        function paint() {
+          if (!M) return; const g = pic.querySelector('.on'), xy = s => M.pos[s.id]; pic.querySelector('.dots').classList.toggle('dim', !!lit.length); let h = '';
+          if (lit.length > 1 && lit.length < 40) { const p = lit.map(xy); h += `<path d="M${p.map(q => q.map(n => n.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#282828" stroke-width="1.4" stroke-linejoin="round"/>`; }
+          lit.forEach(s => { const p = xy(s); h += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${M.r + 1.2}" fill="${LANE[REGION[s.r]][1]}" stroke="#282828" stroke-width="1.2"/>`; });
+          const k = hover || at; if (k) { const p = xy(k); let n = k.title, tw = K.textWidth(n, 13, 500) + 16; while (tw > M.w - 6) { n = n.slice(0, -6) + '…'; tw = K.textWidth(n, 13, 500) + 16; } const x = Math.max(2, Math.min(M.w - tw - 2, p[0] - tw / 2)), y = p[1] - 38 < 0 ? p[1] + 13 : p[1] - 37; h += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${M.r + 3.5}" fill="${LANE[REGION[k.r]][1]}" stroke="#282828" stroke-width="2.4"/><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${tw.toFixed(1)}" height="25" rx="4" fill="#282828"/><text class="tag" x="${(x + tw / 2).toFixed(1)}" y="${(y + 17).toFixed(1)}" text-anchor="middle">${esc(n)}</text>`; }
+          g.innerHTML = h;
         }
-        else if(!results.includes(s)){reset();filter(s);}
-        else {current=s;show();}
-        if(d.star||d.story) focusReader();
-        // A click made with the keyboard has no detail. Go to the story text.
-        if(target.closest('.ty-track') || (e.detail===0 && list.contains(target))) page.focus({preventScroll:true});
-      }
-      // Stars cannot take focus and some buttons disappear when used. Without
-      // focus in the atlas, its arrow and Escape keys stop working.
-      if(d.person || d.path || !atlas.contains(document.activeElement)) page.focus({preventScroll:true});
-    });
-    map.addEventListener('pointermove',e=>{
-      const hit=e.target.closest('[data-star]');
-      tip.hidden=!hit;
-      if(!hit) return;
-      const s=byId.get(hit.dataset.star), point=dots.get(s.id);
-      tip.textContent=s.title;
-      tip.style.left=Math.min(map.clientWidth-tip.offsetWidth-8,Math.max(8,point.x-tip.offsetWidth/2))+'px';
-      tip.style.top=(point.y+map.offsetTop-tip.offsetHeight-12)+'px';
-    });
-    map.addEventListener('pointerleave',()=>tip.hidden=true);
-    input.addEventListener('input',()=>{
-      person=null;
-      region=path=-1;
-      if(kind!=='Index') kind='All';
-      filter();
-    });
-    select.addEventListener('change',()=>follow(select.value));
-    list.addEventListener('keydown',e=>{
-      if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey) return;
-      const rows=[...list.children], i=rows.indexOf(document.activeElement);
-      const row={ArrowUp:rows[i-1],ArrowDown:rows[i+1],Home:rows[0],End:rows.at(-1)};
-      if(i<0 || !(e.key in row)) return;
-      e.preventDefault();
-      if(!row[e.key]) return;
-      setTabStop(row[e.key]);
-      row[e.key].focus();
-    });
-    atlas.addEventListener('keydown',e=>{
-      if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey) return;
-      if(e.key==='Escape' && view!=='map') { changeView('map'); return; }
-      if(e.key==='Escape' && atlas.classList.contains('ty-expanded')) expand();
-      if(e.target.matches('select,input') || view!=='map') return;
-      if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
-        e.preventDefault();
-        step(e.key==='ArrowRight'?1:-1);
-        if(list.contains(document.activeElement)) list.querySelector('[aria-current]').focus({preventScroll:true});
+        const step = (s, more) => ({ id: s.id, w: REGION[s.r], c: LANE[REGION[s.r]][1], name: land(REGION[s.r]), meta: `${t(KIND[s.kind])}${s.era ? ' · ' + esc(s.era) : ''}`, title: s.title, why: first(s.body), ...more });
+        const first = b => { const m = /^(?:Mr\.|Dr\.|[^.!?。！？])+?[.!?。！？][”’"']?(?=\s|$|[^\s.!?。！？”])/.exec(b.split('~~')[0]); return m ? m[0] : ''; };
+        async function full1(s, here) {
+          const q = await Q().catch(() => ({})), cast = who.filter(p => p.l.includes(s)).slice(0, 8), th = P.map((p, i) => [p, i]).filter(x => x[0].ids.some(i => a.by[i] === s) && 'thread:' + x[1] !== here);
+          const link = s.era ? `<a href="https://teyvatica.com/lore/${s.id}" target="_blank" rel="noopener">Teyvatica</a>` : s.ids.map(i => { const x = q[i]; if (!x) return ''; const u = x.slug ? 'https://teyvatica.com/dialogue/' + x.slug : x.aza ? 'https://genshin.aza.gg/quest/' + i + '?l=en' : ''; return `<li>${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</li>`; }).join('');
+          return `${s.body.split('~~').map(p => `<p>${esc(p)}</p>`).join('')}${s.routes ? `<h4>${t('How it can end')}</h4>${s.routes.map(([n, x]) => `<details class="gi-more"><summary>${esc(n)}</summary><p>${esc(x)}</p></details>`).join('')}<a class="sk-go" href="${s.guide}" target="_blank" rel="noopener">${t('Dialogue choices for each ending')}</a>` : ''}${s.related && a.by[s.related] ? `<h4>${s.note ? esc(s.note) : t('In the game')}</h4><button type="button" class="sk-to" data-quest="${s.related}">${esc(a.by[s.related].title)}</button>` : ''}${cast.length ? `<h4>${t('Who is in it')}</h4><div class="sk-chips gi-who">${cast.map(p => `<button type="button" data-cast="${who.indexOf(p)}">${esc(p.n)}</button>`).join('')}</div>` : ''}${th.length ? `<h4>${t('Threads that run through it')}</h4><div class="sk-chips gi-who">${th.map(([p, i]) => `<button type="button" data-thread="${i}">${esc(p.title)}</button>`).join('')}</div>` : ''}${link ? `<details class="gi-more gi-src"><summary>${t('Quests and sources')}</summary>${s.era ? `<p>${link}</p>` : `<ul>${link}</ul>`}</details>` : ''}`;
+        }
+        const path = K.Path(box.querySelector('.gi-path'), { body: id => { at = a.by[id]; paint(); return full1(a.by[id], now); }, unit: 'stories', press: b => press(b, 1) });
+        const VIEW = {
+          thread: i => ({ kind: t('Thread'), title: P[i].title, steps: P[i].ids.map(x => a.by[x]) }),
+          cast: i => ({ kind: t('Person'), title: who[i].n, steps: who[i].l }),
+          land: r => ({ kind: t('Nation'), title: land(REGION[r]), steps: REG[r] }),
+        };
+        function show(kind, k, o = {}) { const v = VIEW[kind](+k); now = kind + ':' + k; lit = v.steps; at = null; const n = new Set(lit.map(s => s.r)).size; path.view({ ...v, intro: `<p class="q-label">${t(`${lit.length} ${lit.length === 1 ? 'story' : 'stories'} in ${n} ${n === 1 ? 'nation' : 'nations'}`)}</p>`, steps: lit.map(s => step(s)), first: 7, at: o.open }, o); paint(); shelf(); if (o.pic) K.show(pic, 80); }
+        async function one(id, o = {}) {
+          const s = a.by[String(id).replace(/^q/, '')]; if (!s) return; const q = await Q().catch(() => ({})), x = q[s.ids[0]] || {}, i = P.findIndex(p => p.ids.some(j => a.by[j] === s)), l = i >= 0 ? P[i].ids.map(j => a.by[j]) : REG[s.r], n = l.indexOf(s), next = l.slice(n + 1, n + 5), some = next.length ? next : l.slice(Math.max(0, n - 4), n); now = 'quest:' + s.id; lit = i >= 0 ? l : []; at = s;
+          const html = await full1(s, ''); path.view({ kind: [land(REGION[s.r]), T(KIND[s.kind]), x.label, x.v && (zh ? x.v + ' 版本' : 'Version ' + x.v)].filter(Boolean).map(esc).join(' · '), title: s.title, intro: `<div class="sk-body">${html}</div>`, steps: some.map((e, k) => step(e, k ? {} : { label: T(next.length ? 'What to read next' : 'What came before') })), first: 6 }, o); at = s; paint(); shelf();
+        }
+        function shelf() {
+          box.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab)); const chip = (k, i, n, more, c) => `<button type="button" data-${k}="${i}" aria-pressed="${now === k + ':' + i}"${c ? ` style="--c:${c}"` : ''}>${c ? '<i></i>' : ''}${esc(n)}${more ? ` <small>${more}</small>` : ''}</button>`;
+          const top = [0, 7, 5, 13, 6, 25], l = tab === 'thread' ? [...top, ...P.map((_, i) => i).filter(i => !top.includes(i))].map(i => chip('thread', i, P[i].title)) : tab === 'who' ? who.map((p, i) => chip('cast', i, p.n, p.l.length)) : REGION.map((g, r) => chip('land', r, land(g), REG[r].length, LANE[g][1])), few = { thread: 6, who: 8, land: 8 }[tab];
+          list.innerHTML = `<div class="sk-chips">${(wide ? l : l.slice(0, few)).join('')}${!wide && l.length > few ? `<button type="button" data-wide>${t(tab === 'who' ? 'More people' : `All ${l.length} threads`)}</button>` : ''}</div>`;
+        }
+        const nearest = ev => { const r = pic.getBoundingClientRect(), x = (ev.clientX - r.left) * M.w / r.width, y = (ev.clientY - r.top) * M.w / r.width; let b = [24, null]; for (const s of S) { const p = M.pos[s.id], d = Math.hypot(p[0] - x, p[1] - y); if (d < b[0]) b = [d, s]; } return b[1]; };
+        pic.addEventListener('click', ev => { const s = nearest(ev); hover = null; if (s) one(s.id); }); pic.addEventListener('pointermove', ev => { if (ev.pointerType === 'touch') return; const s = nearest(ev); if (s !== hover) { hover = s; pic.style.cursor = s ? 'pointer' : ''; paint(); } }); pic.addEventListener('pointerleave', () => { if (hover) { hover = null; paint(); } });
+        box.addEventListener('click', ev => { const b = ev.target.closest('.q-tabs button, .sk-index button'); if (!b) return; const d = b.dataset; if (d.tab) { wide = tab === d.tab ? !wide : false; tab = d.tab; shelf(); } else if ('wide' in d) { wide = true; shelf(); } else { wide = false; for (const k of ['thread', 'cast', 'land']) if (d[k] != null) show(k, d[k]); } });
+        const items = [...S.map(s => ({ n: s.title, g: LANE[REGION[s.r]][0], s: s.id, c: 2 })), ...who.map((p, i) => ({ n: p.n, k: p.en || '', g: 'Person', p: i, c: 4 })), ...P.map((p, i) => ({ n: p.title, g: 'Thread', th: i, c: 3 }))];
+        K.finder(box.querySelector('.sk-find'), { label: 'Search a quest or a person', items: () => items, more: (q, again) => { if (full) return; full = 1; Q().then(x => { const have = new Set(items.map(i => i.n)); for (const i in x) if (!have.has(x[i].title) && a.by[i]) have.add(x[i].title), items.push({ n: x[i].title, g: 'Quest', s: i, c: 0 }); again(); }).catch(() => { full = null; }); }, pick: h => h.s ? one(h.s) : h.p != null ? show('cast', h.p) : show('thread', h.th) });
+        K.onWidth(pic, draw); if (!M) draw(pic.clientWidth || 358); quests = { one, show }; if (!later('quests')) show('thread', 0);
       }
     });
-    document.querySelectorAll('a.act[href="#teyvat"]').forEach(link=>link.addEventListener('click',e=>{
-      e.preventDefault();
-      if(view!=='map') changeView('map');
-      if(link.dataset.path) follow(link.dataset.path);
-      else {
-        reset();
-        filter(byId.get(link.dataset.story));
-      }
-      $('.ty-book').scrollIntoView({behavior:'instant'});
-      page.focus({preventScroll:true});
-    }));
-    function openLink() {
-      const s=byId.get(location.hash.replace(/^#teyvat-/,''));
-      if(!s) return;
-      if(view!=='map') changeView('map');
-      reset();
-      if(s.kind==='Index') kind='Index';
-      filter(s);
-      $('.ty-book').scrollIntoView({behavior:'instant'});
-    }
-    window.addEventListener('hashchange',openLink);
-    function buildGnoses() {
-      const board=document.querySelector('#gnoses .gn-board');
-      if(!board) return;
+
+    /* ------------------------------------- seven pieces of one person */
+    K.near($('gnoses'), () => {
       // Story milestones, not travel dates. The two Sumeru deals happen in one act.
-      const turns=[
-        ['The journey begins','1001','One piece at home','The Tsaritsa already holds the Cryo Gnosis. The other six lie beyond her reach. In Inazuma, Ei has already left hers with Yae Miko.'],
-        ['Mondstadt','1003','An ambush at the cathedral','Signora waits until Dvalin is safe. The Fatui pin the Traveler down while she takes the Anemo Gnosis from Venti’s chest.'],
-        ['Liyue','1103','A deal at the bank','Childe is still trying to flush the Geo Archon out of hiding when his colleague has already secured a contract. Zhongli hands his Gnosis to Signora in person.'],
-        ['Inazuma','1204','The piece that goes missing','Yae Miko pays for the Traveler’s life with the Electro Gnosis. Scaramouche takes it and disappears. The Fatui have to send Childe looking for him.'],
-        ['Sumeru','1305','Two pieces, two prices','Nahida takes the Electro Gnosis from the defeated puppet. Dottore destroys his other selves for it. For the Dendro Gnosis he offers her knowledge about the world and the Descenders.'],
-        ['Fontaine','1405','The dragon keeps his authority','Focalors leaves the Hydro Gnosis to Neuvillette. He can give it to Arlecchino without losing the power his kind once wielded. The return of that power required the destruction of the divine throne.'],
-        ['Natlan','1504','The Captain takes a seat','Capitano came to challenge Mavuika. In the end he takes her place in the debt to Death. Mavuika survives the war, and the last Gnosis the Tsaritsa needs remains in Natlan.'],
-        ['Irminsul','1611','Seven days in the fire','Mavuika lets the Traveler carry her Gnosis through the barrier. Its fire consumes the corrupted tree. Nahida searches the remains and finds no trace of the piece.'],
-        ['The vote','1706','What six pieces can do','Anastasya can amplify her Cryo power enough to halt the Hallowing. The cost is her own life. The assembly’s vote passes, but only because she secretly ordered Pulcinella to rig it. The one piece that could finish the weapon is still missing.'],
-        ['The Armory Palace','1707','A body remembers','The Traveler recognizes part of the beast as the Pyro Gnosis. When all seven pieces meet, a prism reveals the memory the Third Descender left for Anastasya. Together they free a second Anastasya, hidden under the palace by the man who loved her. In the last battle she puts all seven into one shot at heaven, and they shatter.']
+      const TURN = [
+        ['The journey begins', '1001', 'One piece at home', 'The Tsaritsa already holds the Cryo Gnosis. The other six lie beyond her reach. In Inazuma, Ei has already left hers with Yae Miko.'],
+        ['Mondstadt', '1003', 'An ambush at the cathedral', 'Signora waits until Dvalin is safe. The Fatui pin the Traveler down while she takes the Anemo Gnosis from Venti’s chest.'],
+        ['Liyue', '1103', 'A deal at the bank', 'Childe is still trying to flush the Geo Archon out of hiding when his colleague has already secured a contract. Zhongli hands his Gnosis to Signora in person.'],
+        ['Inazuma', '1204', 'The piece that goes missing', 'Yae Miko pays for the Traveler’s life with the Electro Gnosis. Scaramouche takes it and disappears. The Fatui have to send Childe looking for him.'],
+        ['Sumeru', '1305', 'Two pieces, two prices', 'Nahida takes the Electro Gnosis from the defeated puppet. Dottore destroys his other selves for it. For the Dendro Gnosis he offers her knowledge about the world and the Descenders.'],
+        ['Fontaine', '1405', 'The dragon keeps his authority', 'Focalors leaves the Hydro Gnosis to Neuvillette. He can give it to Arlecchino without losing the power his kind once wielded. The return of that power required the destruction of the divine throne.'],
+        ['Natlan', '1504', 'The Captain takes a seat', 'Capitano came to challenge Mavuika. In the end he takes her place in the debt to Death. Mavuika survives the war, and the last Gnosis the Tsaritsa needs remains in Natlan.'],
+        ['Irminsul', '1611', 'Seven days in the fire', 'Mavuika lets the Traveler carry her Gnosis through the barrier. Its fire consumes the corrupted tree. Nahida searches the remains and finds no trace of the piece.'],
+        ['The vote', '1706', 'What six pieces can do', 'Anastasya can amplify her Cryo power enough to halt the Hallowing. The cost is her own life. The assembly’s vote passes, but only because she secretly ordered Pulcinella to rig it. The one piece that could finish the weapon is still missing.'],
+        ['The Armory Palace', '1707', 'A body remembers', 'The Traveler recognizes part of the beast as the Pyro Gnosis. When all seven pieces meet, a prism reveals the memory the Third Descender left for Anastasya. Together they free a second Anastasya, hidden under the palace by the man who loved her. In the last battle she puts all seven into one shot at heaven, and they shatter.']
       ];
-      // The portrait is a key figure in the route. Hydro starts with Focalors.
-      const pieces=[
-        ['Anemo','Venti',1,'Signora','1003','Anemo leaves by force','Venti has just given Dvalin the freedom to choose his own path when Signora traps the bard’s feet in ice. She gets the first of the six foreign pieces before the Traveler even knows what to call it.'],
-        ['Geo','Zhongli',2,'Signora','1706','The clause Zhongli kept secret','The price of the Geo Gnosis includes a contingency. If Anastasya dies opposing the Heavenly Principles, her nation will work with Liyue to put the collection in Morax’s hands. It never comes to that. Zhongli still keeps his word and lends her his power in the last battle.'],
-        ['Electro','Raiden Shogun',4,'Dottore','1305','The longest route','Ei leaves her Gnosis with Yae Miko. Yae gives it to Scaramouche to save the Traveler. He uses it to become a god. Nahida takes it back and makes Dottore destroy his other segments in exchange for it.'],
-        ['Dendro','Nahida',4,'Dottore','1305','Knowledge for knowledge','The Akasha once relied on this Gnosis. With the network about to close, Nahida can afford to trade it for answers. The Fatui’s list of outsiders includes the Traveler and leaves out their sibling.'],
-        ['Hydro','Neuvillette',5,'Arlecchino','1405','The piece Furina never had','Arlecchino approaches Furina expecting to find a Gnosis. It passes instead from Focalors to Neuvillette, who gives it to Arlecchino after Skirk identifies what the little object is made of.'],
-        ['Pyro','Mavuika',9,'Traveler','1707','The piece inside the beast','Burning Irminsul frees a remnant of the Third Descender. The Gnosis gives it a body that the Tsaritsa sees as a beast. Only after she has killed it does the Traveler see the missing piece for what it is.'],
-        ['Cryo','Anastasya',0,'Anastasya','1706','The piece that stayed home','The Tsaritsa can channel the other Gnoses through her own element. She has already tested the limits of this power against Life and Death. It can buy Snezhnaya a little more time.']
-      ];
-      const tone=i=>colors[i===6?7:i];
-      const positions=pieces.map(([,name])=>people.find(p=>(p.en||p.name)===name||p.name===(window.zhT||String)(name)));
-      let turn=8, selected=-1;
-      board.innerHTML=`
-        <div class="gn-head"><span>Seven Gnoses</span><strong></strong></div>
-        <div class="gn-chart">
-          <div class="gn-lines"></div>
-          <div class="gn-prism">
-            <svg viewBox="-50 -50 100 100" aria-hidden="true">
-              <g fill="none" stroke="currentColor" stroke-width=".8">
-                <circle r="45" stroke-dasharray="1 4"/><circle r="40"/>
-                ${repeat(7,'M0 -45 L16 -14 L0 15 L-16 -14Z')}
-                <path d="M0 -32L19 0L0 32L-19 0Z" fill="#101e38" stroke-width="1.4"/>
-              </g><path d="${spark}" fill="currentColor" transform="scale(2.2)"/>
-            </svg><span>Snezhnaya</span>
-          </div>
-          ${pieces.map(([element],i)=>`<button data-gn="${i}" style="--tone:${tone(i)}">
-            ${portrait(positions[i])}<span>${element}</span><b></b></button>`).join('')}
-        </div>
-        <div class="gn-step">
-          <button data-move="-1" aria-label="Previous turning point">←</button>
-          <div><label for="gn-slider"></label><input id="gn-slider" type="range" aria-label="Story turning point" min="0" max="${turns.length-1}" step="1"></div>
-          <button data-move="1" aria-label="Next turning point">→</button>
-        </div>
-        <div class="gn-copy" aria-live="polite"></div>`;
-      const slider=board.querySelector('input'), chart=board.querySelector('.gn-chart');
-      function update(){
-        const [place,id,title,text]=turns[turn];
-        const count=pieces.filter(row=>turn>=row[2]).length;
-        board.querySelector('strong').textContent=count+' of 7 secured';
-        board.querySelector('label').textContent=(turn+1)+' / '+turns.length+' · '+place;
-        slider.value=turn;
-        slider.setAttribute('aria-valuetext',place);
-        board.querySelector('[data-move="-1"]').disabled=turn===0;
-        board.querySelector('[data-move="1"]').disabled=turn===turns.length-1;
-        chart.querySelectorAll('button').forEach((b,i)=>{
-          const [element,name,at,via]=pieces[i];
-          const status=turn>=at ? (i===6?'Tsaritsa':'via '+via) :
-            i===2 ? (turn>=3?'Scaramouche':'Yae Miko') : i===4?'Focalors':i===5 && turn>=7?'Missing':name;
-          b.setAttribute('aria-pressed',selected===i);
-          b.setAttribute('aria-label',element+' · '+status+' · '+(turn>=at?'secured':'outstanding'));
-          b.querySelector('b').textContent=status;
+      // Element, colour, turn at which Snezhnaya has it, and who holds it from which turn on.
+      const G = [['Anemo', '#169a84', 1, [[0, 'Venti']]], ['Geo', '#c48a0d', 2, [[0, 'Zhongli']]], ['Electro', '#8a50cf', 4, [[0, 'Yae Miko'], [3, 'Scaramouche']]], ['Dendro', '#5a9a22', 4, [[0, 'Nahida']]], ['Hydro', '#2a62c9', 5, [[0, 'Focalors']]], ['Pyro', '#dd5027', 9, [[0, 'Mavuika'], [7, 'Lost in the fire']]], ['Cryo', '#3fa3cc', 0, [[0, 'The Tsaritsa']]]];
+      const box = K.mount($('gnoses'), `<div class="sk-pic gi-lines"></div><div class="gi-turn" aria-live="polite"></div><div class="q-bar">${K.stepper('turning point', '')}</div>`), pic = box.firstElementChild, say = box.querySelector('.gi-turn'), num = box.querySelector('.sk-count'); let i = 3, M;
+      const brief = s => esc(zh ? s : s.replace('The journey begins', 'The start').replace('The Armory Palace', 'The palace'));
+      function draw(w) {
+        const wide = w > 700, n = TURN.length, L0 = wide ? 74 : 4, step = wide ? (w - L0 - 36) / (n - .14) : 48, a = k => (wide ? L0 : 78) + step * (k + .5), lane = wide ? 37 : (w - 104) / 7, v = k => (wide ? 26 : 14) + k * lane, base = wide ? v(6) + 26 : v(6) + 4, slot = G.map((g, k) => G.filter((q, j) => q[2] < g[2] || (q[2] === g[2] && j > k)).length), th = wide ? 7 : 5;
+        const xy = (p, q) => wide ? `${p.toFixed(1)} ${q.toFixed(1)}` : `${q.toFixed(1)} ${p.toFixed(1)}`, end = a(n - 1) + step * .34, H = wide ? base + 52 : end + 40; let out = '', txt = '', bands = '';
+        TURN.forEach((q, k) => { const p = a(k) - step / 2; bands += `<g class="col" data-n="${k}"><rect ${wide ? `x="${p.toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}"` : `x="0" y="${p.toFixed(1)}" width="${w}" height="${step.toFixed(1)}"`}/></g>`; const s = T(q[0]); txt += wide ? `<text class="pl" data-n="${k}" x="${a(k).toFixed(1)}" y="${H - 6}" text-anchor="middle">${brief(s)}</text>` : `<text class="pl" data-n="${k}" x="${w - 8}" y="${(a(k) + 4).toFixed(1)}" text-anchor="end">${brief(s)}</text>`; });
+        G.forEach((g, k) => {
+          const join = a(g[2]), from = wide ? L0 : 70, s = base - slot[k] * th + (wide ? 0 : 0), inn = k === 6, d = inn ? `M${xy(from, v(6))}C${xy(from + step * .3, v(6))} ${xy(from + step * .3, s)} ${xy(from + step * .6, s)}L${xy(end - 8, s)}` : `M${xy(from, v(k))}L${xy(join - step * .42, v(k))}C${xy(join, v(k))} ${xy(join - step * .12, s)} ${xy(join + step * .34, s)}L${xy(end - 8, s)}`;
+          const lost = k === 5; out += lost ? `<path d="M${xy(from, v(k))}L${xy(a(7), v(k))}" class="ln" stroke="${g[1]}"/><path d="M${xy(a(7), v(k))}L${xy(join - step * .42, v(k))}C${xy(join, v(k))} ${xy(join - step * .12, s)} ${xy(join + step * .2, s)}L${xy(end - 8, s)}" class="ln" stroke="${g[1]}" stroke-dasharray="2 9"/><path d="M${xy(a(9) + step * .1, s)}L${xy(end - 8, s)}" class="ln" stroke="${g[1]}"/>` : `<path d="${d}" class="ln" stroke="${g[1]}"/>`;
+          txt += wide ? `<text class="el" x="${L0 - 10}" y="${(v(k) + 4).toFixed(1)}" text-anchor="end" fill="${g[1]}">${t(g[0])}</text>` : `<text class="el" transform="translate(${(v(k) + 4).toFixed(1)} 62) rotate(-60)" fill="${g[1]}">${t(g[0])}</text>`;
+          g[3].forEach(([m, who]) => { const p = m ? a(m) - (k === 5 ? 0 : step * .16) : from; if (m) out += `<circle ${wide ? `cx="${p.toFixed(1)}" cy="${v(k).toFixed(1)}"` : `cx="${v(k).toFixed(1)}" cy="${p.toFixed(1)}"`} r="5" fill="#fff" stroke="${g[1]}" stroke-width="2.5"/>`; if (wide && !inn) txt += `<text class="wh" x="${(p + (m ? 2 : 2)).toFixed(1)}" y="${(v(k) - 8).toFixed(1)}">${t(who)}</text>`; });
         });
-        const [link,heading,copy]=selected<0?[id,title,text]:pieces[selected].slice(4);
-        board.querySelector('.gn-copy').innerHTML=`<div>${esc(heading)}</div><p>${esc(copy)}</p>
-          <button data-jump="${link}">${esc(byId.get(link).title)} →</button>
-          ${selected>=0?'<button data-back>Back to timeline</button>':''}`;
-        drawLines();
+        const q = wide ? [end + 6, base - 3 * th] : [base - 3 * th, end + 6], star = (x, y, s) => `M${x} ${y - s}Q${x + s * .14} ${y - s * .14} ${x + s} ${y}Q${x + s * .14} ${y + s * .14} ${x} ${y + s}Q${x - s * .14} ${y + s * .14} ${x - s} ${y}Q${x - s * .14} ${y - s * .14} ${x} ${y - s}Z`;
+        if (wide) txt += `<text class="wh" x="${(a(0) + step * .5).toFixed(1)}" y="${(base + 17).toFixed(1)}">${t('Held by Snezhnaya')}</text>`;
+        M = { w, wide, a, step, H }; pic.innerHTML = `<svg viewBox="0 0 ${w} ${H.toFixed(0)}" height="${H.toFixed(0)}" role="img" aria-label="${t('Seven lines, one for each Gnosis. One by one they bend and run into Snezhnaya, and end together.')}">${bands}${out}<path d="${star(q[0], q[1], wide ? 25 : 21)}" fill="#f0b93c" stroke="#fff" stroke-width="3"/>${txt}</svg>`; mark();
       }
-      function drawLines(){
-        const end=chart.querySelector('.gn-prism');
-        const x=end.offsetLeft+end.offsetWidth/2, y=end.getBoundingClientRect().top-chart.getBoundingClientRect().top+end.firstElementChild.clientHeight/2;
-        const lines=Array.from(chart.querySelectorAll('button'),(b,i)=>{
-          const start=b.querySelector('span:nth-child(2)').offsetLeft+b.querySelector('span:nth-child(2)').offsetWidth+8;
-          const row=b.offsetTop+b.offsetHeight/2, stop=b.offsetWidth;
-          const path=`M${start} ${row}H${stop} C${stop+(x-stop)*.58} ${row},${x-(x-stop)*.48} ${y},${x} ${y}`;
-          const lit=turn>=pieces[i][2];
-          return `<g stroke="${tone(i)}" opacity="${selected<0||selected===i?1:.36}">
-            <path d="${path}" fill="none" stroke-width="${selected===i?3:1.8}" ${lit?'':'stroke-dasharray="3 5" opacity=".55"'}/>
-            <circle cx="${stop}" cy="${row}" r="3.2" fill="${lit?tone(i):'#0b182b'}"/></g>`;
-        });
-        chart.querySelector('.gn-lines').innerHTML='<svg width="100%" height="100%" aria-hidden="true">'+lines.join('')+'</svg>';
-      }
-      slider.addEventListener('input',()=>{turn=Number(slider.value);selected=-1;update();});
-      board.addEventListener('click',e=>{
-        const b=e.target.closest('button');
-        if(!b) return;
-        if(b.dataset.jump) {
-          changeView('map');
-          reset();
-          filter(byId.get(b.dataset.jump));
-          $('.ty-book').scrollIntoView({behavior:'instant'});
-          page.focus({preventScroll:true});
-          return;
-        }
-        if(b.dataset.move) turn+=Number(b.dataset.move);
-        selected=b.dataset.gn && selected!==Number(b.dataset.gn) ? Number(b.dataset.gn) : -1;
-        update();
-        if(b.hasAttribute('data-back')) slider.focus({preventScroll:true});
-      });
-      update();
-      new ResizeObserver(drawLines).observe(chart);
+      function mark() { pic.querySelectorAll('[data-n]').forEach(n => n.classList.toggle('now', +n.dataset.n === i)); }
+      function turn(n) { i = Math.max(0, Math.min(TURN.length - 1, n)); const q = TURN[i], k = G.filter(g => g[2] <= i).length; num.textContent = T(`${i + 1} of ${TURN.length}`); box.querySelector('[data-step="-1"]').disabled = !i; box.querySelector('[data-step="1"]').disabled = i === TURN.length - 1; say.innerHTML = `<p class="q-label">${t(q[0])} · ${t(`${k} of 7 in Snezhnaya`)}</p><h3>${t(q[2])}</h3><p>${t(q[3])}</p><button type="button" class="sk-go" data-quest="${q[1]}">${t('Read that quest')}</button>`; mark(); }
+      pic.addEventListener('click', ev => { const r = pic.getBoundingClientRect(), p = M.wide ? (ev.clientX - r.left) * M.w / r.width : (ev.clientY - r.top) * M.w / r.width; turn(Math.round((p - M.a(0)) / M.step)); });
+      box.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) b.dataset.step ? turn(i + +b.dataset.step) : press(b); });
+      K.onWidth(pic, draw); if (!M) draw(pic.clientWidth || 358); turn(i);
+    });
+
+    /* ------------------------------------------------- links and buttons */
+    const queue = {}; function later(k) { const f = queue[k]; delete queue[k]; if (f) { f(); return true; } return false; }
+    const when = (k, have, fn) => { if (have) fn(); else { queue[k] = fn; K.show($('gi-' + k), 70); } };
+    function press(b, inside) {
+      const d = b.dataset;
+      if (d.event) time.open(d.event); else if (d.nation) time.nation(d.nation);
+      else if (d.chapter) when('story', story, () => story.go(d.chapter)); else if (d.wiki) when('wiki', wiki, () => wiki.open(d.wiki, { scroll: 1 }));
+      else if (d.quest) when('quests', quests, () => quests.one(d.quest, inside ? { keep: 1, scroll: 1 } : { scroll: 1 }));
+      else for (const k of ['thread', 'cast', 'land']) if (d[k] != null) when('quests', quests, () => quests.show(k, d[k], inside ? { keep: 1, scroll: 1 } : { pic: 1 }));
     }
-    await pause();
-    filter();
-    openLink();
-    root.classList.add('ready');
-    document.removeEventListener('click',hold);
-    if(early) early.click();
-    window.whenNear(document.getElementById('gnoses'), buildGnoses);
-    new ResizeObserver(drawSky).observe(map);
-    new ResizeObserver(revealRow).observe(list);
+    act = m => { const [k, v] = m.split(':'); if (k === 'ask') { root.querySelector(`[data-ask="${v}"]`).click(); K.show(root, 70); } else if (k === 'story' && !v) K.show($('gi-story'), 70); else press({ dataset: { [k === 'story' ? 'chapter' : k]: v } }); };
+    // Addresses from the first version of this page still open the same thing.
+    function open(h) {
+      const m = /^#(story|event|wiki|quest|timeline|teyvat)(?:-([\w-]+))?$/.exec(h); if (!m) return; const [, k, id] = m;
+      if (k === 'timeline') K.show(root, 70); else if (k === 'story') act('story' + (id && CH.some(c => c.id === id) ? ':' + id : '')); else if (k === 'event' && E[id]) time.open(id); else if (k === 'wiki') EN[id] ? act('wiki:' + id) : K.show($('gi-wiki'), 70); else if (id && (k === 'quest' || k === 'teyvat')) act('quest:' + id);
+    }
+    addEventListener('hashchange', () => open(location.hash)); open(location.hash); go();
   }
 })();

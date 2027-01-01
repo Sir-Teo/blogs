@@ -39,6 +39,12 @@ Options of a moment, separated by `;`:
 
 Inside each title, lines are in the order the title tells them. The page prints them in that order as its story.
 
-## Pictures
+## The page
 
-Pictures are stills YouTube publishes for official trailers and clips. The page loads them from YouTube, so nothing is copied here. `frames.py` only measures how far to zoom in to hide black bars and whether a large version exists.
+`assets/js/mcu-timeline.js` draws five figures from the two data files: `#mcu-tree`, `#mcu-story`, `#mcu-walk`, `#mcu-worlds` and `#mcu-loops`. What the story and the walks share with the Genshin post is in `assets/js/story-kit.js` and `assets/css/story-kit.css`. The figures follow `_tools/quiet-figures.md`: nothing scrolls inside the page, and the tree turns on its side on a phone.
+
+Links in the text open a place with `data-mt`: `story:c7`, `tale:loki`, `title:eg`, `follow:steve`, `group:falling`, `told:eg`, `web`, `loop:a|b`, `tales`, `titles`, `worlds`.
+
+The twelve chapter pictures are drawn by `assets/js/mcu-art.js`. They are plain shapes, with no logos, costumes or faces. Keep it that way.
+
+`pic` and `videos.txt` now only give a moment its "Watch the clip" link. Nothing loads from YouTube until a reader presses it. `frames.py`, `frames.json` and `overview.txt` served the first version of the page, which showed stills on a map.

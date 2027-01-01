@@ -11,9 +11,7 @@ Run `python3 _tools/teyvat/build.py` from the repository root after editing the 
 * `history.txt` uses `region|Teyvatica lore slug|era|display title|recap|related primary ID`. Each entry points to a quest where that history resurfaces. Relative order is editorial.
 * `assets/data/teyvat-quests.json` is the static English 7.3 catalogue. It combines quest IDs, titles, chapter labels, selected speakers and links from [Teyvatica](https://teyvatica.com/dialogue) with entries and subquest names from [Project Amber](https://gi.yatta.moe/api/v2/en/quest). No dialogue is bundled. For new entries check IDs and chapter names against the released game and patch notes. The slug is the final segment of a Teyvatica dialogue URL. Entries without a slug need `"aza":true` to link to AZA's numeric quest URL. Set it only after opening `https://genshin.aza.gg/quest/<id>?l=en`, because most of those pages do not exist. Entries with neither show a plain title. A record can be an alternative, commission or fragment. No release order is implied by numeric ID or subquest metadata.
 
-The reader accepts `#teyvat-1707` for a recap, `#teyvat-q1707` for the corresponding index entry and `#teyvat-three-moons` for a history entry. To smoke-test, load the post in Jekyll, open a region, filter its stories, search a name, select a thread, step to its end, open an index source and try one URL of each kind. On narrow screens story types switch to a dropdown and the list scrolls horizontally.
-
-With Playwright available, run `node _tools/teyvat/verify.cjs <local-post-url>` against the Jekyll server. The default uses localhost on port 4000 with the /blogs base path. Set CHROME to a local Chromium executable if needed.
+The page opens a recap at `#quest-1707`. The older `#teyvat-1707`, `#teyvat-q1707` and `#teyvat-three-moons` still work.
 
 ## The wiki, the timeline and the story
 
@@ -27,4 +25,14 @@ With Playwright available, run `node _tools/teyvat/verify.cjs <local-post-url>` 
 
 In any text, `[[id]]` or `[[id|words]]` links a page. In chapters, `[event:id|words]` links an event and gives it a number.
 
-The figure accepts `#story-c5`, `#event-t05-durin`, `#wiki-venti`, `#quest-1707` and `#timeline`. `node _tools/teyvat/verify-wiki.cjs <local-post-url>` tests it at desktop and phone size.
+The page accepts `#story-c5`, `#event-t05-durin`, `#wiki-venti`, `#quest-1707` and `#timeline`.
+
+## The page
+
+`assets/js/teyvat.js` draws five figures: `#gi-time` (every event, and why), `#gi-story`, `#gi-wiki`, `#gi-quests` and `#gnoses`. What the story and the walks share with the MCU post is in `assets/js/story-kit.js` and `assets/css/story-kit.css`. The figures follow `_tools/quiet-figures.md`: nothing scrolls inside the page, and the timeline turns on its side on a phone.
+
+The five questions above the timeline are in `ASK` at the top of the script, each with its chain of causes, latest first. Every step has to be a link in `events.json`, so check them after you change one.
+
+The fifteen chapter pictures are drawn by `assets/js/teyvat-art.js` from plain shapes, with no characters and no emblems. Keep it that way. The page no longer uses the portrait sheet or the region landscapes.
+
+Links in the text open a place with `data-gi`: `ask:0`, `event:<id>`, `story:c6`, `wiki:<id>`, `quest:<id>`, `thread:0`.
