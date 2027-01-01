@@ -1,8 +1,5 @@
-/* Five compact, zero-box interactive 2D + 3D visualizations for
-   "Reading the whole NBA in 2.76 million rows".
-   Zero third-party libraries — pure HiDPI Canvas, 3D orbital projection,
-   spring physics, 3-way 3D sculpture morphs, organic convex-hull territories,
-   and a royal-gold LeBron James (Season 24) thread woven across all 5 figures. */
+/* The figures of "Reading the whole NBA in 2.76 million rows": drawn on canvas, without a library.
+   Wembanyama is red and LeBron James gold in all of them. */
 (function () {
   'use strict';
 
@@ -181,8 +178,11 @@
     return Math.max(2, Math.min(ctx.cssW - 2 - w, x - off)) + off;
   }
 
-  function labelCanvas(ctx, txt, x, y, fill, bg, align = 'left', font = '500 10.5px Inter, -apple-system, sans-serif') {
-    ctx.font = font;
+  // No label on the canvas is smaller than this, whatever size it asks for.
+  const readable = font => font.replace(/([\d.]+)px/, (_, n) => `${Math.max(+n, 11)}px`);
+
+  function labelCanvas(ctx, txt, x, y, fill, bg, align = 'left', font = '500 11px Inter, -apple-system, sans-serif') {
+    ctx.font = readable(font);
     ctx.textAlign = align;
     ctx.textBaseline = 'middle';
     x = clampLabelX(ctx, txt, x, align);
@@ -202,7 +202,7 @@
     const boxes = [];
     return {
       tryPlace(ctx, txt, x, y, align, font, force = false) {
-        ctx.font = font;
+        ctx.font = readable(font);
         if (!force && Math.abs(clampLabelX(ctx, txt, x, align) - x) > 1) return false;
         x = clampLabelX(ctx, txt, x, align);
         const w = ctx.measureText(txt).width + padX * 2;
@@ -218,6 +218,7 @@
         boxes.push({ l: left, r: left + w, t: top, b: top + h });
         return true;
       },
+      reserve(l, t, r, b) { boxes.push({ l, r, t, b }); },
       // The first candidate spot that fits. A forced label takes its first spot if none does.
       pick(ctx, txt, cands, font, force = false) {
         const spot = cands.find(([x, y, al]) => this.tryPlace(ctx, txt, x, y, al, font));
@@ -288,8 +289,11 @@
     const stage = document.createElement('div');
     stage.className = 'nba-3d-stage';
     if (opts.height) stage.style.height = opts.height + 'px';
-    stage.innerHTML = `<canvas role="img" aria-label="${esc(opts.label)}"></canvas><span class="nba-hint">${esc(opts.hint || 'Drag to orbit · Double-click to reset')}</span>`;
-    parent.appendChild(stage);
+    stage.innerHTML = `<canvas role="img" aria-label="${esc(opts.label)}"></canvas>`;
+    const hint = document.createElement('p');
+    hint.className = 'nba-hint';
+    hint.textContent = opts.hint || 'Drag to turn · double-click to reset';
+    parent.append(stage, hint);
     const cv = $('canvas', stage);
     const ctx = cv.getContext('2d');
 
@@ -298,7 +302,7 @@
       tYaw: opts.yaw, tPitch: opts.pitch, tZoom: opts.zoom || 1,
       dragging: false, ptrIn: false, ptrX: -999, ptrY: -999,
       cw: 760, ch: opts.height || 364, tSec: 0, visible: true, raf: 0, lastTs: 0,
-      canvas: cv, ctx, stage,
+      canvas: cv, ctx, stage, hint,
       reset() {
         st.tYaw = opts.yaw; st.tPitch = opts.pitch; st.tZoom = opts.zoom || 1;
         st.wake();
@@ -317,7 +321,17 @@
         const p = fov / Math.max(0.85, camD - z2);
         return [cx + x1 * sc * p, cy - y2 * sc * p, z2, p, sc];
       },
+      // The largest zoom that keeps every point of opts.fit inside the stage at this angle.
+      fitZoom() {
+        st.zoom = 1;
+        const cx = st.cw * (opts.cxFrac || 0.50), cy = st.ch * (opts.cyFrac || 0.54);
+        return Math.min(1.4, ...opts.fit.map(q => {
+          const [x, y] = st.proj(...q), dx = x - cx, dy = y - cy;
+          return Math.min((dx < 0 ? cx - 6 : st.cw - cx - 6) / Math.max(1, Math.abs(dx)), (dy < 0 ? cy - 24 : st.ch - cy - 8) / Math.max(1, Math.abs(dy)));
+        }));
+      },
       renderOnce() {
+        if (opts.fit) st.zoom = st.tZoom = st.fitZoom();
         const C = theme(fig);
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -347,14 +361,13 @@
       const dt = Math.min(0.05, (ts - st.lastTs) / 1000);
       st.lastTs = ts;
       st.tSec += dt;
-      if (!st.dragging && !st.ptrIn && opts.drift && !reducedMotion) st.tYaw += dt * opts.drift;
       st.yaw += (st.tYaw - st.yaw) * 0.12;
       st.pitch += (st.tPitch - st.pitch) * 0.12;
       st.zoom += (st.tZoom - st.zoom) * 0.12;
       const active = opts.tick ? opts.tick(dt, st) : false;
       st.renderOnce();
       const moving = Math.abs(st.tYaw - st.yaw) > 1e-4 || Math.abs(st.tPitch - st.pitch) > 1e-4 || Math.abs(st.tZoom - st.zoom) > 1e-4;
-      if (active || moving || st.dragging || (!reducedMotion && (opts.drift || opts.animate))) {
+      if (active || moving || st.dragging) {
         st.raf = requestAnimationFrame(loop);
       }
     }
@@ -471,7 +484,70 @@
   }
 
   // =========================================================================
-  // FIGURE 1: The Geometry Flipped — Elastic Win-Luck Vectors, 12-Year Reversal
+  // FIGURE 1: A player with the name taken off. Who is it?
+  // =========================================================================
+  function mountGuess(fig, D) {
+    const zh = /^zh/.test(document.documentElement.lang), L = (en, cn) => (zh ? cn : en), T = s => (window.zhT ? window.zhT(s) : s);
+    const KNOWN = ['Nikola Jokić', 'LeBron James', 'Stephen Curry', 'Luka Dončić', 'Kevin Durant', 'Rudy Gobert', 'Giannis Antetokounmpo', 'Victor Wembanyama', 'Shai Gilgeous-Alexander', 'Joel Embiid', 'Karl-Anthony Towns',
+      'Chet Holmgren', 'James Harden', 'Kawhi Leonard', 'Anthony Edwards', 'Klay Thompson', 'Draymond Green', 'Jalen Brunson', 'Bam Adebayo', 'Russell Westbrook', 'Alperen Sengun', 'Brook Lopez', 'Jimmy Butler III', 'Zion Williamson',
+      'Cooper Flagg', 'Devin Booker', 'Paul George', 'Donovan Mitchell', 'LaMelo Ball', 'Josh Hart', 'Cade Cunningham', 'Duncan Robinson', 'Al Horford'];
+    const pool = KNOWN.map(n => D.players.find(p => p.name === n)).filter(Boolean), by = n => pool.find(p => p.name === n);
+    const group = p => D.clusters.find(c => c.id === p.cid), gap = (a, b) => Math.hypot(...a.radar.map((v, i) => v - b.radar[i]));
+    const AXES = [L('Height', '身高'), L('Time on the ball', '持球时间'), L('Drives', '突破'), L('Threes', '三分'), L('Screens', '掩护'), L('Blocks and rim', '盖帽护筐')];
+    const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    // The first two are set, and their wrong answers too. After that the wrong answers play clearly differently.
+    const rounds = [['Nikola Jokić', ['Stephen Curry', 'Rudy Gobert', 'Kevin Durant']], ['LeBron James', ['James Harden', 'Draymond Green', 'Victor Wembanyama']]]
+      .filter(([n, no]) => by(n) && no.every(by)).map(([n, no]) => [by(n), no.map(by)]);
+    mix(pool.filter(p => !rounds.some(r => r[0] === p))).forEach(p => rounds.push([p, mix(pool.filter(q => q !== p && gap(p, q) > 45)).slice(0, 3)]));
+
+    fig.classList.add('ready');
+    const body = $('.nba-body', fig);
+    body.innerHTML = `<div data-no-zh><p class="q-say ng-ask"></p><div class="ng-bars"></div><div class="q-bar ng-pick"></div><p class="q-say ng-told" role="status"></p><p class="q-label ng-tally"></p></div>`;
+    const ask = $('.ng-ask', body), bars = $('.ng-bars', body), bar = $('.ng-pick', body), told = $('.ng-told', body), tally = $('.ng-tally', body);
+    let at = 0, done = false, right = 0, played = 0;
+
+    function draw() {
+      const p = rounds[at][0], g = group(p), W = Math.max(280, bars.clientWidth || 280), narrow = W < 560, left = narrow ? 104 : 140, w = W - left - 34, row = 32, H = AXES.length * row + 26;
+      const word = (x, y, t, fill, anchor = 'start', size = 13) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}">${t}</text>`;
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(AXES.map((a, i) => `${a} ${Math.round(p.radar[i])}`).join(', '))}">`;
+      AXES.forEach((a, i) => {
+        const y = i * row + row / 2, v = clamp(p.radar[i], 0, 100), x = left + v / 100 * w;
+        s += word(0, y + 4.5, a, '#5f5c59') + `<rect x="${left}" y="${y - 5}" width="${w}" height="10" fill="#f1f0ee"/><rect x="${left}" y="${y - 5}" width="${Math.max(2, v / 100 * w).toFixed(1)}" height="10" fill="${done && isLeBron(p.name) ? '#8a5700' : '#0155bf'}"/>`;
+        if (done) s += `<path d="M${(left + g.radar[i] / 100 * w).toFixed(1)} ${y - 9}V${y + 9}" stroke="#282828" stroke-width="2"/>`;
+        s += word(W, y + 4.5, Math.round(v), '#282828', 'end');
+      });
+      s += word(left, H - 5, L('lowest of 327', '327 人里最低'), '#757270', 'start', 12) + word(left + w, H - 5, L('highest', '最高'), '#757270', 'end', 12);
+      bars.innerHTML = s + '</svg>';
+    }
+
+    function deal(focus) {
+      const [p, no] = rounds[at];
+      done = false;
+      ask.textContent = at ? L('And this one?', '那这一位呢？') : L('This is one of the 327 players, with the name taken off. Who is it?', '这是 327 名球员里的一位，名字遮住了。是谁？');
+      bar.innerHTML = mix([p, ...no]).map(q => `<button type="button" class="q-btn" data-name="${esc(q.name)}">${esc(T(q.name))}</button>`).join('');
+      told.textContent = '';
+      draw();
+      if (focus) bar.firstChild.focus({ preventScroll: true });
+    }
+
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (!b.dataset.name) { at = (at + 1) % rounds.length; deal(true); return; }
+      const p = rounds[at][0], g = group(p), ok = b.dataset.name === p.name, mates = g.top.filter(n => n !== p.name).slice(0, 3).map(T);
+      done = true; played++; if (ok) right++;
+      draw();
+      told.textContent = L(`${ok ? 'Yes' : 'No'}, it’s ${p.name}. My grouping put ${shortName(p.name)} with ${mates[0]}, ${mates[1]} and ${mates[2]}. The black marks are that group’s average.`,
+        `${ok ? '对' : '不对'}，是${T(p.name)}。分组的时候，他和${mates[0]}、${mates[1]}、${mates[2]}在同一组。黑色竖线是这一组的平均值。`);
+      tally.textContent = L(`${right} of ${played} right`, `猜对 ${right}/${played}`);
+      bar.innerHTML = `<button type="button" class="q-go">${L('Another player', '换一位')}</button>`;
+      bar.firstChild.focus({ preventScroll: true });
+    });
+    deal(false);
+    observeWidth(bars, draw);
+  }
+
+  // =========================================================================
+  // FIGURE 2: The Geometry Flipped — Elastic Win-Luck Vectors, 12-Year Reversal
   //           & Synergy Yield (highlighting SAS, BOS, and LeBron's 17-5 PHI!)
   // =========================================================================
   function mountLeague(fig, D) {
@@ -485,11 +561,11 @@
     let hits = [];
 
     const ui = makeShell(fig, [
-      ['teal', 'Process'],
-      ['red', 'Win-luck'],
-      ['blue', 'Unlucky'],
+      ['teal', 'Strong team'],
+      ['red', 'More wins than expected'],
+      ['blue', 'Fewer'],
       ['gold', '★ LeBron (PHI)'],
-    ], `<button type="button" data-tab="eff" aria-pressed="true">Efficiency &amp; Luck</button><button type="button" data-tab="hist" aria-pressed="false">12-Year Shift</button><button type="button" data-tab="syn" aria-pressed="false">Play-Type Yield</button><button type="button" class="accent" data-luck aria-pressed="false">▶ Win-Luck Drift</button>`);
+    ], `<button type="button" data-tab="eff" aria-pressed="true">Teams</button><button type="button" data-tab="hist" aria-pressed="false">12 years</button><button type="button" data-tab="syn" aria-pressed="false">Play types</button><button type="button" class="accent" data-luck aria-pressed="false">Show luck</button>`);
 
     const tabBtns = all('[data-tab]', ui.actions);
     const luckBtn = $('[data-luck]', ui.actions);
@@ -500,22 +576,22 @@
       luckBtn.hidden = tab !== 'eff';
       if (tab === 'eff') {
         ui.setLegend([
-          ['teal', 'Process'],
-          ['red', 'Win-luck'],
-          ['blue', 'Unlucky'],
+          ['teal', 'Strong team'],
+          ['red', 'More wins than expected'],
+          ['blue', 'Fewer'],
           ['gold', '★ LeBron (PHI)'],
         ]);
       } else if (tab === 'hist') {
         const h0 = D.history[0], hL = D.history[D.history.length - 1];
         ui.setLegend([
-          ['blue', `3PA/g (${h0.fg3a}→${hL.fg3a})`],
-          ['ink', `ORtg (${h0.ortg}→${hL.ortg})`],
-          ['teal', `ORB/g (${h0.orb}→${hL.orb})`],
+          ['blue', `Threes tried per game (${h0.fg3a} → ${hL.fg3a})`],
+          ['ink', `Points per 100 (${h0.ortg} → ${hL.ortg})`],
+          ['teal', `Offensive rebounds (${h0.orb} → ${hL.orb})`],
         ]);
       } else {
         ui.setLegend([
-          ['ink', 'League PPP (233K poss)'],
-          ['blue', '#1 volume outlier (SGA 1.199)'],
+          ['ink', 'League average'],
+          ['blue', 'Best player at it'],
         ]);
       }
       updateReadout();
@@ -526,7 +602,7 @@
     luckBtn.addEventListener('click', () => {
       luckView = !luckView;
       luckBtn.setAttribute('aria-pressed', String(luckView));
-      luckBtn.textContent = luckView ? '↺ Snap to Process' : '▶ Win-Luck Drift';
+      luckBtn.textContent = luckView ? 'Hide luck' : 'Show luck';
       updateReadout();
       stage.wake();
     });
@@ -546,19 +622,22 @@
         const t = getTeam(hoverTeam || selTeam);
         const luckCls = t.win_diff >= 2.2 ? 'red' : t.win_diff <= -1.8 ? 'blue' : 'teal';
         const lu = t.abbr === 'PHI'
-          ? 'LeBron (+3.6 on-court net) · 17–5 on +5.2W luck'
-          : (t.lineup ? `Top 5: ${t.lineup.split(' - ').map(shortName).join('–')} (${sgn(t.lineup_net, 1)})` : `${t.rim_3}% Rim+3`);
-        ui.out.innerHTML = `<span><strong>${esc(t.name)}</strong> (${t.w}–${t.l}) · Net <span class="${t.net >= 0 ? 'teal' : 'red'}">${sgn(t.net, 1)}</span> (${t.off}/${t.def}) · <strong>${t.exp_w82}W</strong> pace · Luck <span class="${luckCls}">${sgn(t.win_diff, 1)}W</span> · EPM <strong>${sgn(t.team_epm, 2)}</strong></span><span class="mono">${esc(lu)}</span>`;
+          ? 'With LeBron on the floor: +3.6 per 100'
+          : (t.lineup ? `Top five: ${t.lineup.split(' - ').map(shortName).join('–')} (${sgn(t.lineup_net, 1)})` : `${t.rim_3}% Rim+3`);
+        ui.out.innerHTML = `<span><strong>${esc(t.name)}</strong> won ${t.w} of ${t.w + t.l}. It played like a team with <strong>${t.exp_w.toFixed(1)}</strong> wins (<span class="${luckCls}">${sgn(t.win_diff, 1)}</span>) · <span class="${t.net >= 0 ? 'teal' : 'red'}">${sgn(t.net, 1)}</span> per 100 possessions · Team EPM ${sgn(t.team_epm, 2)}</span><span class="mono">${esc(lu)}</span>`;
       } else if (tab === 'hist') {
         const h = D.history[selHist] || D.history[D.history.length - 1];
-        const note = h.season === '2020-21' ? 'Last ORB low (9.8/g) before the climb' : h.season === '2026-27' ? '+57% 3PA since ’16 · +21% ORB since ’21' : `${h.three_par}% 3PAr`;
-        ui.out.innerHTML = `<span><strong>${esc(h.season)}</strong> · <span class="blue">${h.fg3a} 3PA/g</span> (${h.three_par}%) · ORtg <strong>${h.ortg}</strong> · <span class="teal">${h.orb} ORB/g</span></span><span class="mono">${esc(note)}</span>`;
+        const note = h.season === '2020-21' ? 'The last low before rebounds climbed' : h.season === '2026-27' ? 'Since 2015–16, 57% more threes' : '';
+        ui.out.innerHTML = `<span><strong>${esc(h.season)}</strong> · <span class="blue">${h.fg3a} threes a game</span> (${h.three_par}% of shots) · <strong>${h.ortg}</strong> points per 100 · <span class="teal">${h.orb} offensive rebounds</span></span><span class="mono">${esc(note)}</span>`;
       } else {
         const s = D.synergy[selSyn] || D.synergy[0];
         const top = (s.leaders || []).slice(0, 2).map(l => `${shortName(l.name)} ${l.ppp.toFixed(3)} (${l.poss})`).join(' · ');
-        ui.out.innerHTML = `<span><strong>${esc(s.type)}</strong> · <strong>${s.ppp.toFixed(3)}</strong> PPP (${fmtInt(s.poss)} poss · ${s.fg}% FG · ${s.tov}% TOV)</span><span class="mono">Top: <span class="blue">${esc(top)}</span></span>`;
+        ui.out.innerHTML = `<span><strong>${esc(playName(s.type))}</strong> · <strong>${s.ppp.toFixed(3)}</strong> points per play over ${fmtInt(s.poss)} plays · ${s.fg}% made · ${s.tov}% turned over</span><span class="mono">Best: <span class="blue">${esc(top)}</span></span>`;
       }
     }
+
+    const PLAYS = { Cut: 'Cut', Transition: 'Transition', OffRebound: 'Putback', PRRollMan: 'Roll man', Spotup: 'Spot-up', Postup: 'Post-up', OffScreen: 'Off a screen', Handoff: 'Handoff', Isolation: 'Isolation', PRBallHandler: 'Ball handler' };
+    const playName = t => PLAYS[t] || t;
 
     const PRIORITY_TEAMS = new Set(['SAS', 'BOS', 'MIN', 'DET', 'HOU', 'NYK', 'OKC', 'PHI', 'DEN', 'LAL', 'CHA', 'SAC', 'WAS', 'ORL']);
 
@@ -579,7 +658,7 @@
         const W = st.cw, H = st.ch;
         hits = [];
         if (tab === 'eff') {
-          const pad = { l: 42, r: 22, t: 18, b: 30 };
+          const pad = { l: 42, r: 22, t: 18, b: 36 };
           const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
           const xMin = 104, xMax = 125.5, yMin = 103.5, yMax = 123.5;
           const sx = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
@@ -608,9 +687,8 @@
             labelCanvas(ctx, String(y), pad.l - 7, py, C.fg3, C.bg, 'right', `400 9.5px ${C.mono}`);
           });
 
-          labelCanvas(ctx, 'OFFENSIVE RATING (PTS / 100) →', pad.l + pw, pad.t + ph + 24, C.fg3, C.bg, 'right', `500 9px ${C.mono}`);
-          labelCanvas(ctx, 'BETTER DEFENSE ↑', pad.l + 4, pad.t + 8, C.fg3, C.bg, 'left', `500 9px ${C.mono}`);
-          labelCanvas(ctx, '+10 NET', sx(122.2), sy(112.2) - 7, C.fg3, C.bg, 'center', `500 8.8px ${C.mono}`);
+          labelCanvas(ctx, 'Points scored per 100 possessions →', pad.l + pw, pad.t + ph + 28, C.fg3, C.bg, 'right', `500 11px ${C.sans}`);
+          labelCanvas(ctx, 'Better defense ↑', pad.l + 4, pad.t + 8, C.fg3, C.bg, 'left', `500 11px ${C.sans}`);
 
           const list = teams();
           const activeAbbr = hoverTeam || selTeam;
@@ -691,7 +769,7 @@
 
           toLabel.sort((a, b) => (b.isAct ? 2 : b.isPhi ? 1 : 0) - (a.isAct ? 2 : a.isPhi ? 1 : 0) || Math.abs(b.t.net) - Math.abs(a.t.net));
           toLabel.forEach(({ t, x, y, r, isAct, isPhi, col, dim }) => {
-            const lbl = isPhi ? 'PHI ★LeBron (+5.2W)' : isAct && Math.abs(t.win_diff) >= 1.5 ? `${t.abbr} (${sgn(t.win_diff, 1)}W)` : t.abbr;
+            const lbl = isPhi ? 'PHI ★ LeBron' : isAct && Math.abs(t.win_diff) >= 1.5 ? `${t.abbr} (${sgn(t.win_diff, 1)} wins)` : t.abbr;
             const font = `${isAct || isPhi ? '600 10.5px' : '500 9.8px'} ${C.sans}`;
             const candidates = isPhi
               ? [[x - r - 6, y, 'right'], [x + r + 6, y, 'left'], [x, y - r - 9, 'center']]
@@ -759,9 +837,9 @@
           ctx.strokeStyle = C.teal; ctx.lineWidth = 2.5; ctx.stroke();
 
           const last = hs[n - 1];
-          labelCanvas(ctx, `${last.fg3a} 3PA`, sx(n - 1) + 6, sy3(last.fg3a), C.blue, C.bg, 'left', `600 10px ${C.mono}`);
-          labelCanvas(ctx, `${last.ortg} ORtg`, sx(n - 1) + 6, syO(last.ortg) + 12, C.fg2, C.bg, 'left', `500 9.5px ${C.mono}`);
-          labelCanvas(ctx, `${last.orb} ORB`, sx(n - 1) + 6, syR(last.orb), C.teal, C.bg, 'left', `600 10px ${C.mono}`);
+          labelCanvas(ctx, `${last.fg3a} threes`, sx(n - 1) + 6, sy3(last.fg3a), C.blue, C.bg, 'left', `600 10px ${C.mono}`);
+          labelCanvas(ctx, `${last.ortg} points`, sx(n - 1) + 6, syO(last.ortg) + 12, C.fg2, C.bg, 'left', `500 9.5px ${C.mono}`);
+          labelCanvas(ctx, `${last.orb} boards`, sx(n - 1) + 6, syR(last.orb), C.teal, C.bg, 'left', `600 10px ${C.mono}`);
 
           hs.forEach((h, i) => {
             const x = sx(i);
@@ -780,7 +858,7 @@
           });
         } else {
           const rows = D.synergy;
-          const pad = { l: W < 500 ? 96 : 136, r: 96, t: 16, b: 34 };
+          const pad = { l: W < 500 ? 96 : 136, r: 96, t: 16, b: 38 };
           const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
           const rowH = ph / rows.length;
           const xMin = 0.78, xMax = 1.42;
@@ -793,7 +871,7 @@
             if (v === 1.0) ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
             labelCanvas(ctx, v.toFixed(2), x, pad.t + ph + 12, C.fg3, C.bg, 'center', `400 9.5px ${C.mono}`);
           });
-          labelCanvas(ctx, 'POINTS PER POSSESSION →', pad.l + pw, pad.t + ph + 25, C.fg3, C.bg, 'right', `500 8.8px ${C.mono}`);
+          labelCanvas(ctx, 'Points per play →', pad.l + pw, pad.t + ph + 28, C.fg3, C.bg, 'right', `500 11px ${C.sans}`);
 
           rows.forEach((r, i) => {
             const cy = pad.t + i * rowH + rowH * 0.5;
@@ -815,7 +893,7 @@
               ctx.fillStyle = C.blue; ctx.fill(); ctx.strokeStyle = C.bg; ctx.lineWidth = 1.4; ctx.stroke();
               labelCanvas(ctx, `${shortName(top.name)} ${top.ppp.toFixed(2)}`, xTop + 8, cy, isSel ? C.blue : C.fg3, C.bg, 'left', `${isSel ? '600' : '400'} 9.8px ${C.sans}`);
             }
-            labelCanvas(ctx, r.type, pad.l - 10, cy, isSel ? C.fg : C.fg2, C.bg, 'right', `${isSel ? '600' : '500'} 10.6px ${C.sans}`);
+            labelCanvas(ctx, playName(r.type), pad.l - 10, cy, isSel ? C.fg : C.fg2, C.bg, 'right', `${isSel ? '600' : '500'} 10.6px ${C.sans}`);
             labelCanvas(ctx, r.ppp.toFixed(3), xLg - 5, cy - 9, C.fg3, C.bg, 'right', `400 8.6px ${C.mono}`);
             hits.push({ type: 'syn', id: i, x: W / 2, y: cy, r: rowH * 0.55 });
           });
@@ -856,7 +934,7 @@
         setTab('eff'); selTeam = ab; hoverTeam = ab;
         luckView = (ab === 'PHI' || ab === 'BOS');
         luckBtn.setAttribute('aria-pressed', String(luckView));
-        luckBtn.textContent = luckView ? '↺ Snap to Process' : '▶ Win-Luck Drift';
+        luckBtn.textContent = luckView ? 'Hide luck' : 'Show luck';
         updateReadout(); stage.wake();
       }
     };
@@ -874,7 +952,7 @@
     let hoverSmoe = null;
 
     const starOrder = [
-      ['league', '288K League', false],
+      ['league', 'Whole league', false],
       ['LeBron James', '★ LeBron', true],
       ['Victor Wembanyama', 'Wemby', false],
       ['Luka Doncic', 'Luka', false],
@@ -902,7 +980,7 @@
       ['slate', `${MID.toFixed(2)} (Mid-range)`, thermalXpts(MID)],
     ];
 
-    const ui = makeShell(fig, LEAGUE_LEGEND, `<button type="button" data-v="court3d" aria-pressed="true">3D Court</button><button type="button" data-v="flat" aria-pressed="false">Top-Down 2D</button><button type="button" data-v="smoe" aria-pressed="false">Shot-Making</button><button type="button" data-v="aws" aria-pressed="false">AWS r = 0.948</button>`);
+    const ui = makeShell(fig, LEAGUE_LEGEND, `<button type="button" data-v="court3d" aria-pressed="true">3D Court</button><button type="button" data-v="flat" aria-pressed="false">From above</button><button type="button" data-v="smoe" aria-pressed="false">Who beats expectation</button><button type="button" data-v="aws" aria-pressed="false">Check against AWS</button>`);
 
     ui.subpills.hidden = false;
     ui.subpills.innerHTML = starOrder.map(([k, lbl, isG], i) => `<button type="button" data-star="${esc(k)}" class="${isG ? 'gold-pill' : ''}" aria-pressed="${i === 0}">${esc(lbl)}</button>`).join('');
@@ -979,9 +1057,10 @@
     const orbit = createOrbitStage(fig, courtWrap, {
       height: 364,
       label: 'Draggable 3D isometric NBA hardwood shot topography from 288,059 shots',
-      hint: `Drag to orbit 3D · ${touchOnly ? 'Tap' : 'Hover'} any prism · Double-click to reset`,
-      yaw: 0.36, pitch: 0.56, zoom: 0.90, scaleFactor: 0.415, cyFrac: 0.565,
-      minPitch: 0.22, maxPitch: 1.55, drift: 0.030, animate: true,
+      hint: `Drag to turn · ${touchOnly ? 'tap' : 'point at'} a column`,
+      fit: [[-255, -52], [255, -52], [255, 318], [-255, 318]].flatMap(([x, y]) => [to3D(x, y, -0.06), to3D(x, y, 0.3)]).concat([to3D(0, 0, 0.72)]),
+      yaw: 0.36, pitch: 0.56, scaleFactor: 0.415, cyFrac: 0.54,
+      minPitch: 0.22, maxPitch: 1.57,
       tick(dt) {
         let anim = false;
         const k = Math.min(1, dt * 9);
@@ -1162,20 +1241,13 @@
             }
             ctx.strokeStyle = rgba(ar.col, 0.36); ctx.lineWidth = 1.4; ctx.stroke();
 
-            if (!reducedMotion) {
-              const ct = (st.tSec * 0.38 + ar.phase) % 1;
-              const q = pts3[Math.min(steps, Math.floor(ct * steps))];
-              ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, Math.PI * 2);
-              ctx.fillStyle = ar.col; ctx.fill();
-              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1; ctx.stroke();
-            }
           });
         }
 
         // 5. Floating Hover Micro-Badge right above active 3D prism!
         if (hoveredScreen) {
           const { p, sx, sy } = hoveredScreen;
-          const badge = selectedStar === 'league' ? `${p.xpts.toFixed(2)} xPTS · ${fmtInt(p.n)}` : `${p.fg}% FG (${sgn(p.delta, 1)}%)`;
+          const badge = selectedStar === 'league' ? `${p.xpts.toFixed(2)} points · ${fmtInt(p.n)} shots` : `${p.fg}% FG (${sgn(p.delta, 1)}%)`;
           ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 18);
           ctx.strokeStyle = rgba(C.fg, 0.55); ctx.lineWidth = 1; ctx.stroke();
           labelCanvas(ctx, badge, sx, sy - 24, C.fg, C.bg, 'center', `600 10px ${C.mono}`);
@@ -1184,11 +1256,11 @@
         // 6. Clean Architectural Callouts
         if (selectedStar === 'league' && !isOverhead) {
           const [rX, rY] = st.proj(...to3D(0, 8, 0.64));
-          labelCanvas(ctx, `${RIM.toFixed(2)} Rim Ridge`, rX, rY - 8, C.red, C.bg, 'center', `600 10px ${C.sans}`);
+          labelCanvas(ctx, `${RIM.toFixed(2)} at the rim`, rX, rY - 8, C.red, C.bg, 'center', `600 10px ${C.sans}`);
           const [mX, mY] = st.proj(...to3D(-115, 130, 0.14));
-          labelCanvas(ctx, `${MID.toFixed(2)} Mid-Range Valley`, mX, mY - 6, C.slate, C.bg, 'center', `500 9.8px ${C.sans}`);
+          labelCanvas(ctx, `${MID.toFixed(2)} mid-range`, mX, mY - 6, C.slate, C.bg, 'center', `500 9.8px ${C.sans}`);
           const [cX, cY] = st.proj(...to3D(222, 18, 0.36));
-          labelCanvas(ctx, `${CORNER.toFixed(2)} Corner 3`, cX + 6, cY - 10, C.amber, C.bg, 'left', `600 9.8px ${C.sans}`);
+          labelCanvas(ctx, `${CORNER.toFixed(2)} corner three`, cX + 6, cY - 10, C.amber, C.bg, 'left', `600 9.8px ${C.sans}`);
         } else if (selectedStar !== 'league') {
           const stData = D.star_hexes[selectedStar];
           if (stData) {
@@ -1218,7 +1290,7 @@
       draw(ctx, st, C) {
         const W = st.cw, H = st.ch;
         flatHits = [];
-        const pad = { l: 48, r: 22, t: 18, b: 30 };
+        const pad = { l: 48, r: 22, t: 18, b: 36 };
         const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
         if (viewMode === 'smoe') {
@@ -1240,8 +1312,8 @@
             ctx.setLineDash(y === 0 ? [4, 3] : []); ctx.stroke(); ctx.setLineDash([]);
             labelCanvas(ctx, `${sgn(y, 0)}%`, pad.l - 7, py, C.fg3, C.bg, 'right', `400 9.5px ${C.mono}`);
           });
-          labelCanvas(ctx, W < 480 ? 'EXPECTED eFG% (EASIER →)' : 'SHOT DIET QUALITY: EXPECTED eFG% (HARDER ← | → EASIER)', pad.l + pw, pad.t + ph + 24, C.fg3, C.bg, 'right', `500 9px ${C.mono}`);
-          labelCanvas(ctx, 'HOT SHOT-MAKING ↑', pad.l + 6, pad.t + 8, C.teal, C.bg, 'left', `500 9px ${C.mono}`);
+          labelCanvas(ctx, 'Expected shooting: easier shots →', pad.l + pw, pad.t + ph + 28, C.fg3, C.bg, 'right', `500 11px ${C.sans}`);
+          labelCanvas(ctx, 'Better than expected ↑', pad.l + 6, pad.t + 8, C.teal, C.bg, 'left', `500 11px ${C.sans}`);
 
           const placer = createLabelPlacer(4, 2);
           const toLabel = [];
@@ -1293,9 +1365,9 @@
           });
           ctx.beginPath(); ctx.moveTo(sx(38), sy(38)); ctx.lineTo(sx(58.5), sy(58.5));
           ctx.strokeStyle = rgba(C.blue, 0.55); ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
-          labelCanvas(ctx, W < 480 ? 'r = 0.948 vs AWS (n = 25 players)' : 'Pearson r = 0.948 vs AWS 60 Hz 29-joint pose tracking (n = 25 player averages)', pad.l + 8, pad.t + 10, C.blue, C.bg, 'left', `600 10.5px ${C.sans}`);
-          labelCanvas(ctx, 'AWS OFFICIAL POSE xFG% →', pad.l + pw, pad.t + ph + 24, C.fg3, C.bg, 'right', `500 9px ${C.mono}`);
-          labelCanvas(ctx, 'OUR PUBLIC GEOMETRY xFG% ↑', pad.l + 6, pad.t + 26, C.fg3, C.bg, 'left', `500 9px ${C.mono}`);
+          labelCanvas(ctx, '25 players, r = 0.948', pad.l + 8, pad.t + 10, C.blue, C.bg, 'left', `600 10.5px ${C.sans}`);
+          labelCanvas(ctx, 'What AWS expects (29 tracked joints) →', pad.l + pw, pad.t + ph + 28, C.fg3, C.bg, 'right', `500 11px ${C.sans}`);
+          labelCanvas(ctx, 'What my model expects ↑', pad.l + 6, pad.t + 28, C.fg3, C.bg, 'left', `500 11px ${C.sans}`);
 
           const placer = createLabelPlacer(4, 2);
           rows.forEach(p => {
@@ -1338,28 +1410,28 @@
         if (hoverHex) {
           const distFt = (Math.hypot(hoverHex.cx, hoverHex.cy) / 10).toFixed(1);
           if (selectedStar === 'league') {
-            ui.out.innerHTML = `<span><strong>${distFt} ft zone</strong> · <strong>${fmtInt(hoverHex.n)}</strong> shots · ${hoverHex.fg}% FG · <span class="${hoverHex.xpts >= 1.1 ? 'red' : hoverHex.xpts >= 0.98 ? 'amber' : 'blue'}">${hoverHex.xpts.toFixed(3)} xPTS</span></span><span class="mono">288,059 shots · AUC 0.662</span>`;
+            ui.out.innerHTML = `<span><strong>${distFt} feet from the rim</strong> · <strong>${fmtInt(hoverHex.n)}</strong> shots · ${hoverHex.fg}% made · <span class="${hoverHex.xpts >= 1.1 ? 'red' : hoverHex.xpts >= 0.98 ? 'amber' : 'blue'}">${hoverHex.xpts.toFixed(2)} points each</span></span>`;
           } else {
-            ui.out.innerHTML = `<span><strong>${esc(selectedStar)}</strong> (${distFt} ft) · ${hoverHex.n} FGA · <strong>${hoverHex.fg}% FG</strong> vs ${hoverHex.lgFg}% NBA (<span class="${hoverHex.delta >= 0 ? 'red' : 'blue'}">${sgn(hoverHex.delta, 1)}%</span>)</span><span class="mono">Drag to orbit 3D · Top-Down 2D flattens it</span>`;
+            ui.out.innerHTML = `<span><strong>${esc(selectedStar)}</strong> from ${distFt} feet · ${hoverHex.n} shots · <strong>${hoverHex.fg}% made</strong>, the league ${hoverHex.lgFg}% (<span class="${hoverHex.delta >= 0 ? 'red' : 'blue'}">${sgn(hoverHex.delta, 1)}%</span>)</span>`;
           }
         } else if (selectedStar === 'league') {
-          ui.out.innerHTML = `<span><strong>League 3D Surface</strong> (288,059 shots) · Rim ridge <span class="red">${RIM.toFixed(2)} points per shot</span> · Corner 3 <span class="amber">${CORNER.toFixed(2)}</span> · Mid-range <span class="blue">${MID.toFixed(2)}</span></span><span class="mono">OOF ROC-AUC 0.662 · AWS r = 0.948</span>`;
+          ui.out.innerHTML = `<span><strong>All 288,059 shots.</strong> Points each: <span class="red">${RIM.toFixed(2)} at the rim</span> · <span class="amber">${CORNER.toFixed(2)} from the corner</span> · <span class="blue">${MID.toFixed(2)} mid-range</span></span><span class="mono">${flat2d ? '' : 'taller = more shots'}</span>`;
         } else {
           const sd = D.star_hexes[selectedStar];
           const sm = (D.players_2027 || []).find(p => normKey(p.name) === normKey(selectedStar));
-          const smTxt = sm ? ` · 2026–27 SMOE <span class="${sm.smoe >= 0 ? 'teal' : 'red'}">${sgn(sm.smoe, 1)}%</span> (${sgn(sm.paoe, 1)} PAOE)` : '';
-          const note = isLeBron(selectedStar) ? '42.2% of 2026–27 shots at the rim' : 'Prism height = volume · Color = Δ vs NBA zone';
+          const smTxt = sm ? ` · this season <span class="${sm.smoe >= 0 ? 'teal' : 'red'}">${sgn(sm.smoe, 1)}%</span> against expectation (${sgn(sm.paoe, 1)} points)` : '';
+          const note = isLeBron(selectedStar) ? '42.2% of 2026–27 shots at the rim' : flat2d ? '' : 'taller = more shots';
           ui.out.innerHTML = `<span><strong class="${isLeBron(selectedStar) ? 'gold' : ''}">${esc(selectedStar)}</strong> · ${fmtInt(sd ? sd.fga : 0)} shots, 2025–27 · ${sd ? sd.efg : '—'}% eFG${smTxt}</span><span class="mono">${esc(note)}</span>`;
         }
       } else if (viewMode === 'smoe') {
         const p = hoverSmoe || (D.players_2027 || [])[0];
         ui.out.innerHTML = p
-          ? `<span><strong class="${isLeBron(p.name) ? 'gold' : ''}">${esc(p.name)}</strong> (${esc(p.team)}) · ${p.fga} FGA · Diet ${p.xefg}% xeFG → Actual <strong>${p.efg}%</strong> (<span class="${p.smoe >= 0 ? 'teal' : 'red'}">${sgn(p.smoe, 1)}% SMOE</span> · ${sgn(p.paoe, 1)} pts)</span><span class="mono">${touchOnly ? 'Tap' : 'Click'} featured stars to view 3D court</span>`
+          ? `<span><strong class="${isLeBron(p.name) ? 'gold' : ''}">${esc(p.name)}</strong> (${esc(p.team)}) · ${p.fga} shots · expected ${p.xefg}% eFG, shot <strong>${p.efg}%</strong> (<span class="${p.smoe >= 0 ? 'teal' : 'red'}">${sgn(p.smoe, 1)}%</span>, ${sgn(p.paoe, 1)} points)</span><span class="mono">${touchOnly ? 'tap' : 'click'} a named star for the court</span>`
           : '';
       } else {
         const p = hoverSmoe || (D.aws_validation || [])[0];
         ui.out.innerHTML = p
-          ? `<span><strong>${esc(p.name)}</strong> (${esc(p.team)}) · AWS 60Hz Pose xFG% <strong>${p.aws_xfg}%</strong> vs Our Geometry Model <span class="blue">${p.our_xfg}%</span> · Def Pressure ${p.def_ps}</span><span class="mono">r = 0.948 (xFG%) · r = 0.806 (FG%+)</span>`
+          ? `<span><strong>${esc(p.name)}</strong> (${esc(p.team)}) · AWS expects <strong>${p.aws_xfg}%</strong>, my model <span class="blue">${p.our_xfg}%</span></span>`
           : '';
       }
     }
@@ -1379,10 +1451,10 @@
     function setViewMode(m, skipCam = false) {
       if (m === 'flat') {
         viewMode = 'court3d'; flat2d = true;
-        if (!skipCam) { orbit.tYaw = 0; orbit.tPitch = 1.54; orbit.tZoom = orbit.cw < 480 ? 0.94 : 0.82; orbit.wake(); }
+        if (!skipCam) { orbit.tYaw = 0; orbit.tPitch = 1.57; orbit.wake(); }
       } else if (m === 'court3d') {
         viewMode = 'court3d'; flat2d = false;
-        if (!skipCam) { orbit.tYaw = 0.36; orbit.tPitch = 0.56; orbit.tZoom = 0.90; orbit.wake(); }
+        if (!skipCam) { orbit.tYaw = 0.36; orbit.tPitch = 0.56; orbit.wake(); }
       } else {
         viewMode = m; flat2d = false;
       }
@@ -1391,13 +1463,14 @@
         b.setAttribute('aria-pressed', String(active));
       });
       const showCourt = viewMode === 'court3d';
+      orbit.hint.textContent = flat2d ? `${touchOnly ? 'Tap' : 'Point at'} a spot` : `Drag to turn · ${touchOnly ? 'tap' : 'point at'} a column`;
       courtWrap.hidden = !showCourt;
       flatWrap.hidden = showCourt;
       ui.subpills.hidden = !showCourt;
       if (!showCourt) {
         hoverSmoe = null;
-        if (viewMode === 'smoe') ui.setLegend([['teal', 'Hot (+SMOE)'], ['red', 'Cold (−SMOE)'], ['gold', 'LeBron']]);
-        else ui.setLegend([['blue', 'Public geometry xFG% vs AWS 60 Hz pose xFG% (r = 0.948)']]);
+        if (viewMode === 'smoe') ui.setLegend([['teal', 'Better than expected'], ['red', 'Worse'], ['gold', 'LeBron']]);
+        else ui.setLegend([['blue', 'Expected shooting percentage, my model and AWS']]);
         flatStage.renderOnce();
       } else {
         selectStar(selectedStar);
@@ -1458,7 +1531,7 @@
       ['gold', '★ LeBron'],
       ['teal', 'Two-way'],
       ['blue', 'Offense'],
-    ], `<button type="button" data-m="x_epm" aria-pressed="true">Expected EPM</button><button type="button" data-m="rapm" aria-pressed="false">326K RAPM</button><button type="button" data-m="age" aria-pressed="false">Age 19→42</button><button type="button" data-m="matrix" aria-pressed="false">Matrix</button><button type="button" data-m="daily" aria-pressed="false">Daily</button>`);
+    ], `<button type="button" data-m="x_epm" aria-pressed="true">Expected EPM</button><button type="button" data-m="rapm" aria-pressed="false">My RAPM</button><button type="button" data-m="age" aria-pressed="false">By age</button><button type="button" data-m="matrix" aria-pressed="false">Do they agree?</button><button type="button" data-m="daily" aria-pressed="false">Daily</button>`);
 
     ui.subpills.hidden = false;
     ui.subpills.innerHTML = SPOTLIGHTS.map((nm, i) => `<button type="button" data-pick="${esc(nm)}" class="${isLeBron(nm) ? 'gold-pill' : ''}" aria-pressed="${i === 0}">${isLeBron(nm) ? '★ LeBron' : esc(shortName(nm))}</button>`).join('');
@@ -1503,9 +1576,9 @@
     const orbit = createOrbitStage(fig, wrap3D, {
       height: 364,
       label: 'Draggable 3D impact sculpture of 276 NBA players morphing across Expected EPM, 326K RAPM, and season age 19 to 42',
-      hint: 'Drag to orbit 3D · Switch EPM / RAPM / Age 19→42 to morph · Double-click to reset',
+      hint: `Drag to turn · ${touchOnly ? 'tap' : 'point at'} a dot`,
       yaw: -0.58, pitch: 0.37, zoom: 0.84, scaleFactor: 0.41, cyFrac: 0.56,
-      minPitch: 0.10, maxPitch: 1.48, drift: 0.022,
+      minPitch: 0.10, maxPitch: 1.48,
       tick(dt) {
         let moving = false;
         const k = Math.min(1, dt * 7.2);
@@ -1533,7 +1606,7 @@
             ctx.lineWidth = age === 42 ? 1.3 : 0.75; ctx.stroke();
             if (age === 40) return;
             const lb = st.proj(x, FLOOR_Y, 1.12);
-            labelCanvas(ctx, age === 42 ? 'SEASON AGE 42 ★' : String(age), lb[0], lb[1] + 4, age === 42 ? C.gold : C.fg3, C.bg, 'center', `${age === 42 ? '700' : '500'} 9px ${C.mono}`);
+            labelCanvas(ctx, age === 42 ? 'age 42 ★' : String(age), lb[0], lb[1] + 4, age === 42 ? C.gold : C.fg3, C.bg, 'center', `${age === 42 ? '700' : '500'} 9px ${C.mono}`);
           });
           [-0.8, 0, 0.8].forEach(z => {
             const a = st.proj(mapAgeX(19), FLOOR_Y, z), b = st.proj(mapAgeX(42.5), FLOOR_Y, z);
@@ -1545,7 +1618,6 @@
           const sc = [[19, -1.0], [42.5, -1.0], [42.5, 1.0], [19, 1.0]].map(([ag, z]) => st.proj(mapAgeX(ag), shelfY, z));
           ctx.beginPath(); sc.forEach((c, i) => { if (i === 0) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]); }); ctx.closePath();
           ctx.strokeStyle = rgba(C.fg3, 0.16); ctx.lineWidth = 0.8; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
-          if (st.cw >= 480) labelCanvas(ctx, '+2.0σ ALL-NBA SHELF', sc[1][0], sc[1][1] - 7, C.fg3, C.bg, 'right', `500 8.6px ${C.mono}`);
         } else {
           // Offense × Defense Floor Grid
           for (let o = -4; o <= 8; o += 2) {
@@ -1561,15 +1633,14 @@
             ctx.strokeStyle = d === 0 ? C.line2 : C.line; ctx.lineWidth = d === 0 ? 1.15 : 0.7; ctx.stroke();
           }
           const oLbl = st.proj(mapOffX(7.8), FLOOR_Y, mapDefZ(6.9));
-          labelCanvas(ctx, 'OFFENSE →', oLbl[0], oLbl[1] + 10, C.blue, C.bg, 'center', `600 9.2px ${C.mono}`);
+          labelCanvas(ctx, 'Offense →', oLbl[0], oLbl[1] + 10, C.blue, C.bg, 'center', `600 9.2px ${C.mono}`);
           const dLbl = st.proj(mapOffX(-4.6), FLOOR_Y, mapDefZ(6.2));
-          labelCanvas(ctx, 'DEFENSE ↗', dLbl[0] - 6, dLbl[1] + 8, C.amber, C.bg, 'right', `600 9.2px ${C.mono}`);
+          labelCanvas(ctx, 'Defense ↗', Math.max(74, dLbl[0] - 6), Math.min(st.ch - 8, dLbl[1] + 8), C.amber, C.bg, 'right', `600 9.2px ${C.mono}`);
 
           const shelfY = mapTotY(6.0);
           const sCorners = [[-4.2, -3.2], [8.4, -3.2], [8.4, 6.6], [-4.2, 6.6]].map(([o, d]) => st.proj(mapOffX(o), shelfY, mapDefZ(d)));
           ctx.beginPath(); sCorners.forEach((c, i) => { if (i === 0) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]); }); ctx.closePath();
           ctx.strokeStyle = rgba(C.fg3, 0.16); ctx.lineWidth = 0.8; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
-          if (st.cw >= 480) labelCanvas(ctx, '+6.0 MVP CANOPY', sCorners[1][0], sCorners[1][1] - 6, C.fg3, C.bg, 'right', `500 8.6px ${C.mono}`);
         }
 
         const activeName = hoverName || selName;
@@ -1685,11 +1756,11 @@
           const x0 = mPadL, y0 = mPadT + Math.max(0, (H - mPadT - mPadB - cell * n) * 0.5);
           matrixGeo = { x0, y0, cell, n };
 
-          const shortL = ['EPM', 'xEPM', 'oRAPM', 'RAPM', 'BPM', 'NetPt', 'OnNet', 'SMOE'];
-          const rowL = ['Actual EPM', 'Expected EPM', 'OpenRAPM', '326K RAPM', 'BRef BPM', 'ESPN NetPts', 'On-Court', 'Shot-Making'];
+          const shortL = ['EPM', 'xEPM', 'Open', 'Mine', 'BPM', 'ESPN', 'Court', 'Shots'];
+          const rowL = ['EPM', 'xEPM', 'OpenRAPM', 'My RAPM', 'BPM', 'ESPN points', 'On-court', 'Shot-making'];
           for (let r = 0; r < n; r++) {
             labelCanvas(ctx, rowL[r], x0 - 6, y0 + r * cell + cell * 0.5, r === 7 ? C.red : C.fg2, C.bg, 'right', `${r === 7 ? '600' : '500'} 9.5px ${C.sans}`);
-            labelCanvas(ctx, shortL[r], x0 + r * cell + cell * 0.5, y0 - 10, r === 7 ? C.red : C.fg3, C.bg, 'center', `500 8.5px ${C.mono}`);
+            labelCanvas(ctx, shortL[r], x0 + r * cell + cell * 0.5, y0 - 10, r === 7 ? C.red : C.fg3, C.bg, 'center', `500 11px ${C.sans}`);
             for (let c = 0; c < n; c++) {
               const v = D.corr[r][c];
               const px = x0 + c * cell, py = y0 + r * cell;
@@ -1710,9 +1781,9 @@
             const p = findPlayer(selName);
             const isL = isLeBron(p.name);
             labelCanvas(ctx, `${isL ? '★ ' : ''}${p.name} (${p.team}, season age ${p.age})`, rx0, 22, isL ? C.gold : C.fg, C.bg, 'left', `600 12.2px ${C.sans}`);
-            labelCanvas(ctx, `Consensus ${sgn(p.z, 2)}σ · #${p.rk} of 276`, rx0, 39, p.z >= 2.5 ? C.red : isL ? C.gold : C.blue, C.bg, 'left', `500 10px ${C.mono}`);
+            labelCanvas(ctx, `All six together: ${sgn(p.z, 2)}σ, #${p.rk} of 276`, rx0, 39, p.z >= 2.5 ? C.red : isL ? C.gold : C.blue, C.bg, 'left', `500 10px ${C.mono}`);
 
-            const mNames = ['Actual EPM', 'Expected EPM', 'OpenRAPM', '326K RAPM', 'BRef BPM', 'ESPN NetPts'];
+            const mNames = ['EPM', 'xEPM', 'OpenRAPM', 'My RAPM', 'BPM', 'ESPN points'];
             const mRaw = [p.epm, p.x_epm, p.orapm, p.rapm, p.bpm, p.netpts];
             const zMin = -2.2, zMax = 5.0;
             const zx = z => rx0 + 82 + ((clamp(z ?? 0, zMin, zMax) - zMin) / (zMax - zMin)) * (rw - 122);
@@ -1737,7 +1808,6 @@
               p.darko != null ? `DARKO ${sgn(p.darko, 1)}` : null,
               p.lebron != null ? `LEBRON ${sgn(p.lebron, 2)}` : null,
               p.lvg != null ? `AWS Lvg ${p.lvg.toFixed(2)}` : null,
-              p.gap != null && !narrow ? `RAPM−BPM ${sgn(p.gap, 2)}σ` : null,
             ].filter(Boolean).join(' · ');
             labelCanvas(ctx, extras, rx0, H2 - 24, C.fg3, C.bg, 'left', `500 9.6px ${C.mono}`);
             ctx.restore();
@@ -1757,10 +1827,10 @@
             ctx.strokeStyle = v === 0 ? C.line2 : C.line; ctx.lineWidth = v === 0 ? 1 : 0.7; ctx.stroke();
             labelCanvas(ctx, sgn(v, 0), pad.l - 6, y, C.fg3, C.bg, 'right', `400 9.5px ${C.mono}`);
           });
-          labelCanvas(ctx, '2026–27 DAILY EXPECTED EPM', pad.l, 10, C.fg2, C.bg, 'left', `600 9.5px ${C.mono}`);
+          labelCanvas(ctx, 'Expected EPM this season, and the change', pad.l, 10, C.fg2, C.bg, 'left', `600 11px ${C.sans}`);
 
           const focusSet = new Set(['victor wembanyama', 'lebron james', 'cooper flagg', 'stephen curry', 'luka doncic', 'shai gilgeousalexander', 'demar derozan']);
-          const placer = createLabelPlacer(3, 1);
+          const ends = [];
 
           (D.daily_series || []).forEach(s => {
             const isMain = focusSet.has(normKey(s.name));
@@ -1787,12 +1857,13 @@
             if (lastPt && isMain) {
               if (isL) drawGoldDiamond(ctx, lastPt[0], lastPt[1], 4.2, C, false);
               else { ctx.beginPath(); ctx.arc(lastPt[0], lastPt[1], 3.2, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); }
-              const lbl = isL ? `★ LeBron ${sgn(s.delta, 1)}` : `${shortName(s.name)} ${sgn(s.delta, 1)}`;
-              if (placer.tryPlace(ctx, lbl, lastPt[0] + 6, lastPt[1], 'left', `600 9.5px ${C.sans}`, isW || isL || isFlagg)) {
-                labelCanvas(ctx, lbl, lastPt[0] + 6, lastPt[1], col, C.bg, 'left', `600 9.5px ${C.sans}`);
-              }
+              ends.push([lastPt[1], isL ? `★ LeBron ${sgn(s.delta, 1)}` : `${isW ? 'Wemby' : shortName(s.name)} ${sgn(s.delta, 1)}`, col, lastPt[0] + 6]);
             }
           });
+          // Names of lines that end close together are pushed apart, so each line keeps one.
+          ends.sort((a, b) => a[0] - b[0]);
+          ends.forEach((e, i) => { if (i) e[0] = Math.max(e[0], ends[i - 1][0] + 14); });
+          ends.forEach(([y, lbl, col, x]) => labelCanvas(ctx, lbl, x, y, col, C.bg, 'left', `600 11px ${C.sans}`));
 
           const hx = sx(clamp(dailyHoverIdx, 0, nD - 1));
           ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph);
@@ -1803,7 +1874,7 @@
           {
             const rx0 = beginSidePanel(ctx, C, W, leftW, H), rw = W - rx0 - 12;
             const H2 = narrow ? RIGHT_H.daily - 14 : H;
-            labelCanvas(ctx, '2025–26 PLAYOFF EPM SHIFT', rx0, 10, C.fg2, C.bg, 'left', `600 9.5px ${C.mono}`);
+            labelCanvas(ctx, 'EPM change in the 2025–26 playoffs', rx0, 10, C.fg2, C.bg, 'left', `600 11px ${C.sans}`);
 
             const poAll = D.playoff_shift || [];
             const picks = [...poAll.slice(0, 5), ...poAll.slice(-4)];
@@ -1852,13 +1923,13 @@
       if (tab === 'matrix' && matrixHoverCell) {
         const { r, c } = matrixHoverCell;
         const v = D.corr[r][c];
-        ui.out.innerHTML = `<span>Spearman <strong>ρ(${esc(D.corr_labels[r])}, ${esc(D.corr_labels[c])}) = <span class="${v >= 0.7 ? 'blue' : r === 7 || c === 7 ? 'red' : 'teal'}">${v.toFixed(2)}</span></strong> across 276 qualified players</span><span class="mono">BPM/NetPts tie to SMOE (0.54) vs RAPM (0.13)</span>`;
+        ui.out.innerHTML = `<span>How alike two models rank 276 players: <strong>${esc(D.corr_labels[r])} and ${esc(D.corr_labels[c])}, <span class="${v >= 0.7 ? 'blue' : r === 7 || c === 7 ? 'red' : 'teal'}">${v.toFixed(2)}</span></strong></span><span class="mono">1.00 = the same order</span>`;
         return;
       }
       if (tab === 'daily') {
         const dt = (D.daily_dates || [])[dailyHoverIdx] || '2026-12-02';
         const getVal = nm => { const s = (D.daily_series || []).find(x => normKey(x.name) === nm); return s ? s.vals[dailyHoverIdx] : null; };
-        ui.out.innerHTML = `<span><strong>${esc(dt)}</strong> · Wemby <span class="red">${sgn(getVal('victor wembanyama'), 2)}</span> · Flagg <span class="teal">${sgn(getVal('cooper flagg'), 2)}</span> · <span class="gold">★ LeBron ${sgn(getVal('lebron james'), 2)}</span></span><span class="mono">2025–26 PO top riser: KAT +3.86</span>`;
+        ui.out.innerHTML = `<span><strong>${esc(dt)}</strong> · Wemby <span class="red">${sgn(getVal('victor wembanyama'), 2)}</span> · Flagg <span class="teal">${sgn(getVal('cooper flagg'), 2)}</span> · <span class="gold">★ LeBron ${sgn(getVal('lebron james'), 2)}</span></span>`;
         return;
       }
       const p = findPlayer(hoverName || selName);
@@ -1868,7 +1939,7 @@
         p.lebron != null ? `LEBRON ${sgn(p.lebron, 2)}` : '',
         p.lvg != null ? `AWS Lvg ${p.lvg.toFixed(2)}` : '',
       ].filter(Boolean).join(' · ');
-      ui.out.innerHTML = `<span><strong class="${isL ? 'gold' : ''}">${isL ? '★ ' : ''}${esc(p.name)}</strong> (${esc(p.team)}, season age ${p.age}, <span class="${p.z >= 3 ? 'red' : isL ? 'gold' : 'blue'}">${sgn(p.z, 2)}σ</span>) · EPM <strong>${sgn(p.epm, 1)}</strong> · xEPM ${sgn(p.x_epm, 1)} · 326K RAPM <span class="teal">${sgn(p.rapm, 1)}</span> · BPM ${sgn(p.bpm, 1)}</span><span class="mono">${esc(extras || `Rank #${p.rk} of 276`)}</span>`;
+      ui.out.innerHTML = `<span><strong class="${isL ? 'gold' : ''}">${isL ? '★ ' : ''}${esc(p.name)}</strong> (${esc(p.team)}, season age ${p.age}, <span class="${p.z >= 3 ? 'red' : isL ? 'gold' : 'blue'}">${sgn(p.z, 2)}σ</span>) · EPM <strong>${sgn(p.epm, 2)}</strong> · xEPM ${sgn(p.x_epm, 2)} · my RAPM <span class="teal">${sgn(p.rapm, 2)}</span> · BPM ${sgn(p.bpm, 1)}</span><span class="mono">${esc(extras || `Rank #${p.rk} of 276`)}</span>`;
     }
 
     function setMode(m) {
@@ -1886,7 +1957,7 @@
         wrap3D.hidden = true; wrap2D.hidden = false;
         ui.subpills.hidden = m === 'daily';
         if (m === 'matrix') {
-          ui.setLegend([['blue', 'Agreement (ρ ≥ 0.70)'], ['red', 'SMOE bias (BPM 0.54 vs RAPM 0.13)']]);
+          ui.setLegend([['blue', 'Strong agreement'], ['amber', 'Weak'], ['red', 'How much each follows hot shooting']]);
         } else {
           ui.setLegend([['red', 'Wemby (+3.20)'], ['teal', 'Flagg (+2.87)'], ['gold', '★ LeBron (−0.66)'], ['blue', 'Superstars']]);
         }
@@ -1946,7 +2017,7 @@
       ['gold', '★ LeBron (Hub Big)'],
       ['blue', 'Engines (+1.1)'],
       ['teal', 'Rim (+0.8)'],
-    ], `<button type="button" data-t="worlds" aria-pressed="true">7 Behavioral Worlds</button><button type="button" data-t="defense" aria-pressed="false">Defense: Switchability &amp; Luck</button>`);
+    ], `<button type="button" data-t="worlds" aria-pressed="true">Seven groups</button><button type="button" data-t="defense" aria-pressed="false">Defense</button>`);
 
     const subShort = { 5: 'Hub Bigs', 1: 'Engines', 3: 'Rim Anchors', 4: 'Stretch Bigs', 2: 'Wings', 0: 'Shooters', 6: '3&D' };
     ui.subpills.hidden = false;
@@ -1996,15 +2067,15 @@
         const p = hoverPlayer || selPlayer;
         const c = clMap[p.cid] || D.clusters[0];
         const isL = isLeBron(p.name);
-        ui.out.innerHTML = `<span><strong class="${isL ? 'gold' : ''}">${isL ? '★ ' : ''}${esc(p.name)}</strong> (${esc(p.team)}, 2025–26) · <strong style="color:${c.color}">${esc(c.name)}</strong> · EPM <strong>${sgn(p.epm, 1)}</strong> (${sgn(p.o, 1)} O / ${sgn(p.d, 1)} D) · ${fmtHeight(p.ht)} · ${p.usg != null ? p.usg + '% USG' : ''}</span><span class="mono">World avg: ${sgn(c.epm, 2)} EPM (n = ${c.n})</span>`;
+        ui.out.innerHTML = `<span><strong class="${isL ? 'gold' : ''}">${isL ? '★ ' : ''}${esc(p.name)}</strong> (${esc(p.team)}, 2025–26) · <strong style="color:${c.color}">${esc(c.name)}</strong> · EPM <strong>${sgn(p.epm, 1)}</strong> (${sgn(p.o, 1)} O / ${sgn(p.d, 1)} D) · ${fmtHeight(p.ht)} · ${p.usg != null ? p.usg + '% USG' : ''}</span><span class="mono">Group average: ${sgn(c.epm, 2)} EPM (${c.n} players)</span>`;
       } else if (hoverTeamLuck) {
         const t = hoverTeamLuck;
-        ui.out.innerHTML = `<span><strong>${esc(t.name)}</strong> (2026–27 Def Audit) · Opp Shot Quality <strong>${t.opp_sq}%</strong> → Actual Opp eFG% <strong>${t.opp_efg}%</strong> (<span class="${t.luck >= 2 ? 'amber' : t.luck <= -2 ? 'red' : 'teal'}">${sgn(t.luck, 2)}% shooting luck</span>) · DRtg ${t.drtg}</span><span class="mono">Net ${sgn(t.net, 1)}</span>`;
+        ui.out.innerHTML = `<span><strong>${esc(t.name)}</strong> · opponents should shoot <strong>${t.opp_sq}%</strong> eFG and shot <strong>${t.opp_efg}%</strong> (<span class="${t.luck >= 2 ? 'amber' : t.luck <= -2 ? 'red' : 'teal'}">${sgn(t.luck, 2)} points of luck</span>) · allowed ${t.drtg} per 100</span><span class="mono">Net ${sgn(t.net, 1)}</span>`;
       } else {
         const d = hoverDef || selDef;
         const isL = isLeBron(d.name);
         const rimTxt = d.rim_fg != null ? `${d.rim_fg}% rim DFG%` : `${d.defl} defl/36`;
-        ui.out.innerHTML = `<span><strong class="${isL ? 'gold' : ''}">${isL ? '★ ' : ''}${esc(d.name)}</strong> (${esc(d.team)}, 2025–26) · Switchability <strong>${d.ent.toFixed(2)}</strong> (<span class="blue">${d.g}%G</span>/<span class="amber">${d.f}%F</span>/<span class="red">${d.c}%C</span>) · D-EPM <span class="teal">${sgn(d.d_epm, 2)}</span> · DRAPM ${sgn(d.drapm, 2)} · ${rimTxt}</span><span class="mono">${touchOnly ? 'Tap' : 'Hover'} a team in the luck panel</span>`;
+        ui.out.innerHTML = `<span><strong class="${isL ? 'gold' : ''}">${isL ? '★ ' : ''}${esc(d.name)}</strong> (${esc(d.team)}, 2025–26) · guarded <span class="blue">${d.g}% guards</span>, <span class="amber">${d.f}% forwards</span>, <span class="red">${d.c}% centers</span> (balance <strong>${d.ent.toFixed(2)}</strong>) · D-EPM <span class="teal">${sgn(d.d_epm, 2)}</span> · DRAPM ${sgn(d.drapm, 2)} · ${rimTxt}</span><span class="mono">${touchOnly ? 'Tap' : 'Hover'} a team in the luck panel</span>`;
       }
     }
 
@@ -2034,8 +2105,8 @@
           const ox = sx(0), oy = sy(0);
           ctx.beginPath(); ctx.moveTo(ox, pad.t); ctx.lineTo(ox, pad.t + ph); ctx.moveTo(pad.l, oy); ctx.lineTo(pad.l + pw, oy);
           ctx.strokeStyle = C.line; ctx.lineWidth = 0.85; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
-          labelCanvas(ctx, '← INTERIOR / RIM ANCHOR', pad.l, H - 10, C.fg3, C.bg, 'left', `500 9px ${C.mono}`);
-          labelCanvas(ctx, 'ON-BALL PLAYMAKING →', pad.l + pw, H - 10, C.fg3, C.bg, 'right', `500 9px ${C.mono}`);
+          labelCanvas(ctx, '← plays inside', pad.l, H - 10, C.fg3, C.bg, 'left', `500 11px ${C.sans}`);
+          labelCanvas(ctx, 'runs the offense →', pad.l + pw, H - 10, C.fg3, C.bg, 'right', `500 11px ${C.sans}`);
 
           (D.clusters || []).forEach(cl => {
             const pts = (D.players || []).filter(p => p.cid === cl.id).map(p => [sx(p.pc1), sy(p.pc2)]);
@@ -2105,8 +2176,8 @@
           // Live Vertex-Dotted 6-Axis Corner Radar (zero card box!)
           if (act) {
             const cl = clMap[act.cid];
-            const rx = narrow ? W / 2 : W - 76, ry = narrow ? H + 92 : 92, rad = 50;
-            const axes = ['Ht', 'Poss', 'Drives', '3PA', 'Scr', 'Rim'];
+            const rx = narrow ? W / 2 : W - 88, ry = narrow ? H + 92 : 92, rad = 46;
+            const axes = ['Height', 'On ball', 'Drives', 'Threes', 'Screens', 'Rim'];
             labelCanvas(ctx, `${shortName(act.name)} vs ${cl.short}`, rx, ry - 78, isLeBron(act.name) ? C.gold : C.fg2, C.bg, 'center', `600 8.8px ${C.mono}`);
             [0.33, 0.66, 1.0].forEach(k => {
               ctx.beginPath();
@@ -2150,7 +2221,7 @@
         } else {
           // Defense Tab: Left = 3-Color Switchability Halo Rings + LeBron gold ring, Right = Interactive Team Luck Audit
           const leftW = narrow ? W : Math.round(W * 0.58);
-          const pad = { l: 40, r: 16, t: 24, b: 30 };
+          const pad = { l: 40, r: 16, t: 24, b: 36 };
           const pw = leftW - pad.l - pad.r, ph = H - pad.t - pad.b;
           const sx = v => pad.l + ((clamp(v, 0.42, 1.02) - 0.42) / 0.60) * pw;
           const sy = v => pad.t + ph - ((clamp(v, -2.5, 5.5) + 2.5) / 8.0) * ph;
@@ -2167,9 +2238,10 @@
             ctx.strokeStyle = y === 0 ? C.line2 : C.line; ctx.lineWidth = y === 0 ? 1 : 0.75; ctx.stroke();
             labelCanvas(ctx, sgn(y, 0), pad.l - 6, py, C.fg3, C.bg, 'right', `400 9.5px ${C.mono}`);
           });
-          labelCanvas(ctx, narrow ? 'MATCHUP ENTROPY (1.00 = EVEN SPLIT) →' : 'MATCHUP SWITCHABILITY ENTROPY (1.00 = 33/33/33 G/F/C) →', pad.l + pw, pad.t + ph + 25, C.fg3, C.bg, 'right', `500 8.5px ${C.mono}`);
-          labelCanvas(ctx, '2025–26 DEFENSIVE EPM ↑', pad.l + 4, 10, C.fg2, C.bg, 'left', `600 9.2px ${C.mono}`);
+          labelCanvas(ctx, 'Guards everyone equally →', pad.l + pw, pad.t + ph + 28, C.fg3, C.bg, 'right', `500 11px ${C.sans}`);
+          labelCanvas(ctx, 'Better defender (D-EPM, 2025–26) ↑', pad.l + 4, 10, C.fg2, C.bg, 'left', `600 11px ${C.sans}`);
 
+          const defName = n => (/^(Amen|Ausar) Thompson$/.test(n) ? n : shortName(n));
           const actD = hoverDef || selDef;
           const KEY_DEF = new Set(['victor wembanyama', 'lebron james', 'alex caruso', 'neemias queta', 'rudy gobert', 'dyson daniels', 'amen thompson', 'ausar thompson', 'chet holmgren', 'evan mobley', 'bam adebayo']);
           const placer = createLabelPlacer(4, 2);
@@ -2204,7 +2276,7 @@
 
           toLabel.sort((a, b) => (b.isAct ? 2 : b.isL ? 1 : 0) - (a.isAct ? 2 : a.isL ? 1 : 0) || b.d.d_epm - a.d.d_epm);
           toLabel.forEach(({ d, x, y, r, isAct, isL }) => {
-            const lbl = isL ? '★ LeBron (0.87)' : isAct ? `${shortName(d.name)} (${d.ent.toFixed(2)})` : shortName(d.name);
+            const lbl = isL ? '★ LeBron (0.87)' : isAct ? `${defName(d.name)} (${d.ent.toFixed(2)})` : defName(d.name);
             const font = `${isAct || isL ? '600 10.4px' : '500 9.6px'} ${C.sans}`;
             const cands = [[x - r - 6, y, 'right'], [x + r + 6, y, 'left'], [x, y - r - 8, 'center']];
             const spot = placer.pick(ctx, lbl, cands, font, isAct || isL);
@@ -2223,7 +2295,7 @@
             const tx = v => rx0 + rPadL + ((clamp(v, xMin, xMax) - xMin) / (xMax - xMin)) * rw;
             const ty = v => pad.t + ph - ((clamp(v, yMin, yMax) - yMin) / (yMax - yMin)) * ph;
 
-            labelCanvas(ctx, '2026–27 TEAM DEFENSIVE LUCK', rx0, 10, C.fg2, C.bg, 'left', `600 9.2px ${C.mono}`);
+            labelCanvas(ctx, 'Opponents’ shooting, 2026–27 ↑', rx0, 10, C.fg2, C.bg, 'left', `600 11px ${C.sans}`);
             [51, 53, 55].forEach(v => {
               const px = tx(v);
               ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph);
@@ -2232,8 +2304,8 @@
             });
             ctx.beginPath(); ctx.moveTo(tx(50), ty(50)); ctx.lineTo(tx(56.5), ty(56.5));
             ctx.strokeStyle = C.line2; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
-            labelCanvas(ctx, 'Opp cold (lucky) ↓', rx0 + rPadL + rw, ty(48.0), C.amber, C.bg, 'right', `500 9px ${C.sans}`);
-            labelCanvas(ctx, 'OPP SHOT QUALITY →', rx0 + rPadL + rw, pad.t + ph + 25, C.fg3, C.bg, 'right', `500 8.5px ${C.mono}`);
+            labelCanvas(ctx, 'below the line: lucky', rx0 + rPadL + rw, ty(48.0), C.amber, C.bg, 'right', `500 9px ${C.sans}`);
+            labelCanvas(ctx, 'Shooting expected →', rx0 + rPadL + rw, pad.t + ph + 28, C.fg3, C.bg, 'right', `500 11px ${C.sans}`);
 
             const rPlacer = createLabelPlacer(3, 2);
             const KEY_DL = new Set(['MIN', 'SAS', 'BOS', 'DET', 'PHI', 'OKC', 'SAC', 'WAS']);
@@ -2290,7 +2362,7 @@
       } else if (action === 'rim-anchors') {
         setTab('worlds'); filterCid = 3;
         cidBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cid === '3')));
-        selPlayer = (D.players || []).find(p => p.cid === 3) || selPlayer;
+        selPlayer = (D.players || []).filter(p => p.cid === 3).sort((a, b) => b.epm - a.epm)[0] || selPlayer;
         updateReadout(); stage.renderOnce();
       } else if (action === 'defense') {
         setTab('defense');
@@ -2318,12 +2390,12 @@
     let hits = [];
 
     const ui = makeShell(fig, [
-      ['teal', 'Rookie surplus halo'],
-      ['red', '2nd Apron ($221.7M · 0/30)'],
-      ['gold', '★ LeBron (PHI $3.9M)'],
-    ], `<button type="button" data-c="wall" aria-pressed="true">$221.7M Wall</button><button type="button" data-c="market" aria-pressed="false">Contract Surplus (400+)</button>`);
+      ['teal', 'Ring: value from rookie deals'],
+      ['red', 'Second apron, $221.7M'],
+      ['gold', '★ LeBron (PHI)'],
+    ], `<button type="button" data-c="wall" aria-pressed="true">Payrolls</button><button type="button" data-c="market" aria-pressed="false">Contracts</button>`);
 
-    ui.subpills.innerHTML = `<button type="button" data-mf="all" aria-pressed="true">All 400+</button><button type="button" data-mf="rookie" aria-pressed="false">Rookie-Scale Stars</button><button type="button" data-mf="steals" aria-pressed="false">Top Steals</button><button type="button" data-mf="albatross" aria-pressed="false">Albatrosses</button>`;
+    ui.subpills.innerHTML = `<button type="button" data-mf="all" aria-pressed="true">All 418</button><button type="button" data-mf="rookie" aria-pressed="false">Rookie deals</button><button type="button" data-mf="steals" aria-pressed="false">Bargains</button><button type="button" data-mf="albatross" aria-pressed="false">Albatrosses</button>`;
     const mfBtns = all('[data-mf]', ui.subpills);
     const tabBtns = all('[data-c]', ui.actions);
 
@@ -2333,16 +2405,16 @@
       ui.subpills.hidden = tab !== 'market';
       if (tab === 'wall') {
         ui.setLegend([
-          ['teal', 'Rookie surplus halo'],
-          ['red', '2nd Apron ($221.7M · 0/30)'],
-          ['gold', '★ LeBron (PHI $3.9M)'],
+          ['teal', 'Ring: value from rookie deals'],
+          ['red', 'Second apron, $221.7M'],
+          ['gold', '★ LeBron (PHI)'],
         ]);
       } else {
         ui.setLegend([
-          ['teal', 'Underpaid stem ↓'],
+          ['teal', 'Underpaid'],
           ['gold', '★ LeBron (+$21M)'],
-          ['red', 'Overpaid stem ↑'],
-          ['dash', 'Fair-market curve'],
+          ['red', 'Overpaid'],
+          ['dash', 'What teams pay for that many wins'],
         ]);
       }
       updateReadout();
@@ -2372,11 +2444,11 @@
         const top3 = t.abbr === 'PHI'
           ? `${t.roster.slice(0, 2).map(r => `${shortName(r.name)} $${r.sal.toFixed(1)}M`).join(', ')} … LeBron $3.88M (+$21.1M)`
           : (t.roster || []).slice(0, 3).map(r => `${shortName(r.name)} $${r.sal.toFixed(1)}M`).join(', ');
-        ui.out.innerHTML = `<span><strong>${esc(t.name)}</strong> · <strong>$${t.pay27.toFixed(1)}M</strong> (${esc(t.tier)}) · <strong>${t.exp_w}W</strong> pace · Rookie surplus <span class="teal">+$${t.rookie_surplus.toFixed(1)}M</span> · ${t.inj_out}G OUT</span><span class="mono">${esc(top3)}</span>`;
+        ui.out.innerHTML = `<span><strong>${esc(t.name)}</strong> · <strong>$${t.pay27.toFixed(1)}M</strong>, $${(D.thresholds.apron2 - t.pay27).toFixed(1)}M below the second apron · playing like a <strong>${Math.round(t.exp_w)}</strong>-win team · rookie deals worth <span class="teal">+$${t.rookie_surplus.toFixed(1)}M</span> · ${t.inj_out} games lost to injury</span><span class="mono">${esc(top3)}</span>`;
       } else {
         const p = hoverPlayer || selPlayer;
         const isL = isLeBron(p.name);
-        ui.out.innerHTML = `<span><strong class="${isL ? 'gold' : ''}">${isL ? '★ ' : ''}${esc(p.name)}</strong> (${esc(p.team)}${p.rookie ? ', Rookie' : isL ? ', Vet Min' : ''}) · Salary <strong>$${p.sal.toFixed(2)}M</strong> vs Fair $${p.fair.toFixed(1)}M (<span class="${isL ? 'gold' : p.surp >= 0 ? 'teal' : 'red'}">${sgn(p.surp, 1)}M surplus</span>) · ${p.ew} proj eW</span><span class="mono">xEPM ${sgn(p.x_epm, 1)}</span>`;
+        ui.out.innerHTML = `<span><strong class="${isL ? 'gold' : ''}">${isL ? '★ ' : ''}${esc(p.name)}</strong> (${esc(p.team)}${p.rookie ? ', Rookie' : isL ? ', Vet Min' : ''}) · paid <strong>$${p.sal.toFixed(2)}M</strong>, worth $${p.fair.toFixed(1)}M (<span class="${isL ? 'gold' : p.surp >= 0 ? 'teal' : 'red'}">${sgn(p.surp, 1)}M</span>) · ${p.ew.toFixed(1)} projected wins</span><span class="mono">xEPM ${sgn(p.x_epm, 1)}</span>`;
       }
     }
 
@@ -2387,7 +2459,7 @@
         const W = st.cw, H = st.ch;
         hits = [];
         const small = W < 480;
-        const pad = { l: 44, r: 24, t: tab === 'wall' && small ? 48 : 24, b: 30 };
+        const pad = { l: 44, r: 24, t: tab === 'wall' && small ? 48 : 24, b: 36 };
         const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
         if (tab === 'wall') {
@@ -2416,8 +2488,8 @@
           [
             [th.cap, 'Cap $165M', C.fg3, false, 'right', small ? 10 : pad.t - 8],
             [th.tax, 'Tax $200.4M', C.amber, false, 'right', small ? 36 : pad.t - 8],
-            [th.apron1, '1st $209M', C.amber, false, 'right', small ? 23 : pad.t + ph - 9],
-            [th.apron2, '2ND APRON $221.7M', C.red, true, 'right', small ? 10 : pad.t - 8],
+            [th.apron1, 'First apron $209M', C.amber, false, 'right', small ? 23 : pad.t + ph - 9],
+            [th.apron2, 'Second apron $221.7M', C.red, true, 'right', small ? 10 : pad.t - 8],
           ].forEach(([val, lbl, col, bold, al, ly]) => {
             const x = sx(val);
             ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph);
@@ -2428,20 +2500,22 @@
           });
 
           const midForb = wallX + (pad.l + pw - wallX) * 0.5;
-          labelCanvas(ctx, small ? '0/30' : '0 / 30', midForb, pad.t + ph * 0.44, C.red, C.bg, 'center', `700 ${small ? 11 : 12}px ${C.mono}`);
-          labelCanvas(ctx, 'CROSSED', midForb, pad.t + ph * 0.44 + 14, rgba(C.red, 0.8), C.bg, 'center', `600 ${small ? 7.5 : 8.5}px ${C.mono}`);
+          labelCanvas(ctx, small ? '0/30' : '0 of 30', midForb, pad.t + ph * 0.44, C.red, C.bg, 'center', `700 ${small ? 11 : 12}px ${C.mono}`);
+          labelCanvas(ctx, 'over', midForb, pad.t + ph * 0.44 + 14, rgba(C.red, 0.8), C.bg, 'center', `600 ${small ? 7.5 : 8.5}px ${C.mono}`);
 
           [150, 175, 200, 225].forEach(v => {
             labelCanvas(ctx, `$${v}M`, sx(v), pad.t + ph + 13, C.fg3, C.bg, 'center', `400 9.5px ${C.mono}`);
           });
-          labelCanvas(ctx, '2026–27 TEAM PAYROLL ($M) →', pad.l + pw, pad.t + ph + 24, C.fg3, C.bg, 'right', `500 9px ${C.mono}`);
-          labelCanvas(ctx, 'EXPECTED 82-GAME WINS ↑', pad.l + 4, pad.t + 9, C.fg3, C.bg, 'left', `500 9px ${C.mono}`);
+          labelCanvas(ctx, 'Payroll, 2026–27 →', pad.l + pw, pad.t + ph + 28, C.fg3, C.bg, 'right', `500 11px ${C.sans}`);
+          labelCanvas(ctx, 'Expected wins over 82 games ↑', pad.l + 4, pad.t + 9, C.fg3, C.bg, 'left', `500 11px ${C.sans}`);
 
           const actAbbr = hoverTeam || selTeam;
           const hovering = Boolean(hoverTeam);
+          const firstX = sx(th.apron1);
           const KEY_CAP = new Set(['SAS', 'BOS', 'DET', 'PHI', 'ORL', 'NYK', 'GSW', 'DEN', 'OKC', 'MIN', 'PHX', 'CHA', 'WAS', 'SAC']);
           const placer = createLabelPlacer(4, 2);
           const toLabel = [];
+          if (!small) placer.reserve(firstX - 122, pad.t + ph - 18, firstX, pad.t + ph); // the name of the first apron
 
           (D.teams || []).forEach(t => {
             const x = sx(t.pay27), y = sy(t.exp_w);
@@ -2474,7 +2548,7 @@
 
           toLabel.sort((a, b) => (b.isAct ? 3 : b.t.abbr === 'SAS' ? 2 : b.isPhi ? 1 : 0) - (a.isAct ? 3 : a.t.abbr === 'SAS' ? 2 : a.isPhi ? 1 : 0) || b.t.pay27 - a.t.pay27);
           toLabel.forEach(({ t, x, y, r, isAct, isPhi, col, dim }) => {
-            const lbl = t.abbr === 'SAS' ? `SAS (+$${t.rookie_surplus.toFixed(small ? 0 : 1)}M${small ? '' : ' rookie'})` : isPhi ? 'PHI ★LeBron' : t.abbr === 'OKC' ? 'OKC (123G out)' : t.abbr;
+            const lbl = t.abbr === 'SAS' ? `SAS (+$${t.rookie_surplus.toFixed(small ? 0 : 1)}M${small ? '' : ' rookie'})` : isPhi ? 'PHI ★ LeBron' : t.abbr === 'OKC' ? 'OKC (123 out)' : t.abbr;
             const font = `${isAct || t.abbr === 'SAS' || isPhi ? '600 10.4px' : '500 9.6px'} ${C.sans}`;
             const cands = t.pay27 >= 205
               ? [[x - r - 6, y, 'right'], [x, y - r - 9, 'center'], [x, y + r + 9, 'center']]
@@ -2495,7 +2569,7 @@
             const px = sx(x);
             ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph);
             ctx.strokeStyle = C.line; ctx.lineWidth = 0.75; ctx.stroke();
-            labelCanvas(ctx, `${x} eW`, px, pad.t + ph + 13, C.fg3, C.bg, 'center', `400 9.5px ${C.mono}`);
+            labelCanvas(ctx, String(x), px, pad.t + ph + 13, C.fg3, C.bg, 'center', `400 9.5px ${C.mono}`);
           });
           [10, 25, 40, 55].forEach(y => {
             const py = sy(y);
@@ -2511,8 +2585,7 @@
             if (ew === -2) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           }
           ctx.strokeStyle = C.fg2; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
-          labelCanvas(ctx, W < 480 ? 'FAIR MARKET, MAX $68M' : 'FAIR MARKET ($6.68M + $3.77M × eW, MAX $68M)', sx(15.2), sy(61.5), C.fg2, C.bg, 'right', `600 9px ${C.mono}`);
-          labelCanvas(ctx, 'PROJECTED 82-GAME EXPECTED WINS →', pad.l + pw, pad.t + ph + 24, C.fg3, C.bg, 'right', `500 9px ${C.mono}`);
+          labelCanvas(ctx, 'Projected wins a player adds over 82 games →', pad.l + pw, pad.t + ph + 28, C.fg3, C.bg, 'right', `500 11px ${C.sans}`);
 
           const actP = hoverPlayer || selPlayer;
           const KEY_MKT = new Set(['victor wembanyama', 'lebron james', 'donovan clingan', 'ajay mitchell', 'neemias queta', 'dylan harper', 'stephon castle', 'jaylen brown', 'zach lavine', 'jaren jackson jr', 'joel embiid']);
@@ -2554,7 +2627,11 @@
           });
 
           toLabel.sort((a, b) => (b.isAct ? 3 : b.isL ? 2 : isWemby(b.p.name) ? 1 : 0) - (a.isAct ? 3 : a.isL ? 2 : isWemby(a.p.name) ? 1 : 0) || Math.abs(b.p.surp) - Math.abs(a.p.surp));
-          // Reserve LeBron's gold diamond footprint so neighboring labels never cross it
+          // Keep other names off the line being read and off LeBron's diamond
+          const line = toLabel.find(it => it.isAct);
+          if (line) { const a = line.y, b = sy(Math.min(66, line.p.fair)); placer.reserve(line.x - 3, Math.min(a, b), line.x + 3, Math.max(a, b)); }
+          labelCanvas(ctx, 'What teams pay', sx(11.5), sy(63.5), C.fg2, C.bg, 'center', `500 11px ${C.sans}`);
+          { const w = ctx.measureText('What teams pay').width / 2 + 4; placer.reserve(sx(11.5) - w, sy(63.5) - 8, sx(11.5) + w, sy(63.5) + 8); }
           const lbjRow = toLabel.find(it => it.isL);
           if (lbjRow) placer.tryPlace(ctx, 'OO', lbjRow.x, lbjRow.y, 'center', `600 10px ${C.sans}`, true);
           toLabel.forEach(({ p, x, y, r, isAct, isL, col }) => {
@@ -2617,9 +2694,10 @@
   }
 
   // =========================================================================
-  // Bootstrap all 5 figures + wire inline <a class="act" data-do="..."> links
+  // Start the figures and wire inline <a class="act" data-do="..."> links
   // =========================================================================
   const MOUNTS = {
+    'nba-guess': mountGuess,
     'nba-league': mountLeague,
     'nba-shots': mountShots,
     'nba-impact': mountImpact,
@@ -2627,14 +2705,14 @@
     'nba-cap': mountCap,
   };
 
+  const files = {}; // two figures read the same file
   Object.entries(MOUNTS).forEach(([id, mountFn]) => {
     const fig = document.getElementById(id);
     if (!fig) return;
     const src = fig.dataset.src;
     if (!src) return;
-    fetch(src)
-      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then(data => mountFn(fig, data))
+    (files[src] || (files[src] = fetch(src).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })))
+      .then(data => { mountFn(fig, data); if (fig._wait && fig._do) fig._do(fig._wait); })
       .catch(err => {
         console.error(err);
         if (window.figureFailed) window.figureFailed(fig);
@@ -2647,6 +2725,7 @@
     const href = a.getAttribute('href') || '';
     if (!href.startsWith('#')) return;
     const fig = document.getElementById(href.slice(1));
+    if (fig && MOUNTS[fig.id] && !fig._do) fig._wait = a.dataset.do; // pressed before it loaded
     if (!fig || typeof fig._do !== 'function') return;
     ev.preventDefault();
     fig.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });

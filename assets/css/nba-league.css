@@ -113,14 +113,11 @@
   width: 100%;
   height: 100%;
 }
-.nba-hint {
-  position: absolute;
-  right: 2px;
-  bottom: 3px;
-  pointer-events: none;
-  font: 10.5px/1.25 var(--font-mono, var(--mono));
+.post-content .nba-hint {
+  margin: 4px 0 0;
+  text-align: right;
+  font: 12px/1.3 var(--font-sans, var(--sans));
   color: var(--fg-3);
-  opacity: 0.72;
 }
 
 .nba-canvas-stage {
@@ -182,12 +179,12 @@
   margin: 7px 0 0 !important;
   padding-top: 7px;
   border-top: 1px solid var(--line);
-  font: 11.8px/1.48 var(--font-sans, var(--sans));
+  font: 12.5px/1.48 var(--font-sans, var(--sans));
   color: var(--fg-3);
   font-variant-numeric: tabular-nums;
 }
 .nba-readout strong { color: var(--fg); font-weight: 600; }
-.nba-readout .mono { font-family: var(--font-mono, var(--mono)); font-size: 11px; }
+.nba-readout .mono { font-size: 12px; }
 .nba-readout .blue { color: var(--n-blue); font-weight: 500; }
 .nba-readout .teal { color: var(--n-teal); font-weight: 500; }
 .nba-readout .amber { color: var(--n-amber); font-weight: 500; }
@@ -200,11 +197,28 @@
   #nba-archetypes .nba-body { min-height: calc(var(--reserve) + 300px); }
   .nba-3d-stage { height: 300px; }
   .nba-canvas-stage { height: 305px; }
-  .nba-hint { display: none; }
-  .nba-legend { font-size: 10.8px; gap: 3px 9px; }
+  .nba-legend { gap: 3px 9px; }
   .nba-actions { margin-left: 0; }
   /* One row that scrolls sideways, not three or four wrapped ones. */
-  .nba-subpills { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px; }
+  .nba-subpills { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px 28px 3px 3px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+  .nba-subpills::-webkit-scrollbar { display: none; }
   .nba-subpills button { flex: none; }
-  .nba-readout { font-size: 11px; }
+  .nba-readout { font-size: 12.5px; }
+}
+
+/* ----------------------------------------------------- a player with the name taken off */
+#nba-guess .nba-body { min-height: 0; }
+.post-content #nba-guess .ng-ask { min-height: 1.5em; font-size: 17px; }
+#nba-guess .ng-bars { margin-top: 12px; }
+#nba-guess svg { display: block; overflow: visible; }
+#nba-guess text { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+#nba-guess .ng-pick { gap: 8px; min-height: 44px; }
+#nba-guess .ng-pick button { min-height: 44px; }
+.post-content #nba-guess .ng-told { min-height: 3em; margin-top: 14px; }
+.post-content #nba-guess .ng-tally { min-height: 1.4em; }
+@media (max-width: 700px) {
+  .post-content #nba-guess .ng-ask { min-height: 3em; }
+  #nba-guess .ng-pick { min-height: 96px; align-content: flex-start; }
+  #nba-guess .ng-pick .q-btn { flex: 1 1 calc(50% - 4px); padding: 0 6px; }
+  .post-content #nba-guess .ng-told { min-height: 4.5em; }
 }

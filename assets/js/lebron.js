@@ -41,7 +41,7 @@
   const fmt = n => Math.round(n).toLocaleString('en-US');
   const dec = n => (n == null ? '—' : n.toFixed(1));
   const pct = n => (n == null ? '—' : (n * 100).toFixed(1) + '%');
-  const signedPct = n => (n == null ? '—' : (n >= 0 ? '+' : '−') + Math.abs(n * 100).toFixed(1) + '%');
+  const signedPct = n => (n == null ? '—' : (n >= 0 ? '+' : '−') + Math.abs(n * 100).toFixed(1)); // percentage points
   const season = y => (y - 1) + '–' + String(y).slice(2);
   const shortName = name => SHORT_NAMES[name] || (window.zhT || String)(name).split(/ |·/).at(-1);
   const total = (arr, k) => arr.reduce((s, r) => s + (r[k] || 0), 0);
@@ -179,6 +179,14 @@
     sharedSeason.subscribe('timeline', render);
     render();
     host.hidden = false;
+
+    // The bar drives the season figures only, so it stays behind once they are past.
+    const after = document.getElementById('lbj-two-jobs');
+    if (after) {
+      const leave = () => host.classList.toggle('past', after.getBoundingClientRect().top < 280);
+      window.addEventListener('scroll', leave, { passive: true });
+      leave();
+    }
   }
 
   function chart(holder, options) {
@@ -201,6 +209,130 @@
     if (options.ylabel) svg('text', { x: pad.left, y: 12, text: options.ylabel, class: 'lbj-axis-title' }, root);
     if (options.xlabel) svg('text', { x: w - pad.right, y: h - 3, 'text-anchor': 'end', text: options.xlabel, class: 'lbj-axis-title' }, root);
     return { root, x, y, w, h, pad };
+  }
+
+  /* --------------------------------- Opening: his shots, one line at a time */
+  const FEEDS = [
+    { date: '2013-06-18', label: 'Game 6, 2013', notes: { 22: 'Bosh rebounds. Allen hits a three from the right corner. Overtime.' } },
+    { date: '2013-06-20', label: 'Game 7, 2013' },
+    { date: '2016-06-13', label: 'Game 5, 2016' },
+    { date: '2018-05-31', label: 'Game 1, 2018' },
+    { date: '2011-06-07', label: 'Game 4, 2011' }
+  ];
+
+  function shotPlace(sh) {
+    if (sh[9] === 0) return 'At the rim';
+    return ['', 'In the paint', 'Mid-range', 'Three-pointer', 'Three-pointer'][sh[9]] + ', ' + Math.round(Math.hypot(sh[0], sh[1]) / 10) + ' feet';
+  }
+  function shotClock(sh) {
+    const quarter = sh[7] > 4 ? 'OT' : ['1st', '2nd', '3rd', '4th'][sh[7] - 1];
+    return quarter + ' ' + Math.floor(sh[8] / 60) + ':' + String(sh[8] % 60).padStart(2, '0');
+  }
+
+  function feed(fig, data) {
+    const b = mount(fig);
+    let pick = 0, rows = [], shown = 0, waiting = 0, token = 0;
+    const games = pills(b, 'Finals game', FEEDS.map((f, i) => [i, f.label]), pick, v => load(v));
+    games.node.classList.add('lbj-feed-games');
+    const layout = el('div', { class: 'lbj-feed-layout' }, b);
+    const wrap = el('div', { class: 'lbj-court-wrap' }, el('div', {}, layout));
+    const court = svg('svg', { viewBox: '0 108 500 362', role: 'img', 'aria-label': 'Where he shot from' }, wrap);
+    courtLines(court);
+    const marks = svg('g', {}, court);
+    const side = el('div', { class: 'lbj-feed-side' }, layout);
+    const tally = el('p', { class: 'lbj-feed-tally' }, side);
+    const list = el('ol', { class: 'lbj-feed-lines', role: 'log', 'aria-label': 'Play-by-play' }, side);
+    const row = el('div', { class: 'lbj-feed-go' }, side);
+    const next = el('button', { type: 'button', class: 'lbj-go', text: 'Next line' }, row);
+    const all = el('button', { type: 'button', class: 'btn', text: 'Show every line' }, row);
+
+    function mark(sh, state) {
+      const x = sh[0] + 250, y = 422.5 - sh[1];
+      if (state === 'wait') svg('circle', { cx: x, cy: y, r: 9, fill: 'none', stroke: 'var(--fg)', 'stroke-width': 2 }, marks);
+      else if (sh[2]) svg('circle', { cx: x, cy: y, r: 7, fill: 'var(--accent)', stroke: 'var(--lbj-court-bg)', 'stroke-width': 1.5 }, marks);
+      else svg('path', { d: `M${x - 6} ${y - 6}L${x + 6} ${y + 6}M${x + 6} ${y - 6}L${x - 6} ${y + 6}`, stroke: 'var(--fg-2)', 'stroke-width': 2.4, fill: 'none' }, marks);
+    }
+
+    function draw() {
+      marks.replaceChildren();
+      const seen = rows.slice(0, shown), held = waiting ? rows[shown - 1] : null;
+      seen.forEach(sh => { if (sh !== held) mark(sh); });
+      if (held) mark(held, 'wait');
+      else if (shown && shown < rows.length) {
+        const sh = seen.at(-1);
+        svg('circle', { cx: sh[0] + 250, cy: 422.5 - sh[1], r: 12, fill: 'none', stroke: 'var(--fg)', 'stroke-width': 1.5 }, marks);
+      }
+      const made = seen.filter(sh => sh[2] && sh !== held).length, done = shown === rows.length && !held;
+      const g = data.games.find(r => r.date === FEEDS[pick].date);
+      tally.textContent = !rows.length ? '' : done
+        ? `${g.fg} of ${g.fga} shots and ${g.ft} free throws made ${g.pts} points. ${g.team === 'MIA' ? 'Miami' : 'Cleveland'} ${g.win ? 'won' : 'lost'}.`
+        : `Shot ${shown} of ${rows.length}. ${made} in so far.`;
+      next.textContent = done ? 'Start again' : 'Next line';
+      all.disabled = done;
+    }
+
+    function line(i) { // newest on top, as the feed had it
+      const sh = rows[i], li = el('li', {});
+      el('span', { class: 'lbj-feed-clock', text: shotClock(sh) }, li);
+      el('span', { text: shotPlace(sh) }, li);
+      const out = el('strong', {}, li);
+      list.prepend(li);
+      return out;
+    }
+    function settle(i, out) {
+      out.textContent = rows[i][2] ? 'Good' : 'Miss';
+      out.className = rows[i][2] ? 'in' : '';
+      const note = (FEEDS[pick].notes || {})[i];
+      if (note) list.prepend(el('li', { class: 'lbj-feed-note', text: note }));
+    }
+    function finish() { // a line still waiting for its result gets it now
+      if (!waiting) return;
+      clearTimeout(waiting);
+      waiting = 0;
+      settle(shown - 1, list.querySelector('li strong'));
+    }
+    function jump(n) {
+      clearTimeout(waiting);
+      waiting = 0;
+      list.replaceChildren();
+      shown = n;
+      for (let i = 0; i < n; i++) settle(i, line(i));
+    }
+    function step() {
+      finish();
+      if (shown === rows.length) { jump(0); }
+      const i = shown++, out = line(i), calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm) settle(i, out);
+      else {
+        out.textContent = '…';
+        waiting = setTimeout(() => { finish(); draw(); }, 1100);
+      }
+      draw();
+    }
+
+    function load(i, upto) {
+      const mine = ++token, date = FEEDS[i].date;
+      pick = i;
+      games.set(i);
+      jump(0);
+      rows = [];
+      next.disabled = all.disabled = true;
+      tally.textContent = 'Loading…';
+      marks.replaceChildren();
+      return get(new URL(`shots-${date.slice(0, 4)}-po.json`, fig.dataset.src).href).then(shots => {
+        if (mine !== token) return;
+        rows = shots.filter(sh => sh[4] === date);
+        next.disabled = false;
+        if (upto) { jump(upto - 1); step(); } else { jump(1); draw(); }
+      }).catch(() => {
+        if (mine !== token) return;
+        tally.textContent = 'These shots could not load. Pick a game to try again.';
+      });
+    }
+    next.addEventListener('click', step);
+    all.addEventListener('click', () => { jump(rows.length); draw(); });
+    controllers[fig.id] = o => load(0, +o.shot || 0);
+    load(0);
   }
 
   /* ------------------------------------------------ Figure 1: Career & Peak */
@@ -235,7 +367,7 @@
       const bronPt = careerAtSeason(cohort.find(p => p.name === BRON), count);
       const diff = point.pts - bronPt.pts;
       const cmp = player.name === BRON ? '' : fmt(Math.abs(diff)) + (diff > 0 ? ' ahead of LeBron · ' : ' behind LeBron · ');
-      describe(detail, player.name, cmp + dec(point.pts / point.g) + ' PPG · ' + fmt(point.g) + ' GP · ' + point.n + ' seasons played.');
+      describe(detail, player.name, cmp + dec(point.pts / point.g) + ' points a game · ' + fmt(point.g) + ' games · ' + point.n + (point.n === 1 ? ' season.' : ' seasons.'));
     }
 
     function renderCareer() {
@@ -337,6 +469,9 @@
         const node = svg('text', { text: txt, class: cls }, c.root);
         const wText = node.getComputedTextLength();
         let lx = c.x(pt.n) + 7, ly = c.y(pt.pts) + (isBron ? -7 : 3.5), anchor = 'start';
+        // Early on the two named dots sit together: the higher one is labelled above, the lower one below.
+        const pair = isBron ? rivalRow.point : isRival ? bronRow.point : null;
+        if (pair && pair.n === pt.n && Math.abs(c.y(pair.pts) - c.y(pt.pts)) < 20) ly = c.y(pt.pts) + (pt.pts > pair.pts || (isBron && pt.pts === pair.pts) ? -7 : 14);
         if (lx + wText > c.w - 2) {
           lx = c.x(pt.n) - 7;
           anchor = 'end';
@@ -445,7 +580,7 @@
       describe(
         detail,
         inspected.player.name,
-        `${fmt(inspected.value)} PTS · ${dec(inspected.value / inspected.g)} PPG across ${inspected.seasons.length} peak ${inspected.seasons.length === 1 ? 'season' : 'seasons'} (${inspected.seasons.map(s => season(s.year)).join(', ')}).`
+        `${fmt(inspected.value)} points · ${dec(inspected.value / inspected.g)} a game in his best ${inspected.seasons.length === 1 ? 'season' : inspected.seasons.length + ' seasons'} (${inspected.seasons.map(s => season(s.year)).join(', ')}).`
       );
     }
 
@@ -493,7 +628,7 @@
   function shootingEvolution(parent, data, source) {
     const seasons = data.seasons.filter(s => s.phase === 'rs');
     let year = sharedSeason.year;
-    const labels = ['At the rim', 'Other paint', 'Mid-range', '3pt + heaves'];
+    const labels = ['At the rim', 'Other paint', 'Mid-range', 'Threes'];
     const keys = ['rim', 'paint', 'mid', 'three'];
 
     const topBar = el('div', { class: 'lbj-legend', 'aria-label': 'Shot location shares' }, parent);
@@ -510,7 +645,7 @@
         el('strong', { text: pct(profile.shares[i]) }, item);
       });
       const num = el('span', { class: 'fig-num' }, topBar);
-      num.innerHTML = `<b>${season(year)}</b> · ${fmt(profile.located)} FGA`;
+      num.innerHTML = `<b>${season(year)}</b> · ${fmt(profile.located)} shots`;
 
       holder.replaceChildren();
       const w = Math.max(280, Math.round(holder.getBoundingClientRect().width));
@@ -534,7 +669,7 @@
       const negClip = svg('clipPath', { id: 'lbj-ts-below' }, defs);
       svg('rect', { x: left, y: effY(0), width: right - left, height: effBottom - effY(0) + 6 }, negClip);
 
-      svg('text', { x: left, y: 12, text: 'Share of located attempts', class: 'lbj-axis-title' }, root);
+      svg('text', { x: left, y: 12, text: 'Share of his shots', class: 'lbj-axis-title' }, root);
       [0, 0.5, 1].forEach(tick => {
         svg('line', { x1: left, x2: right, y1: mixY(tick), y2: mixY(tick), class: 'lbj-grid' }, root);
         svg('text', { x: left - 7, y: mixY(tick) + 3.5, 'text-anchor': 'end', text: tick * 100 + '%' }, root);
@@ -594,7 +729,7 @@
       const labelDx = year <= 2005 ? 6 : year >= 2024 ? -2 : 0;
       svg('text', {
         x: x(year) + labelDx,
-        y: effY(profile.relativeTS) - 9,
+        y: effY(profile.relativeTS) + (profile.relativeTS < 0 ? 17 : -9),
         'text-anchor': anchor,
         text: (profile.relativeTS >= 0 ? '+' : '−') + Math.abs(profile.relativeTS).toFixed(1) + ' pp',
         class: 'lbj-bron-label'
@@ -635,8 +770,8 @@
 
     const bar = el('div', { class: 'fig-controls' }, section);
     const viewTabs = tabs(bar, 'Court display mode', [
-      ['profile', 'Shot profile'],
-      ['frequency', 'Share'],
+      ['profile', 'How well'],
+      ['frequency', 'How often'],
       ['shots', 'Every shot']
     ], view, v => { view = v; selected = -1; hovered = -1; draw(); });
 
@@ -668,7 +803,8 @@
     milestones.node.classList.add('lbj-milestones');
 
     const zoneHead = el('div', { class: 'lbj-zones-head' }, rightCol);
-    zoneHead.innerHTML = '<span>Zone FG% · click to isolate</span><span><i></i>NBA avg</span>';
+    const zoneHint = el('span', {}, zoneHead);
+    el('span', {}, zoneHead).innerHTML = '<i></i>NBA average';
     const zoneBars = el('div', {}, rightCol);
     const detail = readout(rightCol);
 
@@ -687,9 +823,9 @@
       if (view === 'profile') {
         el('span', { text: 'Hex size: attempts' }, scaleRow);
         const ramp = el('span', { class: 'lbj-scale-ramp' }, scaleRow);
-        ramp.append(document.createTextNode('−10%'));
+        ramp.append(document.createTextNode('−10 pp'));
         el('i', { class: 'lbj-scale-bar' }, ramp);
-        ramp.append(document.createTextNode('+10% vs NBA'));
+        ramp.append(document.createTextNode('+10 pp vs NBA'));
       } else if (view === 'frequency') {
         el('span', { text: '% of season shots' }, scaleRow);
         const cells = el('span', { class: 'lbj-share-cells' }, scaleRow);
@@ -719,6 +855,7 @@
       phasePills.set(phase);
       milestones.set(phase === 'rs' ? year : -1);
       updateScaleLegend();
+      zoneHint.textContent = zone < 0 ? 'Percent made · tap a zone to see it alone' : 'One zone shown · tap it again for all';
       zoneBars.querySelectorAll('button').forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === zone)));
 
       const rect = court.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
@@ -806,8 +943,8 @@
         const eff = hexEfficiency(activeBin, filtered, s.leagueZones);
         describe(
           detail,
-          `${fmt(activeBin.made)} / ${fmt(activeBin.n)} (${pct(eff.fg)} FG)`,
-          `${signedPct(eff.delta)} vs NBA zone avg · ${pct(activeBin.n / rows.length)} of season shots.`
+          `${fmt(activeBin.made)} / ${fmt(activeBin.n)} (${pct(eff.fg)})`,
+          `${Math.abs(eff.delta * 100).toFixed(1)} percentage points ${eff.delta < 0 ? 'below' : 'above'} the NBA average there · ${pct(activeBin.n / rows.length)} of his shots.`
         );
         if (hovered >= 0 && activeBin.y >= 0 && activeBin.y <= 470) {
           positionTip(activeBin.x, activeBin.y, `${activeBin.made}/${activeBin.n} · ${pct(eff.fg)} (${signedPct(eff.delta)})`);
@@ -874,8 +1011,8 @@
       const s = data.seasons.find(r => r.year === year && r.phase === phase);
       const totalShots = s.zones.reduce((sum, z) => sum + z[0], 0);
       statSummary.innerHTML = s.g
-        ? `<b>${season(year)}</b> · ${fmt(s.g)} GP · ${fmt(totalShots)} FGA · <span class="accent">${pct(s.ts)} TS</span> (${pct(s.leagueTS)} NBA)`
-        : `<b>${season(year)}</b> · 0 GP`;
+        ? `<b>${season(year)}</b> · ${fmt(s.g)} games · ${fmt(totalShots)} shots · true shooting <span class="accent">${pct(s.ts)}</span> (NBA ${pct(s.leagueTS)})`
+        : `<b>${season(year)}</b> · 0 games`;
 
       zoneBars.replaceChildren();
       data.zones.forEach((zName, i) => {
@@ -966,7 +1103,11 @@
       draw();
     });
 
-    sharedSeason.subscribe(fig.id, val => { year = val; load(); });
+    sharedSeason.subscribe(fig.id, (val, source) => {
+      year = val;
+      if (source !== 'timeline' && source !== fig.id) zone = -1; // a link elsewhere starts from the whole court
+      load();
+    });
     controllers[fig.id] = o => {
       phase = o.phase || 'rs';
       zone = o.zone === undefined ? -1 : +o.zone;
@@ -988,7 +1129,7 @@
     const bar = el('div', { class: 'fig-controls' }, b);
     const modeTabs = tabs(bar, 'Career evolution view', [
       ['trends', 'Season trends'],
-      ['role', 'Scoring + creation']
+      ['role', 'Points + assists']
     ], view, v => { view = v; render(); });
 
     const trendControls = el('div', { style: 'display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-left:auto' }, bar);
@@ -1134,12 +1275,12 @@
       bindKeys(root);
 
       const peerSummary = sameAge
-        ? `vs ${shortName(other)} (${dec(sameAge.pts / sameAge.g)} PPG · ${dec(sameAge.ast / sameAge.g)} APG · ${sameAge.g} GP).`
-        : `(${shortName(other)} ${peerAbsence(peer, chosen.age).long}).`;
+        ? `${shortName(other)}: ${dec(sameAge.pts / sameAge.g)} points · ${dec(sameAge.ast / sameAge.g)} assists · ${sameAge.g} games.`
+        : `${shortName(other)} ${peerAbsence(peer, chosen.age).long}.`;
       describe(
         detail,
         `Age ${chosen.age} (${season(year)} · ${chosen.team})`,
-        `${dec(chosen.pts / chosen.g)} PPG · ${dec(chosen.ast / chosen.g)} APG · ${dec(chosen.trb / chosen.g)} RPG · ${chosen.g} GP ${peerSummary}`
+        `${dec(chosen.pts / chosen.g)} points · ${dec(chosen.ast / chosen.g)} assists · ${dec(chosen.trb / chosen.g)} rebounds · ${chosen.g} games. ${peerSummary}`
       );
     }
 
@@ -1162,7 +1303,7 @@
       const marker = svg('marker', { id: 'lbj-role-arrow', viewBox: '0 0 8 8', refX: 6, refY: 4, markerWidth: 5, markerHeight: 5, orient: 'auto' }, defs);
       svg('path', { d: 'M0 0L8 4L0 8Z', fill: 'var(--accent)' }, marker);
 
-      // Career average crosshair (26.8 PPG, 7.4 APG)
+      // Career average crosshair
       const meanPts = total(seasons, 'pts') / total(seasons, 'g');
       const meanAst = total(seasons, 'ast') / total(seasons, 'g');
       svg('line', { x1: c.x(meanPts), x2: c.x(meanPts), y1: c.pad.top, y2: c.y(4), class: 'lbj-benchmark' }, c.root);
@@ -1252,7 +1393,7 @@
       describe(
         detail,
         `${season(year)} · ${era.team} (Age ${chosen.age})`,
-        `${dec(chosen.pts / chosen.g)} PPG · ${dec(chosen.ast / chosen.g)} APG · ${dec(chosen.trb / chosen.g)} RPG · ${pct(chosen.ts)} TS (${chosen.g} GP).`
+        `${dec(chosen.pts / chosen.g)} points · ${dec(chosen.ast / chosen.g)} assists · ${dec(chosen.trb / chosen.g)} rebounds · ${pct(chosen.ts)} true shooting · ${chosen.g} games.`
       );
     }
 
@@ -1300,8 +1441,8 @@
     const key = el('div', { class: 'lbj-legend', style: 'margin:0' }, bar);
     [
       ['var(--accent)', 'LeBron'],
-      ['var(--lbj-teal)', '10k+ AST'],
-      ['var(--lbj-rival)', '10k+ REB'],
+      ['var(--lbj-teal)', '10k+ assists'],
+      ['var(--lbj-rival)', '10k+ rebounds'],
       ['var(--lbj-peer)', 'Under 10k in both']
     ].forEach(([col, text]) => {
       const sp = el('span', {}, key);
@@ -1324,7 +1465,7 @@
 
     function show(p) {
       const note = p.seasons.some(s => s.trb == null) ? ' (pre-1950–51 rebounds unrecorded).' : '.';
-      describe(detail, p.name, `${fmt(p.pts)} PTS · ${fmt(p.ast)} AST · ${fmt(p.trb)} REB · ${fmt(p.g)} GP${note}`);
+      describe(detail, p.name, `${fmt(p.pts)} points · ${fmt(p.ast)} assists · ${fmt(p.trb)} rebounds · ${fmt(p.g)} games${note}`);
     }
 
     function render() {
@@ -1370,7 +1511,7 @@
         svg('text', {
           x: (c.x(30000) + c.x(46000)) / 2, y: c.pad.top + 13,
           'text-anchor': 'middle', text: '30k+10k',
-          style: 'font:10.5px var(--mono);fill:var(--accent);opacity:0.75'
+          style: 'font-size:11px;fill:var(--accent)'
         }, c.root);
 
         const ordered = players.filter(p => p.name !== active && p.name !== BRON)
@@ -1458,9 +1599,9 @@
     });
 
     const metricPills = pills(bar, 'Statistic', [
-      ['pts', 'PTS'],
-      ['trb', 'REB'],
-      ['ast', 'AST']
+      ['pts', 'Points'],
+      ['trb', 'Rebounds'],
+      ['ast', 'Assists']
     ], metric, v => { metric = v; render(); });
 
     const summary = el('span', { class: 'fig-num' }, bar);
@@ -1470,7 +1611,12 @@
     data.seasons.filter(s => s.phase === 'po' && s.g).forEach(s => {
       el('option', { value: s.year, text: `${s.year} · ${s.team}` }, yearSelect);
     });
-    yearSelect.addEventListener('change', () => { year = +yearSelect.value; selected = -1; render(); });
+    yearSelect.addEventListener('change', () => {
+      year = +yearSelect.value;
+      selected = -1;
+      if (!data.finals.some(f => f.year === year)) scope = 'all';
+      render();
+    });
     const scopePills = pills(subBar, 'Round scope', [
       ['finals', 'Finals only'],
       ['all', 'Whole run']
@@ -1511,8 +1657,8 @@
       const lastProg = progress.at(-1);
 
       summary.innerHTML = scope === 'finals'
-        ? `<b>${year} Finals</b> · <span class="accent">${dec(total(rows, metric) / rows.length)} ${metric.toUpperCase()}/G</span> · ${lastProg.wins === 4 ? 'Won' : 'Lost'} ${lastProg.wins}–${lastProg.losses}`
-        : `<b>${year} Playoffs</b> · <span class="accent">${dec(total(rows, metric) / rows.length)} ${metric.toUpperCase()}/G</span> · ${rows.length} GP`;
+        ? `<b>${year} Finals</b> · <span class="accent">${dec(total(rows, metric) / rows.length)} ${STAT_NAMES[metric]} a game</span> · ${lastProg.wins === 4 ? 'Won' : 'Lost'} ${lastProg.wins}–${lastProg.losses}`
+        : `<b>${year} Playoffs</b> · <span class="accent">${dec(total(rows, metric) / rows.length)} ${STAT_NAMES[metric]} a game</span> · ${rows.length} games`;
 
       const kWin = el('span', {}, key);
       el('i', { style: 'background:var(--accent)' }, kWin);
@@ -1536,7 +1682,7 @@
         xmin: 0, xmax: rows.length, ymin: 0, ymax,
         xticks: [],
         yticks: metric === 'pts' ? [0, 20, 40, 60] : [0, 5, 10, 15, 20],
-        ylabel: STAT_NAMES[metric][0].toUpperCase() + STAT_NAMES[metric].slice(1) + ' per game',
+        ylabel: STAT_NAMES[metric][0].toUpperCase() + STAT_NAMES[metric].slice(1) + ' in each game',
         xlabel: scope === 'finals' ? '' : 'Postseason games in chronological order',
         label: `${year} postseason ${STAT_NAMES[metric]} game log.`
       });
@@ -1601,7 +1747,7 @@
       describe(
         detail,
         `${scope === 'finals' ? 'Game ' + (selected + 1) : g.date} · ${g.win ? 'W' : 'L'} ${g.home ? 'vs' : '@'} ${g.opp}`,
-        `${g.pts} PTS · ${g.trb} REB · ${g.ast} AST · ${g.stl} STL · ${g.blk} BLK (${g.fg}/${g.fga} FG)${progress[selected].facingElimination ? ' · facing elimination' : ''}.`
+        `${g.pts} points · ${g.trb} rebounds · ${g.ast} assists · ${g.stl} steals · ${g.blk} blocks · made ${g.fg} of ${g.fga}${progress[selected].facingElimination ? ' · facing elimination' : ''}.`
       );
 
       c.root.setAttribute('tabindex', '0');
@@ -1670,6 +1816,7 @@
 
   /* ------------------------------------------------------------- Bootstrap */
   const init = {
+    'lbj-feed': feed,
     'lbj-career': career,
     'lbj-peak': peak,
     'lbj-two-jobs': scatter,
@@ -1677,6 +1824,7 @@
     'lbj-playoffs': playoffs
   };
 
+  const asked = {}; // a link pressed before its figure is ready
   Object.entries(init).forEach(([id, fn]) => {
     const fig = document.getElementById(id);
     if (!fig) return;
@@ -1688,6 +1836,7 @@
         timeline(data);
         fn(fig, data);
         loading.remove();
+        Object.keys(asked).filter(key => controllers[key]).forEach(key => { controllers[key](asked[key]); delete asked[key]; });
       })).catch(err => {
         console.error('LeBron figure ' + id, err);
         fig.querySelector('.fig-body')?.remove();
@@ -1702,11 +1851,12 @@
 
   document.querySelectorAll('a.act[href^="#lbj-"]').forEach(a => a.addEventListener('click', event => {
     const id = a.getAttribute('href').slice(1);
-    if (!controllers[id]) return;
-    event.preventDefault();
-    controllers[id](a.dataset);
-    const target = document.getElementById(id);
+    const own = controllers[id] ? id : id === 'lbj-peak-best' ? 'lbj-peak' : id === 'lbj-court-time' ? 'lbj-shots' : id;
+    const target = document.getElementById(id) || document.getElementById(own);
     if (!target) return;
+    event.preventDefault();
+    if (controllers[id]) controllers[id](a.dataset);
+    else asked[id] = a.dataset;
     const rect = target.getBoundingClientRect();
     if (rect.top < 80 || rect.bottom > window.innerHeight) {
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

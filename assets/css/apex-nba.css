@@ -153,3 +153,18 @@
 @media (pointer: coarse) {
   .ax-micro select { min-height: 36px; }
 }
+
+/* ----------------------------------------------------- pick a side against the opening line */
+#apex-call .ax-body { min-height: 0; }
+.post-content #apex-call .ax-ask { min-height: 1.5em; font-size: 17px; }
+#apex-call .ax-lines { margin-top: 14px; }
+#apex-call .ax-pick .q-btn, #apex-call .ax-pick .q-go { min-height: 44px; }
+.post-content #apex-call .ax-told { min-height: 1.5em; margin-top: 14px; }
+.post-content #apex-call .ax-tally { min-height: 1.4em; margin-top: 4px; }
+#apex-call svg { overflow: visible; }
+#apex-call text { font-family: var(--font-sans); }
+@media (max-width: 700px) {
+  .post-content #apex-call .ax-ask { min-height: 3em; }
+  .post-content #apex-call .ax-told { min-height: 4.5em; }
+  .post-content #apex-call .ax-tally { min-height: 2.8em; }
+}

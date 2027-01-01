@@ -48,7 +48,12 @@
 }
 
 /* ----------------------------------------------------- shared season scrub */
-.lbj [hidden], .lbj-timeline[hidden] { display: none !important; }
+/* As wide as the figures it passes over. */
+@media (min-width: 780px) { .post-content .lbj-timeline { margin-inline: -40px; } }
+@media (min-width: 900px) { .post-content .lbj-timeline { margin-inline: -80px; } }
+.lbj [hidden] { display: none !important; }
+.lbj-timeline[hidden] { display: flex; visibility: hidden; } /* keeps its room while the data loads */
+.post-content .lbj-timeline.past { position: static; }
 
 .lbj-timeline {
   position: sticky;
@@ -58,13 +63,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 20px;
+  min-height: 53px;
+  box-sizing: border-box;
   margin: 22px 0 12px;
   padding: 8px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--bg);
 }
 .lbj-timeline-heading {
   display: inline-flex;
@@ -111,17 +116,21 @@
   grid-template-columns: 7fr 4fr 4fr 8fr;
   gap: 2px;
   margin-top: 2px;
-  font: 10.5px/1.2 var(--mono);
+  font: 11px/1.2 var(--mono);
   color: var(--fg-3);
 }
 .lbj-timeline-eras span { text-align: center; border-top: 1px solid var(--line); padding-top: 2px; }
 .lbj-timeline-eras span.active { color: var(--fg-2); border-top-color: var(--accent); }
 
+/* A link lands with the season bar clear of the figure and the heading above it. */
 .post-content .lbj,
-.post-content:has(.lbj-timeline) h2,
-.lbj-anchor { scroll-margin-top: 76px; }
+.lbj-anchor { scroll-margin-top: 106px; }
+.post-content:has(.lbj-timeline) h2 { scroll-margin-top: 76px; }
+.post-content .lbj #lbj-peak-best,
+.post-content .lbj #lbj-court-time { scroll-margin-top: 76px; }
 
 /* ----------------------------------------------------------- figure chrome */
+#lbj-feed { --reserve: 420px; }
 #lbj-peak { --reserve: 490px; }
 #lbj-shots { --reserve: 880px; }
 #lbj-career { --reserve: 480px; }
@@ -279,6 +288,43 @@
 .lbj .lbj-chart .lbj-value-label { fill: var(--fg); font-size: 11.5px; font-weight: 600; }
 .lbj .lbj-hit { cursor: pointer; }
 
+/* ------------------------------------------- Opening: one line at a time */
+.lbj .lbj-feed-games { margin-bottom: 12px; }
+.lbj .lbj-feed-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+.lbj .lbj-feed-layout .lbj-court-wrap { aspect-ratio: auto; }
+.lbj .lbj-feed-layout .lbj-court-wrap svg { position: static; display: block; height: auto; aspect-ratio: 500 / 362; }
+.lbj .lbj-feed-side { display: flex; flex-direction: column; min-width: 0; }
+.post-content .lbj .lbj-feed-tally { margin: 0 0 8px; min-height: 1.5em; color: var(--fg); font: 15px/1.5 var(--sans); }
+.post-content .lbj .lbj-feed-lines {
+  flex: 1 1 auto;
+  height: 250px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.post-content .lbj .lbj-feed-lines li {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 2px;
+  color: var(--fg-3);
+  font: 13.5px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.post-content .lbj .lbj-feed-lines li::before { content: none; }
+.post-content .lbj .lbj-feed-lines li:first-child { color: var(--fg); }
+.lbj .lbj-feed-lines strong { font-weight: 500; }
+.lbj .lbj-feed-lines strong.in { color: var(--accent); }
+.post-content .lbj .lbj-feed-lines .lbj-feed-note { display: block; color: var(--fg); }
+.lbj .lbj-feed-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lbj .lbj-feed-go button { min-height: 40px; padding: 0 16px; border-radius: 6px; font: 500 14px var(--sans); cursor: pointer; }
+.lbj .lbj-go { border: 1px solid var(--fg); background: var(--fg); color: var(--bg); min-width: 116px; }
+.lbj .lbj-feed-go button:disabled { opacity: 0.4; cursor: default; }
+
 /* ------------------------------------------- Fig 1: cumulative & peak bars */
 .lbj .lbj-context-career { fill: none; stroke: var(--fg-3); stroke-width: 0.65; opacity: 0.14; pointer-events: none; }
 .lbj .lbj-career-peer { fill: none; stroke: var(--lbj-peer); stroke-width: 1.15; opacity: 0.72; transition: opacity 0.15s; }
@@ -295,7 +341,7 @@
 }
 .lbj .lbj-rank-key {
   display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
+  grid-template-columns: 17px minmax(0, 1fr) auto;
   gap: 5px;
   align-items: center;
   padding: 6px 0;
@@ -307,7 +353,7 @@
   font: 11.5px/1.3 var(--sans);
   cursor: pointer;
 }
-.lbj .lbj-rank-key small { font-size: 10.5px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.lbj .lbj-rank-key small { font-size: 11px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
 .lbj .lbj-rank-key strong { font: 500 11px var(--mono); color: inherit; font-variant-numeric: tabular-nums; }
 .lbj .lbj-rank-key.is-bron { color: var(--accent); font-weight: 500; }
 .lbj .lbj-rank-key.is-rival { color: var(--lbj-rival); font-weight: 500; }
@@ -370,7 +416,6 @@
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
-  scroll-margin-top: 76px;
 }
 .lbj .lbj-court-layout {
   display: grid;
@@ -532,7 +577,7 @@
 .lbj .lbj-chart .lbj-metric-value { font-size: 15px; font-weight: 600; fill: var(--accent); }
 .lbj .lbj-chart .lbj-comparison-value { font-size: 13px; fill: var(--lbj-rival); font-weight: 500; }
 .lbj .lbj-chart .lbj-range-label,
-.lbj .lbj-chart .lbj-panel-year { font-size: 10.5px; fill: var(--fg-3); }
+.lbj .lbj-chart .lbj-panel-year { font-size: 11px; fill: var(--fg-3); }
 
 /* ------------------------------------------- Fig 4: two-jobs paired plots */
 .lbj .lbj-paired-plots {
@@ -545,8 +590,8 @@
 
 /* ----------------------------------- Fig 5: playoffs & full-series leaders */
 .lbj .lbj-chart .lbj-elimination { fill: var(--lbj-elim); }
-.lbj .lbj-chart .lbj-game-label { font-size: 10.5px; fill: var(--fg-2); font-weight: 500; }
-.lbj .lbj-chart .lbj-venue-label { font-size: 10.5px; fill: var(--fg-3); font-family: var(--mono); }
+.lbj .lbj-chart .lbj-game-label { font-size: 11px; fill: var(--fg-2); font-weight: 500; }
+.lbj .lbj-chart .lbj-venue-label { font-size: 11px; fill: var(--fg-3); }
 .lbj .lbj-chart .lbj-series-score { fill: var(--fg-3); font-size: 11px; }
 .lbj .lbj-chart .lbj-series-score.won { fill: var(--accent); font-weight: 600; }
 .lbj .lbj-chart .lbj-game-bar { fill: var(--lbj-loss); stroke: var(--line-2); stroke-width: 1; }
@@ -600,7 +645,10 @@
 }
 
 @media (max-width: 650px) {
-  .lbj-timeline { gap: 6px 12px; padding: 7px 0; }
+  .lbj-timeline { gap: 6px 12px; padding: 7px 0; min-height: 88px; }
+  .lbj .lbj-feed-layout { grid-template-columns: 1fr; gap: 12px; }
+  .post-content .lbj .lbj-feed-lines { height: 140px; }
+  #lbj-feed { --reserve: 600px; }
   .lbj-timeline-heading { width: 100%; justify-content: space-between; }
   .lbj-timeline-track { flex-basis: 100%; }
   .lbj .lbj-court-layout,
@@ -610,7 +658,7 @@
   .lbj .lbj-bar { grid-template-columns: 112px minmax(0, 1fr) 48px 42px; gap: 8px; font-size: 11.5px; }
   .lbj .lbj-compact-head,
   .lbj .lbj-compact-duel { grid-template-columns: 62px minmax(28px, 1fr) 44px 96px 36px; gap: 6px; font-size: 11px; }
-  .lbj .lbj-compact-rival { font-size: 10.5px; }
+  .lbj .lbj-compact-rival { font-size: 11px; }
   .lbj .fig-num { margin-left: 0; }
   #lbj-peak { --reserve: 600px; }
   #lbj-shots { --reserve: 1140px; }
