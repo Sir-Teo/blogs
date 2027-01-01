@@ -53,7 +53,7 @@ window.StoryKit = (() => {
     async function go(i, scroll) {
       at = Math.max(0, Math.min(CH.length - 1, i)); const c = CH[at], mine = ++turn, shut = o.locked && o.locked(c);
       dots.forEach((b, k) => { b.setAttribute('aria-pressed', k === at); b.classList.toggle('past', k < at); b.classList.toggle('shut', !!(o.locked && o.locked(CH[k]))); });
-      const nav = `<nav class="sk-turn">${at ? `<button type="button" class="q-btn" data-c="${at - 1}">${arrow(-1)}<span>${t('Chapter ' + at)}</span></button>` : '<span></span>'}${CH[at + 1] ? `<button type="button" class="q-go" data-c="${at + 1}"><span>${o.locked && o.locked(CH[at + 1]) ? t('The last chapter') : esc(CH[at + 1].title)}</span>${arrow(1)}</button>` : o.end || ''}</nav>`;
+      const nav = `<nav class="sk-turn">${at ? `<button type="button" class="q-btn" data-c="${at - 1}">${arrow(-1)}<span>${t('Chapter ' + at)}</span></button>` : '<span></span>'}${CH[at + 1] ? `<button type="button" class="q-go" data-c="${at + 1}"><span>${o.locked && o.locked(CH[at + 1]) ? t('The last chapter') : esc(CH[at + 1].title)}</span>${arrow(1)}</button>` : o.locked && o.locked(CH[at]) ? '' : o.end || ''}</nav>`;
       if (shut) page.innerHTML = o.lock + nav;
       else {
         let P = o.paras(c); if (P.then) { if (!page.firstChild) page.innerHTML = `<p class="q-label">${t('The story is loading…')}</p>`; try { P = await P; } catch (e) { if (mine === turn) page.innerHTML = `<p class="q-say">${t('The story could not load. Check your connection and try again.')}</p>`; return; } if (mine !== turn) return; }
