@@ -36,7 +36,7 @@ The part that decides what happens doesn't need a screen. It moves everything on
 
 I picked this match because the wrong team wins it. Red is ahead almost from the start. It kills the first two big monsters within half a minute, and <a class="act" href="#hk-match" data-go='{"t":316.5}'>at 5:16</a> it is 3,500 gold up. <a class="act" href="#hk-match" data-go='{"t":780}'>At 13:00</a> the lead is over 9,000 and all three towers guarding Blue's base are gone. But Red never finishes. <a class="act" href="#hk-match" data-go='{"t":964,"speed":"slow"}'>Just after 16:00</a> four Red heroes die within half a minute, Blue walks through the gap, and the crystal breaks at 17:14. Red ends the match with more kills and more gold.
 
-Switch to what one side sees and most of the enemy disappears. Bots play by the same rule. A bot can only aim at a hero its team can see, and a hero in tall grass stays hidden until somebody steps into the same patch. Across all the matches, a living hero was visible to the other side 45% of the time.
+<a class="act" href="#hk-match" data-go='{"t":780,"fog":0}'>Switch to what one side sees</a> and most of the enemy disappears. Bots play by the same rule. A bot can only aim at a hero its team can see, and a hero in tall grass stays hidden until somebody steps into the same patch. Across all the matches, a living hero was visible to the other side 45% of the time.
 
 ## What a bot does all day
 
@@ -62,7 +62,7 @@ To see what that is worth, I put a bot in open ground and fired at it from furth
   <figcaption>Every shot here was recorded in the game, seven at each distance: one straight at the bot and the rest slightly to either side. In the counts, a blue dot is a hit and a speck is a dodge. The drawing above them replays one shot, a little slower than it was. The grey band is the ground the skill sweeps, as wide as it is in the game, and the thin lines are the way each bot walked. Drag the caster, or tap any dot to see that shot.</figcaption>
 </figure>
 
-<a class="act" href="#hk-dodge" data-go='{"shot":0}'>Angela's orb</a> is slow and narrow, so distance is all a bot needs: on Standard it is hit more often than not only inside 6 units. <a class="act" href="#hk-dodge" data-go='{"shot":3}'>Daji's wave</a> is so wide that nobody walks out of it in time, at any level. <a class="act" href="#hk-dodge" data-go='{"shot":2}'>Hou Yi's arrow</a> is the odd one. It crosses the whole map, but it is fast and wide, so even a Hard bot needs about eleven units of warning.
+<a class="act" href="#hk-dodge" data-go='{"shot":0}'>Angela's orb</a> is slow and narrow, so distance is all a bot needs: on Standard it is hit more often than not only inside 6 units. <a class="act" href="#hk-dodge" data-go='{"shot":3}'>Daji's wave</a> is so wide that nobody walks out of it in time, at any level. <a class="act" href="#hk-dodge" data-go='{"shot":2}'>Hou Yi's arrow</a> crosses the whole map, but it is fast and wide, so even a Hard bot needs about eleven units of warning.
 
 Easy bots have a second handicap. The others aim ahead of a running hero, at the spot it will reach by the time the skill lands. Easy bots aim at where it is now.
 
@@ -72,6 +72,15 @@ Does it matter over a whole match? I replayed 80 of them with the red side switc
 
 Killing monsters, minions, heroes and towers all pays gold, and gold buys equipment. So being ahead makes it easier to get further ahead. How early can you tell who will win?
 
+Try it on a few real matches. I stop each one at minute six. Call it then, or wait and see more.
+
+<figure class="fig wide quiet hk" id="hk-call" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
+  <div class="hk-body"></div><p class="hk-status" role="status"></p>
+  <figcaption>One of the other 599 matches, picked at random. The line runs above the middle while Blue has more gold and below it while Red does. The count underneath sets your calls against a simple rule: back whoever is ahead.</figcaption>
+</figure>
+
+Now all 600 at once.
+
 <figure class="fig wide quiet hk" id="hk-lead" data-src="{{ '/assets/data/web-hok/data.json' | relative_url }}">
   <div class="hk-body"></div><p class="hk-status" role="status"></p>
   <figcaption>Every match is one line, coloured by who won in the end. It runs above the middle while Blue has more gold and below it while Red does. Drag the upright line to pick a minute. Each match still going then is one dot.</figcaption>
@@ -79,7 +88,7 @@ Killing monsters, minions, heroes and towers all pays gold, and gold buys equipm
 
 Not early. <a class="act" href="#hk-lead" data-go='{"min":4}'>At four minutes</a> the team ahead goes on to win 57% of the time, little better than tossing a coin. <a class="act" href="#hk-lead" data-go='{"min":10}'>At ten minutes</a> it is 75%, and 91% if the lead is 5,000 or more. <a class="act" href="#hk-lead" data-go='{"min":12}'>Two minutes later</a> it drops to 68%. That sounds backwards, but by then the one-sided matches are over, and the ones still going are the hard ones to call.
 
-The first kill of the match says almost nothing: the team that gets it wins 52%. The first high ground tower, the last one before the crystal, says much more, at 79%. And comebacks are real. In 26% of the matches the winner had at some point been 3,000 gold or more behind.
+The first kill of the match says almost nothing: the team that gets it wins 52%. The first high ground tower, the last one before the crystal, says much more, at 79%. And comebacks are real. <a class="act" href="#hk-lead" data-go='{"back":true}'>In 26% of the matches</a> the winner had at some point been 3,000 gold or more behind.
 
 ## Which hero wins
 
@@ -90,7 +99,7 @@ I drew the ten heroes at random, always one for each role, and played every draw
   <figcaption>Share of matches won by the team with each hero. The line through each dot is the range the true number should be in, 95 times out of 100. The upright line is an even 50%, and a hero is grey when its range touches it. Tap two heroes to compare them.</figcaption>
 </figure>
 
-The best and the worst are both junglers. Dian Wei's team wins 65% of the time, and he dies only 1.5 times a match. Ying's team wins 35%. <a class="act" href="#hk-heroes" data-go='{"lane":"Mid Lane"}'>Mid lane</a> is nearly as split, with Xiao Qiao and Wang Zhaojun on one end and Angela on the other. Most heroes in between can't be told apart from an even 50%, even after 600 matches.
+<a class="act" href="#hk-heroes" data-go='{"lane":"all"}'>The best and the worst</a> are both junglers. Dian Wei's team wins 65% of the time, and he dies only 1.5 times a match. Ying's team wins 35%. <a class="act" href="#hk-heroes" data-go='{"lane":"Mid Lane"}'>Mid lane</a> is nearly as split, with Xiao Qiao and Wang Zhaojun on one end and Angela on the other. Most heroes in between can't be told apart from an even 50%, even after 600 matches.
 
 The ten heroes don't settle a match, though. In 58% of the draws the same five won from both sides of the map. In the rest, one side of the map won twice, and more often than not it was Red. Blue wins only 43.5% of all matches. I expected the two sides to be even, and chance alone would rarely do this. I haven't found the reason yet.
 
