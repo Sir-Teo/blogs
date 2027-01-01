@@ -138,3 +138,15 @@ zhWords(Object.assign([
   'Shipped directly inside the checkpoint (mtp.safetensors), DSpark reads hidden states tapped at visits [5, 23, 41, 48] and proposes up to 7 continuation tokens per verification step (block size 8) — serving ~4,400 tok/s/GPU on 1× GB200.': 'DSpark 就装在检查点里（mtp.safetensors）。它读取第 [5, 23, 41, 48] 步的隐藏状态，每次验证最多提议 7 个后续 token（块大小 8）。用 1 块 GB200 时，每 GPU 约 4,400 tok/s。',
   'Target Taps': '读取位置', 'Draft Layers': '草稿层', '3 (2 SW + 1 GLB)': '3 层（2 滑窗 + 1 全局）', 'Checkpoint Size': '检查点大小', '1× GB200 Speed': '单块 GB200 速度', '~4,400 tok/s/GPU': '约 4,400 tok/s/GPU'
 }));
+
+// 第一张图：多跑一遍，能多查几步
+zhWords({
+  'Move the token to': '把 token 移到', 'Open a part: math, code, tests': '打开一个部件：公式、代码、测试',
+  'Passes through the middle': '中间那段跑几遍', '1 pass': '1 遍', '# passes': '# 遍', 'Steps in the chain': '线索有几步', 'Dashed line: guessing, 20%': '虚线：瞎猜，20%',
+  'Answers right for chains of 1 to 10 steps with {a} passes. Guessing gets 20%.': '跑 {a} 遍时，1 到 10 步线索的正确率。瞎猜能对 20%。',
+  'With 1 pass it is right more than half the time on chains of up to 2 steps. By four steps it does no better than guessing.': '只跑 1 遍，线索不超过 2 步时，一多半能答对。到了 4 步，就和瞎猜差不多了。',
+  'With 2 passes it is right more than half the time on chains of up to 3 steps. The thin lines show 1 pass.': '跑 2 遍，线索不超过 3 步时，一多半能答对。细线是跑 1 遍的成绩。',
+  'With 3 passes it is right more than half the time on chains of up to 4 steps. The thin lines show 2 passes.': '跑 3 遍，线索不超过 4 步时，一多半能答对。细线是跑 2 遍的成绩。',
+  'With 5 passes it is right more than half the time on chains of up to 5 steps. The thin lines show 3 passes.': '跑 5 遍，线索不超过 5 步时，一多半能答对。细线是跑 3 遍的成绩。',
+  'With 10 passes it is right more than half the time on chains of up to 5 steps. The thin lines show 5 passes.': '跑 10 遍，线索不超过 5 步时，一多半能答对。细线是跑 5 遍的成绩。',
+});

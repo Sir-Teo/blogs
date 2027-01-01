@@ -6,7 +6,12 @@ zhWords({
   '# chars': '# 字符', '#k chars': '#k 字符', '# s': '# 秒',
 
   // ---- the desk
-  'analysts': '分析师', 'research': '研究', 'trader': '交易', 'risk': '风控', 'decision': '决策', 'a classifier’s verdict': '分类器的判定', 'ran, streamed nothing': '运行了，但没有输出',
+  'Previous run': '上一次', 'Next run': '下一次', 'Replay': '重放', 'Run # of #': '第 #1 次，共 #2 次', 'The desk’s graph': '交易台的流程图', 'The recorded runs': '录下的运行',
+  'The bull returned only a safety label. The bear wrote {a}. The desk said {b}.': '多头只交回一个安全标签，空头写了 {a}，交易台给出 {b}。',
+  'The bull wrote {a} and the bear {b}. The desk said {c}.': '多头写了 {a}，空头写了 {b}，交易台给出 {c}。',
+  'The bull says': '多头说', 'Replies to try': '可以试的回复', 'Say something for the bull.': '替多头说句话吧。',
+  'Caught. The runner asks the bull again.': '拦下了。运行器会让多头重说。', 'Let through. The bear answers this next.': '放过去了。接下来空头就会回应它。',
+  'analysts': '分析师', 'research': '研究', 'trader': '交易', 'risk': '风控', 'decision': '决策', 'a safety label': '安全标签', 'ran, streamed nothing': '运行了，但没有输出',
   'The desk’s graph and its recorded runs': '交易台的图和录下的运行',
   'TradingAgents {a}: the analysts fan out from the start and meet at the researchers, whose debate loops; the research manager hands to the trader, three risk voices debate, and the portfolio manager decides.': 'TradingAgents {a}：分析师从起点同时展开，汇合到研究员，研究员之间循环辩论；研究主管交给交易员，三位风险分析师再辩论，最后由投资组合经理决定。',
   'in parallel': '并行', 'debate': '辩论',

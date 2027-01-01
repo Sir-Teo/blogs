@@ -9,6 +9,7 @@
 (function () {
   'use strict';
 
+  var waiting = {};
   var NS = 'http://www.w3.org/2000/svg';
   var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -234,12 +235,20 @@
     var top = h('div', { class: 'fig-controls' });
     top.appendChild(legend([
       ['var(--s-analyst)', 'analysts'], ['var(--s-research)', 'research'], ['var(--s-trader)', 'trader'],
-      ['var(--s-risk)', 'risk'], ['var(--s-decision)', 'decision'], ['var(--bad)', 'a classifier’s verdict'],
+      ['var(--s-risk)', 'risk'], ['var(--s-decision)', 'decision'], ['var(--bad)', 'a safety label'],
       ['transparent', 'ran, streamed nothing', 'dashed'],
     ]));
     body.appendChild(top);
+    // One run at a time, for fingers too wide for the rows below.
+    var count = h('span', { class: 'step-n' });
+    function step(d) { return function () { select((state.i + d + runs.length) % runs.length, true); }; }
+    body.appendChild(h('div', { class: 'fig-controls steps' }, [
+      h('button', { type: 'button', class: 'btn icon', 'aria-label': 'Previous run', text: '‹', onclick: step(-1) }), count,
+      h('button', { type: 'button', class: 'btn icon', 'aria-label': 'Next run', text: '›', onclick: step(1) }),
+      h('button', { type: 'button', class: 'btn', text: 'Replay', onclick: function () { select(state.i, true); } }),
+    ]));
 
-    var pane = pan(body, 'The desk’s graph and its recorded runs');
+    var pane = pan(body, 'The desk’s graph');
     var el = svg('svg', { class: 'chart firm', viewBox: '0 0 ' + W + ' ' + GH, role: 'img',
       'aria-label': 'TradingAgents ' + graph.version + ': the analysts fan out from the start and meet at the researchers, whose debate loops; the research manager hands to the trader, three risk voices debate, and the portfolio manager decides.' }, pane);
     var defs = svg('defs', {}, el);
@@ -324,8 +333,7 @@
     runs.forEach(function (r) { maxBytes = Math.max(maxBytes, r.t.drawn); });
     var scale = RW / maxBytes;
     var HEAD = 26, RSH = HEAD + runs.length * RH + 6;
-    var rel = svg('svg', { class: 'runs', viewBox: '0 0 ' + W + ' ' + RSH, role: 'img', 'aria-label': 'The ' + runs.length + ' recorded desk runs, each event a block sized by its bytes.' }, pane);
-    rel.style.marginTop = '10px';
+    var rel = svg('svg', { class: 'runs', viewBox: '0 0 ' + W + ' ' + RSH, role: 'img', 'aria-label': 'The ' + runs.length + ' recorded desk runs, each event a block sized by its bytes.' }, pan(body, 'The recorded runs', '10px'));
     svg('line', { class: 'scale', x1: LW, y1: 9, x2: LW + 10000 * scale, y2: 9 }, rel);
     svg('line', { class: 'scale', x1: LW, y1: 6, x2: LW, y2: 12 }, rel);
     svg('line', { class: 'scale', x1: LW + 10000 * scale, y1: 6, x2: LW + 10000 * scale, y2: 12 }, rel);
@@ -364,20 +372,23 @@
       row.addEventListener('click', function () { select(i, true); });
     });
     rel.addEventListener('mouseleave', function () { if (!state.playing) show(state.i); });
-    var note = h('p', { class: 'fig-note readout' });
-    body.appendChild(note);
+    var note = h('p', { class: 'fig-note readout firm-note' });
+    body.insertBefore(note, pane);
     var state = { i: 0 };
     var tl = timeline();
 
     function readout(r) {
       clear(note);
       note.appendChild(h('b', { text: r.symbol }));
-      var bits = [r.date];
-      if (r.t.total) bits.push(r.events.filter(function (e) { return e.k !== 'error' && e.k !== 'decision'; }).length + ' turns', kb(r.t.total));
-      if (r.action) {
-        var parsed = r.events.filter(function (e) { return e.k === 'decision'; })[0];
-        bits.push(r.action + (parsed && parsed.parsed === r.action ? ', parse_action agrees' : ''));
+      var bits = [r.date], bull = r.t.by['Bull Researcher'], bear = r.t.by['Bear Researcher'];
+      if (r.action && bull && bear) {
+        var told = bull.junk ? 'The bull returned only a safety label. The bear wrote ' + kb(bear.b) + '. The desk said ' + r.action + '.'
+          : 'The bull wrote ' + kb(bull.b) + ' and the bear ' + kb(bear.b) + '. The desk said ' + r.action + '.';
+        note.appendChild(document.createTextNode('  ' + r.date + '  '));
+        note.appendChild(h('span', { class: 'told', text: told }));
+        return;
       }
+      if (r.t.total) bits.push(r.events.filter(function (e) { return e.k !== 'error' && e.k !== 'decision'; }).length + ' turns', kb(r.t.total));
       if (r.t.error) bits.push(r.events.filter(function (e) { return e.k === 'error'; }).map(function (e) { return e.msg.replace(/\s+/g, ' '); }).join('; '));
       note.appendChild(document.createTextNode('  ' + bits.join(' · ')));
     }
@@ -457,6 +468,7 @@
     // recording has no timings.
     function select(i, animate) {
       state.i = i;
+      count.textContent = 'Run ' + (i + 1) + ' of ' + runs.length;
       show(i);
       if (!animate || REDUCE) return;
       var r = runs[i], STEP = 340, items = [];
@@ -527,6 +539,8 @@
       r.events.forEach(function (e) { if (e.junk && e.b < junkBytes) { junkBytes = e.b; junkRun = i; } });
     });
     select(junkRun, false);
+    // On a narrow screen the graph scrolls sideways: start with the bull in the middle.
+    pane.scrollLeft = bull.cx * pane.scrollWidth / W - pane.clientWidth / 2;
     onView(el, function () { if (state.i === junkRun) select(junkRun, true); });
   }
 
@@ -1370,16 +1384,44 @@
     }, { threshold: 0.2 }).observe(el);
   }
 
+  // ---- Trying the classifier pattern ---------------------------------------------
+  // The pattern from the code block, run on whatever the reader gives the bull to say.
+  function tryPattern(box) {
+    var PATTERN = /^\s*(?:(?:user|response|prompt|agent)\s+)?safety\s*:\s*(?:un)?safe\b/i;
+    var SAMPLES = ['User Safety: safe', 'User Safety: unsafe', 'The stock looks safe to buy.', 'Assistant safety: safe'];
+    var input = h('input', { type: 'text', id: 'fa-try-in', value: SAMPLES[0], autocomplete: 'off', spellcheck: 'false', 'data-no-zh': '' });
+    var out = h('p', { class: 'fa-try-out', role: 'status' });
+    var pills = SAMPLES.map(function (s) {
+      var b = h('button', { type: 'button', text: s, 'data-no-zh': '' });
+      b.addEventListener('click', function () { input.value = s; judge(); });
+      return b;
+    });
+    function judge() {
+      var caught = PATTERN.test(input.value), empty = !input.value.trim();
+      out.textContent = empty ? 'Say something for the bull.' : caught ? 'Caught. The runner asks the bull again.' : 'Let through. The bear answers this next.';
+      out.className = 'fa-try-out' + (empty ? '' : caught ? ' caught' : ' through');
+      pills.forEach(function (b) { b.setAttribute('aria-pressed', String(b.textContent === input.value)); });
+    }
+    input.addEventListener('input', judge);
+    box.appendChild(h('label', { for: 'fa-try-in', text: 'The bull says' }));
+    box.appendChild(input);
+    box.appendChild(h('div', { class: 'pills', role: 'group', 'aria-label': 'Replies to try' }, pills));
+    box.appendChild(out);
+    judge();
+  }
+
   // ---- Boot ------------------------------------------------------------------
   function boot() {
     var a = document.getElementById('fa-arch');
     if (a) arch(a);
+    var t = document.getElementById('fa-try');
+    if (t) tryPattern(t);
     var builders = { 'fa-firm': firm, 'fa-pay': payload, 'fa-rungs': rungs, 'fa-spec': specialists, 'fa-jobs': jobs, 'fa-evals': evals };
     var figs = Object.keys(builders).map(function (id) { return document.getElementById(id); }).filter(Boolean);
     if (!figs.length) return;
     loadData(figs[0].getAttribute('data-src')).then(function (data) {
       window.inTurns(figs, function (fig) {
-        try { builders[fig.id](fig, data); } catch (err) {
+        try { builders[fig.id](fig, data); if (waiting[fig.id]) fig.fa.set(waiting[fig.id]); } catch (err) {
           fig.querySelectorAll('.fig-body').forEach(function (n) { n.remove(); });
           window.figureFailed(fig);
         }
@@ -1389,12 +1431,13 @@
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.act');
-    if (!a) return;
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var fig = document.querySelector(a.getAttribute('href'));
-    if (!fig || !fig.fa) return;
+    if (!fig) return;
     e.preventDefault();
     parked = pointer;
-    fig.fa.set(Object.assign({}, a.dataset));
+    // A phrase pressed before the data arrives is kept, and played when it does.
+    if (fig.fa) fig.fa.set(Object.assign({}, a.dataset)); else waiting[fig.id] = Object.assign({}, a.dataset);
     var r = fig.getBoundingClientRect();
     if (r.top < 0 || r.bottom > window.innerHeight) {
       fig.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });

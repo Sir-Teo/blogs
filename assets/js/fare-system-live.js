@@ -16,6 +16,40 @@
  }
  if(typeof module!=='undefined'&&module.exports){module.exports={derive};return;}
  const market=document.getElementById('fs-compare'),detail=document.getElementById('fs-product');
+ // Phrases in the text that work a figure. One pressed before the data arrives is kept and played when it does.
+ const go={},waiting={};
+ document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a.act[href^="#fs-"]');
+  if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const id=a.getAttribute('href').slice(1),fig=document.getElementById(id);
+  if(!fig)return;
+  e.preventDefault();
+  if(go[id])go[id](a.dataset);else waiting[id]=a.dataset;
+  const r=fig.getBoundingClientRect();
+  if(r.top<0||r.bottom>root.innerHeight)fig.scrollIntoView({behavior:root.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ });
+ // The opening question: our fare stays where it is, and the reader picks the fare to hold it against.
+ function ask(fig){
+  if(!fig)return;
+  const OURS=240,RIVALS=[['discount',220,'Their discount economy'],['regular',270,'Their regular economy']],LOW=206,HIGH=284,at=v=>(v-LOW)/(HIGH-LOW)*100,body=fig.querySelector('.fs-ask-body');
+  const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text)n.textContent=text;return n;};
+  const big=el('p','q-num','Are we cheaper?'),say=el('p','q-say','Tap one of their fares to hold ours against it.'),line=el('div','fs-ask-line'),gap=el('span','fs-ask-gap'),seen=new Set();
+  const answer=el('div','fs-ask-answer');answer.setAttribute('role','status');answer.append(big,say);
+  const tag=(node,v,name)=>{node.style.left=at(v)+'%';node.append(el('b','','$'+v),el('small','',name));return node;};
+  line.append(gap,tag(el('div','fs-ask-ours'),OURS,'Our economy'));
+  const buttons=RIVALS.map(([key,fare,name])=>{const b=tag(el('button','fs-ask-rival'),fare,name);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>pick(key));line.append(b);return b;});
+  function pick(key){
+   const i=RIVALS.findIndex(r=>r[0]===key);if(i<0)return;
+   const fare=RIVALS[i][1],ours=at(OURS),theirs=at(fare);seen.add(key);
+   buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+   gap.style.left=Math.min(ours,theirs)+'%';gap.style.width=Math.abs(ours-theirs)+'%';gap.dataset.side=fare<OURS?'over':'under';
+   big.textContent=fare<OURS?'No. We cost $'+(OURS-fare)+' more.':'Yes. We cost $'+(fare-OURS)+' less.';
+   say.textContent=(fare<OURS?'That is against the cheapest economy seat they sell.':'That is against the same kind of ticket as ours.')+(seen.size<2?' Now tap their other fare.':' Both answers are right, and no price moved.');
+  }
+  body.append(answer,line);
+  go[fig.id]=data=>pick(data.fare);
+ }
+ ask(document.getElementById('fs-ask'));
  if(!market||!detail)return;
  const state={policy:'any',evidence:'fresh'},D=root.FareDashboard;
  fetch(market.dataset.workspace).then(r=>{if(!r.ok)throw Error('Snapshot unavailable');return r.json();}).then(payload=>{
@@ -39,6 +73,8 @@
       ({fresh:'Three fresh checks: confirmed price cut.',single:'One fresh check: waiting for confirmation.',stale:'Stale quote: current price unknown; alert held.',missing:'Missing source: current price unknown; alert held.'}[state.evidence]);
    }
    draw();
+   go[fig.id]=data=>{if(choices.some(c=>c[0]===data[key])){state[key]=data[key];draw();}};
+   if(waiting[fig.id])go[fig.id](waiting[fig.id]);
   }
   controls(market,'policy','Compare products',[['any','Lowest available'],['matched','Same product']],D.overview);
   controls(detail,'evidence','Test the evidence',[['fresh','3 fresh checks'],['single','1 fresh check'],['stale','Stale quote'],['missing','Missing source']],D.investigation);

@@ -68,6 +68,9 @@
     let mode='today';
     const el=shell(fig,'The reference pattern and searches so far','',tabs('Input view',[['baseline','Baseline'],['today','Observed']],'today')+clock('ts-observe-day',data));
     const view=$('.ts-view',el),note=$('.ts-note',el);
+    view.insertAdjacentHTML('afterend',`<div class="ts-guess">${slider('ts-guess','Your guess: still to come',0,100,1,Math.round(C.remaining(C.mean(0,0),data.sample.exposure)/10))}</div>`);
+    const guess=$('#ts-guess',el),guessOut=$('output[for="ts-guess"]',el);
+    guess.addEventListener('input',()=>{data.guess=Number(guess.value)*10;draw();fig.dispatchEvent(new CustomEvent('ts:guess',{bubbles:true}));});
     function draw(){
       const i=data.sample.exposure,y=data.sample.counts;syncClock(el,'ts-observe-day',data);
       const today=mode==='today',w=width(view),x=42,pw=w-57,top=40,ph=205,max=300;
@@ -83,8 +86,17 @@
       });
       if(today&&C.sum(i)<6)s+=text((futureShade(x,pw,i)+x+pw)/2,top+17,'Unobserved','small','middle');
       s+=periodAxis(x,top+ph+20,pw);
-      view.innerHTML=legend(today?[['bar','Expected so far'],['dots','Recorded searches']]:[['bar','Baseline']])+svg(w,top+ph+54,today?'Expected searches in the elapsed part of each interval, compared with recorded searches. Future intervals are hidden.':'A reference search pattern, before changing the total or when searches arrive.',s);
-      note.textContent=today?'Searches arrive faster at the start. The shaded future is still hidden.':'This is the pattern we would expect if nothing unusual happened.';
+      // The reader's own forecast, drawn in the shaded part with the usual shape.
+      const usual=C.remaining(C.mean(0,0),i),guessed=Number.isFinite(data.guess);
+      $('.ts-guess',el).hidden=!today;
+      if(!guessed)guess.value=Math.round(usual/10);
+      guessOut.textContent=guessed?amount(data.guess):'drag';guess.setAttribute('aria-valuetext',guessed?amount(data.guess)+' of the baseline total':'no guess yet');
+      if(today&&guessed)C.mix.forEach((p,j)=>{
+        const value=1000*p*(1-i[j])*data.guess/usual,bw=pw/8*.46,h=Math.min(ph,value/max*ph),from=cx(j)-bw/2+(i[j]>0?bw*i[j]:0);
+        if(i[j]<1&&value>0)s+=`<rect x="${from}" y="${top+ph-h}" width="${cx(j)+bw/2-from}" height="${h}" class="ts-guessed"/>`;
+      });
+      view.innerHTML=legend(today?[['bar','Expected so far'],['dots','Recorded searches'],...(guessed?[['guess','Your guess']]:[])]:[['bar','Baseline']])+svg(w,top+ph+54,today?'Expected searches in the elapsed part of each interval, compared with recorded searches. Future intervals are hidden.':'A reference search pattern, before changing the total or when searches arrive.',s);
+      note.textContent=today&&guessed?'You say '+amount(data.guess)+' of a usual total is still to come. We’ll check it against the forecasts below.':today?'Searches arrive faster at the start. The shaded future is still hidden.':'This is the pattern we would expect if nothing unusual happened.';
     }
     function choose(value){mode=value;selectTab(el,mode);draw();}
     all('[data-choice]',el).forEach(b=>b.addEventListener('click',()=>choose(b.dataset.choice)));
@@ -225,6 +237,7 @@
       s+=line(futureShade(x,pw,i),y,futureShade(x,pw,i),y+ph,'today');if(C.sum(i)<6)s+=text(futureShade(x,pw,i)+7,y+15,'Future','small');
       s+=periodAxis(x,y+ph+20,pw)+periodHits(x,y,pw,ph);
       const rows=[['Baseline',C.remaining(C.mean(0,0),i),'var(--ts-base)'],['Scale only',C.remaining(sample.flat,i),'var(--ts-amber)'],[sample.resolved?'Fitted · R':'Baseline held',C.remaining(sample.fitted,i),'var(--ts-blue)']];
+      if(Number.isFinite(data.guess))rows.push(['Your guess',data.guess,'var(--ts-guess)']);
       if(revealed)rows.push(['Generating curve',C.remaining(sample.truth,i),'var(--fg)']);
       const left=w<450?108:122,barW=w-left-62,barMax=Math.max(800,...rows.map(r=>r[1]));
       let bars='';rows.forEach(([label,n,color],j)=>{
@@ -240,12 +253,14 @@
         return inspectorValue(amount(C.mix[j]*1000,1),'Baseline')+inspectorValue(amount(sample.fitted[j],1),sample.resolved?'Fitted':'Baseline held','blue')+inspectorValue(amount(sample.flat[j],1),'Scale only','amber');
       });
       const truthR=C.remaining(sample.truth,i),fittedError=Math.abs(C.remaining(sample.fitted,i)-truthR),flatError=Math.abs(C.remaining(sample.flat,i)-truthR);
+      const mine=Number.isFinite(data.guess)?Math.abs(data.guess-truthR):NaN;
+      const yours=!revealed||!sample.resolved||!(mine>=0)?'':mine<Math.min(fittedError,flatError)?' Your guess beat both.':mine<Math.max(fittedError,flatError)?' Your guess beat one of the two.':' Both forecasts beat your guess.';
       const story=!sample.resolved?'Observe a second interval before estimating timing. The blue bar holds the original baseline, total included.':revealed?(fittedError<flatError?'The timing fit is closer to the generating curve at this cutoff.':'The scale-only forecast is closer here. Short, noisy histories can mislead the timing fit.'):'The blue R bar is the forecast still to come. Reveal the generating curve to check it.';
-      note.innerHTML=(sample.resolved?'Fitted ':'Unresolved · baseline held. ')+mathInline(String.raw`F\approx${num(fittedShare*100)}\%`,'Fraction expected by Now')+' · '+story;
+      note.innerHTML=(sample.resolved?'Fitted ':'Unresolved · baseline held. ')+mathInline(String.raw`F\approx${num(fittedShare*100)}\%`,'Fraction expected by Now')+' · '+story+yours;
     }
     reveal.addEventListener('click',()=>{revealed=!revealed;draw();});
     fig.tsAction=a=>{if(a.reveal){revealed=a.reveal==='true';draw();}};
-    bindClock(el,'ts-forecast-day',data);listenClock(fig,()=>{revealed=false;draw();});observe(view,draw);draw();
+    bindClock(el,'ts-forecast-day',data);listenClock(fig,()=>{revealed=false;draw();});document.addEventListener('ts:guess',()=>{revealed=false;draw();});observe(view,draw);draw();
   }
 
   // Remaining figures are mounted after the shared data has loaded below.
@@ -320,17 +335,17 @@
 
   Object.assign(F.mounts,{information});
   const figures=[['ts-input','inputs'],['ts-naive','naive'],['ts-knobs','knobs'],['ts-fit','estimator'],['ts-future','forecast'],['ts-information','information']];
-  const first=document.getElementById('ts-input');
+  const first=document.getElementById('ts-input'),waiting={};
   if(!first)return;
   fetch(first.dataset.src).then(r=>{if(!r.ok)throw Error('Figure data unavailable');return r.json();}).then(data=>{
     data.day=data.experiment.cutoff;
-    data.setClock=daysElapsed=>{data.day=78-daysElapsed;data.sample=C.snapshot(data.dailyCounts,data.sample.truth,data.day);for(const [id] of figures){const fig=document.getElementById(id);if(fig){fig.dataset.observationDay=data.day;fig.dispatchEvent(new CustomEvent('ts:clock'));}}};
+    data.setClock=daysElapsed=>{data.day=78-daysElapsed;data.guess=NaN;data.sample=C.snapshot(data.dailyCounts,data.sample.truth,data.day);for(const [id] of figures){const fig=document.getElementById(id);if(fig){fig.dataset.observationDay=data.day;fig.dispatchEvent(new CustomEvent('ts:clock'));}}};
     window.DemandStory={get snapshot(){return {day:data.day,counts:[...data.sample.counts],resolved:data.sample.resolved,remaining:C.remaining(data.sample.fitted,data.sample.exposure)};}};
-    return window.inTurns(figures,([id,name])=>{const fig=document.getElementById(id);if(!fig)return;try{F.mounts[name](fig,data);}catch(error){console.error(id,error);window.figureFailed(fig);}});
+    return window.inTurns(figures,([id,name])=>{const fig=document.getElementById(id);if(!fig)return;try{F.mounts[name](fig,data);if(waiting[id]&&fig.tsAction)fig.tsAction(waiting[id]);}catch(error){console.error(id,error);window.figureFailed(fig);}});
   }).catch(error=>{console.error(error);figures.forEach(([id])=>{const f=document.getElementById(id);if(f)window.figureFailed(f);});});
   document.addEventListener('click',event=>{
     const a=event.target.closest('a.act[href^="#ts-"]');if(!a)return;
     const fig=document.getElementById(a.getAttribute('href').slice(1));
-    if(fig&&fig.tsAction)fig.tsAction(a.dataset);
+    if(fig&&fig.tsAction)fig.tsAction(a.dataset);else if(fig)waiting[fig.id]=a.dataset;
   });
 })();

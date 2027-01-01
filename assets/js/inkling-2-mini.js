@@ -285,10 +285,12 @@
         <p class="ink-voiceover" data-role="voice"></p>
         <div class="ink-scrub-wrap">
           <input class="ink-scrubber" type="range" min="0" max="1000" step="1" value="0" data-role="scrub" aria-label="Scrub forward pass timeline">
+          <p class="ink-row-name">Move the token to</p>
           <div class="ink-chapters" data-role="chapters">
             ${CHAPTERS.map((ch, i) => `<button type="button" data-chap="${i}">${esc(ch.label)}</button>`).join('')}
           </div>
         </div>
+        <p class="ink-row-name">Open a part: math, code, tests</p>
         <div class="pills ink-views" role="group" aria-label="Inspect a part of the model">
           ${VIEWS.map(([key, label]) => `<button type="button" data-view="${key}" aria-pressed="false">${esc(label)}</button>`).join('')}
         </div>
@@ -599,8 +601,8 @@
       const scale = Math.min(CW / WW, CH / WH);
       const offX = (CW - WW * scale) / 2;
       const offY = (CH - WH * scale) / 2;
-      // For d_2027 the curve gauge matters as much as the orb, so centre between them.
-      followStage(offX + (ev.activeBox === 'd2027' ? 641 : ev.ox) * scale);
+      // For d_2027 the curve gauge matters too, so lean towards it while the orb and its label stay in view.
+      followStage(offX + (ev.activeBox === 'd2027' ? lerp(ev.ox, 641, 0.4) : ev.ox) * scale);
 
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.fillStyle = T.bg;
@@ -1736,6 +1738,7 @@
     // Wire prose <a class="act" href="#ink-mega" ...> deep links!
     all('a.act[href="#ink-mega"]').forEach(a => {
       a.addEventListener('click', ev => {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
         ev.preventDefault();
         const ds = a.dataset;
         if (ds.ex !== undefined) {
@@ -1784,11 +1787,83 @@
     if (document.fonts) document.fonts.ready.then(invalidate);
   }
 
+  // ------------------------------------------------------- What a pass buys
+  // Accuracy on chains of lookups, for each number of passes the research model was run with.
+  const hopsFig = document.getElementById('ink-hops');
+  function mountHops(fig, D) {
+    const { hops, random, series } = D.nhop, NS = 'http://www.w3.org/2000/svg';
+    const body = $('.ink-hops-body', fig), say = document.createElement('p'), bar = document.createElement('div'), plot = document.createElement('div');
+    say.className = 'q-say'; say.setAttribute('role', 'status');
+    bar.className = 'q-tabs'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Passes through the middle');
+    let now = 0;
+    const buttons = series.map((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = s.passes === 1 ? '1 pass' : `${s.passes} passes`;
+      b.addEventListener('click', () => choose(i));
+      bar.append(b); return b;
+    });
+    body.append(bar, say, plot);
+    function draw() {
+      const W = Math.max(280, Math.round(plot.clientWidth) || 680), narrow = W < 520, H = narrow ? 262 : 300;
+      const L = 38, R = 4, T = 24, B = 46, step = (W - L - R) / hops.length, w = Math.min(44, step * 0.66);
+      const X = k => L + step * (k + 0.5), Y = v => T + (100 - v) / 100 * (H - T - B);
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', `Answers right for chains of 1 to 10 steps with ${series[now].passes} passes. Guessing gets ${random}%.`);
+      const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = (window.zhT || String)(text); svg.append(e); return e; };
+      for (const v of [0, 50, 100]) { add('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: 'h-grid' }); add('text', { x: L - 7, y: Y(v) + 4, 'text-anchor': 'end' }, v + '%'); }
+      hops.forEach((h, k) => {
+        const v = series[now].acc[k], before = now ? series[now - 1].acc[k] : 0;
+        add('rect', { x: X(k) - w / 2, y: Y(v), width: w, height: Y(0) - Y(v), class: v > 50 ? 'h-bar on' : 'h-bar' });
+        // What the previous choice of passes reached, so each step up shows its gain.
+        if (now) add('line', { x1: X(k) - w / 2, x2: X(k) + w / 2, y1: Y(before), y2: Y(before), class: 'h-was' });
+        add('text', { x: X(k), y: Y(Math.max(v, before)) - 6, 'text-anchor': 'middle', class: 'h-val' }, String(Math.round(v)));
+        add('text', { x: X(k), y: Y(0) + 18, 'text-anchor': 'middle' }, String(h));
+      });
+      add('line', { x1: L, x2: W - R, y1: Y(random), y2: Y(random), class: 'h-chance' });
+      add('text', { x: W - R, y: Y(70), 'text-anchor': 'end', class: 'h-note' }, 'Dashed line: guessing, 20%');
+      add('text', { x: L + (W - L - R) / 2, y: H - 6, 'text-anchor': 'middle' }, 'Steps in the chain');
+      plot.replaceChildren(svg);
+    }
+    function choose(i) {
+      now = i;
+      const acc = series[i].acc, far = acc.filter(v => v > 50).length, n = series[i].passes;
+      buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      say.textContent = (n === 1 ? 'With 1 pass' : `With ${n} passes`) + ` it is right more than half the time on chains of up to ${far} steps.` +
+        (i ? ` The thin lines show ${series[i - 1].passes === 1 ? '1 pass' : series[i - 1].passes + ' passes'}.` : ' By four steps it does no better than guessing.');
+      draw();
+    }
+    choose(0);
+    let old = plot.clientWidth;
+    new ResizeObserver(() => { if (plot.clientWidth !== old) { old = plot.clientWidth; draw(); } }).observe(plot);
+    fig.classList.add('ready');
+    fig.choosePasses = n => { const i = series.findIndex(s => s.passes === Number(n)); if (i >= 0) choose(i); };
+  }
+
+  // A phrase pressed before the data arrives is kept, and played when it does.
+  let early = null, earlyPasses = 0;
+  const plain = e => !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+  const keep = e => { const a = e.target.closest && e.target.closest('a.act[href="#ink-mega"]'); if (a && plain(e)) early = a; };
+  document.addEventListener('click', keep);
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a.act[href="#ink-hops"]');
+    if (!a || !hopsFig || !plain(e)) return;
+    e.preventDefault();
+    if (hopsFig.choosePasses) hopsFig.choosePasses(a.dataset.passes); else earlyPasses = a.dataset.passes;
+    const r = hopsFig.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) hopsFig.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+  });
+
   fetch(rootFig.dataset.src)
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .then(D => mountWalkthrough(rootFig, D))
+    .then(D => {
+      if (hopsFig) { mountHops(hopsFig, D); if (earlyPasses) hopsFig.choosePasses(earlyPasses); }
+      mountWalkthrough(rootFig, D);
+      document.removeEventListener('click', keep);
+      if (early) early.click();
+    })
     .catch(err => {
       console.error('Inkling 2 Mini Walkthrough failed:', err);
-      if (window.figureFailed) window.figureFailed(rootFig);
+      if (window.figureFailed) { window.figureFailed(rootFig); if (hopsFig && !hopsFig.choosePasses) window.figureFailed(hopsFig); }
     });
 })();

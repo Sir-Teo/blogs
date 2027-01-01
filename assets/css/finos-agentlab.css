@@ -254,3 +254,18 @@
 @media (pointer: coarse) {
   .timer { min-height: 32px; padding: 6px 0; }
 }
+
+/* One recorded run at a time, and the pattern a reader can test. */
+.fig-controls.steps { margin: 6px 0 4px; gap: 6px 8px; align-items: center; }
+.steps .btn.icon { font-size: 18px; line-height: 1; }
+.steps .step-n { min-width: 92px; text-align: center; font: 13px var(--sans); color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.steps .step-n + .btn + .btn { margin-left: 8px; }
+.fig-note .told { color: var(--fg); }
+.fa-try { margin: -6px 0 1.8rem; font: 14px/1.5 var(--sans); }
+.fa-try label { display: block; margin-bottom: 5px; color: var(--fg-3); font-size: 13px; }
+.fa-try input { width: 100%; box-sizing: border-box; min-height: 42px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg); color: var(--fg); font: 16px var(--mono); }
+.fa-try .pills { margin-top: 10px; }
+.post-content .fa-try-out { margin: 10px 0 0; font: 500 15px/1.5 var(--sans); }
+.fa-try-out.caught { color: var(--good); } .fa-try-out.through { color: var(--bad); }
+.post-content .firm-note { min-height: 3em; margin: 4px 0 2px; font-size: 14px; }
+@media (max-width: 600px) { .post-content .firm-note { min-height: 4.6em; } }

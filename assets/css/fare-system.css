@@ -357,3 +357,19 @@
 .post-content .fs-validation-note { font:12px/1.7 var(--sans); color:var(--fg-2); }
 
 @media (max-width: 380px) { .fs-schematic .node-title, .fs-schematic .node-sub { font-size: 13px; } }
+
+/* The opening question: three fares on one line, ours above it and theirs below. */
+.fs-ask-body { min-height:236px; }
+.fs-ask-answer { min-height:98px; }
+.post-content .fs-ask .q-num { margin:0 0 6px; color:var(--ink); }
+.fs-ask-line { position:relative; height:138px; margin-top:8px; }
+.fs-ask-line::before { content:''; position:absolute; inset:64px 0 auto; height:1px; background:var(--line); }
+.fs-ask-gap { position:absolute; top:62px; width:0; height:5px; transition:left .35s,width .35s,background-color .35s; }
+.fs-ask-gap[data-side=over] { background:var(--two); } .fs-ask-gap[data-side=under] { background:var(--one); }
+.fs-ask :is(.fs-ask-ours,.fs-ask-rival) { position:absolute; display:flex; flex-direction:column; align-items:center; transform:translateX(-50%); text-align:center; }
+.fs-ask-ours { top:10px; color:var(--one); } .fs-ask-ours::after { content:''; width:13px; height:13px; margin-top:5px; border-radius:50%; background:var(--one); }
+.fs-ask :is(b,small) { display:block; white-space:nowrap; } .fs-ask b { font-size:20px; font-weight:500; line-height:1.25; } .fs-ask small { font-size:13px; line-height:1.35; color:var(--soft); }
+.fs-ask .fs-ask-rival { top:58px; min-width:88px; min-height:78px; padding:0 4px; border:0; background:none; } .fs-ask-rival::before { content:''; width:13px; height:13px; margin-bottom:8px; box-sizing:border-box; border:2px solid var(--two); border-radius:50%; background:#fff; }
+.fs-ask-rival[aria-pressed=true]::before { background:var(--two); } .fs-ask-rival b { text-decoration:underline; text-decoration-color:var(--line); text-decoration-thickness:1px; text-underline-offset:4px; } .fs-ask-rival:is(:hover,[aria-pressed=true]) b { text-decoration-color:var(--two); }
+@media(max-width:600px) { .fs-ask .fs-ask-rival small { max-width:108px; white-space:normal; } .fs-ask .q-num { font-size:28px; } .fs-ask-line { height:156px; } }
+@media(prefers-reduced-motion:reduce) { .fs-ask-gap { transition:none; } }
