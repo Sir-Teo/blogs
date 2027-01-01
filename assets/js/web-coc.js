@@ -505,27 +505,43 @@
   function sweep(fig, data) {
     var body = mount(fig);
     var S = data.sweep;
-    var W = 640, H = 228, P = { l: 36, r: 8, t: 12, b: 38 };
     var n = data.villages.length;
-    var chart = svg('svg', { class: 'sweep', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Destruction by village for three armies' });
-    var cw = (W - P.l - P.r) / n;
-    var gx = function (i) { return P.l + cw * (i + 0.5); };
-    var gy = function (d) { return P.t + (H - P.t - P.b) * (1 - d / 100); };
-    [0, 50, 100].forEach(function (d) {
-      svg('line', { class: 'gl', x1: P.l, x2: W - P.r, y1: gy(d), y2: gy(d) }, chart);
-      svg('text', { x: P.l - 6, y: gy(d) + 3.5, 'text-anchor': 'end' }, chart).textContent = d + '%';
-    });
-    var bars = [];
-    for (var i = 0; i < n; i++) {
-      bars.push(svg('rect', { class: 'bar', x: P.l + cw * i + 2, y: P.t, width: cw - 4, height: H - P.t - P.b, rx: 3, opacity: 0 }, chart));
-      svg('text', { x: gx(i), y: H - 20, 'text-anchor': 'middle' }, chart).textContent = String(i + 1);
+    var chart = svg('svg', { class: 'sweep', role: 'img', 'aria-label': 'Destruction by village for three armies' });
+    var bars = [], picked = 5;
+    // A narrow screen shrinks the drawing to half, so its words are twice as large there and need more room.
+    var narrow = window.matchMedia('(max-width: 560px)');
+    function drawChart() {
+      var small = narrow.matches, W = 640, H = small ? 300 : 228, P = small ? { l: 66, r: 8, t: 14, b: 76 } : { l: 36, r: 8, t: 12, b: 38 };
+      clear(chart);
+      bars = [];
+      chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var cw = (W - P.l - P.r) / n;
+      var gx = function (i) { return P.l + cw * (i + 0.5); };
+      var gy = function (d) { return P.t + (H - P.t - P.b) * (1 - d / 100); };
+      [0, 50, 100].forEach(function (d) {
+        svg('line', { class: 'gl', x1: P.l, x2: W - P.r, y1: gy(d), y2: gy(d) }, chart);
+        svg('text', { x: P.l - 6, y: gy(d) + (small ? 8 : 3.5), 'text-anchor': 'end' }, chart).textContent = d + '%';
+      });
+      for (var i = 0; i < n; i++) {
+        bars.push(svg('rect', { class: 'bar', x: P.l + cw * i + 2, y: P.t, width: cw - 4, height: H - P.t - P.b, rx: 3, opacity: 0 }, chart));
+        svg('text', { x: gx(i), y: H - (small ? 42 : 20), 'text-anchor': 'middle' }, chart).textContent = String(i + 1);
+      }
+      svg('text', { class: 'axis', x: W - P.r, y: H - (small ? 10 : 4), 'text-anchor': 'end' }, chart).textContent = 'village, easiest to hardest';
+      S.forEach(function (a, ai) {
+        var pts = a.results.map(function (r, i) { return gx(i).toFixed(1) + ',' + gy(r.destruction).toFixed(1); });
+        svg('polyline', { class: 'ln a' + ai, points: pts.join(' ') }, chart);
+        a.results.forEach(function (r, i) { svg('circle', { class: 'dt a' + ai, cx: gx(i), cy: gy(r.destruction), r: small ? 5 : 3 }, chart); });
+      });
+      for (var j = 0; j < n; j++) (function (j) {
+        var hit = svg('rect', { class: 'hit', x: P.l + cw * j, y: 0, width: cw, height: H }, chart);
+        hit.addEventListener('pointerenter', function () { select(j); });
+        hit.addEventListener('click', function () { select(j); });
+      })(j);
+      markBar(picked);
     }
-    svg('text', { class: 'axis', x: W - P.r, y: H - 4, 'text-anchor': 'end' }, chart).textContent = 'village, easiest to hardest';
-    S.forEach(function (a, ai) {
-      var pts = a.results.map(function (r, i) { return gx(i).toFixed(1) + ',' + gy(r.destruction).toFixed(1); });
-      svg('polyline', { class: 'ln a' + ai, points: pts.join(' ') }, chart);
-      a.results.forEach(function (r, i) { svg('circle', { class: 'dt a' + ai, cx: gx(i), cy: gy(r.destruction), r: 3 }, chart); });
-    });
+    function markBar(i) {
+      bars.forEach(function (b, j) { b.setAttribute('opacity', j === i ? '1' : '0'); b.setAttribute('class', j === i ? 'bar on' : 'bar'); });
+    }
     var side = h('div', { class: 'sweep-side' });
     var thumb = h('div');
     var info = h('div');
@@ -537,7 +553,8 @@
         var r = a.results[i];
         return a.name + ' ' + r.stars + (r.stars === 1 ? ' star, ' : ' stars, ') + r.destruction + '%';
       }).join('; '));
-      bars.forEach(function (b, j) { b.setAttribute('opacity', j === i ? '1' : '0'); b.setAttribute('class', j === i ? 'bar on' : 'bar'); });
+      picked = i;
+      markBar(i);
       clear(thumb);
       var vv = makeVillage(data.villages[i].layout, data.villages[i].name, 1.2);
       thumb.appendChild(vv.el);
@@ -555,11 +572,8 @@
       });
       info.appendChild(h('table', {}, [tb]));
     }
-    for (var j = 0; j < n; j++) (function (j) {
-      var hit = svg('rect', { class: 'hit', x: P.l + cw * j, y: 0, width: cw, height: H }, chart);
-      hit.addEventListener('pointerenter', function () { select(j); });
-      hit.addEventListener('click', function () { select(j); });
-    })(j);
+    drawChart();
+    if (narrow.addEventListener) narrow.addEventListener('change', drawChart);
     body.appendChild(chart);
     body.appendChild(h('div', { style: 'margin:10px 0' }, [pick.el]));
     body.appendChild(legend(S.map(function (a, ai) { return [a.name + ': ' + Object.keys(a.army).map(function (k) { return a.army[k] + ' ' + troopName(data, k); }).join(', ') + ', level ' + a.level, ['var(--fg-3)', 'var(--fg)', 'var(--accent)'][ai]]; })));

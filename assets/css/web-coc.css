@@ -122,7 +122,7 @@
 .sweep .gl { stroke: var(--line); }
 .sweep text { fill: var(--fg-3); font: 10.5px var(--sans); }
 /* The chart shrinks to about half size on a phone; the slider below names the axis. */
-@media (max-width: 560px) { .sweep { overflow: visible; } .sweep text { font-size: 23px; } .sweep .axis { display: none; } }
+@media (max-width: 560px) { .sweep text { font-size: 22px; } }
 .sweep .bar { fill: var(--fg); fill-opacity: 0.16; }
 .sweep .bar.on { fill-opacity: 0.32; }
 .sweep .ln { fill: none; stroke-width: 1.8; }
