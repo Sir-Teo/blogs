@@ -863,7 +863,11 @@
       var on = moveButtons[k - 1];
       if (on && on.offsetParent) {
         var top = on.offsetTop - moves.offsetTop;
-        if (top < moves.scrollTop || top > moves.scrollTop + moves.clientHeight - 24) moves.scrollTop = top - 24;
+        if (top < moves.scrollTop || top > moves.scrollTop + moves.clientHeight - 24) {
+          // Scroll by whole lines, so no row is cut at the top.
+          var lh = parseFloat(getComputedStyle(moves).lineHeight) || 25;
+          moves.scrollTop = Math.max(0, (Math.floor(top / lh) - 1) * lh);
+        }
       }
 
       clear(sub);
@@ -885,7 +889,7 @@
       capt.textContent = lines.length ? 'Pikafish’s top lines for ' + toMove + ' · depth ' + g.reviewDepth : '';
       clear(tbody);
       lines.forEach(function (ln, i) {
-        var tok = X.formatLineTokensInStyle(boards[k], ln.pv, state.style, 6).tokens;
+        var tok = X.formatLineTokensInStyle(boards[k], ln.pv, state.style, 5).tokens;
         if (state.style === 'uci') tok = tok.map(function (t) { return t.toLowerCase(); });
         var tr = h('tr', {}, [
           h('td', { text: String(i + 1) }),
