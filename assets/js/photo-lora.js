@@ -3251,7 +3251,7 @@
       const ok = trained(side), left = trained(0);
       done = true; if (ok) right++;
       show();
-      say.textContent = L(`${ok ? 'Right' : 'No'}, the ${left ? 'left' : 'right'} one has seen my photos. Drag the slider back to the noise that both started from.`, `${ok ? '对了' : '不对'}，${left ? '左' : '右'}边这张出自看过我照片的模型。把滑块拖回去，看看两边共同的起点。`);
+      say.textContent = L(`${ok ? 'Yes' : 'No'}, the ${left ? 'left' : 'right'} one has seen my photos. Drag the slider back to the noise that both started from.`, `${ok ? '对了' : '不对'}，${left ? '左' : '右'}边这张出自看过我照片的模型。把滑块拖回去，看看两边共同的起点。`);
       next.focus({ preventScroll: true });
     }
     range.addEventListener('input', () => { step = Number(range.value); moved = true; range.setAttribute('aria-valuetext', L(`step ${step} of 12`, `第 ${step} 步，共 12 步`)); draw(); });
