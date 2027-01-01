@@ -362,10 +362,10 @@ def main():
             cdp.call("Page.navigate", {"url": f"http://127.0.0.1:{port}{BASE}/post.html"})
             for _ in range(60):
                 ready = cdp.eval("document.querySelectorAll('figure.goog.ready').length")
-                if ready == 7:
+                if ready == 8:
                     break
                 time.sleep(0.1)
-            assert cdp.eval("document.querySelectorAll('figure.goog.ready').length") == 7, "Figures failed to mount"
+            assert cdp.eval("document.querySelectorAll('figure.goog.ready').length") == 8, "Figures failed to mount"
             assert cdp.eval("document.querySelectorAll('.figure-failed').length") == 0, "Figure load error"
             cdp.eval("document.fonts.ready")
             cdp.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
@@ -398,8 +398,8 @@ def main():
                 cdp.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 check(f"act-{i}")
 
-            # Verify all 3D canvases actually painted non-blank pixels
-            for fid in ["goog-rhythm", "goog-geo", "goog-pings"]:
+            # Verify all canvases actually painted non-blank pixels
+            for fid in ["goog-rows", "goog-rhythm", "goog-geo"]:
                 non_empty = cdp.eval(f"""(() => {{
                   const c = document.querySelector('#{fid} canvas');
                   const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -418,7 +418,7 @@ def main():
                 set_vp(1280, 900, 2)
                 cdp.call("Page.navigate", {"url": f"http://127.0.0.1:{port}{BASE}/post.html"})
                 for _ in range(60):
-                    if cdp.eval("document.querySelectorAll('figure.goog.ready').length") == 7:
+                    if cdp.eval("document.querySelectorAll('figure.goog.ready').length") == 8:
                         break
                     time.sleep(0.1)
                 cdp.eval("document.documentElement.dataset.theme = 'light'")

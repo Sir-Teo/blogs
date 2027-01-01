@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Render the built Google export post in headless Chrome and verify all 7 figures,
+/* Render the built Google export post in headless Chrome and verify all 8 figures,
    buttons, inline prose links, themes, and SVG viewBox bounds at desktop and phone widths. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -22,7 +22,7 @@ const SITE = path.resolve(process.env.SITE_DIR || path.join(ROOT, '_site'));
 const BASE = '/blogs';
 const SHOT_DIR = process.env.SHOT_DIR || '';
 const ids = [
-  'goog-ads', 'goog-culture', 'goog-rhythm', 'goog-sessions',
+  'goog-rows', 'goog-ads', 'goog-culture', 'goog-rhythm', 'goog-sessions',
   'goog-geo', 'goog-pings', 'goog-account',
 ];
 
@@ -111,7 +111,7 @@ async function checkBounds(page, label) {
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.waitForSelector('#goog-account.ready');
     await page.evaluate(() => document.fonts.ready);
-    assert.equal(await page.locator('figure.goog.ready').count(), 7);
+    assert.equal(await page.locator('figure.goog.ready').count(), 8);
     assert.equal(await page.locator('.figure-failed').count(), 0);
 
     // Check default views across light/dark and desktop/mobile widths
@@ -151,11 +151,10 @@ async function checkBounds(page, label) {
       }
     }
 
-    // Rotation pauses on request, and vertical swipes on the 3D stages scroll the page
+    // Vertical swipes on the globe and the dot fields scroll the page
     await page.setViewportSize({ width: 1200, height: 900 });
-    for (const id of ['goog-rhythm', 'goog-geo', 'goog-pings']) {
-      assert.equal(await page.locator(`#${id} [data-rotate]`).count(), 1);
-      assert.equal(await page.locator(`#${id} .goog-3d-stage`).evaluate(e => getComputedStyle(e).touchAction), 'pan-y');
+    for (const sel of ['#goog-geo .goog-3d-stage', '.goog-rows', '.goog-dots']) {
+      assert.equal(await page.locator(sel).evaluate(e => getComputedStyle(e).touchAction), 'pan-y');
     }
     assert.equal(await page.locator('.goog-view[tabindex="0"]:not([role][aria-label])').count(), 0);
 
@@ -173,7 +172,7 @@ async function checkBounds(page, label) {
     assert.equal(await page.locator('.post-index a', { hasText: 'Reading my own Google export' }).count(), 1);
 
     assert.deepEqual(errors, []);
-    console.log('Browser checks: all 7 figures, buttons, prose links, themes, and viewBox bounds passed.');
+    console.log('Browser checks: all 8 figures, buttons, prose links, themes, and viewBox bounds passed.');
   } finally {
     await browser.close();
     server.close();

@@ -103,7 +103,7 @@ assert hz[270]["span"].startswith("Feb 26")
 # 5. Prose action links resolve cleanly to real figures.
 fig_ids = set(re.findall(r'<figure[^>]+id="([^"]+)"', post))
 assert fig_ids == {
-    "goog-ads", "goog-culture", "goog-rhythm", "goog-sessions",
+    "goog-rows", "goog-ads", "goog-culture", "goog-rhythm", "goog-sessions",
     "goog-geo", "goog-pings", "goog-account",
 }
 acts = re.findall(r'<a class="act" href="#([^"]+)"', post)

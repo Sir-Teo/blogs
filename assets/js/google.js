@@ -1,11 +1,16 @@
-/* Seven single-form minimalist 2D + 3D visualizations for the Google export post.
-   Zero dependencies, warm-paper architectural aesthetic, 100% self-contained Google data. */
+/* The eight figures of "Reading my own Google export". SVG and canvas, no libraries. */
 (function () {
   'use strict';
-  const first = document.getElementById('goog-ads');
+  const first = document.getElementById('goog-rows');
   if (!first) return;
 
   // ----------------------------------------------------------------- helpers
+  const isZh = /^zh/.test(document.documentElement.lang), L = (en, zh) => isZh ? zh : en; // newer figures carry both languages; the others go through js/zh/google.js
+  const zhDay = s => `${+s.slice(5, 7)}月${+s.slice(8, 10)}日`;
+  // A link scrolls its figure under a resting mouse. That is not the reader pointing at something.
+  let heldAt = null, lastAt = null;
+  const settled = e => { const at = [e.clientX, e.clientY]; if (heldAt && Math.hypot(at[0] - heldAt[0], at[1] - heldAt[1]) < 3) return false; heldAt = null; return true; };
+  addEventListener('pointermove', e => { lastAt = [e.clientX, e.clientY]; }, { capture: true, passive: true });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s, e = document) => e.querySelector(s);
   const all = (s, e = document) => [...e.querySelectorAll(s)];
@@ -96,59 +101,6 @@
     return { nodes: placed.map(p => ({ ...p, x: p.x + ox, y: p.y + oy })), w: maxX - minX, h: maxY - minY };
   }
 
-  // Subtle Web Audio synthesizer (lazy-initialized strictly on user gesture)
-  const Sound = {
-    ctx: null, master: null, lastTick: 0, lastChime: 0,
-    scale: [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0],
-    init() {
-      if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return true; }
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return false;
-        this.ctx = new AC();
-        const lp = this.ctx.createBiquadFilter();
-        lp.type = 'lowpass'; lp.frequency.value = 3200;
-        this.master = this.ctx.createGain();
-        this.master.gain.value = 0.2;
-        this.master.connect(lp); lp.connect(this.ctx.destination);
-        return true;
-      } catch { return false; }
-    },
-    chime(hour, isMusic = false) {
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
-      if (now - this.lastChime < 0.06) return;
-      this.lastChime = now;
-      const idx = clamp(Math.floor((hour / 24) * this.scale.length), 0, this.scale.length - 1);
-      const freqs = isMusic ? [this.scale[idx], this.scale[idx] * 1.25, this.scale[idx] * 1.5] : [this.scale[idx]];
-      freqs.forEach((fq, k) => {
-        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-        osc.type = isMusic ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(fq, now);
-        const dur = isMusic ? 0.44 : 0.22;
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(isMusic ? 0.085 / (k + 1) : 0.12, now + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(g); g.connect(this.master);
-        osc.start(now); osc.stop(now + dur + 0.02);
-      });
-    },
-    tick() {
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
-      if (now - this.lastTick < 0.04) return;
-      this.lastTick = now;
-      const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(1650 + Math.random() * 480, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.05, now + 0.002);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
-      osc.connect(g); g.connect(this.master);
-      osc.start(now); osc.stop(now + 0.02);
-    },
-  };
-
   // Minimalist figure chrome (one hairline header, unobstructed stage, one hairline readout)
   function shell(fig, legItems, actionsHtml = '') {
     const el = document.createElement('div');
@@ -174,7 +126,7 @@
     return [(ev.clientX - r.left) * vb.width / r.width, (ev.clientY - r.top) * vb.height / r.height];
   }
   function hover(view, pick) {
-    view.addEventListener('pointermove', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
+    view.addEventListener('pointermove', ev => { if ($('svg', view) && settled(ev)) pick(...local(view, ev), ev); });
     view.addEventListener('click', ev => { if ($('svg', view)) pick(...local(view, ev), ev); });
   }
   function keys(view, name, step) {
@@ -228,7 +180,7 @@
   function createOrbitStage(fig, view, opts) {
     const stage = document.createElement('div');
     stage.className = 'goog-3d-stage';
-    stage.innerHTML = `<canvas role="img" aria-label="${esc(opts.label)}"></canvas><span class="goog-3d-hint">Drag to orbit · Double-click to reset</span>`;
+    stage.innerHTML = `<canvas role="img" aria-label="${esc(opts.label)}"></canvas><span class="goog-3d-hint">Drag to turn</span>`;
     view.appendChild(stage);
     const cv = $('canvas', stage);
     const ctx = cv.getContext('2d');
@@ -237,7 +189,7 @@
       yaw: opts.yaw, pitch: opts.pitch, zoom: opts.zoom || 1,
       tYaw: opts.yaw, tPitch: opts.pitch, tZoom: opts.zoom || 1,
       dragging: false, ptrIn: false, ptrX: -999, ptrY: -999,
-      cw: 720, ch: 368, tSec: 0, paused: reducedMotion, visible: true, raf: 0, lastTs: 0,
+      cw: 720, ch: 368, visible: true, raf: 0, lastTs: 0,
       canvas: cv, ctx, stage,
       reset() {
         st.tYaw = opts.yaw; st.tPitch = opts.pitch; st.tZoom = opts.zoom || 1;
@@ -268,6 +220,7 @@
         opts.draw(ctx, st, C);
       },
       wake() {
+        st.again = true;
         if (!st.raf) { st.lastTs = 0; st.raf = requestAnimationFrame(loop); }
       },
     };
@@ -285,25 +238,17 @@
       st.raf = 0;
       if (!st.visible && !(opts.keepAlive && opts.keepAlive())) return;
       if (!st.lastTs) st.lastTs = ts;
-      const dt = Math.min(0.05, (ts - st.lastTs) / 1000);
+      const dt = clamp((ts - st.lastTs) / 1000, 0, 0.05);
       st.lastTs = ts;
-      if (!st.paused) st.tSec += dt;
-      if (!st.paused && !st.dragging && !st.ptrIn && opts.drift) st.tYaw += dt * opts.drift;
-      st.yaw += (st.tYaw - st.yaw) * 0.11;
-      st.pitch += (st.tPitch - st.pitch) * 0.11;
-      st.zoom += (st.tZoom - st.zoom) * 0.12;
+      const far = Math.abs(st.tYaw - st.yaw) + Math.abs(st.tPitch - st.pitch) + Math.abs(st.tZoom - st.zoom);
+      const ease = reducedMotion ? 1 : 0.14, again = st.again; st.again = false;
+      st.yaw += (st.tYaw - st.yaw) * ease;
+      st.pitch += (st.tPitch - st.pitch) * ease;
+      st.zoom += (st.tZoom - st.zoom) * ease;
       if (opts.tick) opts.tick(dt, st);
       st.renderOnce();
-      st.raf = requestAnimationFrame(loop);
+      if (far > 0.0004 || again || st.again || (opts.keepAlive && opts.keepAlive())) st.raf = requestAnimationFrame(loop);
     }
-
-    const spinBtn = document.createElement('button');
-    spinBtn.type = 'button';
-    spinBtn.dataset.rotate = '';
-    const labelSpin = () => { spinBtn.textContent = st.paused ? '▶ Rotate' : '❚❚ Pause rotation'; };
-    spinBtn.addEventListener('click', () => { st.paused = !st.paused; labelSpin(); st.wake(); });
-    labelSpin();
-    opts.actions.appendChild(spinBtn);
 
     let lx = 0, ly = 0;
     stage.addEventListener('pointerdown', ev => {
@@ -322,7 +267,7 @@
       }
       st.wake();
     });
-    const endDrag = () => { st.dragging = false; };
+    const endDrag = () => { st.dragging = false; st.wake(); };
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
     stage.addEventListener('pointerleave', () => { st.dragging = false; st.ptrIn = false; });
@@ -343,21 +288,83 @@
     return st;
   }
 
+  // ----------------------------------- Figure 1: 3,742 rows of search history. Guess first, then the rows sort themselves.
+  function figRows(fig, D) {
+    const t = D.totals, N = t.searchRows, mine = t.realSearches, both = t.adOverlap, ads = t.searchAds;
+    const ui = shell(fig, [['blue', L('I typed it', '我自己搜的')], ['amber', L('an ad', '广告')]],
+      `<button type="button" class="accent" data-show>${L('Just show me', '直接看答案')}</button><button type="button" data-dup aria-pressed="false" hidden>${L('Also in the watch log', '观看记录里也有')}</button>`);
+    const legend0 = $('.goog-legend', ui.el), showBtn = $('[data-show]', ui.actions), dupBtn = $('[data-dup]', ui.actions);
+    ui.view.innerHTML = '<canvas class="goog-rows" role="img"></canvas>';
+    const cv = $('canvas', ui.view), ctx = cv.getContext('2d');
+    // Every row has a place in the file (mixed) and a place once sorted: typed rows first, then ads, with the ads that are in both logs before the rest.
+    const home = Array.from({ length: N }, (_, i) => i).sort((a, b) => hRand(a + 7) - hRand(b + 7)), seat = new Uint16Array(N);
+    home.forEach((s, i) => { seat[i] = s; });
+    const kind = i => i < mine ? 0 : i < mine + ads ? 1 : 2;
+    let guess = null, open = false, dup = false, k = 0, raf = 0, last = 0, w = 0, h = 0, cols = 1, rows = 1, step = 4, down = null, pad = 22;
+    function size() {
+      w = width(ui.view); step = w < 480 ? 4.6 : 5.6; cols = Math.max(20, Math.floor(w / step)); rows = Math.ceil(N / cols); step = w / cols; h = Math.round(rows * step) + pad * 2;
+      cv.width = Math.round(w * 2); cv.height = h * 2; cv.style.height = h + 'px'; paint();
+    }
+    const xy = s => [Math.floor(s / rows) * step, pad + (s % rows) * step];
+    const edge = share => Math.min(w - 1, Math.max(1, share * N / rows * step)); // where a share of the block ends
+    function paint() {
+      const C = themeColors(fig); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, w, h); const e = k * k * (3 - 2 * k), r = step - 1.4, upto = guess == null ? -1 : edge(guess / N);
+      for (let i = 0; i < N; i++) {
+        const a = xy(seat[i]), b = xy(i), x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e, q = kind(i);
+        ctx.fillStyle = open ? [C.blue, C.amber, C.fg3][q] : x < upto ? C.blue : C.fg3; ctx.globalAlpha = open ? (q === 1 ? (dup && i < mine + both ? 1 : dup ? .18 : .5) : dup ? .25 : 1) : x < upto ? .85 : .32; ctx.fillRect(x, y, r, r);
+      }
+      ctx.globalAlpha = 1; ctx.font = '12px ' + getComputedStyle(fig).fontFamily;
+      const tag = (x, txt, y, col, bold) => { ctx.font = (bold ? '600 ' : '') + '12px system-ui, sans-serif'; const tw = ctx.measureText(txt).width, right = x + 6 + tw < w; ctx.fillStyle = col; ctx.textAlign = right ? 'left' : 'right'; ctx.fillText(txt, right ? x + 5 : x - 5, y); };
+      const bar = (x, y0, y1, col) => { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); };
+      if (guess != null) { const x = edge(guess / N); bar(x, open ? pad - 6 : 2, h - 2, C.fg); tag(x, L(`your guess: ${num(guess)}`, `你猜：${num(guess)}`), h - 7, C.fg); }
+      if (open && k > .98) { const x = edge(mine / N); bar(x, 2, h - pad + 4, C.blue); tag(x, L(`I typed ${num(mine)}`, `我搜的：${num(mine)}`), 13, C.blue, true); }
+      cv.setAttribute('aria-label', open ? L(`${num(N)} rows: ${num(mine)} searches I typed, ${num(ads)} ads`, `${num(N)} 行：我自己搜的 ${num(mine)} 行，广告 ${num(ads)} 行`) : L(`${num(N)} rows of search history, not yet sorted`, `${num(N)} 行搜索记录，还没分类`));
+    }
+    function say() {
+      if (!open) { ui.out.innerHTML = `<span>${guess == null ? L(`${num(N)} rows. How many did I type? <span class="only-hover">Click or drag</span><span class="only-touch">Tap</span> where you think my searches end.`, `一共 ${num(N)} 行。我自己搜的有多少？你觉得到哪里为止，就<span class="only-hover">点</span><span class="only-touch">按</span>哪里。`) : L(`<strong>${num(guess)}</strong> of ${num(N)}? Let go to see.`, `${num(N)} 行里有 <strong>${num(guess)}</strong> 行？松手看答案。`)}</span>`; return; }
+      if (dup) { ui.out.innerHTML = `<span>${L(`<span class="amber">${num(both)}</span> of these ads are in my watch history as well.`, `这些广告里有 <span class="amber">${num(both)}</span> 条，观看记录里也有一份。`)}</span>`; return; }
+      const off = guess == null ? '' : Math.abs(guess - mine) < 60 ? L(` You said ${num(guess)}. Very close.`, `你猜 ${num(guess)}，很接近。`) : guess > mine ? L(` You said ${num(guess)}, ${(guess / mine).toFixed(1)} times the real number.`, `你猜 ${num(guess)}，是实际的 ${(guess / mine).toFixed(1)} 倍。`) : L(` You said ${num(guess)}, too few.`, `你猜 ${num(guess)}，少了。`);
+      ui.out.innerHTML = `<span>${L(`I typed <span class="blue">${num(mine)}</span>. <span class="amber">${num(ads)}</span> are ads.`, `我自己搜的有 <span class="blue">${num(mine)}</span> 行，<span class="amber">${num(ads)}</span> 行是广告。`)}${off}</span>`;
+    }
+    function reveal(jump) {
+      if (!open) { open = true; k = 0; } if (jump || reducedMotion) k = 1;
+      legend0.hidden = false; dupBtn.hidden = false; showBtn.textContent = L('Guess again', '再猜一次'); say(); cancelAnimationFrame(raf); last = performance.now();
+      const go = ts => { k = Math.min(1, k + clamp(ts - last, 0, 50) / 900); last = ts; paint(); raf = k < 1 ? requestAnimationFrame(go) : 0; };
+      if (k < 1) raf = requestAnimationFrame(go); else paint();
+    }
+    function cover() { open = false; dup = false; guess = null; k = 0; cancelAnimationFrame(raf); raf = 0; legend0.hidden = true; dupBtn.hidden = true; dupBtn.setAttribute('aria-pressed', 'false'); showBtn.textContent = L('Just show me', '直接看答案'); say(); paint(); }
+    const setDup = on => { dup = on; dupBtn.setAttribute('aria-pressed', String(on)); say(); paint(); };
+    showBtn.addEventListener('click', () => { if (open) cover(); else reveal(); });
+    dupBtn.addEventListener('click', () => setDup(!dup));
+    const at = e => { const r = cv.getBoundingClientRect(); return Math.round(clamp((e.clientX - r.left) / (r.width || w), 0, 1) * N); };
+    const set = v => { guess = v; say(); paint(); };
+    cv.addEventListener('pointerdown', e => { if (open) return; down = { x: e.clientX, on: e.pointerType === 'mouse' }; if (down.on) { try { cv.setPointerCapture(e.pointerId); } catch {} set(at(e)); } });
+    cv.addEventListener('pointermove', e => { if (open || !down) return; if (!down.on && Math.abs(e.clientX - down.x) > 6) { down.on = true; try { cv.setPointerCapture(e.pointerId); } catch {} } if (down.on) set(at(e)); });
+    cv.addEventListener('pointerup', e => { if (open || !down) return; down = null; set(at(e)); reveal(); });
+    cv.addEventListener('pointercancel', () => { if (down && !open) { down = null; guess = null; say(); paint(); } });
+    ui.view.tabIndex = 0; ui.view.setAttribute('role', 'group'); ui.view.setAttribute('aria-label', L('Guess with the left and right arrow keys, then press Enter.', '用左右方向键猜，按回车看答案。'));
+    ui.view.addEventListener('keydown', e => {
+      if (open || e.ctrlKey || e.metaKey || e.altKey) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (d) { e.preventDefault(); set(clamp((guess ?? Math.round(N / 2)) + d * (e.shiftKey ? 250 : 50), 0, N)); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (guess == null) guess = Math.round(N / 2); reveal(); }
+    });
+    cover(); observe(ui.view, size); size();
+    fig._setAct = ds => { if (!open) reveal(ds.dup === '1'); setDup(ds.dup === '1'); };
+  }
+
   // ----------------------------------- Figure 1: The Ad Cliff & Live 39-Second Guillotine
   function figAds(fig, D) {
     const months = D.months, days = D.octSwitch.days, burst = D.octSwitch.burst;
     let selD = days.findIndex(d => d.d === '2026-10-23');
-    let burstSec = 200, playing = false, soundOn = false, rafId = 0, lastTs = 0, firedMask = 0;
+    let burstSec = 200, playing = false, rafId = 0, lastTs = 0;
     let geo = null;
 
     const ui = shell(fig, [
       ['blue', 'YouTube video (up)'],
       ['teal', 'YouTube Music (up)'],
       ['amber', 'Google Ads (down)'],
-    ], `<button type="button" class="accent" data-replay aria-pressed="false">▶ Replay Oct 23 23:48</button><button type="button" data-snd aria-pressed="false">♪ Sound</button>`);
+    ], `<button type="button" class="accent" data-replay aria-pressed="false">▶ Replay Oct 23 23:48</button>`);
 
     const repBtn = $('[data-replay]', ui.actions);
-    const sndBtn = $('[data-snd]', ui.actions);
 
     function stopPlay() {
       playing = false;
@@ -367,7 +374,7 @@
     }
 
     function startReplay() {
-      playing = true; burstSec = 0; lastTs = 0; firedMask = 0;
+      playing = true; burstSec = 0; lastTs = 0;
       selD = days.findIndex(d => d.d === '2026-10-23');
       repBtn.setAttribute('aria-pressed', 'true');
       repBtn.textContent = '❚❚ Pause burst';
@@ -380,31 +387,12 @@
       const dt = (ts - lastTs) / 1000;
       lastTs = ts;
       burstSec = Math.min(200, burstSec + dt * 28);
-      if (soundOn) {
-        burst.forEach((b, idx) => {
-          if (burstSec >= b.sec && !(firedMask & (1 << idx))) {
-            firedMask |= (1 << idx);
-            Sound.tick();
-          }
-        });
-        if (burstSec >= 198 && !(firedMask & (1 << 10))) {
-          firedMask |= (1 << 10);
-          Sound.chime(14, true);
-        }
-      }
       draw();
       if (burstSec >= 200) { stopPlay(); draw(); return; }
       rafId = requestAnimationFrame(tickPlay);
     }
 
     repBtn.addEventListener('click', () => { if (playing) { stopPlay(); draw(); } else startReplay(); });
-    sndBtn.addEventListener('click', () => {
-      if (!soundOn && Sound.init()) { soundOn = true; if (!playing) startReplay(); }
-      else soundOn = false;
-      sndBtn.setAttribute('aria-pressed', String(soundOn));
-      sndBtn.textContent = soundOn ? '♪ Sound ON' : '♪ Sound';
-    });
-
     function draw() {
       const w = width(ui.view), x0 = 40, pw = w - x0 - 12;
       // Quiet 18-month escalation sparkline integrated cleanly at top
@@ -465,7 +453,7 @@
         s += text(x19 + 4, top - 6, w < 440 ? 'Oct 19: Music starts' : 'Oct 19: YouTube Music begins', 'teal small');
       }
       if (i11 >= 0 && w >= 420) s += text(X(i11) + 5, dy(106) - 2, 'Oct 11: 106 ads', 'amber small halo');
-      if (i23 >= 0 && w >= 520) s += text(X(i23) + 5, dy(7) + 14, 'Oct 23: 7-ad leak during 3h 41m Google One lapse', 'amber small halo');
+      if (i23 >= 0 && w >= 520) s += text(X(i23) + 5, dy(7) + 14, L('Oct 23: 7 ads while Google One had lapsed', '10月23日：Google One 中断时漏进 7 条广告'), 'amber small halo');
 
       const tickDates = w < 460
         ? ['2026-10-01', '2026-10-19', '2026-11-05', '2026-11-23']
@@ -507,21 +495,22 @@
         const status = burstSec >= 198
           ? '<span class="blue">23:51:18 EDT — Google One restored. Zero ads for the next 31 days.</span>'
           : activeAd
-            ? `<span class="amber">${activeAd.time} EDT</span> — Ad fired: <strong>${esc(activeAd.title)}</strong>`
+            ? `<span class="amber">${activeAd.time} EDT</span> — Ad fired: <strong>${esc(activeAd.title)}</strong>${activeAd.title === 'The Playbook' ? L(' (Liberty Mutual)', '（Liberty Mutual 保险）') : ''}`
             : '23:48:00 EDT — inside 3h 41m Google One lapse…';
         ui.out.innerHTML = `<span>${status}</span><span>4.3/day → <span class="blue">33.6/day</span> (7.8×)</span>`;
       } else {
         const d = days[selD];
-        const extra = d.d === '2026-10-23' ? ' · <span class="amber">7 leaked ads; stopped 149s before restoration</span>'
+        const extra = d.d === '2026-10-23' ? ' · <span class="amber">7 leaked ads; 6 of them in 39 seconds</span>'
           : d.d === '2026-10-19' ? ' · <span class="teal">First day of YouTube Music (30 tracks)</span>'
           : d.d === '2026-10-11' ? ' · <span class="amber">Single-day ad record (9.6× video)</span>' : '';
         ui.out.innerHTML = `<span><strong>${fmtDate(d.d)}</strong>: <span class="blue">${d.yt}</span> YT, <span class="teal">${d.ytm}</span> Music, <span class="amber">${d.ads}</span> ads${extra}</span><span>3,906 ads · 0.18% CTR</span>`;
       }
     }
 
-    hover(ui.view, (x, y) => {
+    hover(ui.view, (x, y, ev) => {
       if (!geo) return;
       if (y >= geo.stripY && y <= geo.stripY + geo.stripH) {
+        if (playing && ev.type !== 'click' && !ev.buttons) return;
         stopPlay(); burstSec = clamp(((x - geo.x0) / geo.pw) * 200, 0, 200); draw();
       } else if (y >= geo.top && y <= geo.bot && !playing) {
         const i = clamp(Math.floor((x - geo.x0) / geo.stepW), 0, geo.n - 1);
@@ -543,7 +532,7 @@
   // ----------------------------------- Figure 2: Top Channels & Live 33⅓ RPM Spinning Vinyl
   function figCulture(fig, D) {
     const chs = D.topChannels.slice(0, 16), songs = D.topYtmSongs.slice(0, 8);
-    let selOrb = 0, selSong = 0, vinylSpin = false, vinylAngle = 0, vinylRaf = 0, lastTs = 0, geo = null;
+    let selOrb = 0, selSong = 0, vinylSpin = false, vinylAngle = 0, vinylRaf = 0, lastTs = 0, turned = 0, geo = null;
 
     const ui = shell(fig, [
       ['amber', 'My own channel (#1 · 179)'],
@@ -551,38 +540,39 @@
       ['teal', 'YouTube Music grooves'],
       ['grey', 'Other channels'],
       ['dust', 'Sample of 787 one-off channels'],
-    ], `<button type="button" class="accent" data-spin aria-pressed="false">▶ Spin vinyl (33⅓ RPM)</button>`);
+    ], `<button type="button" class="accent" data-spin aria-pressed="false">▶ Play the top eight</button>`);
 
     const spinBtn = $('[data-spin]', ui.actions);
     function stopVinyl() {
       vinylSpin = false;
       if (vinylRaf) { cancelAnimationFrame(vinylRaf); vinylRaf = 0; }
       spinBtn.setAttribute('aria-pressed', 'false');
-      spinBtn.textContent = '▶ Spin vinyl (33⅓ RPM)';
+      spinBtn.textContent = '▶ Play the top eight';
     }
     function tickVinyl(ts) {
       if (!vinylSpin) { vinylRaf = 0; return; }
       if (!lastTs) lastTs = ts;
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
+      lastTs = ts; turned += dt;
+      if (turned > 1.5) { turned = 0; if (selSong >= songs.length - 1) { stopVinyl(); return; } selSong += 1; draw(); }
       vinylAngle = (vinylAngle + dt * 200) % 360;
       const g = $('.vinyl-platter', ui.view);
       if (g && geo) g.setAttribute('transform', `rotate(${f(vinylAngle)} ${f(geo.rightCX)} ${f(geo.rightCY)})`);
       vinylRaf = requestAnimationFrame(tickVinyl);
     }
     function startVinyl() {
-      vinylSpin = true; lastTs = 0;
+      vinylSpin = true; lastTs = 0; turned = 0; selSong = 0; draw();
       spinBtn.setAttribute('aria-pressed', 'true');
-      spinBtn.textContent = '❚❚ Stop turntable';
+      spinBtn.textContent = '❚❚ Stop';
       if (!vinylRaf) vinylRaf = requestAnimationFrame(tickVinyl);
     }
     spinBtn.addEventListener('click', () => { if (vinylSpin) stopVinyl(); else startVinyl(); });
 
     function draw() {
       const w = width(ui.view), wide = w >= 560;
-      const H = wide ? 268 : 436;
+      const H = wide ? 268 : 454;
       const leftCX = wide ? w * 0.27 : w / 2, leftCY = wide ? 142 : 124;
-      const rightCX = wide ? w * 0.72 : w / 2 - 6, rightCY = wide ? 142 : 332;
+      const rightCX = wide ? w * 0.72 : w / 2 - 6, rightCY = wide ? 142 : 350;
       let s = '';
 
       // Left: the 16 most-watched channels, ringed by a sample of dots for the 787 one-off channels
@@ -607,13 +597,13 @@
         const isSel = p.idx === selOrb;
         const col = p.topic === 'self' ? 'var(--g-amber)' : (p.topic === 'mandopop' || p.topic === 'variety') ? 'var(--g-blue)' : 'var(--g-fill-strong)';
         s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" class="bubble" style="fill:${col};fill-opacity:${isSel ? 0.88 : 0.68};stroke:${isSel ? 'var(--fg)' : 'var(--bg)'};stroke-width:${isSel ? 1.8 : 1}"/>`;
-        if (r >= 14) s += text(x, y + 3.5, String(p.n), 'small halo strong', 'middle');
+        if (r >= 10.5) s += text(x, y + 3.5, String(p.n), 'small halo strong', 'middle');
         orbHits.push({ idx: p.idx, x, y, r });
       });
       s += text(leftCX, wide ? H - 8 : 226, '787 of 1,076 channels watched once (outer dust)', 'small', 'middle');
 
       // Right: Minimalist spinning vinyl turntable + articulated hairline tonearm
-      const maxPlay = songs[0].n, vTopY = wide ? 14 : 244;
+      const maxPlay = songs[0].n, vTopY = wide ? 14 : 262;
       s += text(rightCX, vTopY, 'YouTube Music · 25.2% repeat plays', 'strong small', 'middle');
       const rOut = wide ? 88 : 72, rStep = wide ? 9.1 : 7.4;
       s += circle(rightCX, rightCY, rOut + 5, 'panel-box');
@@ -647,7 +637,7 @@
 
       s += text(rightCX, wide ? H - 8 : H - 6, w < 380 ? 'Top grooves: Good Day (17×), Out of Time (14×)' : 'Outer groove: It Was A Good Day (17×) → Out of Time (14×)', 'small', 'middle');
 
-      geo = { wide, splitX: wide ? w * 0.50 : 0, splitY: wide ? 0 : 234, orbHits, rightCX, rightCY, grooveHits };
+      geo = { wide, splitX: wide ? w * 0.50 : 0, splitY: wide ? 0 : 244, orbHits, rightCX, rightCY, grooveHits };
       ui.view.innerHTML = svg(w, H, 'The 16 most-watched of 1,076 YouTube channels beside an interactive spinning vinyl turntable for YouTube Music', s);
 
       const ch = chs[selOrb] || chs[0], sg = songs[selSong] || songs[0];
@@ -680,245 +670,61 @@
     };
   }
 
-  // ----------------------------------- Figure 3: Minimalist 3D Circadian Glass Helix (Warm Paper!)
+  // ----------------------------------- Figure 4: every play and ad as a dot, day across and hour down
+  const HOURS = [[0, '12 am'], [6, '6 am'], [12, 'noon'], [18, '6 pm'], [24, '12 am']];
   function figRhythm(fig, D) {
-    const R = D.rhythm, sf = R.starfield, dtot = R.dayTotals, baseMs = ms(R.baseDate), spanDays = R.spanDays;
-    let rawEst = false, rawBlend = 0, sweeping = false, soundOn = false, activeDay = spanDays - 1, prevDay = spanDays - 1;
-
+    const R = D.rhythm, sf = R.starfield, dtot = R.dayTotals, baseMs = ms(R.baseDate), span = R.spanDays;
     const ui = shell(fig, [
       ['blue', 'YouTube video (2,727)'],
       ['teal', 'YouTube Music (626)'],
       ['amber', 'Google Ads (3,906)'],
-    ], `<button type="button" data-raw aria-pressed="false">Show EST −1h bug</button><button type="button" class="accent" data-sweep aria-pressed="false">▶ Sweep 18m</button><button type="button" data-snd aria-pressed="false">♪ Sound</button><button type="button" data-rst>↺ Reset</button>`);
-
-    const rawBtn = $('[data-raw]', ui.actions), swpBtn = $('[data-sweep]', ui.actions);
-    const sndBtn = $('[data-snd]', ui.actions), rstBtn = $('[data-rst]', ui.actions);
-
+    ], `<button type="button" data-raw aria-pressed="false">${L('As Google exported it', 'Google 导出的样子')}</button>`);
+    ui.subpills.hidden = false;
+    const PICK = [['all', L('Everything', '全部')], ['0', L('Videos', '视频')], ['1', L('Music', '音乐')], ['2', L('Ads', '广告')]];
+    ui.subpills.innerHTML = PICK.map(([v, l]) => `<button type="button" data-only="${v}" aria-pressed="${v === 'all'}">${l}</button>`).join('');
+    ui.view.innerHTML = '<canvas class="goog-dots" role="img"></canvas>';
+    const cv = $('canvas', ui.view), ctx = cv.getContext('2d'), rawBtn = $('[data-raw]', ui.actions);
     // Takeout prints fixed UTC-5, so its clock runs an hour early while Eastern daylight time is on.
-    const HOUR = Math.PI / 12;
-    const dayOf = (iso, hr) => (ms(iso) - baseMs) / 864e5 + hr / 24;
-    const fall25 = dayOf('2025-11-02', 2), spring26 = dayOf('2026-03-08', 2), fall26 = dayOf('2026-11-01', 2);
-    const rawAngle = (day, min, a) => {
-      const t = day + min / 1440;
-      return t < fall25 || (t >= spring26 && t < fall26) ? a - HOUR : a;
-    };
-
-    // Precompute all 7,259 3D points, corrected (aT) and as exported (aR)
+    const dayOf = (iso, hr) => (ms(iso) - baseMs) / 864e5 + hr / 24, fall25 = dayOf('2025-11-02', 2), spring26 = dayOf('2026-03-08', 2), fall26 = dayOf('2026-11-01', 2);
+    const summer = (day, min) => { const t = day + min / 1440; return t < fall25 || (t >= spring26 && t < fall26); };
     const pts = [];
-    for (let i = 0; i < sf.yt.length; i += 2) {
-      const idx = i / 2, j = (hRand(idx * 3 + 1) - 0.5) * 0.14;
-      const day = sf.yt[i], mTrue = sf.yt[i + 1], mRaw = sf.ytRaw[i + 1];
-      const y = (day / (spanDays - 1) - 0.5) * 1.72, r = 0.65 + j;
-      const aT = (mTrue / 1440) * Math.PI * 2;
-      pts.push({ day, type: 0, y, r, aT, aR: mRaw === mTrue ? aT : aT - HOUR });
+    for (const [type, a] of [[2, sf.ads], [0, sf.yt], [1, sf.ytm]]) for (let i = 0; i < a.length; i += 2) pts.push([a[i], a[i + 1], type, summer(a[i], a[i + 1]) ? 1 : 0]);
+    let raw = false, k = 0, only = 'all', day = null, raf = 0, last = 0, w = 0, h = 0;
+    const box = () => ({ x0: w < 480 ? 40 : 48, x1: w - 6, y0: 22, y1: h - 24 });
+    function size() { w = width(ui.view); h = w < 480 ? 340 : 400; cv.width = w * 2; cv.height = h * 2; cv.style.height = h + 'px'; paint(); }
+    function paint() {
+      const C = themeColors(fig), { x0, x1, y0, y1 } = box(), X = d => x0 + (d + .5) / span * (x1 - x0), Y = m => y0 + m / 1440 * (y1 - y0), col = [C.blue, C.teal, C.amber], W = (...a) => (window.zhT || String)(...a), small = w < 480;
+      ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, w, h); ctx.font = '12px system-ui, sans-serif'; ctx.lineWidth = 1;
+      // the hours with nothing in them, once the clock is right
+      ctx.fillStyle = 'rgba(24,24,23,0.05)'; ctx.fillRect(x0, Y(240), x1 - x0, Y(360) - Y(240));
+      for (const [hr, lbl] of HOURS) { ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(x0, Y(hr * 60)); ctx.lineTo(x1, Y(hr * 60)); ctx.stroke(); ctx.fillStyle = C.fg3; ctx.textAlign = 'right'; ctx.fillText(W(lbl), x0 - 6, Y(hr * 60) + 4); }
+      for (const [iso, lbl] of [['2025-07-01', 'Jul 2025'], ['2026-01-01', 'Jan 2026'], ['2026-07-01', 'Jul 2026']]) { const x = X((ms(iso) - baseMs) / 864e5); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y1 + 5); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillStyle = C.fg3; ctx.fillText(W(lbl), x, h - 5); }
+      const on = t => only === 'all' || +only === t, r = small ? 1.5 : 1.9;
+      for (const [d, m, t, s] of pts) { const mm = (m - 60 * k * s + 1440) % 1440; ctx.fillStyle = col[t]; ctx.globalAlpha = on(t) ? (t === 2 ? .5 : .8) : .05; ctx.fillRect(X(d) - r / 2, Y(mm) - r / 2, r, r); }
+      ctx.globalAlpha = 1;
+      const flag = (iso, lbl, c, end) => { const x = X((ms(iso) - baseMs) / 864e5); ctx.strokeStyle = c; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, y0 - 4); ctx.lineTo(x, y1); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = c; ctx.textAlign = end ? 'right' : 'left'; ctx.fillText(lbl, x + (end ? -4 : 4), 12); };
+      if (only === 'all' || only === '2') flag('2026-10-23', L('last ad, Oct 23', '最后一条广告，10月23日'), C.amber, true); else if (only === '1') flag('2026-10-19', L('Music starts, Oct 19', 'Music 开始，10月19日'), C.teal, true);
+      if (day != null) { ctx.strokeStyle = C.fg; ctx.beginPath(); ctx.moveTo(X(day), y0); ctx.lineTo(X(day), y1); ctx.stroke(); }
+      cv.setAttribute('aria-label', L('7,259 dots, one for each video, song and ad, by day and hour. Between 4 and 6 am there are no videos or songs', '7,259 个点，每个视频、每首歌、每条广告一个，按日期和钟点排列。凌晨 4 点到 6 点没有视频也没有歌'));
     }
-    for (let i = 0; i < sf.ytm.length; i += 2) {
-      const idx = 4000 + i / 2, j = (hRand(idx * 3 + 1) - 0.5) * 0.10;
-      const day = sf.ytm[i], mTrue = sf.ytm[i + 1];
-      const y = (day / (spanDays - 1) - 0.5) * 1.72, r = 0.34 + j, a = (mTrue / 1440) * Math.PI * 2;
-      pts.push({ day, type: 1, y, r, aT: a, aR: rawAngle(day, mTrue, a) });
+    function say() {
+      if (day != null) { const iso = new Date(baseMs + day * 864e5).toISOString().slice(0, 10), q = dtot[iso] || [0, 0, 0, 0]; ui.out.innerHTML = `<span><strong>${fmtDate(iso)}</strong>: <span class="blue">${q[0]}</span> YouTube, <span class="teal">${q[1]}</span> Music, <span class="amber">${q[2]}</span> ads, <strong>${q[3]}</strong> searches</span>`; return; }
+      ui.out.innerHTML = `<span>${raw ? L('Google’s clock stays on winter time, so every summer dot sits an hour too early and the empty hours break in two.', 'Google 的时钟全年用冬令时，所以夏天的每个点都早了一小时，空着的那几个小时也错开了。')
+        : only === '2' ? L('3,906 ads. They thicken through the summer of 2026, then stop.', '3,906 条广告。2026 年夏天越来越密，然后停了。') : only === '1' ? L('626 songs, all since October 19, 2026.', '626 首歌，全在 2026年10月19日之后。')
+        : L('From 4 to 6 am I didn’t play anything, on any of these days.', '凌晨 4 点到 6 点，哪一天都没播放过东西。')}</span>`;
     }
-    for (let i = 0; i < sf.ads.length; i += 2) {
-      const idx = 6000 + i / 2, j = (hRand(idx * 3 + 1) - 0.5) * 0.13;
-      const day = sf.ads[i], mTrue = sf.ads[i + 1];
-      const y = (day / (spanDays - 1) - 0.5) * 1.72, r = 0.96 + j, a = (mTrue / 1440) * Math.PI * 2;
-      pts.push({ day, type: 2, y, r, aT: a, aR: rawAngle(day, mTrue, a) });
+    function setRaw(on, jump) {
+      raw = on; day = null; rawBtn.setAttribute('aria-pressed', String(on)); rawBtn.textContent = on ? L('Put the clock right', '把时钟调回来') : L('As Google exported it', 'Google 导出的样子'); say(); cancelAnimationFrame(raf); raf = 0; const to = on ? 1 : 0;
+      if (jump || reducedMotion) { k = to; paint(); return; } last = performance.now(); let t = 0; const from = k;
+      const go = ts => { t = Math.min(1, t + clamp(ts - last, 0, 50) / 700); last = ts; k = from + (to - from) * t * t * (3 - 2 * t); paint(); raf = t < 1 ? requestAnimationFrame(go) : 0; }; raf = requestAnimationFrame(go);
     }
-
-    const rings = [
-      { day: 0, lbl: '', r: 1.02, side: -1, tone: 'muted' },
-      { day: Math.round((ms('2026-01-01') - baseMs) / 864e5), lbl: 'Jan ’26', r: 1.02, side: 1, tone: 'muted' },
-      { day: Math.round((ms('2026-03-03') - baseMs) / 864e5), lbl: 'Mar 3 · “Good” (0.10×)', r: 1.03, side: 1, tone: 'ink' },
-      { day: Math.round((ms('2026-10-19') - baseMs) / 864e5), lbl: 'Oct 19 · Music starts', short: 'Oct 19', r: 1.04, side: -1, tone: 'teal' },
-      { day: Math.round((ms('2026-10-23') - baseMs) / 864e5), lbl: 'Oct 23 · Ad guillotine', short: 'Oct 23', r: 1.07, side: 1, tone: 'amber' },
-    ];
-
-    const orbit = createOrbitStage(fig, ui.view, {
-      actions: ui.actions,
-      label: 'Draggable 3D circadian helix of all 7,259 YouTube videos, Music tracks, and Google Ads across 531 days',
-      yaw: 0.58, pitch: 0.34, zoom: 0.86, scaleFactor: 0.38, cyFrac: 0.48, drift: 0.10,
-      keepAlive: () => sweeping,
-      tick(dt) {
-        const targetB = rawEst ? 1 : 0;
-        rawBlend += (targetB - rawBlend) * Math.min(1, dt * 8);
-        if (sweeping) {
-          prevDay = activeDay;
-          activeDay += dt * 28;
-          if (activeDay >= spanDays - 1) {
-            activeDay = spanDays - 1; sweeping = false;
-            swpBtn.setAttribute('aria-pressed', 'false'); swpBtn.textContent = '▶ Sweep 18m';
-          }
-          const dCur = Math.floor(activeDay);
-          if (dCur !== Math.floor(prevDay)) {
-            updateReadout();
-            if (soundOn) {
-              const iso = new Date(baseMs + dCur * 864e5).toISOString().slice(0, 10);
-              const rec = dtot[iso] || [0, 0, 0, 0];
-              if (rec[1] > 0) Sound.chime((dCur * 3) % 24, true);
-              else if (rec[0] > 0) Sound.chime((dCur * 5) % 24, false);
-              if (rec[2] > 0) {
-                const ticks = Math.min(3, Math.ceil(rec[2] / 14));
-                for (let k = 0; k < ticks; k++) setTimeout(() => Sound.tick(), k * 46);
-              }
-            }
-          }
-        }
-      },
-      draw(ctx, st, C) {
-        // Subtle 4–5 am sleep corridor wedge on the base plane
-        ctx.beginPath();
-        const bY = -0.86;
-        const [ox, oy] = st.proj(0, bY, 0);
-        ctx.moveTo(ox, oy);
-        for (let k = 0; k <= 12; k++) {
-          const a = ((3.5 + (k / 12) * 2.5) / 24) * Math.PI * 2;
-          const [sx, sy] = st.proj(Math.cos(a) * 1.02, bY, Math.sin(a) * 1.02);
-          ctx.lineTo(sx, sy);
-        }
-        ctx.closePath();
-        ctx.fillStyle = C.isDark ? 'rgba(255,255,255,0.04)' : 'rgba(24,24,23,0.04)';
-        ctx.fill();
-
-        // Labels are drawn last so the points do not cover them.
-        const labels = [];
-
-        // Architectural hairline meridians (12 am, 6 am, noon, 6 pm)
-        [[0, '12 am'], [6, '6 am'], [12, 'noon'], [18, '6 pm']].forEach(([hr, lbl]) => {
-          const a = (hr / 24) * Math.PI * 2;
-          const [x0, y0] = st.proj(Math.cos(a) * 1.02, -0.86, Math.sin(a) * 1.02);
-          const [x1, y1] = st.proj(Math.cos(a) * 1.02, 0.86, Math.sin(a) * 1.02);
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-          ctx.strokeStyle = C.line; ctx.lineWidth = 0.8; ctx.stroke();
-          const [tx, ty] = st.proj(Math.cos(a) * 1.14, -0.90, Math.sin(a) * 1.14);
-          labels.push([lbl, tx, ty, hr === 0 ? C.fg : C.fg3, C.bg, 'center', '600 11px ui-monospace, SFMono-Regular, Menlo, monospace']);
-        });
-
-        // Architectural horizon rings
-        rings.forEach(rg => {
-          const y = (rg.day / (spanDays - 1) - 0.5) * 1.72;
-          ctx.beginPath();
-          for (let k = 0; k <= 64; k++) {
-            const a = (k / 64) * Math.PI * 2;
-            const [sx, sy] = st.proj(Math.cos(a) * rg.r, y, Math.sin(a) * rg.r);
-            if (k === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-          }
-          ctx.strokeStyle = rg.tone === 'amber' ? C.amber : rg.tone === 'teal' ? C.teal : rg.tone === 'ink' ? C.line2 : C.line;
-          ctx.lineWidth = rg.tone === 'amber' ? 1.5 : rg.tone === 'teal' ? 1.1 : 0.75;
-          ctx.stroke();
-          if (rg.lbl && (st.cw >= 460 || rg.tone === 'amber' || rg.tone === 'teal')) {
-            const [lx, ly] = st.proj(rg.side * (rg.r + 0.06), y, 0);
-            const col = rg.tone === 'amber' ? C.amber : rg.tone === 'teal' ? C.teal : rg.tone === 'ink' ? C.fg2 : C.fg3;
-            labels.push([st.cw < 460 && rg.short ? rg.short : rg.lbl, lx + rg.side * 4, ly + 3, col, C.bg, rg.side > 0 ? 'left' : 'right',
-              (rg.tone === 'amber' || rg.tone === 'teal' ? '600 ' : '500 ') + '11px ui-monospace, SFMono-Regular, Menlo, monospace']);
-          }
-        });
-
-        // Draw all 7,259 real points with clean depth-graded paper contrast
-        const cols = [C.blue, C.teal, C.amber];
-        const filtered = sweeping || activeDay < spanDays - 1;
-        for (let i = 0; i < pts.length; i++) {
-          const p = pts[i];
-          const a = p.aT + (p.aR - p.aT) * rawBlend;
-          const [sx, sy, z2, persp] = st.proj(Math.cos(a) * p.r, p.y, Math.sin(a) * p.r);
-          const depthA = clamp(0.18 + ((z2 + 1.1) / 2.2) * 0.68, 0.14, 0.88);
-          let alpha = p.type === 2 ? depthA * 0.62 : p.type === 1 ? depthA * 0.96 : depthA * 0.78;
-          let rad = (p.type === 1 ? 2.15 : p.type === 0 ? 1.75 : 1.45) * persp;
-          if (filtered) {
-            if (p.day > activeDay) alpha *= 0.09;
-            else if (activeDay - p.day < 7) { alpha = 1; rad *= 1.55; }
-          }
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = cols[p.type];
-          ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-        labels.forEach(l => label3d(ctx, ...l));
-
-        // Active sweep hairline laser ring
-        if (filtered) {
-          const syW = (activeDay / (spanDays - 1) - 0.5) * 1.72;
-          ctx.beginPath();
-          for (let k = 0; k <= 64; k++) {
-            const a = (k / 64) * Math.PI * 2;
-            const [sx, sy] = st.proj(Math.cos(a) * 1.09, syW, Math.sin(a) * 1.09);
-            if (k === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-          }
-          ctx.strokeStyle = C.blue; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
-        }
-      },
-      onReset() {
-        sweeping = false; activeDay = spanDays - 1;
-        swpBtn.setAttribute('aria-pressed', 'false'); swpBtn.textContent = '▶ Sweep 18m';
-        updateReadout();
-      },
-    });
-
-    // Slim minimalist timeline scrubber right below the 3D helix
-    const scRow = document.createElement('div');
-    scRow.className = 'goog-scrub-row';
-    scRow.innerHTML = `<span>Jun ’25</span><input type="range" min="0" max="${spanDays - 1}" value="${spanDays - 1}" aria-label="Helix date scrubber"><span data-hdate>Nov 23, 2026</span>`;
-    ui.view.appendChild(scRow);
-    const scInp = $('input', scRow), scDate = $('[data-hdate]', scRow);
-
-    function updateReadout() {
-      const d = clamp(Math.round(activeDay), 0, spanDays - 1);
-      const iso = new Date(baseMs + d * 864e5).toISOString().slice(0, 10);
-      scInp.value = String(d);
-      scDate.textContent = fmtDate(iso);
-      const rec = dtot[iso] || [0, 0, 0, 0];
-      ui.out.innerHTML = `<span><strong>${fmtDate(iso)}</strong>: <span class="blue">${rec[0]}</span> YouTube, <span class="teal">${rec[1]}</span> Music, <span class="amber">${rec[2]}</span> ads, <strong>${rec[3]}</strong> searches</span><span>${rawEst ? '<span class="amber">Unfixed Takeout EST (−1h summer shift)</span>' : 'True Eastern time · 0 plays at 4–5 am'}</span>`;
-    }
-
-    rawBtn.addEventListener('click', () => {
-      rawEst = !rawEst;
-      rawBtn.setAttribute('aria-pressed', String(rawEst));
-      rawBtn.textContent = rawEst ? 'EST −1h bug: ON' : 'Show EST −1h bug';
-      updateReadout(); orbit.wake();
-    });
-    swpBtn.addEventListener('click', () => {
-      sweeping = !sweeping;
-      if (sweeping && activeDay >= spanDays - 2) activeDay = 0;
-      swpBtn.setAttribute('aria-pressed', String(sweeping));
-      swpBtn.textContent = sweeping ? '❚❚ Pause' : '▶ Sweep 18m';
-      updateReadout(); orbit.wake();
-    });
-    sndBtn.addEventListener('click', () => {
-      if (!soundOn && Sound.init()) {
-        soundOn = true;
-        if (!sweeping) { if (activeDay >= spanDays - 2) activeDay = 0; sweeping = true; swpBtn.setAttribute('aria-pressed', 'true'); swpBtn.textContent = '❚❚ Pause'; }
-      } else soundOn = false;
-      sndBtn.setAttribute('aria-pressed', String(soundOn));
-      sndBtn.textContent = soundOn ? '♪ Sound ON' : '♪ Sound';
-      orbit.wake();
-    });
-    rstBtn.addEventListener('click', () => {
-      rawEst = false; rawBtn.setAttribute('aria-pressed', 'false'); rawBtn.textContent = 'Show EST −1h bug';
-      sweeping = false; activeDay = spanDays - 1;
-      swpBtn.setAttribute('aria-pressed', 'false'); swpBtn.textContent = '▶ Sweep 18m';
-      orbit.reset(); updateReadout();
-    });
-    scInp.addEventListener('input', () => {
-      sweeping = false; swpBtn.setAttribute('aria-pressed', 'false'); swpBtn.textContent = '▶ Sweep 18m';
-      activeDay = Number(scInp.value);
-      updateReadout(); orbit.wake();
-    });
-    updateReadout();
-
-    fig._setAct = ds => {
-      if (ds.raw === '1' || ds.raw === '0') {
-        rawEst = ds.raw === '1';
-        rawBtn.setAttribute('aria-pressed', String(rawEst));
-        rawBtn.textContent = rawEst ? 'EST −1h bug: ON' : 'Show EST −1h bug';
-      }
-      if (ds.sweep === '1') {
-        activeDay = 0; sweeping = true;
-        swpBtn.setAttribute('aria-pressed', 'true'); swpBtn.textContent = '❚❚ Pause';
-      }
-      if (ds.day) {
-        sweeping = false; activeDay = clamp(Math.round((ms(ds.day) - baseMs) / 864e5), 0, spanDays - 1);
-      }
-      updateReadout(); orbit.wake();
-    };
+    function setOnly(v) { only = v; day = null; all('[data-only]', ui.subpills).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.only === v))); say(); paint(); }
+    rawBtn.addEventListener('click', () => setRaw(!raw)); ui.subpills.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setOnly(b.dataset.only); });
+    const pick = e => { const r = cv.getBoundingClientRect(), b = box(), d = Math.floor(((e.clientX - r.left) * w / (r.width || w) - b.x0) / (b.x1 - b.x0) * span); day = d < 0 || d >= span ? null : d; say(); paint(); };
+    cv.addEventListener('click', pick); cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && settled(e)) pick(e); }); cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && day != null) { day = null; say(); paint(); } });
+    keys(ui.view, 'Plays and ads by day and hour', d => { day = clamp((day ?? (d > 0 ? -1 : span)) + d, 0, span - 1); say(); paint(); });
+    say(); observe(ui.view, size); size();
+    fig._setAct = ds => { if (ds.only !== undefined) { if (raw) setRaw(false, true); setOnly(ds.only); } if (ds.raw === '1') { if (only !== 'all') setOnly('all'); setRaw(true); } };
   }
 
   // ----------------------------------- Figure 4: Kinetic Rabbit-Hole Arc Replay
@@ -982,10 +788,11 @@
       }
 
       s += line(x0, trackY, x0 + pw, trackY, 'axis');
-      [0, 0.25, 0.5, 0.75, 1].forEach((fT, idx) => {
-        const tx = x0 + fT * pw, tVal = Math.round(fT * maxT);
+      const inSec = maxT < 5; // a two-minute session is counted in seconds
+      (w < 440 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).forEach((fT, idx, every) => {
+        const tx = x0 + fT * pw, tVal = Math.round(fT * maxT * (inSec ? 60 : 1));
         s += line(tx, trackY - 3.5, tx, trackY + 3.5, 'axis');
-        s += text(tx, trackY + 19, tVal === 0 ? '0m' : `+${tVal}m`, 'small', idx === 0 ? 'start' : idx === 4 ? 'end' : 'middle');
+        s += text(tx, trackY + 19, tVal === 0 ? (inSec ? '0s' : '0m') : `+${tVal}${inSec ? 's' : 'm'}`, 'small', idx === 0 ? 'start' : idx === every.length - 1 ? 'end' : 'middle');
       });
 
       const rowEnd = [-999, -999], rowYs = [top + 24, top + 2];
@@ -1015,11 +822,11 @@
       geo = { hits };
       ui.view.innerHTML = svg(w, H, `Arc replay diagram of ${xr.label}`, s);
       const it = xr.items[selItem] || xr.items[0];
-      ui.out.innerHTML = `<span><strong>+${num(it.t, 1)}m</strong> (#${selItem + 1}/${xr.n}): <span class="${it.ytm ? 'teal' : 'blue'}">${esc(it.ch)}</span> — ${esc(it.title)}</span><span>${xr.queries.length} searches · ${num(xr.durMin, 0)}m</span>`;
+      ui.out.innerHTML = `<span><strong>+${num(it.t, 1)}m</strong> (#${selItem + 1}/${xr.n}): <span class="${it.ytm ? 'teal' : 'blue'}">${esc(it.ch)}</span> — ${esc(it.title)}${it.title.length >= 58 ? '…' : ''}</span><span>${xr.queries.length} searches · ${num(xr.durMin, 0)}m</span>`;
     }
 
-    hover(ui.view, (x, y) => {
-      if (!geo) return;
+    hover(ui.view, (x, y, ev) => {
+      if (!geo || (playing && ev.type !== 'click')) return;
       stopPlay();
       let best = selItem, bd = 1e9;
       geo.hits.forEach(h => { const d = Math.hypot(x - h.ix, y - h.iy); if (d < 24 && d < bd) { bd = d; best = h.i; } });
@@ -1048,20 +855,12 @@
     if (selHub < 0) selHub = 1;
     let replayFrac = 1, playing = false;
 
-    const WORLD_LAND = [
-      [[-166,60],[-156,71],[-136,69],[-110,68],[-94,63],[-92,58],[-78,52],[-78,62],[-64,60],[-56,52],[-64,45],[-70,42],[-74,40],[-76,35],[-81,25],[-83,29],[-90,29],[-97,26],[-97,19],[-87,21],[-83,10],[-78,8],[-85,11],[-92,15],[-105,20],[-110,23],[-117,32],[-122,37],[-124,42],[-124,48],[-132,54],[-145,60],[-162,55],[-166,60]],
-      [[-44,60],[-22,70],[-18,81],[-52,82],[-68,76],[-54,68],[-44,60]],
-      [[-78,9],[-62,10],[-50,0],[-35,-6],[-38,-14],[-41,-22],[-53,-34],[-65,-42],[-68,-55],[-75,-52],[-72,-35],[-71,-18],[-81,-5],[-78,9]],
-      [[-9,37],[-9,43],[-2,43],[-4,48],[2,51],[9,54],[11,58],[5,61],[15,69],[28,71],[40,66],[30,60],[21,55],[28,46],[26,41],[23,37],[16,38],[12,42],[9,44],[3,43],[-5,36],[-9,37]],
-      [[-17,15],[-6,36],[10,37],[25,32],[32,31],[43,12],[51,12],[41,-2],[35,-24],[20,-35],[15,-26],[12,-6],[9,4],[-8,5],[-17,15]],
-      [[26,41],[40,42],[40,66],[68,72],[104,77],[140,73],[178,66],[162,60],[156,51],[140,54],[135,44],[128,35],[122,38],[122,31],[120,23],[114,22],[108,21],[109,12],[103,1],[98,16],[88,22],[80,8],[72,20],[66,25],[56,26],[59,22],[44,13],[35,29],[36,37],[26,41]],
-      [[130,31],[136,34],[141,38],[145,44],[140,42],[136,37],[130,33],[130,31]],
-      [[114,-22],[130,-12],[142,-11],[153,-28],[148,-38],[136,-35],[115,-34],[114,-22]],
-    ];
     const ll2xyz = (lat, lon, R = 1.06) => {
       const ph = (lat * Math.PI) / 180, la = (lon * Math.PI) / 180, cp = Math.cos(ph);
       return [R * cp * Math.sin(la), R * Math.sin(ph), R * cp * Math.cos(la)];
     };
+
+    const land = (D.land || []).map(a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push(ll2xyz(a[i + 1], a[i], 1.06)); return o; });
 
     const awayArcs = hubs.map((h, idx) => {
       if (h.home) return null;
@@ -1075,12 +874,12 @@
         const R = 1.06 + Math.sin(t * Math.PI) * lift;
         curve.push([(a[0] * wa + b[0] * wb) * R, (a[1] * wa + b[1] * wb) * R, (a[2] * wa + b[2] * wb) * R]);
       }
-      return { idx, hub: h, curve, phase: (idx * 0.19) % 1 };
+      return { idx, hub: h, curve };
     }).filter(Boolean);
 
     const ui = shell(fig, [
-      ['amber', 'Home (Boston) & CN remote'],
-      ['blue', 'Away hub (≥50% silent)'],
+      ['amber', 'Boston, and a remote server'],
+      ['blue', 'Mostly in the background'],
       ['hollow', 'Mostly interactive'],
     ], `<button type="button" class="accent" data-play aria-pressed="false">▶ Replay 270 days</button><button type="button" data-rst>↺ Reset</button>`);
 
@@ -1089,8 +888,8 @@
 
     const orbit = createOrbitStage(fig, ui.view, {
       actions: ui.actions,
-      label: 'Draggable 3D minimalist Earth travel globe reconstructed from 2,058 Google Account IP logins',
-      yaw: -1.68, pitch: 0.50, zoom: 0.94, scaleFactor: 0.37, cyFrac: 0.54, drift: 0.055,
+      label: 'Globe with the places of 2,058 Google sign-ins',
+      yaw: -1.68, pitch: 0.50, zoom: 0.94, scaleFactor: 0.37, cyFrac: 0.54,
       keepAlive: () => playing,
       tick(dt) {
         if (playing) {
@@ -1141,20 +940,18 @@
           ctx.stroke();
         }
 
-        // Paper-cut continents with crisp hairline coastlines
-        WORLD_LAND.forEach(poly => {
-          ctx.beginPath(); let pen = false, anyFront = false;
-          for (let i = 0; i < poly.length; i++) {
-            const [lon, lat] = poly[i], [x, y, z] = ll2xyz(lat, lon, 1.062);
-            const [sx, sy, z2] = st.proj(x, y, z);
-            if (z2 > -0.02) { anyFront = true; if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy); }
-            else pen = false;
-          }
-          if (anyFront) {
-            ctx.fillStyle = C.bg; ctx.fill();
-            ctx.strokeStyle = C.line2; ctx.lineWidth = 0.95; ctx.stroke();
-          }
+        // Coastlines; where a ring goes behind the globe it follows the edge
+        ctx.beginPath();
+        land.forEach(ring => {
+          let n = 0; const at = ring.map(q => st.proj(q[0], q[1], q[2]));
+          if (!at.some(q => q[2] > 0)) return;
+          at.forEach(([sx, sy, z2]) => {
+            if (z2 < 0) { const d = Math.hypot(sx - cx, sy - cy) || 1; sx = cx + (sx - cx) / d * rPx; sy = cy + (sy - cy) / d * rPx; }
+            if (n++) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy);
+          });
+          ctx.closePath();
         });
+        ctx.fillStyle = C.bg; ctx.fill(); ctx.strokeStyle = C.line2; ctx.lineWidth = 0.8; ctx.stroke();
         ctx.restore();
 
         // 3D elevated great-circle hairline arcs + crisp traveling comets
@@ -1164,24 +961,13 @@
           ctx.beginPath(); let pen = false;
           for (let i = 0; i < ar.curve.length; i++) {
             const [x, y, z] = ar.curve[i], [sx, sy, z2] = st.proj(x, y, z);
-            if (z2 > -0.14) { if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy); } else pen = false;
+            if (z2 > 0 || Math.hypot(sx - cx, sy - cy) > rPx) { if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy); } else pen = false;
           }
           ctx.strokeStyle = ar.hub.remote ? C.amber : C.blue;
           ctx.globalAlpha = isSel || ar.hub.remote ? 0.88 : 0.28;
           ctx.lineWidth = isSel ? 1.85 : ar.hub.remote ? 1.45 : 0.95;
           ctx.stroke();
           ctx.globalAlpha = 1;
-
-          // Subtle moving comet pulse along key arcs
-          if (isSel || ar.hub.remote || ar.hub.n >= 10) {
-            const ct = (st.tSec * 0.25 + ar.phase) % 1;
-            const ci = Math.min(ar.curve.length - 1, Math.floor(ct * (ar.curve.length - 1)));
-            const [cx3, cy3, cz3] = ar.curve[ci], [psx, psy, pz2] = st.proj(cx3, cy3, cz3);
-            if (pz2 > -0.02) {
-              ctx.fillStyle = ar.hub.remote ? C.amber : C.teal;
-              ctx.beginPath(); ctx.arc(psx, psy, 2.3, 0, Math.PI * 2); ctx.fill();
-            }
-          }
         });
 
         // Hub pins + minimalist labels
@@ -1219,7 +1005,7 @@
               (isSel || h.home || h.remote ? '600 ' : '500 ') + '11px -apple-system, BlinkMacSystemFont, sans-serif');
           }
         });
-        if (hoverHub >= 0 && hoverHub !== selHub) { selHub = hoverHub; updateReadout(); }
+        if (hoverHub >= 0 && hoverHub !== selHub) { selHub = hoverHub; updateReadout(); st.wake(); }
       },
       onReset() {
         playing = false; replayFrac = 1;
@@ -1240,8 +1026,8 @@
       scDate.textContent = fmtDate(curIso);
       const h = hubs[selHub] || hubs[0];
       ui.out.innerHTML = playing
-        ? `<span><strong>Replaying through ${fmtDate(curIso)}</strong> — Timeline: <strong>OFF</strong> (deleted May 2024)</span><span>2,058 logins · 67.5% silent</span>`
-        : `<span><strong>${esc(h.name)}</strong>: <span class="blue">${num(h.n)}</span> logins (${num(h.bg)} silent, ${num(h.inter)} interactive) · ${esc(h.topApp)}</span><span>Maps iOS: <span class="blue">1,019</span> (100% silent)</span>`;
+        ? `<span><strong>Replaying through ${fmtDate(curIso)}</strong> — Timeline: <strong>OFF</strong> (deleted May 2024)</span><span>2,058 logins · 67.5% in the background</span>`
+        : `<span><strong>${esc(h.name)}</strong>: <span class="blue">${num(h.n)}</span> logins (${num(h.bg)} in the background, ${num(h.inter)} interactive) · ${esc(h.topApp)}</span><span>Google Maps on my phone: <span class="blue">1,019</span>, all in the background</span>`;
     }
 
     playBtn.addEventListener('click', () => {
@@ -1276,138 +1062,38 @@
     };
   }
 
-  // ----------------------------------- Figure 6: Minimalist 3D Isometric 212k Server Seismograph (Warm Paper!)
+  // ----------------------------------- Figure 7: 28 days by 24 hours, one dot an hour, its area the number of requests
   function figPings(fig, D) {
-    const grid = D.accessLog.grid, daily = D.accessLog.daily;
-    let selD = 5, selH = 9; // Default spotlight: Nov 1, 9 am (6,007 pings)
-
+    const grid = D.accessLog.grid, daily = D.accessLog.daily, hr = D.accessLog.hourly, top = Math.max(...grid.flat().map(c => c[0]));
     const ui = shell(fig, [
-      ['amber', 'Linux Chrome v155 storm (50.4k)'],
-      ['ink', 'Blank UA surge (93.0k)'],
-      ['blue', 'Mac, iOS & TV traffic'],
-    ], `<button type="button" data-sleep aria-pressed="false">2–7 am sleep view</button><button type="button" data-rst>↺ Reset</button>`);
-
-    const sleepBtn = $('[data-sleep]', ui.actions), rstBtn = $('[data-rst]', ui.actions);
-
-    const orbit = createOrbitStage(fig, ui.view, {
-      actions: ui.actions,
-      label: 'Draggable 3D isometric seismograph of all 672 hourly Access Log buckets across 28 days',
-      yaw: -0.62, pitch: 0.56, zoom: 0.85, scaleFactor: 0.36, cyFrac: 0.49, drift: 0.035,
-      draw(ctx, st, C) {
-        const floorY = -0.48, maxH = 1.14;
-        const xOf = d => ((d / 27) - 0.5) * 2.18;
-        const zOf = h => ((h / 23) - 0.5) * 1.48;
-
-        // 2–7 am strip: the hourly columns from 2 am through 6:59 am
-        const s0 = st.proj(xOf(0), floorY, zOf(1.5)), s1 = st.proj(xOf(27), floorY, zOf(1.5));
-        const s2 = st.proj(xOf(27), floorY, zOf(6.5)), s3 = st.proj(xOf(0), floorY, zOf(6.5));
-        ctx.beginPath();
-        ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.lineTo(s3[0], s3[1]); ctx.closePath();
-        ctx.fillStyle = C.isDark ? 'rgba(255,255,255,0.045)' : 'rgba(24,24,23,0.045)';
-        ctx.fill();
-
-        // Crisp hairline perspective floor grid
-        ctx.strokeStyle = C.line; ctx.lineWidth = 0.7;
-        for (let d = 0; d < 28; d += 3) {
-          const [x0, y0] = st.proj(xOf(d), floorY, zOf(0)), [x1, y1] = st.proj(xOf(d), floorY, zOf(23));
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        }
-        for (let h = 0; h < 24; h += 4) {
-          const [x0, y0] = st.proj(xOf(0), floorY, zOf(h)), [x1, y1] = st.proj(xOf(27), floorY, zOf(h));
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        }
-
-        // Floor axis labels
-        [[0, 'Oct 27'], [5, 'Nov 1'], [15, 'Nov 11'], [27, 'Nov 23']].forEach(([d, lbl]) => {
-          const [lx, ly] = st.proj(xOf(d), floorY, zOf(23) + 0.14);
-          label3d(ctx, lbl, lx, ly, d === 5 ? C.amber : C.fg3, C.bg, 'center', '500 11px ui-monospace, SFMono-Regular, Menlo, monospace');
-        });
-        [[0, '12a'], [6, '6a'], [12, 'noon'], [18, '6p']].forEach(([h, lbl]) => {
-          const [lx, ly] = st.proj(xOf(0) - 0.14, floorY, zOf(h));
-          label3d(ctx, lbl, lx, ly + 3, C.fg3, C.bg, 'right', '500 11px ui-monospace, SFMono-Regular, Menlo, monospace');
-        });
-
-        // Depth-sorted architectural 3D pins for all 672 hourly buckets
-        const bars = [];
-        for (let d = 0; d < 28; d++) {
-          for (let h = 0; h < 24; h++) {
-            const [tot, blk, lnx] = grid[d][h];
-            if (tot < 8) continue;
-            const hNorm = Math.pow(clamp(tot / 6007, 0, 1), 0.56);
-            const x = xOf(d), z = zOf(h), topY = floorY + hNorm * maxH;
-            const p0 = st.proj(x, floorY, z), p1 = st.proj(x, topY, z);
-            bars.push({ x0: p0[0], y0: p0[1], x1: p1[0], y1: p1[1], z2: p0[2], tot, blk, lnx, d, h, hNorm });
-          }
-        }
-        bars.sort((a, b) => a.z2 - b.z2);
-
-        let hitD = -1, hitH = -1, bestDist = 14;
-        bars.forEach(b => {
-          const isSel = b.d === selD && b.h === selH;
-          const col = b.lnx > b.tot * 0.4 ? C.amber : b.blk > b.tot * 0.6 ? C.fg2 : C.blue;
-          ctx.beginPath(); ctx.moveTo(b.x0, b.y0); ctx.lineTo(b.x1, b.y1);
-          ctx.strokeStyle = col;
-          ctx.globalAlpha = isSel ? 1 : (0.28 + b.hNorm * 0.68);
-          ctx.lineWidth = isSel ? 3.8 : (1.5 + b.hNorm * 2.1);
-          ctx.lineCap = 'round';
-          ctx.stroke();
-          if (b.hNorm > 0.25 || isSel) {
-            ctx.fillStyle = col;
-            ctx.beginPath(); ctx.arc(b.x1, b.y1, isSel ? 3.4 : 1.5 + b.hNorm * 1.1, 0, Math.PI * 2); ctx.fill();
-          }
-          if (isSel) {
-            ctx.globalAlpha = 1;
-            ctx.beginPath(); ctx.arc(b.x1, b.y1, 7, 0, Math.PI * 2);
-            ctx.strokeStyle = C.amber; ctx.lineWidth = 1.4; ctx.setLineDash([2.5, 2]); ctx.stroke(); ctx.setLineDash([]);
-          }
-          if (st.ptrIn && !st.dragging) {
-            const dd = Math.hypot(st.ptrX - b.x1, st.ptrY - b.y1);
-            if (dd < bestDist) { bestDist = dd; hitD = b.d; hitH = b.h; }
-          }
-        });
-        ctx.globalAlpha = 1;
-
-        // Clean architectural peak annotations
-        const pNov1 = st.proj(xOf(5), floorY + maxH + 0.04, zOf(9));
-        label3d(ctx, 'Nov 1 · Linux storm (34.2k)', pNov1[0], pNov1[1] - 8, C.amber, C.bg, 'center', '600 11px -apple-system, BlinkMacSystemFont, sans-serif');
-        const pNov5 = st.proj(xOf(9), floorY + maxH * 0.84, zOf(18));
-        label3d(ctx, 'Nov 4–5 · Blank UA (50.3k)', pNov5[0] + 16, pNov5[1] - 8, C.fg, C.bg, 'left', '600 11px -apple-system, BlinkMacSystemFont, sans-serif');
-
-        if (hitD >= 0 && (hitD !== selD || hitH !== selH)) { selD = hitD; selH = hitH; updateReadout(); }
-      },
-    });
-
-    function updateReadout() {
-      const [tot, blk, lnx, mac, iotv] = grid[selD][selH];
-      ui.out.innerHTML = `<span><strong>${fmtDate(daily[selD].d)} · ${hourLabel(selH)}</strong>: <strong>${num(tot)}</strong> pings — Linux <span class="amber">${num(lnx)}</span>, Blank UA <span class="ink">${num(blk)}</span>, Mac <span class="blue">${num(mac)}</span>, iOS+TV ${num(iotv)}</span><span>91.6% Other · max 64/sec</span>`;
+      ['amber', L('mostly Chrome on Linux', '多为 Linux 上的 Chrome')],
+      ['ink', L('mostly requests with no name', '多为没有署名的请求')],
+      ['blue', L('mostly my Mac, phone and TV', '多为我的 Mac、手机和电视')],
+    ], `<button type="button" data-sleep aria-pressed="false">${L('Only 2 to 7 am', '只看 2 点到 7 点')}</button>`);
+    let sel = [5, 9], sleep = false, geo = null; const btn = $('[data-sleep]', ui.actions);
+    function draw() {
+      const w = width(ui.view), small = w < 480, x0 = small ? 40 : 48, cw = (w - x0 - 4) / 28, rh = small ? 15 : 16, y0 = 20, H = y0 + 24 * rh + 22, big = small ? 11 : 17; let s = '';
+      s += rect(x0, y0 + 2 * rh, w - x0 - 4, 5 * rh, 'sleepband');
+      for (const [q, l] of HOURS.slice(0, 4)) s += text(x0 - 6, y0 + (q + .5) * rh + 4, l, '', 'end');
+      daily.forEach((d, i) => { if (i === 0 || i === 5 || i === 15 || i === 27) s += text(x0 + (i + .5) * cw, H - 5, fmtDate(d.d, false), '', i === 27 ? 'end' : i ? 'middle' : 'start'); });
+      const dots = []; grid.forEach((day, i) => day.forEach((c, q) => { if (c[0]) dots.push([c[0], i, q, c]); })); dots.sort((a, b) => b[0] - a[0]);
+      for (const [n, i, q, c] of dots) { const k = c[2] > n * .4 ? 'amber' : c[1] > n * .6 ? 'soft' : 'on', off = sleep && (q < 2 || q > 6); s += circle(x0 + (i + .5) * cw, y0 + (q + .5) * rh, Math.max(.9, Math.sqrt(n / top) * big), 'ping ' + k, off ? 'opacity="0.1"' : ''); }
+      const [i, q] = sel, [n] = grid[i][q]; if (!sleep) s += circle(x0 + (i + .5) * cw, y0 + (q + .5) * rh, Math.max(4, Math.sqrt(n / top) * big + 2.5), 'pingsel');
+      if (!sleep) { s += text(x0 + 5.5 * cw, 12, L('Nov 1: Linux', '11月1日：Linux'), 'amber', 'middle'); s += text(x0 + 9 * cw, 12, L('Nov 4–5: no name', '11月4–5日：没署名'), 'ink', 'start'); }
+      geo = { x0, cw, y0, rh }; ui.view.innerHTML = svg(w, H, L('Requests in each hour of 28 days. Two bursts stand out, November 1 and November 4 to 5', '28 天里每小时的请求数。两处最突出：11月1日，11月4日到5日'), s); say();
     }
-
-    let sleepMode = false;
-    sleepBtn.addEventListener('click', () => {
-      sleepMode = !sleepMode;
-      sleepBtn.setAttribute('aria-pressed', String(sleepMode));
-      if (sleepMode) { orbit.tYaw = 0.06; orbit.tPitch = 0.36; orbit.tZoom = 1.02; }
-      else orbit.reset();
-      orbit.wake();
-    });
-    rstBtn.addEventListener('click', () => {
-      sleepMode = false; sleepBtn.setAttribute('aria-pressed', 'false');
-      selD = 5; selH = 9; orbit.reset(); updateReadout();
-    });
-    updateReadout();
-
-    fig._setAct = ds => {
-      if (ds.day) { const i = daily.findIndex(d => d.d === ds.day); if (i >= 0) selD = i; }
-      if (ds.hour !== undefined) selH = clamp(Number(ds.hour), 0, 23);
-      if (ds.angle === 'sleep') {
-        sleepMode = true; sleepBtn.setAttribute('aria-pressed', 'true');
-        orbit.tYaw = 0.06; orbit.tPitch = 0.36; orbit.tZoom = 1.02;
-      } else {
-        sleepMode = false; sleepBtn.setAttribute('aria-pressed', 'false');
-        orbit.tYaw = -0.62; orbit.tPitch = 0.56;
-      }
-      updateReadout(); orbit.wake();
-    };
+    function say() {
+      if (sleep) { const part = a => pct(a.slice(2, 7).reduce((p, v) => p + v, 0) / a.reduce((p, v) => p + v, 0), 1); ui.out.innerHTML = `<span>${L(`Between 2 and 7 am: <span class="blue">${part(hr.human)}</span> of what the apps I use send in a day, and <strong>${part(hr.machine)}</strong> of what the nameless and Linux traffic sends.`, `凌晨 2 点到 7 点：我用的应用只发出全天的 <span class="blue">${part(hr.human)}</span>，没署名的和 Linux 的流量却有 <strong>${part(hr.machine)}</strong>。`)}</span>`; return; }
+      const [i, q] = sel, [n, blank, lin, mac, mob] = grid[i][q];
+      ui.out.innerHTML = `<span>${L(`<strong>${fmtDate(daily[i].d)}, ${hourLabel(q)}:</strong> ${num(n)} requests. Linux <span class="amber">${num(lin)}</span>, no name <span class="ink">${num(blank)}</span>, Mac <span class="blue">${num(mac)}</span>, phone and TV <span class="blue">${num(mob)}</span>.`, `<strong>${zhDay(daily[i].d)} ${q} 点：</strong>${num(n)} 次请求。Linux <span class="amber">${num(lin)}</span>，没署名 <span class="ink">${num(blank)}</span>，Mac <span class="blue">${num(mac)}</span>，手机和电视 <span class="blue">${num(mob)}</span>。`)}</span>`;
+    }
+    const setSleep = on => { sleep = on; btn.setAttribute('aria-pressed', String(on)); draw(); };
+    btn.addEventListener('click', () => setSleep(!sleep));
+    const pick = (x, y) => { if (!geo) return; const i = clamp(Math.floor((x - geo.x0) / geo.cw), 0, 27), q = clamp(Math.floor((y - geo.y0) / geo.rh), 0, 23); if (sleep || i !== sel[0] || q !== sel[1]) { sel = [i, q]; sleep = false; btn.setAttribute('aria-pressed', 'false'); draw(); } };
+    ui.view.addEventListener('click', e => pick(...local(ui.view, e))); ui.view.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !sleep && settled(e)) pick(...local(ui.view, e)); });
+    keys(ui.view, 'Requests by day and hour', d => { let n = clamp(sel[0] * 24 + sel[1] + d, 0, 671); sel = [Math.floor(n / 24), n % 24]; sleep = false; btn.setAttribute('aria-pressed', 'false'); draw(); });
+    observe(ui.view, draw); draw();
+    fig._setAct = ds => { if (ds.day) { const i = daily.findIndex(d => d.d === ds.day); if (i >= 0) sel = [i, clamp(Number(ds.hour || 12), 0, 23)]; } setSleep(ds.sleep === '1'); };
   }
 
   // ----------------------------------- Figure 7: Telescoping Geological Core Sample
@@ -1416,8 +1102,8 @@
     let selL = 3, geo = null;
 
     const ui = shell(fig, [
-      ['blue', 'Outer retention strata (telescoping zoom)'],
-      ['amber', '28-day sliver = 0.9% of time, 94.2% of rows'],
+      ['blue', 'Logs that reach further back'],
+      ['amber', 'Last 28 days: 0.9% of the time, 94.2% of the rows'],
     ]);
 
     function draw() {
@@ -1433,8 +1119,8 @@
           s += `<polygon points="${f(slX)},${f(y + layerH)} ${f(x0 + pw)},${f(y + layerH)} ${f(x0 + pw)},${f(nextY)} ${f(x0)},${f(nextY)}" class="${i === horizons.length - 2 ? 'geo-lens amber' : 'geo-lens'}"/>`;
           s += rect(slX, y, slW, layerH, i === horizons.length - 2 ? 'bar amber' : 'bar on', 'rx="2" style="opacity:0.32"');
         }
-        const barCls = isLast || isSel ? 'panel-box active' : 'panel-box';
-        s += rect(x0, y, pw, layerH, barCls, `rx="4"${isLast ? ' style="stroke:var(--g-amber);fill:var(--g-amber-soft)"' : ''}`);
+        const barCls = isSel ? 'panel-box active' : 'panel-box';
+        s += rect(x0, y, pw, layerH, barCls, `rx="4"${isLast && isSel ? ' style="stroke:var(--g-amber);fill:var(--g-amber-soft)"' : ''}`);
         const leftLbl = w < 440 ? trunc((window.zhT || String)(h.name), 24) : `${h.name} · ${h.span}`;
         const rightLbl = `${num(h.days)}d · ${num(h.rows)} rows`;
         s += text(x0 + 9, y + 18, leftLbl, isLast ? 'amber small' : isSel ? 'blue small' : 'strong small');
@@ -1442,7 +1128,7 @@
       });
 
       geo = { top, step: layerH + gap, count: horizons.length };
-      ui.view.innerHTML = svg(w, H, 'Telescoping four-layer geological core sample showing 28 days holds 94.2 percent of all Takeout rows', s);
+      ui.view.innerHTML = svg(w, H, 'Four logs, each a close-up of the end of the one above. The last 28 days hold 94.2 percent of all rows', s);
       const h = horizons[selL];
       ui.out.innerHTML = `<span><strong>${esc(h.name)}</strong> (${esc(h.span)}): <span class="blue">${num(h.days)} days</span>, <span class="amber">${num(h.rows)} rows</span></span><span>${esc(h.note)}</span>`;
     }
@@ -1463,36 +1149,33 @@
   }
 
   // ----------------------------------------------------------------- boot
-  fetch(first.dataset.src)
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(D => {
-      const builders = {
-        'goog-ads': figAds,
-        'goog-culture': figCulture,
-        'goog-rhythm': figRhythm,
-        'goog-sessions': figSessions,
-        'goog-geo': figGeo,
-        'goog-pings': figPings,
-        'goog-account': figAccount,
-      };
-      return window.inTurns(Object.entries(builders), ([id, fn]) => {
-        const fig = document.getElementById(id);
-        if (fig) fn(fig, D);
-      });
-    })
-    .then(() => {
-      all('a.act[href^="#goog-"]').forEach(a => {
-        a.addEventListener('click', ev => {
-          const fig = $(a.getAttribute('href'));
-          if (fig && fig._setAct) {
-            ev.preventDefault();
-            fig._setAct(a.dataset);
-            fig.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
-          }
-        });
-      });
-    })
+  const load = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  // Without the coastlines the globe still has its grid, places and lines.
+  const ready = Promise.all([load(first.dataset.src), load(first.dataset.src.replace('overview', 'land')).catch(() => [])])
+    .then(([D, land]) => { D.land = land; return D; })
+    .then(D => window.inTurns(Object.entries({
+      'goog-rows': figRows,
+      'goog-ads': figAds,
+      'goog-culture': figCulture,
+      'goog-rhythm': figRhythm,
+      'goog-sessions': figSessions,
+      'goog-geo': figGeo,
+      'goog-pings': figPings,
+      'goog-account': figAccount,
+    }), ([id, fn]) => {
+      const fig = document.getElementById(id);
+      if (fig) fn(fig, D);
+    }))
     .catch(() => {
       all('figure.goog').forEach(fig => { if (!$('.goog-body', fig)) window.figureFailed(fig); });
     });
+  // A press before the figures are drawn scrolls there at once and is carried out when they are.
+  all('a.act[href^="#goog-"]').forEach(a => a.addEventListener('click', async ev => {
+    const fig = $(a.getAttribute('href'));
+    if (!fig) return;
+    ev.preventDefault();
+    fig.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+    await ready; heldAt = lastAt;
+    if (fig._setAct) fig._setAct(a.dataset);
+  }));
 })();
