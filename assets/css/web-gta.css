@@ -44,6 +44,7 @@
 .chart .zone.crawl { fill: var(--warm); fill-opacity: 0.12; }
 .chart .zone.brake { fill: var(--fg); fill-opacity: 0.035; }
 .chart .zl { fill: var(--fg-2); font: 600 10.5px var(--sans); }
+.chart .zl.on-held { fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; stroke-linejoin: round; }
 .chart .ev { fill: var(--fg-2); font: 600 10.5px var(--sans); }
 .chart .dot.up { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; }
 .chart .wait { stroke: var(--fg-3); stroke-width: 1; stroke-dasharray: 2 2; }
@@ -161,7 +162,7 @@
 
 /* ------------------------------------------------------------------ dxt */
 .dxt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
-@media (max-width: 600px) { .dxt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 600px) { .dxt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .dxt > :first-child { grid-column: 1 / -1; width: calc(50% - 10px); } }
 .dxt .dxt-label { margin: 0 0 8px; font-size: 13px; font-weight: 400; color: var(--fg-3); }
 .blk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; aspect-ratio: 1; }
 .blk :is(span, button) { border-radius: 2px; display: grid; place-items: center; font: 600 11px var(--sans); color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); }

@@ -200,7 +200,7 @@
       [1, 2, 3, 4].forEach(function (l) { svg('text', { x: MP.l - 6, y: mapY(l) + 3.5, 'text-anchor': 'end' }, cells).textContent = l + ' s'; });
       (W < 640 ? [20, 50, 80] : [20, 40, 60, 80]).forEach(function (v) { svg('text', { x: v === 80 ? W - MP.r : mapX(v), y: MH - 6, 'text-anchor': v === 80 ? 'end' : 'middle' }, cells).textContent = v + ' m/s'; });
       svg('text', { class: 'zl', x: mapX(28), y: mapY(1.2), 'text-anchor': 'middle' }, cells).textContent = 'never stops';
-      svg('text', { class: 'zl', x: mapX(66), y: mapY(3.3), 'text-anchor': 'middle' }, cells).textContent = 'has to wait';
+      svg('text', { class: 'zl on-held', x: mapX(66), y: mapY(3.3), 'text-anchor': 'middle' }, cells).textContent = 'has to wait';
     }
     function markMap() { marker.setAttribute('cx', mapX(Math.max(V0, state.speed))); marker.setAttribute('cy', mapY(state.latency)); }
     function pickOnMap(e) {
