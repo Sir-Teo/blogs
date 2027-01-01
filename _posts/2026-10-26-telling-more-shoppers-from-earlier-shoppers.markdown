@@ -31,7 +31,7 @@ We draw a usual search pattern and call it the **baseline**. For a real flight, 
 Then we change the pattern and <a class="act" href="#ts-input" data-view="today">hide the searches after today</a>. The beginning looks busy; the ending is still unknown. Before we work anything out, drag **Your guess** to how many searches you think are still to come. We'll hold on to it.
 
 <figure class="fig wide ts" id="ts-input" data-stage="inputs" data-src="{{ '/assets/data/two-step/experiment.json?v=20261027.2' | relative_url }}">
-<figcaption>The dashed bars spread your guess over the hidden intervals in the usual shape. Move Now and every forecast below changes with it. Each dot counts the searches recorded in that interval. The gray bar shows what we expected. The axes show percentages of the full time window and baseline total. Future intervals stay hidden.</figcaption>
+<figcaption>The dashed bars spread your guess over the hidden intervals in the usual shape. Move Now and every forecast below changes with it, and you get a new guess. Each dot counts the searches recorded in that interval. The gray bar shows what we expected. The axes show percentages of the full time window and baseline total. Future intervals stay hidden.</figcaption>
 </figure>
 
 ## Scaling the rest

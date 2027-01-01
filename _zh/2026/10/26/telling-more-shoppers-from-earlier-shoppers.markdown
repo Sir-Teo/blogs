@@ -29,7 +29,7 @@ words: [two-step]
 然后改动这个规律，再<a class="act" href="#ts-input" data-view="today">把今天之后的搜索藏起来</a>。开头看上去很热闹，结局还不知道。先别急着算，拖一拖**你的猜测**，你觉得后面还会来多少搜索？我们先替你记着。
 
 <figure class="fig wide ts" id="ts-input" data-stage="inputs" data-src="{{ '/assets/data/two-step/experiment.json?v=20261027.2' | relative_url }}">
-<figcaption>虚线柱按平时的形状，把你的猜测摊到藏起来的时段里。移动“现在”，下面的预测都会跟着变。每个圆点是这个时段实际记录到的搜索次数，灰柱是预期次数。两条轴分别表示占整个时间窗口和基线总量的百分比。未来的时段还藏着。</figcaption>
+<figcaption>虚线柱按平时的形状，把你的猜测摊到藏起来的时段里。移动“现在”，下面的预测都会跟着变，你也可以重新猜。每个圆点是这个时段实际记录到的搜索次数，灰柱是预期次数。两条轴分别表示占整个时间窗口和基线总量的百分比。未来的时段还藏着。</figcaption>
 </figure>
 
 ## 把剩下的按比例放大 {#scaling-the-rest}
