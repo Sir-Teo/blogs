@@ -11,6 +11,8 @@ zhWords({
 
   // Golden position
   'KataGo golden test position, 5 by 5, white to play': 'KataGo 标准测试局面，5×5，轮到白棋',
+  'In thousandths. Point at a point to compare the two.': '单位千分之一。指着一个点，可以对比两边的数。', 'In thousandths. Tap a point to compare the two.': '单位千分之一。点一个点，可以对比两边的数。',
+  'No difference: the two agree on every point.': '没有差别：两边在每个点上都一样。', 'web-katrain minus KataGo, in thousandths.': 'web-katrain 减去 KataGo，单位千分之一。',
   '{a} is occupied.': '{a} 已有棋子。',
   '{a} policy: KataGo #‰, web-katrain #‰': '{a} 策略：KataGo #‰，web-katrain #‰',
   '{a} ownership: KataGo #‰, web-katrain #‰': '{a} 归属：KataGo #‰，web-katrain #‰',

@@ -121,8 +121,8 @@
     var stars = n === 9 ? [[2, 2], [6, 2], [4, 4], [2, 6], [6, 6]] : n === 19 ? [[3, 3], [9, 3], [15, 3], [3, 9], [9, 9], [15, 9], [3, 15], [9, 15], [15, 15]] : [];
     stars.forEach(function (s) { svg('circle', { class: 'star', cx: s[0], cy: s[1], r: 0.07 }, el); });
     for (var c = 0; c < n; c++) {
-      svg('text', { class: 'coord', x: c, y: -0.56 }, el).textContent = COLS[c];
-      svg('text', { class: 'coord', x: -0.58, y: c }, el).textContent = String(n - c);
+      svg('text', { class: 'coord', x: c, y: -0.68 }, el).textContent = COLS[c];
+      svg('text', { class: 'coord', x: -0.68, y: c }, el).textContent = String(n - c);
     }
     var L = {};
     ['under', 'stones', 'dead', 'over', 'labels', 'hits'].forEach(function (k) { L[k] = svg('g', {}, el); });
@@ -168,6 +168,20 @@
 
   function label(b, x, y, text, cls) {
     svg('text', { class: 'label ' + cls, x: x, y: y }, b.L.labels).textContent = text;
+  }
+
+  // A number on the bare board, with the lines behind it covered.
+  function boardLabel(b, x, y, text) {
+    var w = 0.16 * text.length + 0.06;
+    svg('rect', { class: 'wood', x: x - w / 2, y: y - 0.14, width: w, height: 0.28 }, b.L.labels);
+    label(b, x, y, text, 'on-board');
+  }
+  // A move the network likes, as a dot; a number too big for its dot goes underneath.
+  function policyDot(b, x, y, p, text) {
+    var r = 0.1 + 0.34 * Math.sqrt(p);
+    svg('circle', { class: 'policy', cx: x, cy: y, r: r }, b.L.over);
+    if (!text) return;
+    if (r > 0.24) label(b, x, y, text, 'on-b'); else boardLabel(b, x, y + r + 0.15, text);
   }
 
   // ---- Data ----------------------------------------------------------------
@@ -254,7 +268,12 @@
     var board = makeBoard(n, 'KataGo golden test position, 5 by 5, white to play');
     drawStones(board, g.diagram);
     var note = h('p', { class: 'board-note' });
-    var DEFAULT_NOTE = '';
+    // What the board shows when nothing is pointed at.
+    function restNote() {
+      if (state.source !== 'gap') return 'In thousandths. ' + (window.matchMedia && window.matchMedia('(hover: none)').matches ? 'Tap' : 'Point at') + ' a point to compare the two.';
+      if (!gap[state.layer]) return 'No difference: the two agree on every point.';
+      return 'web-katrain minus KataGo, in thousandths.';
+    }
 
     var gap = { policy: 0, ownership: 0 };
     ['policy', 'ownership'].forEach(function (k) {
@@ -281,13 +300,14 @@
         if (state.source === 'gap') {
           if (state.layer === 'policy' && occupied) continue;
           var d = ours[y][x] - ref[y][x];
-          if (d) label(board, x, y, (d > 0 ? '+' : '−') + Math.abs(d), occupied ? (g.diagram[y][x] === 'x' ? 'on-b' : 'on-w') : 'on-board');
+          var text = (d > 0 ? '+' : '−') + Math.abs(d);
+          if (d && occupied) label(board, x, y, text, g.diagram[y][x] === 'x' ? 'on-b' : 'on-w');
+          else if (d) boardLabel(board, x, y, text);
         } else if (state.layer === 'policy' && !occupied && grid[y][x] > 0) {
-          var r = 0.1 + 0.34 * Math.sqrt(grid[y][x] / 1000);
-          svg('circle', { class: 'policy', cx: x, cy: y, r: r }, board.L.over);
-          label(board, x, y, String(grid[y][x]), r > 0.24 ? 'on-b' : 'on-board');
+          policyDot(board, x, y, grid[y][x] / 1000, String(grid[y][x]));
         }
       }
+      note.textContent = restNote();
     }
 
     // Per-point readout on hover or tap.
@@ -299,10 +319,8 @@
         if (k === 'policy' && KATAGO_REF.policy[y][x] < 0) { note.textContent = name + ' is occupied.'; return; }
         note.textContent = name + ' ' + k + ': KataGo ' + KATAGO_REF[k][y][x] + '‰, web-katrain ' + g.ours[k][y][x] + '‰';
       });
-      hit.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') note.textContent = DEFAULT_NOTE; });
+      hit.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') note.textContent = restNote(); });
     })(i % n, Math.floor(i / n));
-    note.textContent = DEFAULT_NOTE;
-
     var row = function (name, a, b) {
       return h('tr', {}, [h('td', { text: name }), h('td', { class: 'r', text: a }), b === null ? null : h('td', { class: 'r', text: b })]);
     };
@@ -316,7 +334,7 @@
       ]),
     ]);
 
-    var layerTabs = tabs('Network output', [['policy', 'Policy'], ['ownership', 'Ownership']], state.layer, function (v) { state.layer = v; note.textContent = DEFAULT_NOTE; render(); });
+    var layerTabs = tabs('Network output', [['policy', 'Policy'], ['ownership', 'Ownership']], state.layer, function (v) { state.layer = v; render(); });
     var sourceTabs = tabs('Source', [['katago', 'KataGo'], ['ours', 'web-katrain'], ['gap', 'Difference']], state.source, function (v) { state.source = v; render(); });
     // Spot the difference: both ownership maps in full, and the reader looks for the points that disagree.
     var total = 0, found = {};
@@ -382,6 +400,7 @@
     fig.wk = {
       set: function (o) {
         more.open = true;
+        fig.wk.view = more;
         if (o.layer) layerTabs.set(o.layer);
         if (o.source) sourceTabs.set(o.source);
       },
@@ -670,6 +689,7 @@
     }
 
     // Everything that changes with the move number.
+    var wrap = h('div', { class: 'cands-wrap' }, [capt, table]), tall = 0;
     function render() {
       var k = state.k, f = F[k], cands = candidates();
       slider.value = String(k);
@@ -715,6 +735,10 @@
       if (!cands.length) {
         tbody.appendChild(h('tr', { class: 'empty' }, [h('td', { colspan: '6', text: endedByPasses ? 'Both players passed. Game over.' : 'End of the recorded game.' })]));
       }
+
+      // Hold the tallest table's height, so the page below stays still at the end of the game.
+      tall = Math.max(tall, wrap.offsetHeight || 0);
+      wrap.style.minHeight = tall + 'px';
 
       clear(board.L.hits);
       cands.forEach(function (c, i) {
@@ -764,9 +788,7 @@
         for (var p = 0; p < n * n; p++) {
           var pr = f.pol[p];
           if (pr < 0.005) continue;
-          var x = p % n, y = Math.floor(p / n), r = 0.1 + 0.34 * Math.sqrt(pr);
-          svg('circle', { class: 'policy', cx: x, cy: y, r: r }, board.L.over);
-          if (pr >= 0.03) label(board, x, y, String(Math.round(pr * 100)), r > 0.24 ? 'on-b' : 'on-board');
+          policyDot(board, p % n, Math.floor(p / n), pr, pr >= 0.03 ? String(Math.round(pr * 100)) : '');
         }
         noteText = 'Policy, in percent, before any search';
       }
@@ -814,7 +836,7 @@
       h('div', { class: 'col' }, [
         h('div', {}, [head, sub, sub2]),
         graph,
-        h('div', { class: 'cands-wrap' }, [capt, table]),
+        wrap,
         scale,
       ]),
     ]));
@@ -854,10 +876,10 @@
     if (!fig.wk) { waiting = a; return; } // pressed again once the figure is ready
     e.preventDefault();
     fig.wk.set(Object.assign({}, a.dataset));
-    var r = fig.getBoundingClientRect();
+    var part = fig.wk.view || fig, r = part.getBoundingClientRect();
     if (r.top < 0 || r.bottom > window.innerHeight) {
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      fig.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      part.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     }
   });
 
