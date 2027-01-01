@@ -33,7 +33,7 @@ The story has run for six years now, and half of it is told out of order. I want
   <figcaption>Each dot is an event, each line a nation. The big dots are the turning points. The dark line is the way you came, and the thin ones lead to the other causes and effects of the event you are on. Press any dot to start from there. The game rarely gives dates for the early events, so those are estimates.</figcaption>
 </figure>
 
-The attack on Mondstadt takes eight steps to explain. They go through <a class="act" href="#gi-time" data-gi="event:t05-durin">a poisoned dragon</a>, five people who stole a power they shouldn't have and a king in need of an heir, and the last one is yours.
+The attack on Mondstadt takes eight steps to explain. They go through <a class="act" href="#gi-time" data-gi="event:t05-durin">a poisonous dragon</a>, five people who stole a power they shouldn't have and a king in need of an heir, and the last one is yours.
 
 **Spoilers through Version 7.3** from here on, including the end of the Snezhnaya chapter.
 
@@ -79,7 +79,7 @@ In Inazuma, another Harbinger gets hold of the Electro Gnosis and promptly disap
 
 In Fontaine, Skirk tells Neuvillette what the seven Gnoses have in common. They’re the remains of the Third Descender. Now go back to the Golden House. Childe was looking inside a god’s body for a piece of someone else’s.
 
-There’s a second reason to go back to Liyue. What did Zhongli get for the Geo Gnosis? Years after he declines to tell us, <a class="act" href="#gi-quests" data-gi="quest:1706">Anastasya tells us about her promise</a>. If she dies fighting the Heavenly Principles, Snezhnaya will put all seven in his hands. Even in retirement, he has agreed to be the person the world can call on if her plan fails. It never comes to that. She returns, and all seven pieces go into a single shot at heaven.
+There’s a second reason to go back to Liyue. What did Zhongli get for the Geo Gnosis? Years after he declines to tell us, <a class="act" href="#gi-time" data-gi="event:t11-contract">Anastasya tells us about her promise</a>. If she dies fighting the Heavenly Principles, Snezhnaya will put all seven in his hands. Even in retirement, he has agreed to be the person the world can call on if her plan fails. It never comes to that. She returns, and all seven pieces go into a single shot at heaven.
 
 ## Two ways to read a broken vase
 

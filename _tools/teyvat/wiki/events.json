@@ -61,7 +61,7 @@
    "2041"
   ],
   "src": [
-   "Fontaine History",
+   "Fontaine/History",
    "Primordial Sea",
    "Hydro Dragon"
   ],
@@ -92,7 +92,7 @@
   "src": [
    "Apep",
    "Irminsul",
-   "Sumeru History"
+   "Sumeru/History"
   ],
   "sure": "stated"
  },
@@ -554,7 +554,7 @@
   ],
   "src": [
    "Irminsul",
-   "Sumeru History",
+   "Sumeru/History",
    "Greater Lord Rukkhadevata"
   ],
   "sure": "stated"
@@ -622,7 +622,7 @@
   ],
   "src": [
    "Egeria",
-   "Fontaine History",
+   "Fontaine/History",
    "Oceanid"
   ],
   "sure": "inferred"
@@ -688,7 +688,7 @@
   ],
   "src": [
    "Angel",
-   "Nicole Profile",
+   "Nicole/Profile",
    "Koitar"
   ],
   "sure": "stated"
@@ -757,7 +757,7 @@
    "Three Moons",
    "Moon Envoy",
    "Arcadia",
-   "Inazuma History"
+   "Inazuma/History"
   ],
   "sure": "stated"
  },
@@ -788,7 +788,7 @@
   ],
   "src": [
    "Arcadia",
-   "Mondstadt History",
+   "Mondstadt/History",
    "Asmoday"
   ],
   "sure": "stated"
@@ -820,7 +820,7 @@
   ],
   "src": [
    "Sal Vindagnyr",
-   "Mondstadt History",
+   "Mondstadt/History",
    "Dragonspine"
   ],
   "sure": "stated"
@@ -849,7 +849,7 @@
   ],
   "src": [
    "Lang-Gan",
-   "Zibai Storyline"
+   "Zibai/Storyline"
   ],
   "sure": "stated"
  },
@@ -883,9 +883,9 @@
    "10192"
   ],
   "src": [
-   "Zibai Storyline",
+   "Zibai/Storyline",
    "Moon Envoy",
-   "Liyue History"
+   "Liyue/History"
   ],
   "sure": "stated"
  },
@@ -939,7 +939,7 @@
   "told": [],
   "src": [
    "Unified Civilization",
-   "Sumeru History"
+   "Sumeru/History"
   ],
   "sure": "inferred"
  },
@@ -971,7 +971,7 @@
    "10242"
   ],
   "src": [
-   "Nicole Profile",
+   "Nicole/Profile",
    "Where the Moon Rises",
    "Nail of Retribution"
   ],
@@ -1004,7 +1004,7 @@
   "src": [
    "Sybilla",
    "Unified Civilization",
-   "Fontaine History",
+   "Fontaine/History",
    "Meropis"
   ],
   "sure": "inferred"
@@ -1063,7 +1063,7 @@
   ],
   "src": [
    "Hyperborea",
-   "Nicole Profile",
+   "Nicole/Profile",
    "Notes by a Certain Noble Individual"
   ],
   "sure": "stated"
@@ -1279,7 +1279,7 @@
    "Hyperborea",
    "War of Funerary Flame",
    "Koitar",
-   "Nicole Profile"
+   "Nicole/Profile"
   ],
   "sure": "disputed"
  },
@@ -1394,7 +1394,7 @@
    "Natlantea",
    "Xiuhcoatl",
    "Kukulkan",
-   "Natlan History"
+   "Natlan/History"
   ],
   "sure": "stated"
  },
@@ -1425,7 +1425,7 @@
   "src": [
    "Apep",
    "War of Funerary Flame",
-   "Sumeru History"
+   "Sumeru/History"
   ],
   "sure": "stated"
  },
@@ -1530,7 +1530,7 @@
   "to": [],
   "told": [],
   "src": [
-   "Inazuma History",
+   "Inazuma/History",
    "Unified Civilization"
   ],
   "sure": "inferred"
@@ -1561,7 +1561,7 @@
   ],
   "src": [
    "Arcadia",
-   "Mondstadt History"
+   "Mondstadt/History"
   ],
   "sure": "stated"
  },
@@ -1596,7 +1596,7 @@
   "src": [
    "Nibelung",
    "War of Funerary Flame",
-   "Neuvillette Profile"
+   "Neuvillette/Profile"
   ],
   "sure": "stated"
  },
@@ -1702,7 +1702,7 @@
   "src": [
    "Sal Vindagnyr",
    "Nail of Retribution",
-   "Mondstadt History"
+   "Mondstadt/History"
   ],
   "sure": "inferred"
  },
@@ -1737,7 +1737,7 @@
   ],
   "src": [
    "Lang-Gan",
-   "Zibai Storyline",
+   "Zibai/Storyline",
    "Nail of Retribution"
   ],
   "sure": "stated"
@@ -1769,7 +1769,7 @@
   "src": [
    "The Sun-Wheel and Mt. Kanna",
    "Kapatcir",
-   "Inazuma History"
+   "Inazuma/History"
   ],
   "sure": "stated"
  },
@@ -1800,7 +1800,7 @@
    "10121"
   ],
   "src": [
-   "Sumeru History",
+   "Sumeru/History",
    "War of Funerary Flame",
    "Apep"
   ],
@@ -1873,7 +1873,7 @@
   ],
   "src": [
    "Angel",
-   "Nicole Profile",
+   "Nicole/Profile",
    "Koitar",
    "Ancient Handwriting"
   ],
@@ -1983,7 +1983,7 @@
   "src": [
    "Yohualtecuhtin, Lord of the Night",
    "Ronova",
-   "Natlan History"
+   "Natlan/History"
   ],
   "sure": "stated"
  },
@@ -2012,7 +2012,7 @@
   ],
   "src": [
    "Sal Vindagnyr",
-   "Mondstadt History"
+   "Mondstadt/History"
   ],
   "sure": "stated"
  },
@@ -2079,7 +2079,7 @@
    "Canon",
    "Frostmoon Scions",
    "Three Moons",
-   "Snezhnaya History"
+   "Snezhnaya/History"
   ],
   "sure": "stated"
  },
@@ -2114,7 +2114,7 @@
   "src": [
    "Three Moons",
    "False Sky",
-   "Zibai Storyline"
+   "Zibai/Storyline"
   ],
   "sure": "stated"
  },
@@ -2342,7 +2342,7 @@
   ],
   "src": [
    "Egeria",
-   "Fontaine History",
+   "Fontaine/History",
    "Prophecy of Fontaine"
   ],
   "sure": "inferred"
@@ -2371,7 +2371,7 @@
   "told": [],
   "src": [
    "Arcadia",
-   "Mondstadt History"
+   "Mondstadt/History"
   ],
   "sure": "inferred"
  },
@@ -2402,7 +2402,7 @@
   ],
   "src": [
    "Nabu Malikata",
-   "Sumeru History",
+   "Sumeru/History",
    "Angel"
   ],
   "sure": "stated"
@@ -9335,9 +9335,9 @@
    "1405"
   ],
   "src": [
-   "Furina_Lore",
+   "Furina/Lore",
    "Focalors",
-   "Fontaine_History",
+   "Fontaine/History",
    "Furina"
   ],
   "sure": "stated"
@@ -9437,7 +9437,7 @@
   "src": [
    "Eftirvit",
    "Pierro",
-   "Anastasya_Storyline"
+   "Anastasya/Storyline"
   ],
   "sure": "stated"
  },
@@ -9557,7 +9557,7 @@
    "Fatui",
    "Pierro",
    "Eleven Fatui Harbingers",
-   "Anastasya_Storyline"
+   "Anastasya/Storyline"
   ],
   "sure": "stated"
  },
@@ -9620,7 +9620,7 @@
   ],
   "src": [
    "Night Warden Wars",
-   "Mavuika_Storyline"
+   "Mavuika/Storyline"
   ],
   "sure": "stated"
  },
@@ -9686,7 +9686,7 @@
   ],
   "src": [
    "Roland",
-   "Mondstadt_History"
+   "Mondstadt/History"
   ],
   "sure": "stated"
  },
@@ -9717,8 +9717,8 @@
    "10277"
   ],
   "src": [
-   "Anastasya_Storyline",
-   "Snezhnaya_History",
+   "Anastasya/Storyline",
+   "Snezhnaya/History",
    "Pulcinella",
    "Alvis"
   ],
@@ -10000,8 +10000,8 @@
    "2041"
   ],
   "src": [
-   "Neuvillette_Storyline",
-   "Fontaine_History",
+   "Neuvillette/Storyline",
+   "Fontaine/History",
    "Focalors"
   ],
   "sure": "disputed"
@@ -10033,7 +10033,7 @@
   ],
   "src": [
    "Rhinedottir",
-   "Albedo_Lore",
+   "Albedo/Lore",
    "Albedo"
   ],
   "sure": "inferred"
@@ -10095,7 +10095,7 @@
    "10241"
   ],
   "src": [
-   "Columbina_Storyline",
+   "Columbina/Storyline",
    "Aila",
    "Frostmoon Scions"
   ],
@@ -10128,8 +10128,8 @@
   ],
   "src": [
    "Ei",
-   "Wanderer_Storyline",
-   "Wanderer_Profile"
+   "Wanderer/Storyline",
+   "Wanderer/Profile"
   ],
   "sure": "stated"
  },
@@ -10164,8 +10164,8 @@
   ],
   "src": [
    "Alain Guillotin",
-   "Sandrone_Storyline",
-   "Sandrone_Profile"
+   "Sandrone/Storyline",
+   "Sandrone/Profile"
   ],
   "sure": "stated"
  },
@@ -10197,7 +10197,7 @@
   "src": [
    "Carole",
    "Vautrin",
-   "Fontaine_History"
+   "Fontaine/History"
   ],
   "sure": "stated"
  },
@@ -10226,8 +10226,8 @@
    "1404"
   ],
   "src": [
-   "Sigewinne_Lore",
-   "Sigewinne_Storyline"
+   "Sigewinne/Lore",
+   "Sigewinne/Storyline"
   ],
   "sure": "stated"
  },
@@ -10294,7 +10294,7 @@
    "Asase Hibiki",
    "Ako Domeki",
    "Neko",
-   "Inazuma_History"
+   "Inazuma/History"
   ],
   "sure": "stated"
  },
@@ -10331,8 +10331,8 @@
   ],
   "src": [
    "Ei",
-   "Raiden Shogun_Lore",
-   "Inazuma_History",
+   "Raiden Shogun/Lore",
+   "Inazuma/History",
    "Plane of Euthymia"
   ],
   "sure": "stated"
@@ -10398,7 +10398,7 @@
   ],
   "src": [
    "Tatarasuna Mystery",
-   "Wanderer_Storyline",
+   "Wanderer/Storyline",
    "Niwa Hisahide",
    "Tatara Tales"
   ],
@@ -10431,7 +10431,7 @@
    "1307"
   ],
   "src": [
-   "Wanderer_Storyline",
+   "Wanderer/Storyline",
    "Tatarasuna Mystery",
    "Niwa Hisahide"
   ],
@@ -10459,8 +10459,8 @@
    "1307"
   ],
   "src": [
-   "Wanderer_Profile",
-   "Wanderer_Storyline"
+   "Wanderer/Profile",
+   "Wanderer/Storyline"
   ],
   "sure": "stated"
  },
@@ -10523,8 +10523,8 @@
    "1303"
   ],
   "src": [
-   "Wanderer_Storyline",
-   "Wanderer_Profile",
+   "Wanderer/Storyline",
+   "Wanderer/Profile",
    "Scaramouche"
   ],
   "sure": "disputed"
@@ -10551,7 +10551,7 @@
   "src": [
    "Bake-danuki",
    "Ioroi",
-   "Inazuma_History"
+   "Inazuma/History"
   ],
   "sure": "inferred"
  },
@@ -10614,7 +10614,7 @@
    "1600"
   ],
   "src": [
-   "Columbina_Storyline",
+   "Columbina/Storyline",
    "Il Dottore"
   ],
   "sure": "stated"
@@ -10699,9 +10699,9 @@
    "1405"
   ],
   "src": [
-   "Skirk_Profile",
+   "Skirk/Profile",
    "Surtalogi",
-   "Skirk_Lore"
+   "Skirk/Lore"
   ],
   "sure": "inferred"
  },
@@ -10730,7 +10730,7 @@
    "1502"
   ],
   "src": [
-   "Citlali_Storyline"
+   "Citlali/Storyline"
   ],
   "sure": "stated"
  },
@@ -10795,7 +10795,7 @@
    "107601"
   ],
   "src": [
-   "Faruzan_Lore",
+   "Faruzan/Lore",
    "Faruzan"
   ],
   "sure": "stated"
@@ -10832,7 +10832,7 @@
   "src": [
    "Raiden Gokaden",
    "Kaedehara Yoshinori",
-   "Wanderer_Storyline"
+   "Wanderer/Storyline"
   ],
   "sure": "stated"
  },
@@ -16199,7 +16199,7 @@
    "sumeru"
   ],
   "imp": 2,
-  "title": "A dancer, a clerk and an outlaw free their god",
+  "title": "A dancer, a clerk and a mercenary free their god",
   "text": "[[alhaitham|Alhaitham]] pretends to go mad in [[azar|Azar]]'s office and slips a false order into the [[akasha-system|Akasha]]. The guards run off after a child dressed as [[nahida|Nahida]], straight into [[dehya|Dehya]] and [[rahman]]'s fighters. [[nilou|Nilou]] keeps everyone at the front door busy with a dance. When Azar goes to check on his prisoner, he finds [[cyno|Cyno]] waiting for him. From a cell in the same building the [[traveler|Traveler]] reaches Nahida's sleeping mind and wakes her. After five hundred years she walks out, and the scholars lose their machine.",
   "who": [
    "nahida",

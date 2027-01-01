@@ -130,6 +130,8 @@ def build():
             # 'source:Logan' is the film and 'Logan' the man.
             z = (note == 'film or series' and known.get('source:' + o[k])) or known.get(o[k]); n += 1
             if z and note.startswith('date'): z = re.sub(r'(?<=\d) (?=[年月日])|(?<=[年月日]) (?=\d)', '', z)
+            if note.startswith('chapter') and re.fullmatch(r'\d{4}', o[k]): z = o[k] + ' 年'
+            if g == 'pages' and z and f == 'teyvat-wiki-text' and z != o[k]: z = f'{z}|{o[k]}'  # the wiki's own title is its address
             if z: o[k] = z
             elif re.search('[A-Za-z]', o[k]): miss += 1
         (D / 'zh' / f'{f}.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':'))); print(f, f'{n - miss} of {n} texts in Chinese')
