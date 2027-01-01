@@ -75,12 +75,13 @@
 .road .car.held { fill: var(--held); }
 .road .lead { stroke: var(--fg-3); stroke-width: 1; }
 .road text { fill: var(--fg-3); font: 11px var(--sans); }
+.road .st { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
 
 /* ------------------------------------------------------------------ vm */
-.vm { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.vm { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 28px; align-items: start; }
 @media (max-width: 680px) { .vm { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
 .listing { margin: 0; font: 12.5px/1.75 var(--mono); }
-.listing .row { display: grid; grid-template-columns: 14px 26px minmax(0, 8.6em) minmax(0, 1fr); gap: 8px; padding: 1px 4px; border-radius: 4px; }
+.listing .row { display: grid; grid-template-columns: 14px 26px 12.6em minmax(0, 1fr); gap: 8px; padding: 1px 4px; border-radius: 4px; }
 .listing .row.on { background: var(--accent-soft); }
 .listing .ptr { color: var(--accent); visibility: hidden; }
 .listing .row.on .ptr { visibility: visible; }
@@ -89,7 +90,7 @@
 .listing .op { color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .listing .op small { color: var(--fg-2); font-size: 12px; }
 .listing .row.ran .op { color: var(--accent); }
-@media (max-width: 680px) {
+@media (max-width: 860px) {
   .listing .row { grid-template-columns: 14px 26px minmax(0, 1fr); row-gap: 0; padding: 3px 4px; }
   .listing .op { grid-column: 3; grid-row: 1; white-space: normal; overflow-wrap: anywhere; }
   .listing .hex { grid-column: 3; grid-row: 2; font-size: 11px; }
