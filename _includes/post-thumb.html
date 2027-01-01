@@ -553,26 +553,15 @@
 
   {%- when 'the-story-of-genshin-impact' -%}
   <svg class="post-thumb" viewBox="0 0 104 68">
-    <g class="thumb-wire">
-      <circle cx="52" cy="34" r="30"/>
-      <circle cx="52" cy="34" r="21"/>
-      <circle cx="52" cy="34" r="12"/>
-      <path d="M9 50L23 42L33 25L52 34L68 48L81 42L95 53M43 63L49 55L33 45M72 12L61 16L55 22"/>
+    <!-- One line for each nation, and the way back from the dragon to its first cause. -->
+    <path class="thumb-wire" d="M5 10H99M5 22H99M5 34H99M5 46H99M5 58H99"/>
+    <g class="thumb-nodes">
+      <circle cx="14" cy="10" r="2"/><circle cx="58" cy="10" r="2"/><circle cx="90" cy="10" r="2"/><circle cx="22" cy="22" r="2"/><circle cx="33" cy="34" r="2"/><circle cx="76" cy="34" r="2"/><circle cx="16" cy="46" r="2"/><circle cx="62" cy="46" r="2"/><circle cx="92" cy="46" r="2"/><circle cx="48" cy="58" r="2"/><circle cx="84" cy="58" r="2"/>
     </g>
-    <path class="thumb-nodes" d="M23 37L25 41L28 42L25 43L23 47L21 43L18 42L21 41ZM81 37L83 41L86 42L83 43L81 47L79 43L76 42L79 41Z"/>
-    <g class="thumb-piece">
-      <circle cx="33" cy="25" r="2.4"/>
-      <circle cx="49" cy="55" r="2.4"/>
-      <circle cx="72" cy="12" r="2.4"/>
-      <circle cx="68" cy="48" r="2.4"/>
-    </g>
-    <circle class="thumb-halo" cx="52" cy="34" r="12"/>
-    <g class="thumb-accent">
-      <path class="thumb-flow" d="M9 16L29 15L41 26L52 34L72 28L91 11"/>
-      <path class="thumb-node-act" d="M52 23L55 31L63 34L55 37L52 45L49 37L41 34L49 31ZM29 9L31 13L35 15L31 17L29 21L27 17L23 15L27 13ZM91 5L93 9L97 11L93 13L91 17L89 13L85 11L89 9Z"/>
-      <circle class="thumb-node-ring" cx="72" cy="28" r="3"/>
-      <circle class="thumb-node-act" cx="9" cy="16" r="2"/>
-    </g>
+    <path class="thumb-flow thumb-trace" pathLength="1" d="M82 22C72 13 61 13 52 22C47 27 47 14 42 10C36 16 34 50 28 58"/>
+    <g class="thumb-node-act"><circle cx="52" cy="22" r="2.8"/><circle cx="42" cy="10" r="2.8"/><circle cx="28" cy="58" r="2.8"/></g>
+    <circle class="thumb-halo" cx="82" cy="22" r="9"/>
+    <circle class="thumb-node-ring" cx="82" cy="22" r="4"/>
   </svg>
 
   {%- when 'training-a-diffusion-model-on-my-photo-library' -%}
