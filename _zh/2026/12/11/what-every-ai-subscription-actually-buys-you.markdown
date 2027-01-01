@@ -175,7 +175,7 @@ ChatGPT Pro 100（约为 Plus 的 5×，再加上 Astra 推理的提升，每月
 
 图 3 的每月有效花费，假设编程场景的输入和输出比例为 80/20（输出单价是输入的 5×，约占无缓存成本的 55%），公式为：
 
-$$V_{\mathrm{eff}} = V_{\mathrm{max}} \cdot u \cdot \bigl(0.55 + 0.45(1 - 0.95\,h)\bigr)$$
+<div class="math-display" data-tex="V_{\mathrm{eff}} = V_{\mathrm{max}} \cdot u \cdot \bigl(0.55 + 0.45(1 - 0.95\,h)\bigr)"></div>
 
 其中 $$u$$ 是每周配额的利用率，$$h$$ 是提示词缓存命中率。
 

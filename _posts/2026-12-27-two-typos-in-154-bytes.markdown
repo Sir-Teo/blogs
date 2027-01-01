@@ -88,9 +88,7 @@ Different angles, same three weights. Both lists give **1, −½, −½**.
 
 Call the shared measurement $$m$$. For any digit, the two characters together contribute
 
-$$
-w_{0}m + w_{G}m = (w_{0}+w_{G})m.
-$$
+<div class="math-display" data-tex="w_{0}m + w_{G}m = (w_{0}+w_{G})m."></div>
 
 With `GG`, I counted the weight of `G` twice. With `G0`, I put the missing weight back. Since both weights multiply the same $$m$$, it makes no difference which comes first.
 

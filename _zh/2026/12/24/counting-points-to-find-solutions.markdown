@@ -71,9 +71,7 @@ scripts:
 
 到 1965 年发表时，猜想用一行就能写完。$$L$$ 在 $$s = 1$$ 处是几重零点，秩就是几。
 
-$$
-\operatorname{ord}_{s=1} L(E,s) \;=\; \operatorname{rank} E(\mathbb{Q})
-$$
+<div class="math-display" data-tex="\operatorname{ord}_{s=1} L(E,s) \;=\; \operatorname{rank} E(\mathbb{Q})"></div>
 
 像 $$z^3$$ 这样的函数，在零处就有三重零点。想看出来，就绕着它走一圈。函数的值是复数，所以有方向，像指南针的指针。绕零点一圈，零点有几重，指针就转几整圈。
 
@@ -184,9 +182,7 @@ $$
 
 **图 5** 画的是 $$2(S - cT)/T^2$$。对不整除导子 $$N$$ 的素数，$$A(p^j) = p^j + 1 - \#E(\mathbb{F}_{p^j})$$，$$c$$ 是下式括号里的数：
 
-$$
-S(T) = -\sum_{p^j < e^T} \frac{A(p^j)\log p}{p^j}(T - j\log p) = \frac r2 T^2 + \Bigl(\log\frac{2\pi}{\sqrt N} + \gamma\Bigr)T + O_E(1).
-$$
+<div class="math-display" data-tex="S(T) = -\sum_{p^j &lt; e^T} \frac{A(p^j)\log p}{p^j}(T - j\log p) = \frac r2 T^2 + \Bigl(\log\frac{2\pi}{\sqrt N} + \gamma\Bigr)T + O_E(1)."></div>
 
 **用论文的说法讲平移。**有 $$m$$ 个独立的点时，$$2m \le W \le m + Q$$，误差很小，而退款 $$Q$$ 的平均值趋于零点的阶数。
 

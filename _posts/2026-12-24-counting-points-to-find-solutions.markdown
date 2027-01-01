@@ -75,9 +75,7 @@ To avoid the noise, pack all the counts into a single function, $$L(s)$$. Loosel
 
 By the time the conjecture appeared in print in 1965, it fit on one line. The number of times $$L$$ vanishes at $$s = 1$$ is the rank.
 
-$$
-\operatorname{ord}_{s=1} L(E,s) \;=\; \operatorname{rank} E(\mathbb{Q})
-$$
+<div class="math-display" data-tex="\operatorname{ord}_{s=1} L(E,s) \;=\; \operatorname{rank} E(\mathbb{Q})"></div>
 
 A function like $$z^3$$ vanishes three times at zero. To see that, walk around it. The value is a complex number, so it has a direction, like a compass needle. On one trip round a zero, the needle makes a full turn for each time the function vanishes.
 
@@ -188,9 +186,7 @@ If this proof stands, Swinnerton-Dyer was wrong about computers. He was right ab
 
 **Figure 5** plots $$2(S - cT)/T^2$$, where $$A(p^j) = p^j + 1 - \#E(\mathbb{F}_{p^j})$$ for primes not dividing the conductor $$N$$, and $$c$$ is the bracket in
 
-$$
-S(T) = -\sum_{p^j < e^T} \frac{A(p^j)\log p}{p^j}(T - j\log p) = \frac r2 T^2 + \Bigl(\log\frac{2\pi}{\sqrt N} + \gamma\Bigr)T + O_E(1).
-$$
+<div class="math-display" data-tex="S(T) = -\sum_{p^j &lt; e^T} \frac{A(p^j)\log p}{p^j}(T - j\log p) = \frac r2 T^2 + \Bigl(\log\frac{2\pi}{\sqrt N} + \gamma\Bigr)T + O_E(1)."></div>
 
 **Sliding, in the paper's terms.** For $$m$$ independent points, $$2m \le W \le m + Q$$ up to small errors, and the average of the refund $$Q$$ tends to the order of vanishing.
 

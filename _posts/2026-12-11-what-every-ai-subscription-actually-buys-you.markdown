@@ -178,7 +178,7 @@ ChatGPT Pro 100 (~5× Plus plus Astra reasoning uplift ≈ $1,400/mo) and Pro 50
 
 In Figure 3, effective monthly spend is modeled for an 80/20 input/output coding mix (where outputs carry a 5× price ratio, representing ~55% of uncached cost) as:
 
-$$V_{\mathrm{eff}} = V_{\mathrm{max}} \cdot u \cdot \bigl(0.55 + 0.45(1 - 0.95\,h)\bigr)$$
+<div class="math-display" data-tex="V_{\mathrm{eff}} = V_{\mathrm{max}} \cdot u \cdot \bigl(0.55 + 0.45(1 - 0.95\,h)\bigr)"></div>
 
 where $$u$$ is weekly quota utilization and $$h$$ is the prompt cache hit rate.
 

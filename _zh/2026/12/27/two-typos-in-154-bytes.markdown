@@ -86,9 +86,7 @@ p=argmin([*b"+0GZe1hI-YUmra./_J&UyWxx=xq3f+2_e|#p&fw&0 &SsG-R.b%]Ho@9P"]**c_[11:
 
 把这个共同的测量值记作 $$m$$。给任意一个数字打分时，这两个字符合起来贡献的分数都是
 
-$$
-w_{0}m + w_{G}m = (w_{0}+w_{G})m.
-$$
+<div class="math-display" data-tex="w_{0}m + w_{G}m = (w_{0}+w_{G})m."></div>
 
 写成 `GG`，我把 `G` 的权重算了两遍。改成 `G0`，缺的那个权重就回来了。两个权重乘的都是同一个 $$m$$，谁先谁后都一样。
 
