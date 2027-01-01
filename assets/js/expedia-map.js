@@ -112,10 +112,20 @@
     });
     const legs=records.flatMap(({flight,index})=>flight.slice(1).map((b,i)=>({a:flight[i],b,index,i})));
     const home = [-96,37,1], world = [-84,1,0];
+    // A year narrows the globe to the trips that started in it. Only years with
+    // a flight get a button, since the others have no lines to compare.
+    const years=[...new Set(records.filter(r=>r.flight.length).map(r=>r.month.slice(0,2)))];
+    let year=null;
+    const within=rec=>!year||rec.month.slice(0,2)===year;
+    const span=()=>{const r=records.filter(within);return [r[0].index,r[r.length-1].index]};
     let pos=home, index=count, running=false, progress=1;
     let W,H,pixel,cam,dirty=true,frame,transition,epoch=0,pressed=false,pausedAt=null;
     const mapName=t('Flight map. Drag to rotate. Use arrows to pan, plus and minus to zoom, Home to reset.', '航线地图。拖动或按方向键旋转，加减键缩放，Home 键复位。');
-    root.innerHTML=`<div class="ex-stage">
+    root.innerHTML=`<div class="ex-years" role="group" aria-label="${t('Year','年份')}">
+      <button type="button" data-year="">${t('All years','全部')}</button>
+      ${years.map(y=>`<button type="button" data-year="${y}">20${y}</button>`).join('')}
+    </div>
+    <div class="ex-stage">
       <canvas tabindex="0" role="img" aria-label="${mapName}"></canvas>
       <div class="ex-log"><div></div><strong></strong><span></span></div>
       <button class="ex-world" type="button"><canvas aria-hidden="true"></canvas></button>
@@ -137,14 +147,18 @@
     orb.width=orb.height=180;
 
     function info() {
-      const rec=records[index];
-      const when=rec ? date(rec.month)+'  ·  '+(index+1)+' / '+count : '2021 — 2026';
-      const title=rec ? rec.title : t(`${count} itineraries`,`${count} 笔行程`);
-      const detail=rec ? rec.detail : t(`${legs.length} flight legs`,`${legs.length} 段航程`);
+      const rec=records[index], [from,to]=span();
+      const some=records.filter(within).length, flown=legs.filter(l=>within(records[l.index])).length;
+      const when=rec ? date(rec.month)+'  ·  '+(index+1)+' / '+count : year ? '20'+year : '2021 — 2026';
+      const title=rec ? rec.title : t(`${some} itineraries`,`${some} 笔行程`);
+      const detail=rec ? rec.detail : t(`${flown} flight legs`,`${flown} 段航程`);
       [when,title,detail].forEach((s,i)=>log.children[i].textContent=s);
-      slider.value=index;
+      const at=rec ? index : to+1;
+      slider.value=at;
       slider.setAttribute('aria-valuetext',[when,title,detail].join(' · '));
-      ticks.style.setProperty('--at',index/count*100+'%');
+      ticks.style.setProperty('--from',from/count*100+'%');
+      ticks.style.setProperty('--at',at/count*100+'%');
+      root.querySelectorAll('.ex-years button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.year===(year||''))));
       play.setAttribute('aria-label',running?t('Pause','暂停'):t('Play trips','播放行程'));
       play.innerHTML=`<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="${running?'M6 4h4v16H6zM14 4h4v16h-4z':'M6 3L21 12 6 21Z'}"/></svg>`;
     }
@@ -172,6 +186,7 @@
       m.drawImage(miniature,0,0);
       m.strokeStyle='#9fe7fa'; m.lineWidth=1.4;
       for(const leg of legs) {
+        if(!within(records[leg.index])) continue;
         const a=small.project(vectors[leg.a]), b=small.project(vectors[leg.b]);
         m.beginPath();m.moveTo(a[0],a[1]);m.lineTo(b[0],b[1]);m.stroke();
       }
@@ -229,10 +244,10 @@
       } else ctx.drawImage(surface,0,0,W,H);
       hit.length=pins.length=0;
       const selected=activeKeys(), active=new Set(selected);
-      const shown=records.slice(0,index+1);
+      const shown=records.slice(0,index+1).filter(within);
       const keys=[...new Set(shown.flatMap(r=>r.keys))];
       const air=new Set(shown.flatMap(r=>r.flight));
-      for(const leg of legs) if(leg.index<index) arc(leg,false);
+      for(const leg of legs) if(leg.index<index && within(records[leg.index])) arc(leg,false);
       if(records[index]) {
         const current=legs.filter(l=>l.index===index);
         for(const leg of current) {
@@ -313,11 +328,15 @@
     function choose(i,smooth=true) {
       pausedAt=null;
       index=clamp(i,0,count);
+      if(records[index] && !within(records[index])) year=null;
       epoch=performance.now();
       progress=running&&!motion.matches?0:1;
       const rec=records[index];
       info();
-      if(!rec) { move(home,smooth);return; }
+      if(!rec) {
+        const south=year && records.some(r=>within(r)&&r.keys.some(k=>points[k][1]<0));
+        move(south ? [-82,5,0] : home,smooth);return;
+      }
       const xy=rec.keys.map(k=>points[k]);
       const xx=xy.map(p=>p[0]), yy=xy.map(p=>p[1]);
       const lon=(Math.min(...xx)+Math.max(...xx))/2, lat=(Math.min(...yy)+Math.max(...yy))/2;
@@ -346,8 +365,9 @@
         const travel=n>0?750*n:0;
         if(!motion.matches) progress=n>0 ? clamp((elapsed-460)/travel,0,1) : clamp(elapsed/850,0,1);
         if(elapsed>travel+940) {
-          if(index===count-1) running=false;
-          choose(index+1);
+          const last=index===span()[1];
+          if(last) running=false;
+          choose(last ? count : index+1);
         }
       }
       drawMap();
@@ -356,13 +376,19 @@
     function pause() {
       running=false;pausedAt=null;progress=1;transition=null;dirty=true;info();invalidate();
     }
+    function show(y) {
+      running=false;
+      year=y||null;
+      choose(count);
+    }
+    root.querySelectorAll('.ex-years button').forEach(b=>{b.onclick=()=>show(b.dataset.year)});
     play.onclick=()=>{
       if(running) {
         pausedAt=performance.now()-epoch;
         running=false;info();
       } else {
         running=true;
-        if(pausedAt===null) choose(index===count?0:index);
+        if(pausedAt===null) choose(index===count?span()[0]:index);
         else {
           epoch=performance.now()-pausedAt;
           pausedAt=null;info();invalidate();
@@ -377,7 +403,7 @@
       for(const [px,py,k] of pins) {
         const dist=Math.hypot(x-px,y-py);
         if(dist<best) {
-          const matches=records.filter(r=>r.keys.includes(k));
+          const matches=records.filter(r=>within(r)&&r.keys.includes(k));
           found=(matches.find(r=>r.index>index)||matches[0]).index;
           best=dist;
         }
@@ -426,16 +452,6 @@
       e.preventDefault();pause();
       if(e.key==='Escape')choose(count);else move(next,false);
     };
-    // Jump from the story to a specific reservation.
-    document.querySelectorAll('a.act[data-airport]').forEach(link=>{
-      link.addEventListener('click',e=>{
-        if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
-        const i=records.findIndex(r=>r.flight.includes(link.dataset.airport));
-        if(i<0)return;
-        running=false;
-        choose(i);
-      });
-    });
     function resize() {
       W=view.clientWidth;H=view.clientHeight;
       if(!W||!H)return;
@@ -447,13 +463,27 @@
     new ResizeObserver(resize).observe(view);
     document.fonts.ready.then(invalidate);
     fig.classList.add('ready');
+    return {year:show, airport(code) {
+      const i=records.findIndex(r=>r.flight.includes(code));
+      if(i<0)return;
+      running=false;year=null;
+      choose(i);
+    }};
   }
 
   const image = new Image();
   image.src=new URL('earth.webp',new URL(fig.dataset.src,document.baseURI)).href;
-  Promise.all([fetch(fig.dataset.src).then(r=>{
+  const map=Promise.all([fetch(fig.dataset.src).then(r=>{
     if(!r.ok)throw new Error(r.status);
     return r.json();
   }),image.decode().then(()=>texture(image))])
     .then(args=>start(...args)).catch(error=>{console.error(error);window.figureFailed(fig)});
+  // Jump from the story to a year or a reservation, even before the map has loaded.
+  document.querySelectorAll('a.act[href="#ex-map"]').forEach(link=>{
+    link.addEventListener('click',e=>{
+      if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+      const {year,airport}=link.dataset;
+      map.then(api=>api&&(year?api.year(year):api.airport(airport)));
+    });
+  });
 })();

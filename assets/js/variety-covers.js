@@ -447,13 +447,21 @@
   });
   for (const [id, draw] of Object.entries({duet, pairs, map, titles: titleCheck, chart})) {
     const fig = figure(id);
-    const init = () => data.then(() => {
+    let drawn;
+    const init = () => drawn || (drawn = data.then(() => {
       draw(fig.querySelector('div'));
       fig.classList.add('ready');
     }).catch(e => {
       console.error(e);
       if (window.figureFailed) window.figureFailed(fig);
       else fig.querySelector('div').textContent = t('Could not load this figure.', '图表加载失败。');
+    }));
+    // A phrase in the text can press one of the figure's tabs.
+    document.querySelectorAll('a.act[href="#vc-' + id + '"]').forEach(link => {
+      link.addEventListener('click', e => {
+        if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        init().then(() => fig.querySelectorAll('.q-tabs button')[+link.dataset.tab]?.click());
+      });
     });
     if (window.whenNear) window.whenNear(fig, init);
     else init();

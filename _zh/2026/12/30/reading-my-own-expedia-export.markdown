@@ -16,13 +16,15 @@ scripts:
   - /assets/js/expedia-map.js
 ---
 
-2025 年，地图上每趟有航班的行程都从费城出发。到了 2026 年，出发地全换成了波士顿。按下播放键，看看航线的中心怎么沿着海岸往北移。
+<a class="act" href="#ex-map" data-year="25">2025 年</a>，地图上每趟有航班的行程都从费城出发。到了 <a class="act" href="#ex-map" data-year="26">2026 年</a>，出发地全换成了波士顿。按下播放键，看看航线的中心怎么沿着海岸往北移。
 
 <figure class="fig wide ex" id="ex-map" data-no-zh data-src="{{ '/assets/data/expedia/routes.json' | relative_url }}">
-<figcaption>拖动地图就能旋转，点小地球拉远视角，也可以沿时间轴逐笔查看。弧线连接机票上的机场，金色圆点标出地面停靠点。每个刻度代表一笔行程。</figcaption>
+<figcaption>选一个年份，只看那一年的行程。拖动地图就能旋转，点小地球拉远视角，也可以沿时间轴逐笔查看。弧线连接机票上的机场，金色圆点标出地面停靠点。每个刻度代表一笔行程。</figcaption>
 </figure>
 
 2024 年 1 月，机票把我送到<a class="act" href="#ex-map" data-airport="FTE">阿根廷的埃尔卡拉法特</a>。下一班飞机却从<a class="act" href="#ex-map" data-airport="SCL">智利的圣地亚哥</a>起飞。Expedia 没记下这中间的路，我也就没画。
+
+这些预订大多没离开过地面。61 笔里，只有 15 笔包含航班。有 10 笔是在费城取的车。地图能标出取车的柜台，却画不出我后来开去了哪里。
 
 <details class="ex-methods" markdown="1">
 <summary>哪些行程上了地图</summary>

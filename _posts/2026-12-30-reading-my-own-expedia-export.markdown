@@ -16,13 +16,15 @@ scripts:
   - /assets/js/expedia-map.js
 ---
 
-In 2025, every flight itinerary on my Expedia map started in Philadelphia. In 2026, they all started in Boston. Press play and watch the center of the map move up the coast.
+In <a class="act" href="#ex-map" data-year="25">2025</a>, every flight itinerary on my Expedia map started in Philadelphia. In <a class="act" href="#ex-map" data-year="26">2026</a>, they all started in Boston. Press play and watch the center of the map move up the coast.
 
 <figure class="fig wide ex" id="ex-map" data-no-zh data-src="{{ '/assets/data/expedia/routes.json' | relative_url }}">
-<figcaption>Drag to rotate, tap the little globe to pull back, or scrub through the bookings. Lines join ticketed airports. Gold dots show stops on the ground. Each tick is one itinerary.</figcaption>
+<figcaption>Pick a year, drag to rotate, tap the little globe to pull back, or scrub through the bookings. Lines join ticketed airports. Gold dots show stops on the ground. Each tick is one itinerary.</figcaption>
 </figure>
 
 In January 2024 my tickets get me to <a class="act" href="#ex-map" data-airport="FTE">El Calafate, Argentina</a>. The next flight leaves from <a class="act" href="#ex-map" data-airport="SCL">Santiago, Chile</a>. Expedia has no record of the miles in between, so I left them blank.
+
+Most of the bookings never leave the ground. Only 15 of the 61 include a flight. Ten are cars I picked up in Philadelphia. The map can show you the rental counter. It can't show you where I drove.
 
 <details class="ex-methods" markdown="1">
 <summary>What made it onto the map</summary>

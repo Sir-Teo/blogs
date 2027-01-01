@@ -1,5 +1,9 @@
 .ex { --reserve: var(--tall, 0px); font-variant-numeric: tabular-nums; color: var(--fg); }
 #ex-map { margin-top: 1.25rem; }
+.ex-years { display: flex; justify-content: center; gap: clamp(14px,4vw,26px); margin-bottom: 12px; }
+.ex-years button { padding: 0 2px; min-height: 40px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--fg-3); font: 500 14px/1.4 var(--sans); cursor: pointer; }
+.ex-years button:hover { color: var(--fg); }
+.ex-years button[aria-pressed="true"] { color: var(--fg); border-bottom-color: currentColor; }
 .ex-stage { position: relative; isolation: isolate; background: #08182b; overflow: hidden; }
 .ex-stage > canvas { display: block; width: 100%; height: clamp(352px, 57vw, 500px); touch-action: pan-y; cursor: grab; }
 .ex-stage > canvas:active { cursor: grabbing; }
@@ -20,7 +24,7 @@
 .ex-track input[type=range]::-moz-range-track { background: none; }
 .ex-track input[type=range]::-webkit-slider-thumb { background: var(--accent); box-shadow: 0 0 0 2px white; }
 .ex-track input[type=range]::-moz-range-thumb { background: var(--accent); box-shadow: 0 0 0 2px white; }
-.ex-ticks { position: absolute; inset: 18px 7px auto; height: 2px; background: linear-gradient(to right, var(--accent) var(--at), var(--line-2) var(--at)); }
+.ex-ticks { position: absolute; inset: 18px 7px auto; height: 2px; background: linear-gradient(to right, var(--line-2) var(--from), var(--accent) var(--from), var(--accent) var(--at), var(--line-2) var(--at)); }
 .ex-ticks span { white-space: nowrap; position: absolute; height: 7px; top: -2.5px; width: 1px; background: #7892ac; color: var(--fg-3); font-size: 11px; line-height: 45px; text-indent: -13px; }
 .ex-ticks .year { height: 13px; top: -5.5px; background: #2e4864; line-height: 51px; }
 @media(max-width: 600px) {

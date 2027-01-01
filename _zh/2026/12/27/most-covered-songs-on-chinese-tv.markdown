@@ -35,7 +35,7 @@ scripts:
 
 另一个能拉开差距的节目是《天天把歌唱》。这里有 22 次《映山红》，8 次《月亮代表我的心》。两档都去掉，第一名少了 48 次，第二名只少了 13 次。结果，《月亮代表我的心》反超 6 次。
 
-还有一组恰好打平。先点**平手**，再点**只差一次**。两组都去掉了《民歌中国》，另一档节目给两首歌带来的净差只差一次，胜负就分出来了。
+还有一组恰好打平。先点<a class="act" href="#vc-pairs" data-tab="1">平手</a>，再点<a class="act" href="#vc-pairs" data-tab="2">只差一次</a>。两组都去掉了《民歌中国》，另一档节目给两首歌带来的净差只差一次，胜负就分出来了。
 
 <figure class="fig wide quiet vc" id="vc-pairs" data-no-zh>
   <div></div>
@@ -48,7 +48,7 @@ scripts:
 
 我先找分期歌单和发行专辑，后来翻到了[央视网的栏目库](https://tv.cctv.com/lm/)。在这里，一张[节目页](https://tv.cctv.com/2011/12/16/VIDEIeXKodpXlAcuTfBX15Ro111216.shtml)就可能列出整期节目唱了什么、谁唱的。换成一些早年的地方台综艺，我翻来翻去，只找到一段视频的标题。
 
-一段视频算一档节目，连播多年的日播栏目也算一档。试着把下面的图从**按曲目条数**切到**按节目档数**，看央视占的面积缩了多少。
+一段视频算一档节目，连播多年的日播栏目也算一档。试着把下面的图从<a class="act" href="#vc-map" data-tab="0">按曲目条数</a>切到<a class="act" href="#vc-map" data-tab="1">按节目档数</a>，看央视占的面积缩了多少。
 
 <figure class="fig wide quiet vc" id="vc-map" data-no-zh>
   <div></div>
@@ -65,7 +65,7 @@ scripts:
 
 看第一季《中国好声音》就知道问题出在哪儿。平安唱的是[叶佩英的那首](https://ent.sina.com.cn/y/2014-07-29/09344182611.shtml)，梁博在总决赛上唱的是[汪峰的那首](https://blog.creaders.net/u/269/201211/130121.html)。到了表格里，两行的歌名几乎一模一样。就算保留中间那个逗号，也没法靠它分清两首歌。
 
-点一下**核对版本**。橙色的点，是我还分不清到底唱了哪一首的记录。
+点一下<a class="act" href="#vc-titles" data-tab="1">核对版本</a>。橙色的点，是我还分不清到底唱了哪一首的记录。
 
 <figure class="fig wide quiet vc" id="vc-titles" data-no-zh>
   <div></div>
@@ -76,7 +76,7 @@ scripts:
 
 ## 找一首你熟悉的歌
 
-选**每档只算一次**。《月亮代表我的心》以 53 档节目排到第一，《映山红》掉到第四。展开歌名，可以一路查到谁在哪档节目里唱过它。
+选<a class="act" href="#vc-chart" data-tab="1">每档只算一次</a>。《月亮代表我的心》以 53 档节目排到第一，《映山红》掉到第四。展开歌名，可以一路查到谁在哪档节目里唱过它。
 
 <figure class="fig wide quiet vc" id="vc-chart" data-no-zh data-src="{{ '/assets/data/variety-covers/sources.json' | relative_url }}">
   <div></div>

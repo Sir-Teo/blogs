@@ -37,7 +37,7 @@ But a show can go back to the same song a lot. On 民歌中国 alone, I counted 
 
 The next biggest swing belongs to 天天把歌唱. It accounts for 22 covers of *Ying Shan Hong* and eight of *Moon*. Removing both shows costs the leader 48 performances and the runner-up 13. *Moon* wins by six.
 
-There was one other close call. Try **Tie**, then **By one**. Both pairs drop 民歌中国. Changing the second show by a single net cover is enough to settle it.
+There was one other close call. Try <a class="act" href="#vc-pairs" data-tab="1">Tie</a>, then <a class="act" href="#vc-pairs" data-tab="2">By one</a>. Both pairs drop 民歌中国. Changing the second show by a single net cover is enough to settle it.
 
 <figure class="fig wide quiet vc" id="vc-pairs" data-no-zh>
   <div></div>
@@ -50,7 +50,7 @@ I reran the ranking for all 450 candidate songs. None overtook both leaders. The
 
 I started with episode guides and music releases. Then I found the programme archives at [China Central Television](https://tv.cctv.com/lm/), or CCTV. An episode page there can give me [a whole running order with the singers' names](https://tv.cctv.com/2011/12/16/VIDEIeXKodpXlAcuTfBX15Ro111216.shtml). For some older regional shows, all I could find was the title of one clip.
 
-That left me with an awkward unit of measurement. Both a single clip and years of daily broadcasts count as one show. Switch from **Song entries** to **Shows** and watch how much space CCTV gives up.
+That left me with an awkward unit of measurement. Both a single clip and years of daily broadcasts count as one show. Switch from <a class="act" href="#vc-map" data-tab="0">Song entries</a> to <a class="act" href="#vc-map" data-tab="1">Shows</a> and watch how much space CCTV gives up.
 
 <figure class="fig wide quiet vc" id="vc-map" data-no-zh>
   <div></div>
@@ -67,7 +67,7 @@ Counting titles alone gave me a different winner again. 我爱你中国 (*I Love
 
 Here's the problem in a single season of *The Voice of China*. Ping An sang the song associated with [Ye Peiying](https://ent.sina.com.cn/y/2014-07-29/09344182611.shtml). Liang Bo sang [Wang Feng's song](https://blog.creaders.net/u/269/201211/130121.html) in the final. The same title went into my spreadsheet twice. Even a comma wouldn't have told me which song I had.
 
-Try **Check the credits**. The orange dots are the entries I couldn't assign to a particular song.
+Try <a class="act" href="#vc-titles" data-tab="1">Check the credits</a>. The orange dots are the entries I couldn't assign to a particular song.
 
 <figure class="fig wide quiet vc" id="vc-titles" data-no-zh>
   <div></div>
@@ -78,7 +78,7 @@ I treated less ambiguous titles differently. For *Ying Shan Hong*, I set aside s
 
 ## Find a song
 
-Try **One per show**. *Moon* goes to number one with 53 shows and *Ying Shan Hong* slips to fourth. Open either row to see where the performances came from.
+Try <a class="act" href="#vc-chart" data-tab="1">One per show</a>. *Moon* goes to number one with 53 shows and *Ying Shan Hong* slips to fourth. Open either row to see where the performances came from.
 
 <figure class="fig wide quiet vc" id="vc-chart" data-no-zh data-src="{{ '/assets/data/variety-covers/sources.json' | relative_url }}">
   <div></div>
