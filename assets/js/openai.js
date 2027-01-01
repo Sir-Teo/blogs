@@ -918,7 +918,7 @@
     function draw() {
       const w = width(ui.view);
       if (mode === 'trees') {
-        const treeLabels = ['PPCA (23 leaves)', '21-way root fan', 'JC Summary (15)', 'Flight data (98n)', 'Bayesian (13)'];
+        const treeLabels = ['PPCA (23 leaves)', '21-way fan', 'JC Summary (15)', 'Flight data (98n)', 'Bayesian (13)'];
         ui.leg.innerHTML = `<div class="oai-pills" style="margin-bottom:8px">${sampleTrees.map((t, i) => `<button type="button" data-tree-pick="${i}" aria-pressed="${i === selTree}">${treeLabels[i] || t.title}</button>`).join('')}</div>` + legend([
           ['line', 'Deepest active thread'],
           ['dash', 'Edited / forked sibling branch'],

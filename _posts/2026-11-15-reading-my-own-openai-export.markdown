@@ -78,7 +78,7 @@ Sometimes the visible reply is barely a receipt. On a <a class="act" href="#oai-
 
 Sixty percent of my conversations end after a single question and answer, but the ones that make it past turn 3 tend to keep going. Only <a class="act" href="#oai-trees" data-view="survival" data-k="2">39.8% reach a second turn</a>. Of those that get to <a class="act" href="#oai-trees" data-view="survival" data-k="6">turn 6</a>, 69.0% go on to turn 7.
 
-When an early turn goes sideways, I rarely argue with the model. I back up and rewrite my prompt. Seven in ten branches across my 1,641 forked chats are edits to my own message, producing everything from a <a class="act" href="#oai-trees" data-view="trees" data-tree="0">23-leaf algebra derivation</a> to a <a class="act" href="#oai-trees" data-view="trees" data-tree="1">21-spoke starburst</a>, one opening prompt that I rewrote again and again.
+When an early turn goes sideways, I rarely argue with the model. I back up and rewrite my prompt. Seven in ten branches across my 1,641 forked chats are edits to my own message, producing everything from a <a class="act" href="#oai-trees" data-view="trees" data-tree="0">23-leaf algebra derivation</a> to a <a class="act" href="#oai-trees" data-view="trees" data-tree="1">21-spoke starburst</a>, one prompt that I rewrote again and again.
 
 ## How our prose drifted
 

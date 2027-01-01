@@ -94,7 +94,7 @@ zhWords({
 
   // 5. Trees and survival
   'Structure view': '结构视图', 'Branching trees (1,641)': '分支树（1,641）', 'Kaplan–Meier survival': 'Kaplan–Meier 生存曲线',
-  'PPCA (23 leaves)': 'PPCA（23 叶）', '21-way root fan': '根部 21 分支', 'JC Summary (15)': 'JC 摘要（15）', 'Flight data (98n)': '航班数据（98 节点）', 'Bayesian (13)': '贝叶斯（13）',
+  'PPCA (23 leaves)': 'PPCA（23 叶）', '21-way fan': '21 条分支', 'JC Summary (15)': 'JC 摘要（15）', 'Flight data (98n)': '航班数据（98 节点）', 'Bayesian (13)': '贝叶斯（13）',
   'Deepest active thread': '最深的主线', 'Edited / forked sibling branch': '编辑或分叉出的旁支', 'My prompt (U)': '我的提示词（U）', 'Assistant reply (A)': '模型回答（A）',
   'Depth #': '深度 #', 'PPCA model explanation': 'PPCA 模型讲解', 'Human Code Assignment': 'Human Code 作业', 'Data Analysis: JC Summary.': '数据分析：JC 摘要', 'Flight Data Summary Analysis': '航班数据汇总分析', 'Marginal likelihood for regression model': '回归模型的边际似然',
   'Conversation tree topology for {t} with # leaves and # nodes': '“{t}”的对话树，# 片叶子，# 个节点',

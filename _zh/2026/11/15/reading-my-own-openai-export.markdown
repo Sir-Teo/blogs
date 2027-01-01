@@ -75,7 +75,7 @@ scripts:
 
 我有六成对话只有一问一答，但过了第 3 轮的，往往会一直聊下去。只有 <a class="act" href="#oai-trees" data-view="survival" data-k="2">39.8% 走到第二轮</a>；而走到<a class="act" href="#oai-trees" data-view="survival" data-k="6">第 6 轮</a>的，有 69.0% 会继续到第 7 轮。
 
-如果前几轮就跑偏了，我很少跟模型争，而是退回去重写提示词。我有 1,641 个对话分过叉，其中七成的分支是在改我自己的那条消息。结果什么形状都有：有的是 <a class="act" href="#oai-trees" data-view="trees" data-tree="0">23 片叶子的代数推导</a>，有的<a class="act" href="#oai-trees" data-view="trees" data-tree="1">炸开 21 条分支</a>，都是同一条开头的提示词，我改了一遍又一遍。
+如果前几轮就跑偏了，我很少跟模型争，而是退回去重写提示词。我有 1,641 个对话分过叉，其中七成的分支是在改我自己的那条消息。结果什么形状都有：有的是 <a class="act" href="#oai-trees" data-view="trees" data-tree="0">23 片叶子的代数推导</a>，有的<a class="act" href="#oai-trees" data-view="trees" data-tree="1">炸开 21 条分支</a>，那是同一条提示词，我改了一遍又一遍。
 
 ## 我们的文风怎么变了 {#how-our-prose-drifted}
 
