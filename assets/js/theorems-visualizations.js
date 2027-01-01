@@ -674,19 +674,7 @@
         ctx.globalAlpha = dark ? 0.30 : 0.24;
         ctx.stroke();
         ctx.globalAlpha = 1;
-
-        var fontPx = Math.max(8.5, Math.min(11.5, 9.5 * Math.pow(k / 0.05, 0.25)));
-        ctx.font = '700 ' + fontPx.toFixed(1) + 'px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        var fullTitle = fb.title.toUpperCase();
-        var shortTitle = fObj ? fObj.short.toUpperCase() : fullTitle;
-        var label = ctx.measureText(fullTitle).width <= bw - 4 ? fullTitle : shortTitle;
-        if (ctx.measureText(label).width <= bw + 14) {
-          ctx.fillStyle = col;
-          ctx.textBaseline = 'bottom';
-          ctx.fillText(label, x0 + 3, y0 - 3);
-        }
       });
-      ctx.textBaseline = 'alphabetic';
 
       // Horizontal collection shelf lines inside field boxes
       ctx.strokeStyle = dark ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.045)';
@@ -821,13 +809,40 @@
       }
       ctx.globalAlpha = 1;
 
-      // 5. Callout pill on the focused node (auto-flips below if near top HUD)
-      var labelStr = idOf[focusIdx] + ' · ' + flatName(nodes[focusIdx][8]);
+      // 5. Field names, over the dots and with a pale edge so the dots don't eat them
+      var nameTops = [];
+      ctx.textBaseline = 'bottom';
+      ctx.lineJoin = 'round';
+      data.map.fields.forEach(function (fb) {
+        var fObj = fields.find(function (f) { return f.id === fb.field; });
+        var col = fObj ? fObj.color[dark ? 1 : 0] : '#888';
+        var x0 = fb.x0 * ASPECT_X * k + ox, y0 = fb.y0 * k + oy, bw = (fb.x1 - fb.x0) * ASPECT_X * k;
+        if (x0 + bw < 0 || x0 > W || y0 + (fb.y1 - fb.y0) * k < 0 || y0 > H) return;
+        var fontPx = Math.max(8.5, Math.min(11.5, 9.5 * Math.pow(k / 0.05, 0.25)));
+        ctx.font = '700 ' + fontPx.toFixed(1) + 'px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        var fullTitle = fb.title.toUpperCase();
+        var shortTitle = fObj ? fObj.short.toUpperCase() : fullTitle;
+        var label = ctx.measureText(fullTitle).width <= bw - 4 ? fullTitle : shortTitle;
+        if (ctx.measureText(label).width <= bw + 14) {
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = dark ? '#121216' : '#fafaf8';
+          ctx.strokeText(label, x0 + 3, y0 - 3);
+          ctx.fillStyle = col;
+          nameTops.push([x0, x0 + ctx.measureText(label).width + 6, y0 - 4 - fontPx, y0]);
+          ctx.fillText(label, x0 + 3, y0 - 3);
+        }
+      });
+      ctx.textBaseline = 'alphabetic';
+
+      // 6. Callout pill on the focused node (auto-flips below if near top HUD)
+      var labelStr = idOf[focusIdx] + ' · ' + (window.zhT || String)(flatName(nodes[focusIdx][8]));
       if (labelStr.length > 48) labelStr = labelStr.slice(0, 46) + '…';
       ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       var tw = ctx.measureText(labelStr).width + 16;
       var lx = Math.max(10, Math.min(W - tw - 10, fx - tw / 2));
       var ly = fy > 88 ? fy - 29 : fy + 10;
+      // Not on top of a field's name: step up past it.
+      nameTops.forEach(function (n) { if (fy > 88 && lx < n[1] && lx + tw > n[0] && ly < n[3] && ly + 21 > n[2] && n[2] > 60) ly = n[2] - 24; });
       ctx.fillStyle = dark ? 'rgba(20, 20, 25, 0.94)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = fColors[fieldIdxOfNode[focusIdx]];
       ctx.lineWidth = 1.4;
