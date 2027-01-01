@@ -101,7 +101,7 @@ Here are the ten totals for one picture of a 7. Make <a class="act" href="#mn-ra
 
 I replaced each character in the string with every other printable ASCII character that fits inside the quotes without an escape. That gave me 5,244 versions of the program, each still 154 bytes long.
 
-Try replacing <a class="act" href="#mn-edits" data-go='{"position":1,"to":">"}'>the first <code>+</code> with <code>&gt;</code></a>. Then try replacing <a class="act" href="#mn-edits" data-go='{"position":42,"to":","}'>the space at position 42 with a comma</a>. Or pick any character and type over it.
+Try replacing <a class="act" href="#mn-edits" data-go='{"position":1,"to":"&gt;"}'>the first <code>+</code> with <code>&gt;</code></a>. Then try replacing <a class="act" href="#mn-edits" data-go='{"position":42,"to":","}'>the space at position 42 with a comma</a>. Or pick any character and type over it.
 
 <figure class="fig wide quiet mn" id="mn-edits">
   <div class="mn-body"></div>

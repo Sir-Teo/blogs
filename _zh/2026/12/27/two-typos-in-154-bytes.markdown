@@ -99,7 +99,7 @@ $$
 
 我把字符串里的每个字符都换了一遍。凡是能放进双引号、不用转义的可打印 ASCII 字符，除了原字符，我都试了。这样一共有 5,244 个版本，每个都还是 154 字节。
 
-试试把<a class="act" href="#mn-edits" data-go='{"position":1,"to":">"}'>第一个 <code>+</code> 改成 <code>&gt;</code></a>。再试试把<a class="act" href="#mn-edits" data-go='{"position":42,"to":","}'>第 42 位的空格改成逗号</a>。也可以随便选一个字符，换成你想敲的。
+试试把<a class="act" href="#mn-edits" data-go='{"position":1,"to":"&gt;"}'>第一个 <code>+</code> 改成 <code>&gt;</code></a>。再试试把<a class="act" href="#mn-edits" data-go='{"position":42,"to":","}'>第 42 位的空格改成逗号</a>。也可以随便选一个字符，换成你想敲的。
 
 <figure class="fig wide quiet mn" id="mn-edits">
   <div class="mn-body"></div>
