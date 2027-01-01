@@ -1,0 +1,84 @@
+/* The seven figures of the TeoGPT post. Shared look: quiet.css. The closed record at the end keeps teogpt-report.css. */
+.tp .tp-body { max-width: 760px; margin-inline: auto; }
+.tp [hidden] { display: none; }
+.tp canvas { width: 100%; }
+.tp svg text { fill: var(--faint); font: 12px var(--font-sans); }
+.tp .tp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 40px; }
+.post-content .tp .tp-small { margin: 4px 0 0; color: var(--soft); font: 400 15px/1.55 var(--font-sans); white-space: pre-line; overflow-wrap: anywhere; }
+.post-content .tp .tp-dark { color: var(--ink); }
+.post-content .tp .q-say { min-height: 1.5em; }
+.tp .q-label a { color: var(--soft); }
+
+/* 1: finish my sentence */
+#tp-guess .tp-two { grid-template-columns: 5fr 7fr; }
+.post-content #tp-guess .tp-prose { margin: 2px 0 0; color: var(--ink); font: 400 21px/1.6 var(--font-serif); }
+#tp-guess .tp-word { display: inline-block; white-space: nowrap; }
+#tp-guess .tp-slot { display: inline-block; min-width: .62em; margin: 0 1px; border-bottom: 1.5px solid #a5a29e; line-height: 1.25; text-align: center; }
+#tp-guess [lang="zh"] .tp-slot { min-width: 1.05em; }
+#tp-guess .tp-now { border-color: var(--one); border-bottom-width: 3px; background: var(--one-wash); }
+#tp-guess .tp-slot.tp-hit, #tp-guess .tp-slot.tp-miss { min-width: 0; margin: 0; border-color: transparent; }
+#tp-guess .tp-slot.tp-miss { border-color: var(--two); color: var(--two); }
+#tp-guess .q-say { margin: 18px 0 0; }
+#tp-guess .tp-keys { max-width: 520px; margin: 12px 0 0; }
+#tp-guess .tp-keys > div { display: flex; justify-content: center; gap: 5px; margin-top: 5px; }
+#tp-guess .tp-keys button { flex: 0 1 46px; min-width: 0; height: 46px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 16px; }
+#tp-guess .tp-keys button:hover { border-color: #a5a29e; }
+#tp-guess .tp-keys .tp-hit { animation: tp-hit .7s; } #tp-guess .tp-keys .tp-miss { animation: tp-miss .7s; }
+@keyframes tp-hit { from { background: var(--one-wash); border-color: var(--one); } } @keyframes tp-miss { from { background: var(--two-wash); border-color: var(--two); } }
+#tp-guess .tp-type input { width: min(360px, 100%); height: 46px; margin-top: 12px; padding: 0 12px; border: 1px solid #a5a29e; border-radius: 6px; background: #fff; font-size: 16px; }
+#tp-guess .tp-scale { margin-top: 22px; }
+#tp-guess .tp-track { position: relative; height: 62px; margin: 30px 8px 0; border-top: 1px solid #a5a29e; }
+#tp-guess .tp-mark { position: absolute; top: 0; }
+#tp-guess .tp-mark i { position: absolute; left: -6px; top: -7px; width: 13px; height: 13px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: #fff; }
+#tp-guess .tp-mark span { position: absolute; top: 12px; left: 0; transform: translateX(-50%); color: var(--ink); font-size: 13px; white-space: nowrap; }
+#tp-guess .tp-b i { background: var(--ink); } #tp-guess .tp-b span { transform: translateX(-72%); } #tp-guess .tp-a span { transform: translateX(-12%); }
+#tp-guess .tp-you { z-index: 1; transition: left .4s; } #tp-guess .tp-you i { border-color: var(--one); background: var(--one); } #tp-guess .tp-you span { top: -30px; color: var(--one); font-weight: 500; }
+
+/* 2: what it learned from */
+#tp-diet canvas { margin-top: 14px; }
+.tp .tp-feet { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 14px; }
+.tp .tp-feet > div { padding-top: 6px; border-top: 3px solid var(--c); }
+.tp .tp-feet b { display: block; font-size: 20px; font-weight: 500; } .tp .tp-feet span { color: var(--faint); font-size: 13px; }
+
+/* 3: before and after */
+.tp .tp-read { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 20px 36px; margin-top: 14px; }
+.tp .tp-plot svg { outline-offset: 2px; overflow: visible; }
+#tp-points svg { cursor: pointer; touch-action: pan-y; } #tp-points circle { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.post-content .tp .tp-score { margin: 0 0 12px; color: var(--ink); font: 400 24px/1.1 var(--font-sans); } .tp .tp-score .q-num { font-size: 28px; } .tp .tp-score .q-label { margin-left: 10px; }
+.post-content .tp .tp-clip { max-height: 7.8em; margin-bottom: 12px; overflow-y: auto; }
+
+/* 4: early, and 7: weights */
+#tp-early .tp-plot { margin-top: 14px; }
+#tp-weights .tp-plot { margin-top: 10px; }
+#tp-weights .tp-weights { display: grid; gap: 2px; }
+#tp-weights .tp-kind { flex: none; width: 5.2em; white-space: nowrap; } #tp-weights .tp-gap { width: 9.6em; font-size: 13px; text-align: right; }
+
+/* 5: one draft, five times */
+.tp .tp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.tp .tp-chips select { max-width: 220px; color: var(--faint); font-size: 14px; }
+.tp .tp-brief { margin-top: 4px; border: 0; } .post-content .tp .tp-brief .tp-small { margin: 0 0 10px; }
+#tp-words .tp-page { position: relative; min-height: 190px; padding: 18px 0 8px; border-top: 1px solid var(--line); }
+.post-content #tp-words .tp-draft { max-width: 34em; margin: 0; color: var(--ink); font: 400 23px/1.55 var(--font-serif); }
+#tp-words .tp-draft span, #tp-words .tp-gone { display: inline-block; white-space: pre; }
+#tp-words .tp-new { color: var(--one); animation: tp-in .5s; } #tp-words .tp-gone { position: absolute; color: var(--two); font: 400 23px/1.55 var(--font-serif); pointer-events: none; animation: tp-out .45s forwards; }
+@keyframes tp-in { from { opacity: 0; } } @keyframes tp-out { to { opacity: 0; } }
+#tp-words .tp-stops { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 16px; }
+#tp-words .tp-stops button { position: relative; min-height: 48px; padding: 20px 0 0; border: 0; background: none; color: var(--faint); font-size: 13px; }
+#tp-words .tp-stops button::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; border-top: 1px solid var(--line); } #tp-words .tp-stops button:first-child::before { left: 50%; } #tp-words .tp-stops button:last-child::before { right: 50%; }
+#tp-words .tp-stops button::after { content: ''; position: absolute; left: 50%; top: 5px; width: 11px; height: 11px; margin-left: -5px; box-sizing: border-box; border: 2px solid #a5a29e; border-radius: 50%; background: #fff; }
+#tp-words .tp-stops button[aria-pressed="true"] { color: var(--ink); font-weight: 500; } #tp-words .tp-stops button[aria-pressed="true"]::after { border-color: var(--ink); background: var(--ink); }
+
+/* 6: the checks */
+#tp-checks .tp-saves { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 18px; margin-top: 4px; } .post-content #tp-checks .tp-run { margin-top: 18px; color: var(--ink); font-weight: 500; }
+#tp-checks .tp-saves b { display: block; margin-bottom: 4px; font-size: 17px; font-weight: 500; } #tp-checks .tp-saves canvas { margin-bottom: 4px; cursor: pointer; } #tp-checks .q-bar p { flex: 1 1 240px; }
+
+@media (max-width: 700px) {
+  .tp .tp-two, #tp-guess .tp-two, .tp .tp-read { grid-template-columns: minmax(0, 1fr); }
+  .post-content #tp-guess .tp-prose { font-size: 19px; } .post-content #tp-words .tp-draft, #tp-words .tp-gone { font-size: 20px; }
+  #tp-words .tp-page { min-height: 250px; }
+  #tp-guess .tp-keys > div { gap: 4px; }
+  .tp .tp-feet { gap: 6px; } .tp .tp-feet b { font-size: 16px; } .tp .tp-feet span { font-size: 12px; }
+  #tp-checks .tp-saves { gap: 4px 8px; } #tp-checks .tp-saves > div .q-label { font-size: 12px; }
+  #tp-weights .tp-weights label { flex-wrap: wrap; gap: 0 10px; } #tp-weights .tp-kind { width: 5em; } #tp-weights .q-slide input { flex: 1 1 110px; } #tp-weights .tp-gap { width: 100%; margin-top: -8px; }
+}
+@media (prefers-reduced-motion: reduce) { .tp *, .tp *::before { animation: none !important; transition: none !important; } }
