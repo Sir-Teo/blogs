@@ -17,6 +17,12 @@ zhWords({
   'White win rate': '白棋胜率', 'White score lead': '白棋领先目数', 'Largest policy gap': '策略最大差', 'Largest ownership gap': '归属最大差',
   'Network output': '网络输出', 'Source': '来源', 'Policy': '策略', 'Ownership': '归属', 'Difference': '差值',
 
+  '{a}’s ownership of each point, in thousandths': '{a} 给出的每个点的归属，单位千分之一',
+  '# of the # numbers differ. Find one and press it.': '#2 个数里有 #1 个不一样。找到一个就点它。',
+  'Show me': '告诉我', 'Hide them again': '重新藏起来', 'All #, each off by one in a thousand.': '# 个都在这里，每个只差千分之一。',
+  '{a} is # on both.': '{a} 两边都是 #。', '{a}: KataGo says #, web-katrain #. # to go.': '{a}：KataGo 是 #1，web-katrain 是 #2。还剩 #3 个。',
+  'Compare everything the two computed': '对比两边算出的全部结果',
+
   // Playouts
   'Move # position with six lettered candidate moves': '第 # 手之后的局面，六个候选点标着字母',
   'Average win rate over this move’s playouts': '这一手所有推演的平均胜率', 'Unvisited: first-play urgency': '还没访问：用首次访问估值',

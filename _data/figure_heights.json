@@ -15,7 +15,7 @@
 "predicting-every-nba-game-before-vegas-closes": {"apex-backtest":[764,592],"apex-kalman":[670,571],"apex-lab":[812,593],"apex-playoffs":[674,552],"apex-title":[632,571]},
 "programming-in-weight-space": {"lt-how":[1445,879],"lt-audit":[989,678],"lt-zeros":[1215,708],"lt-train":[1278,730],"lt-maze":[1316,690],"lt-gol":[1185,671]},
 "putting-a-trading-desk-behind-a-dashboard": {"fa-arch":[406,359],"fa-firm":[1007,944],"fa-pay":[707,486],"fa-rungs":[543,446],"fa-spec":[636,461],"fa-jobs":[918,767],"fa-evals":[913,731]},
-"putting-katago-in-a-browser-tab": {"wk-env":[362,203],"wk-golden":[742,406],"wk-puct":[894,433],"wk-review":[1229,659]},
+"putting-katago-in-a-browser-tab": {"wk-env":[362,203],"wk-golden":[420,620],"wk-puct":[894,433],"wk-review":[1229,659]},
 "reading-my-own-apple-photos-library": {"ph-storage":[551,404],"ph-embedding":[913,801],"ph-timeline":[607,453],"ph-atlas":[940,726],"ph-optics":[821,417],"ph-clocks":[696,519],"ph-vision":[656,537],"ph-ai":[922,500]},
 "reading-my-own-duolingo-export": {"duo-run":[575,485],"duo-ladder":[536,454],"duo-calendar":[428,543],"duo-clock":[799,511],"duo-receipts":[572,462],"duo-courses":[515,417],"duo-now":[525,370]},
 "reading-my-own-expedia-export": {"ex-map":[577,669]},

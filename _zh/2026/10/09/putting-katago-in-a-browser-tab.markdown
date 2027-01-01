@@ -24,11 +24,23 @@ words: [web-katrain]
 
 我想复盘一局围棋，又不想花一晚上折腾 KataGo。通常你得先下载 KataGo，找一个适合自己显卡的 OpenCL 或 CUDA 版本，再用 KaTrain 或 Lizzie 这样的桌面客户端连上本地进程。我写了 **web-katrain**，把神经网络、蒙特卡洛树搜索和 KaTrain 式复盘都放进了一个浏览器标签页，不用服务器。
 
-我最担心的是移植完一切照常运行，棋力却差了一点。把某一层输入的行和列弄反，或是把贴目（黑棋让给白棋的目数）的正负号写反，屏幕上的数字看起来照样合理。我怎么才能查出这种错？
+我最担心的是移植完一切照常运行，棋力却差了一点。把某一层输入的行和列弄反，或是把贴目（黑棋让给白棋的目数）的正负号写反，屏幕上的数字看起来照样合理。我怎么才能查出这种错？办法是拿同一个棋盘问两边的引擎。下面的数里有四个不一样，你能找出来吗？
+
+<figure class="fig" id="wk-golden" style="--reserve: 560px" data-src="{{ '/assets/data/web-katrain-demo.json' | relative_url }}">
+<figcaption>KataGo 自带的 5×5 测试局面，轮到白棋，贴 7.5 目。每个数表示网络认为这个点归谁，单位是千分之一：1,000 是肯定归白棋，−1,000 是肯定归黑棋。左边是 KataGo 原生程序打印的结果，右边是 web-katrain 用同一个网络算出来的。</figcaption>
+</figure>
 
 图里的数字都由应用自己的引擎代码算出，用的是它自带的权重。只有图 4 的推演例外，那是模拟出来的。
 
 *2026 年 12 月更新：web-katrain 现在还带上了编译成 WebAssembly 的 KataGo 原版 C++ 引擎。只要浏览器允许，新用户配置默认就用它。这篇文章讲的是 TensorFlow.js 引擎，在设置里仍然可以选用。*
+
+## 和 KataGo 对答案 {#checking-against-katago}
+
+上面的棋盘是 KataGo 自带的一个有标准答案的测试：一个 5×5 的局面，附上原生 C++ 程序用 `g170-b6c96` 网络算出的结果。这个网络很小巧，只有 3.8 MB，web-katrain 自带的也是它。让这个局面依次走过 web-katrain 的解析器、特征编码器、TensorFlow.js 计算图和后处理，得到的结果几乎一模一样。<a class="act" href="#wk-golden" data-layer="ownership" data-source="gap">只有四个归属值</a>不同，各差千分之一；<a class="act" href="#wk-golden" data-layer="policy" data-source="gap">策略先验</a>则连打印出来的最后一位都对得上。
+
+一个标准局面只能管住一个棋盘。所以还有第二组测试，检查那些在**任何**局面上都必须成立的规律。黑白互换、贴目取反，编码出的输入必须逐位相同。贴目提高，黑棋的领先就必须减少。按数子法计分时，把整个棋盘的归属值加起来，必须与价值头报告的目数差相符，误差不超过四目。
+
+连对称性也得小心处理。KataGo 通常会给每个局面随机选一种旋转或翻转再评估，免得搜索树深处的误差都偏向同一边。但在根节点上，这种随机性会让领地图层在两次运行之间闪动，最多能差四分之一目。所以现在根节点的评估固定用一个朝向。
 
 ## 主线程和 worker {#main-thread-and-worker}
 
@@ -97,19 +109,7 @@ words: [web-katrain]
 
 多线程 WebAssembly 需要 `SharedArrayBuffer`，而网站主机要发送两个跨源隔离响应头，浏览器才肯开放它。GitHub Pages 发不了这两个头，只好由应用的 service worker 来补。第一次访问时，WebAssembly 单线程运行，之后再来就是多线程。
 
-WebGPU 不需要特殊的响应头，近几年的电脑大多支持，但遇到少见的驱动，着色器预热可能失败。在隐私窗口里，浏览器存储还会抛出异常。无论碰上哪一种故障，应用都只是退到慢一点的路上，不会坏掉。
-
-## 和 KataGo 对答案 {#checking-against-katago}
-
-<figure class="fig" id="wk-golden" style="--reserve: 330px" data-src="{{ '/assets/data/web-katrain-demo.json' | relative_url }}">
-<figcaption>KataGo 的标准测试局面（5×5，轮到白棋，贴 7.5 目），由 KataGo 原生程序和 web-katrain 用同一个网络各算一遍。棋盘一开始显示的是两者之差。</figcaption>
-</figure>
-
-KataGo 自带一个有标准答案的测试：一个 5×5 的局面，附上原生 C++ 程序用 `g170-b6c96` 网络算出的结果。这个网络很小巧，只有 3.8 MB，web-katrain 自带的也是它。让这个局面依次走过 web-katrain 的解析器、特征编码器、TensorFlow.js 计算图和后处理，得到的结果几乎一模一样。<a class="act" href="#wk-golden" data-layer="ownership" data-source="gap">只有四个归属值</a>不同，各差千分之一；<a class="act" href="#wk-golden" data-layer="policy" data-source="gap">策略先验</a>则连打印出来的最后一位都对得上。
-
-一个标准局面只能管住一个棋盘。所以还有第二组测试，检查那些在**任何**局面上都必须成立的规律。黑白互换、贴目取反，编码出的输入必须逐位相同。贴目提高，黑棋的领先就必须减少。按数子法计分时，把整个棋盘的归属值加起来，必须与价值头报告的目数差相符，误差不超过四目。
-
-连对称性也得小心处理。KataGo 通常会给每个局面随机选一种旋转或翻转再评估，免得搜索树深处的误差都偏向同一边。但在根节点上，这种随机性会让领地图层在两次运行之间闪动，最多能差四分之一目。所以现在根节点的评估固定用一个朝向。
+WebGPU 不需要特殊的响应头，近几年的电脑大多支持，但遇到少见的驱动，着色器预热可能失败。在隐私窗口里，浏览器存储也可能用不了。无论碰上哪一种故障，应用都只是退到慢一点的路上，不会坏掉。
 
 ## 下一次推演给谁 {#where-the-next-playout-goes}
 

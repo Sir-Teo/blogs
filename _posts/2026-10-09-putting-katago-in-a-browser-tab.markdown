@@ -26,11 +26,23 @@ scripts:
 
 I wanted to review a game of Go without spending the evening setting up KataGo. Usually you download it, find an OpenCL or CUDA build that matches your GPU and connect a desktop client like KaTrain or Lizzie to the local process. I built **web-katrain** to run the neural network, Monte Carlo tree search and KaTrain-style review in one browser tab, with no server.
 
-What worried me was a port that worked and played slightly worse Go. Swap the rows and columns in one layer of input, or get the sign of komi (White’s point allowance) wrong, and every number on screen can still look plausible. How would I catch that?
+What worried me was a port that worked and played slightly worse Go. Swap the rows and columns in one layer of input, or get the sign of komi (White’s point allowance) wrong, and every number on screen can still look plausible. How would I catch that? I ask both engines about the same board. Four of their numbers below differ. Can you find them?
+
+<figure class="fig" id="wk-golden" style="--reserve: 560px" data-src="{{ '/assets/data/web-katrain-demo.json' | relative_url }}">
+<figcaption>A 5×5 test position that ships with KataGo, White to play, komi 7.5. Each number says who the network thinks will own that point, in thousandths: 1,000 is surely White, −1,000 surely Black. Left, what the KataGo binary printed. Right, what web-katrain computes with the same network.</figcaption>
+</figure>
 
 The figures use the app’s own engine code and bundled weights. The only exception is the simulated playouts in Figure 4.
 
 *Update, December 2026: web-katrain now also ships KataGo's own C++ engine compiled to WebAssembly, and new profiles use it by default where the browser allows. This post describes the TensorFlow.js engine, which is still available in Settings.*
+
+## Checking against KataGo
+
+The board above is KataGo's golden test: a 5×5 position, together with what the native C++ binary outputs for it using `g170-b6c96`, the compact 3.8 MB network web-katrain also bundles. Push that position through web-katrain's parser, feature encoder, TensorFlow.js graph and post-processing, and the numbers come out almost identical. <a class="act" href="#wk-golden" data-layer="ownership" data-source="gap">Only four ownership values</a> differ, each by one thousandth, and <a class="act" href="#wk-golden" data-layer="policy" data-source="gap">the policy priors</a> match to the last printed digit.
+
+One test position pins down one board. A second set of tests checks rules that must hold on *any* position. Swapping Black and White while negating komi must produce a bit-identical input. Raising komi must lower Black's lead. And under area scoring, the ownership map summed over the board must agree with the score the value head reports, to within four points.
+
+Even symmetry needed care. KataGo normally evaluates a random rotation or reflection of each position, so that errors deep in the tree don't all lean the same way. At the root, that randomness made the territory overlay flicker by up to a quarter point between runs, so root evaluations now use one fixed orientation.
 
 ## Main thread and worker
 
@@ -99,19 +111,7 @@ At startup the engine tests the browser. It tries WebGPU first, then WebAssembly
 
 Multithreaded WebAssembly needs `SharedArrayBuffer`, which browsers only expose when the host sends two cross-origin isolation headers. GitHub Pages can't send them, so the app's service worker adds them. When the app uses WebAssembly, it runs on one thread on the first visit and can use several on later visits.
 
-WebGPU needs no special headers and covers most recent desktops, but its shader warm-up can fail on unusual drivers, and browser storage throws in private windows. Every one of those failures drops to a slower path instead of breaking the app.
-
-## Checking against KataGo
-
-<figure class="fig" id="wk-golden" style="--reserve: 330px" data-src="{{ '/assets/data/web-katrain-demo.json' | relative_url }}">
-<figcaption>KataGo's golden test position (5×5, White to play, komi 7.5), read by the KataGo binary and by web-katrain with the same network. The board opens on the difference between the two.</figcaption>
-</figure>
-
-KataGo ships a golden test: a 5×5 position, together with what the native C++ binary outputs for it using `g170-b6c96`, the compact 3.8 MB network web-katrain also bundles. Push that position through web-katrain's parser, feature encoder, TensorFlow.js graph, and post-processing, and the reading comes out almost identical. <a class="act" href="#wk-golden" data-layer="ownership" data-source="gap">Only four ownership values</a> differ, each by one thousandth, and <a class="act" href="#wk-golden" data-layer="policy" data-source="gap">the policy priors</a> match to the last printed digit.
-
-One fixture pins down one board. A second set of tests checks rules that must hold on *any* position. Swapping Black and White while negating komi must produce a bit-identical input. Raising komi must lower Black's lead. And under area scoring, the ownership map summed over the board must agree with the score the value head reports, to within four points.
-
-Even symmetry needed care. KataGo normally evaluates a random rotation or reflection of each position, so that errors deep in the tree don't all lean the same way. At the root, that randomness made the territory overlay flicker by up to a quarter point between runs, so root evaluations now use one fixed orientation.
+WebGPU needs no special headers and covers most recent desktops, but its shader warm-up can fail on unusual drivers, and browser storage can fail in private windows. Every one of those failures drops to a slower path instead of breaking the app.
 
 ## Where the next playout goes
 

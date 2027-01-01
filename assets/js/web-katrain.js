@@ -318,12 +318,70 @@
 
     var layerTabs = tabs('Network output', [['policy', 'Policy'], ['ownership', 'Ownership']], state.layer, function (v) { state.layer = v; note.textContent = DEFAULT_NOTE; render(); });
     var sourceTabs = tabs('Source', [['katago', 'KataGo'], ['ours', 'web-katrain'], ['gap', 'Difference']], state.source, function (v) { state.source = v; render(); });
-    body.appendChild(h('div', { class: 'fig-controls' }, [layerTabs.el, sourceTabs.el]));
-    body.appendChild(h('div', { class: 'golden' }, [h('div', {}, [board.el, note]), table]));
+    // Spot the difference: both ownership maps in full, and the reader looks for the points that disagree.
+    var total = 0, found = {};
+    var pair = [['KataGo', KATAGO_REF.ownership], ['web-katrain', g.ours.ownership]].map(function (side) {
+      var b = makeBoard(n, side[0] + '’s ownership of each point, in thousandths');
+      drawStones(b, g.diagram);
+      return { name: side[0], grid: side[1], b: b };
+    });
+    for (var t = 0; t < n * n; t++) if (pair[0].grid[Math.floor(t / n)][t % n] !== pair[1].grid[Math.floor(t / n)][t % n]) total++;
+    var said = h('p', { class: 'hunt-say', role: 'status', text: total + ' of the 25 numbers differ. Find one and press it.' });
+    var showBtn = h('button', { type: 'button', class: 'btn', text: 'Show me', onclick: function () {
+      var all = Object.keys(found).length < total;
+      found = {};
+      if (all) each(function (x, y, k) { if (differs(x, y)) found[k] = 1; });
+      drawPair();
+      said.textContent = all ? 'All ' + total + ', each off by one in a thousand.' : total + ' of the 25 numbers differ. Find one and press it.';
+    } });
+    function each(fn) { for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) fn(x, y, y * n + x); }
+    function differs(x, y) { return pair[0].grid[y][x] !== pair[1].grid[y][x]; }
+    function num(v) { return (v < 0 ? '−' : '') + Math.abs(v); }
+    function drawPair() {
+      pair.forEach(function (side) {
+        clear(side.b.L.labels);
+        clear(side.b.L.over);
+        each(function (x, y, k) {
+          var ch = g.diagram[y][x];
+          if (found[k]) svg('circle', { class: 'hunt-ring', cx: x, cy: y, r: 0.49 }, side.b.L.over);
+          if (ch === '.') svg('rect', { class: 'wood', x: x - 0.42, y: y - 0.17, width: 0.84, height: 0.34 }, side.b.L.under);
+          label(side.b, x, y, num(side.grid[y][x]), ch === 'x' ? 'on-b' : ch === 'o' ? 'on-w' : 'on-board');
+        });
+      });
+      showBtn.textContent = Object.keys(found).length < total ? 'Show me' : 'Hide them again';
+    }
+    function guess(x, y) {
+      var name = COLS[x] + (n - y), a = pair[0].grid[y][x], b = pair[1].grid[y][x];
+      if (a === b) { said.textContent = name + ' is ' + num(a) + ' on both.'; return; }
+      found[y * n + x] = 1;
+      drawPair();
+      var k = Object.keys(found).length;
+      said.textContent = k === total
+        ? 'All ' + total + ', each off by one in a thousand.'
+        : name + ': KataGo says ' + num(a) + ', web-katrain ' + num(b) + '. ' + (total - k) + ' to go.';
+    }
+    pair.forEach(function (side) {
+      each(function (x, y) {
+        var hit = svg('rect', { class: 'hit', x: x - 0.5, y: y - 0.5, width: 1, height: 1, tabindex: '0', role: 'button', 'aria-label': COLS[x] + (n - y) + ', ' + num(side.grid[y][x]) }, side.b.L.hits);
+        hit.addEventListener('click', function () { guess(x, y); });
+        hit.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); guess(x, y); } });
+      });
+    });
+    drawPair();
+    body.appendChild(h('div', { class: 'hunt' }, pair.map(function (side) { return h('div', {}, [h('p', { text: side.name }), side.b.el]); })));
+    body.appendChild(h('div', { class: 'hunt-foot' }, [said, showBtn]));
+
+    var more = h('details', { class: 'hunt-more' }, [
+      h('summary', { text: 'Compare everything the two computed' }),
+      h('div', { class: 'fig-controls' }, [layerTabs.el, sourceTabs.el]),
+      h('div', { class: 'golden' }, [h('div', {}, [board.el, note]), table]),
+    ]);
+    body.appendChild(more);
     render();
 
     fig.wk = {
       set: function (o) {
+        more.open = true;
         if (o.layer) layerTabs.set(o.layer);
         if (o.source) sourceTabs.set(o.source);
       },
@@ -780,17 +838,20 @@
     loadData(figs[0].getAttribute('data-src')).then(function (data) {
       var builders = { 'wk-golden': golden, 'wk-puct': puct, 'wk-review': review };
       figs.forEach(function (fig) { builders[fig.id](fig, data); });
+      if (waiting) { var a = waiting; waiting = null; a.click(); }
     }).catch(function (err) {
       console.error(err);
       figs.forEach(function (fig) { if (!fig.wk) window.figureFailed(fig); });
     });
   }
 
+  var waiting = null;
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.act');
     if (!a) return;
     var fig = document.querySelector(a.getAttribute('href'));
-    if (!fig || !fig.wk) return;
+    if (!fig || fig.id.indexOf('wk-') !== 0) return;
+    if (!fig.wk) { waiting = a; return; } // pressed again once the figure is ready
     e.preventDefault();
     fig.wk.set(Object.assign({}, a.dataset));
     var r = fig.getBoundingClientRect();
