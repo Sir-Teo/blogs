@@ -386,8 +386,9 @@
       });
     });
     drawPair();
-    body.appendChild(h('div', { class: 'hunt' }, pair.map(function (side) { return h('div', {}, [h('p', { text: side.name }), side.b.el]); })));
+    // The question and every answer stand above the boards, where they are in view when a point is pressed.
     body.appendChild(h('div', { class: 'hunt-foot' }, [said, showBtn]));
+    body.appendChild(h('div', { class: 'hunt' }, pair.map(function (side) { return h('div', {}, [h('p', { text: side.name }), side.b.el]); })));
 
     var more = h('details', { class: 'hunt-more' }, [
       h('summary', { text: 'Compare everything the two computed' }),
@@ -724,7 +725,7 @@
           h('td', {}, [h('i', { class: 'dot', style: 'background:' + CLASS_COLORS[evalClass(c.pl)] }), coordName(c.x, c.y, n)]),
           h('td', { class: 'r', text: pct(mine ? c.w : 1 - c.w, 0) }),
           h('td', { class: 'r', text: signed(mine ? c.s : -c.s) }),
-          h('td', { class: 'r', text: c.pl > 0.05 ? '−' + c.pl.toFixed(1) : '0.0' }),
+          h('td', { class: 'r', text: c.pl > 0.05 ? c.pl.toFixed(1) : '0.0' }),
           h('td', { class: 'r', text: String(c.v) }),
         ]);
         tr.addEventListener('pointerenter', function () { setHover(i); });

@@ -83,10 +83,10 @@
 .hunt .hit { outline: none; }
 .hunt .hit:focus-visible { outline: none; stroke: var(--accent); stroke-width: 0.05; }
 .board .hunt-ring { fill: none; stroke: var(--accent); stroke-width: 0.07; }
-.hunt-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 46px; margin-top: 12px; }
+.hunt-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 46px; margin-bottom: 8px; }
 .post-content .hunt-say { margin: 0; color: var(--fg); font: 400 15px/1.45 var(--sans); }
 .hunt-foot .btn { flex: none; min-height: 38px; }
-.hunt-more { scroll-margin-top: calc(var(--site-header-height) + 1rem); margin-top: 14px; border-top: 1px solid var(--line); }
+.hunt-more { scroll-margin-top: calc(var(--site-header-height) + 1rem); margin-top: 18px; border-top: 1px solid var(--line); }
 .hunt-more > summary { padding: 12px 0; color: var(--fg-2); font: 400 14px/1.4 var(--sans); cursor: pointer; }
 @media (max-width: 600px) { .hunt { gap: 8px; } .hunt .label { font-size: 0.35px; font-weight: 500; } .hunt-foot { min-height: 66px; } }
 .golden { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 32px; align-items: start; }
