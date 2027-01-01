@@ -56,7 +56,7 @@ Following Lichess, web-chess now averages two other summaries. The first gives m
 ## Reviewing a game
 
 <figure class="fig wide" id="wc-review" style="--reserve: 640px" data-src="{{ '/assets/data/web-chess-demo.json' | relative_url }}">
-<figcaption>Two games as web-chess reviews them, Stockfish 18 at depth 16. The badge grades the move just played; the green arrow is the engine's choice.</figcaption>
+<figcaption>Two games as web-chess reviews them, Stockfish 18 at depth 16. The badge grades the move just played; the green arrow is the engine's choice for the next one.</figcaption>
 </figure>
 
 Put the two grading scales and the opening book together and you get the review above. The default game was played between two of the app's own levels, Club as White and Intermediate as Black. The game was level for ten moves, then swung to Black, who was three and a half pawns up when White played `19.Nxf6+`. Instead of recapturing, Black stepped away with <a class="act" href="#wc-review" data-game="club" data-move="38">19…Kf8</a>, giving up 8.6 pawns and 66 points of winning chances in one move: the only Blunder in either game.

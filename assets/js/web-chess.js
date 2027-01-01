@@ -280,7 +280,7 @@
 
       clear(out);
       out.appendChild(h('div', { class: 'dev-line' }, [h('b', { text: threaded ? 'Multithreaded' : 'One thread' }),
-        ' · ' + threads + (threads === 1 ? ' thread' : ' threads') + ' · ' + hash + ' MB hash · ' + lines + (lines === 1 ? ' line' : ' lines')]));
+        (threaded ? ' · ' + threads + (threads === 1 ? ' thread' : ' threads') : '') + ' · ' + hash + ' MB hash · ' + lines + (lines === 1 ? ' line' : ' lines')]));
 
       // Which cores the review's engines occupy.
       clear(cores);
@@ -326,21 +326,21 @@
 
   function grade(fig, data) {
     var body = mount(fig);
-    var W = 420, H = 270, P = { l: 34, r: 12, t: 14, b: 30 }, LIM = 1200;
+    var W = 420, H = 280, P = { l: 36, r: 6, t: 16, b: 40 }, LIM = 1200, IN = 10; // IN keeps a dot at either end off the axis labels
     var state = { before: 0, after: -300 };
-    var X = function (cp) { return P.l + (W - P.l - P.r) * (Math.max(-LIM, Math.min(LIM, cp)) + LIM) / (2 * LIM); };
+    var X = function (cp) { return P.l + IN + (W - P.l - P.r - 2 * IN) * (Math.max(-LIM, Math.min(LIM, cp)) + LIM) / (2 * LIM); };
     var Y = function (wp) { return P.t + (H - P.t - P.b) * (100 - wp) / 100; };
     var chart = svg('svg', { class: 'curve', viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': 'Winning chances against the engine score, with the positions before and after a move' });
     var grid = svg('g', { class: 'grid' }, chart);
     [-1200, -600, 0, 600, 1200].forEach(function (cp) {
       svg('line', { class: cp === 0 ? 'mid' : '', x1: X(cp), x2: X(cp), y1: P.t, y2: H - P.b }, grid);
-      svg('text', { x: X(cp), y: H - P.b + 14, 'text-anchor': 'middle' }, chart).textContent = (cp > 0 ? '+' : cp < 0 ? '−' : '') + Math.abs(cp / 100);
+      svg('text', { x: X(cp), y: H - P.b + 19, 'text-anchor': 'middle' }, chart).textContent = (cp > 0 ? '+' : cp < 0 ? '−' : '') + Math.abs(cp / 100);
     });
     [0, 50, 100].forEach(function (wp) {
       svg('line', { class: wp === 50 ? 'mid' : '', x1: P.l, x2: W - P.r, y1: Y(wp), y2: Y(wp) }, grid);
       svg('text', { x: P.l - 6, y: Y(wp) + 3.5, 'text-anchor': 'end' }, chart).textContent = wp + '%';
     });
-    svg('text', { x: W - P.r, y: H - 2, 'text-anchor': 'end' }, chart).textContent = 'pawns, for the side moving';
+    svg('text', { x: W - P.r, y: H - 5, 'text-anchor': 'end' }, chart).textContent = 'pawns, for the side moving';
     var d = '';
     for (var cp = -LIM; cp <= LIM; cp += 10) d += (cp === -LIM ? 'M' : 'L') + X(cp).toFixed(1) + ' ' + Y(C.winPercentFromCp(cp)).toFixed(1);
     svg('path', { class: 'fn', d: d }, chart);
@@ -369,7 +369,7 @@
     }, move);
     function move(e) {
       var p = local(chart, e, W, H);
-      var cp = (p[0] - P.l) / (W - P.l - P.r) * 2 * LIM - LIM;
+      var cp = (p[0] - P.l - IN) / (W - P.l - P.r - 2 * IN) * 2 * LIM - LIM;
       state[drag] = Math.round(Math.max(-LIM, Math.min(LIM, cp)) / 5) * 5;
       note.textContent = '';
       leaveQuiz();
@@ -481,10 +481,11 @@
     // Moving a dot, or a link in the text, shows the verdict without a guess.
     function leaveQuiz() {
       answerCol.classList.remove('hide');
+      ask.textContent = 'Any move you like';
+      said.textContent = 'Drag either dot along the curve to try other moves.';
+      pickBtns.forEach(function (b) { b.disabled = true; b.className = 'btn'; });
       if (!asking) return;
       asking = false;
-      pickBtns.forEach(function (b) { b.disabled = true; });
-      said.textContent = 'Drag either dot along the curve to try other moves.';
       nextBtn.textContent = at === 0 ? 'Guess five moves' : at === ROUNDS.length - 1 ? 'Start again' : 'Next question';
       if (at === 0) at = -1;
       nextBtn.hidden = false;
@@ -808,7 +809,7 @@
         note.textContent = 'Line ' + (state.hover + 1) + ': ' + ln.san.slice(0, 8).join(' ') + (ln.san.length > 8 ? ' …' : '');
       } else {
         if (state.best && f.best) arrow(board, f.best, 'best');
-        note.textContent = '';
+        note.textContent = state.best && f.best ? 'Green arrow: the best move now, for ' + (f.fen.split(' ')[1] === 'w' ? 'White' : 'Black') : '';
       }
       if (k > 0) badge(board, f.move.to, g.rows[k - 1].quality);
     }
