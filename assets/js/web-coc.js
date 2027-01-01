@@ -227,7 +227,9 @@
         if (n < 2) return;
         var d = '';
         for (var j = 0; j < n; j++) d += (j ? 'L' : 'M') + u.xs[j].toFixed(2) + ' ' + u.ys[j].toFixed(2);
-        svg('path', { class: 'trail ' + opts.trails, d: d }, v.L.under);
+        svg('path', { class: 'trail ' + opts.trails + (opts.follow === u.id ? ' on' : opts.follow ? ' off' : ''), d: d }, v.L.under);
+        var p = opts.follow === u.id && unitAt(u, f);
+        if (p) svg('circle', { class: 'ring', cx: p.x, cy: p.y, r: 1 }, v.L.units);
       });
     }
     var sc = D.run.score;
@@ -242,7 +244,8 @@
   var TROOP_LEGEND = [['Giant', 'var(--t-giant)', 1], ['Wall Breaker', 'var(--t-wb)', 1], ['Barbarian', 'var(--t-barb)', 1], ['Archer', 'var(--t-archer)', 1]];
 
   // A playback clock driven by requestAnimationFrame.
-  function player(onTime, getEnd) {
+  // before(): called on a press of play; returns true when it has dealt with the press itself.
+  function player(onTime, getEnd, before) {
     var state = { t: 0, playing: false, suspended: false, speed: 4, last: 0 };
     var raf = 0;
     function tick(now) {
@@ -266,7 +269,7 @@
     function stop() { state.playing = state.suspended = false; if (btn) btn.setIcon('play'); }
     function suspend() { if (state.playing) { stop(); state.suspended = true; } }
     function resume() { if (state.suspended) play(); }
-    var btn = iconButton('play', 'Play or pause', function () { if (state.playing) stop(); else play(); });
+    var btn = iconButton('play', 'Play or pause', function () { if (state.playing) stop(); else if (!before || !before()) play(); });
     return { state: state, play: play, stop: stop, suspend: suspend, resume: resume, button: btn, seek: function (t) { state.t = Math.max(0, Math.min(getEnd(), t)); onTime(state.t); } };
   }
 
@@ -279,10 +282,12 @@
     var layout = data.villages[R.index].layout;
     var v = makeVillage(layout, data.villages[R.index].name + ': twelve landing points around the village');
     var runs = R.runs.map(function (r) { return decodeRun(r, 0.4); });
-    var state = { i: 0 };
+    var best = R.runs.filter(function (r) { return r.stars === 3; }).length;
+    // i: the raid on show, or -1 before the first landing. known: raids watched to the end.
+    var state = { i: -1, known: {} };
+    var say = h('p', { class: 'coc-say', 'aria-live': 'polite' });
     var score = h('div', { class: 'score' });
-    var where = h('div', { class: 'fig-num' });
-    var pick = picker('Landing point', R.runs.length, function (i) { played = true; select(i, true); });
+    var pick = picker('Landing point', R.runs.length, function (i) { select(i, true); });
     var counter = h('span', { class: 'fig-num' });
     var slider = h('input', { type: 'range', min: '0', max: '100', step: '0.1', 'aria-label': 'Battle time' });
     var W = 360, H = 120, P = { l: 38, r: 6, t: 8, b: 18 };
@@ -296,79 +301,120 @@
     });
     svg('text', { x: W - P.r, y: H - 3, 'text-anchor': 'end' }, chart).textContent = Math.round(maxT) + ' s';
     svg('text', { x: P.l, y: H - 3 }, chart).textContent = '0';
+    var lines = [];
     var curves = runs.map(function (D) {
       var pts = [];
       for (var f = 0; f < D.frames; f++) pts.push(gx(f * D.dt).toFixed(1) + ',' + gy(D.run.score[f * 2]).toFixed(1));
+      lines.push(pts);
       return svg('polyline', { class: 'other', points: pts.join(' ') }, chart);
     });
     var cursor = svg('line', { class: 'cursor', y1: P.t, y2: H - P.b }, chart);
 
-    var clock = player(function (t) { show(t); }, function () { return runs[state.i].seconds; });
-    slider.addEventListener('input', function () { clock.stop(); clock.seek(Number(slider.value) / 100 * runs[state.i].seconds); });
-    var scrub = function (e) { var p = local(chart, e, W, H); clock.stop(); clock.seek((p[0] - P.l) / (W - P.l - P.r) * maxT); };
+    var clock = player(function (t) { show(t); }, function () { return state.i < 0 ? 0 : runs[state.i].seconds; }, function () {
+      if (state.i >= 0) return false;
+      select(0, true);
+      return true;
+    });
+    function scrubTo(t) { if (state.i < 0) select(0, false); clock.stop(); clock.seek(t); }
+    slider.addEventListener('input', function () { var part = Number(slider.value) / 100; scrubTo(part * runs[Math.max(0, state.i)].seconds); });
+    var scrub = function (e) { var p = local(chart, e, W, H); scrubTo((p[0] - P.l) / (W - P.l - P.r) * maxT); };
     chart.addEventListener('pointerdown', function (e) { chart.setPointerCapture(e.pointerId); scrub(e); });
     chart.addEventListener('pointermove', function (e) { if (e.buttons) scrub(e); });
 
     drawZone(v, layout);
-    // Landing points, coloured by the stars each raid took. Hover previews a
-    // raid's curve; click plays it.
+    // Landing points. Each shows a question mark until its raid has been watched,
+    // then its stars. Hovering over a known one previews its curve.
     R.runs.forEach(function (r, i) {
-      var c = svg('circle', { class: 'pt s' + r.stars, cx: r.at[0], cy: r.at[1], r: 0.75 }, v.L.pts);
-      var below = r.at[1] + 2 <= v.bb.y + v.bb.h;
-      svg('text', { class: 'ptl', x: r.at[0], y: r.at[1] + (below ? 1.45 : -1.3) }, v.L.pts).textContent = r.stars + '★';
-      svg('title', {}, c).textContent = r.stars + (r.stars === 1 ? ' star, ' : ' stars, ') + r.destruction + '%';
-      c.addEventListener('click', function () { select(i, true); });
-      c.addEventListener('pointerenter', function () { if (i !== state.i) curves[i].setAttribute('class', 'pre'); });
-      c.addEventListener('pointerleave', function () { if (i !== state.i) curves[i].setAttribute('class', 'other'); });
-      runs[i].dot = c;
+      var dot = svg('circle', { class: 'pt', cx: r.at[0], cy: r.at[1], r: 0.85 }, v.L.pts);
+      var mark = svg('text', { class: 'ptl', x: r.at[0] }, v.L.pts);
+      var hit = svg('circle', { class: 'hit', cx: r.at[0], cy: r.at[1], r: 2.1 }, v.L.hits);
+      runs[i].title = svg('title', {}, hit);
+      hit.addEventListener('click', function () { select(i, true); });
+      hit.addEventListener('pointerenter', function () { if (i !== state.i && state.known[i]) curves[i].setAttribute('class', 'pre'); });
+      hit.addEventListener('pointerleave', function () { if (i !== state.i && state.known[i]) curves[i].setAttribute('class', 'other'); });
+      runs[i].dot = dot;
+      runs[i].mark = mark;
+      runs[i].below = r.at[1] + 2 <= v.bb.y + v.bb.h;
     });
 
+    function result(r) { return r.stars + (r.stars === 1 ? ' star, ' : ' stars, ') + r.destruction + '% in ' + r.seconds.toFixed(0) + ' s'; }
+    function found() { return R.runs.filter(function (r, i) { return r.stars === 3 && state.known[i]; }).length; }
+    function paintPoints() {
+      R.runs.forEach(function (r, j) {
+        var D = runs[j], known = state.known[j];
+        D.dot.setAttribute('class', 'pt' + (known ? ' s' + r.stars : '') + (j === state.i ? ' on' : ''));
+        D.mark.textContent = known ? r.stars + '★' : '?';
+        D.mark.setAttribute('y', r.at[1] + (known ? D.below ? 1.55 : -1.4 : 0.05));
+        D.title.textContent = known ? r.stars + (r.stars === 1 ? ' star, ' : ' stars, ') + r.destruction + '%' : 'Land here';
+        curves[j].setAttribute('class', j === state.i ? 'this' : 'other');
+        curves[j].style.display = known || j === state.i ? '' : 'none';
+      });
+      var all = R.runs.every(function (r, j) { return state.known[j]; });
+      reveal.textContent = all ? 'Hide the results' : 'Show all twelve results';
+      reveal.all = all;
+    }
+    function tell(ended) {
+      var n = found();
+      if (state.i < 0 || (!ended && reveal.all)) say.textContent = reveal.all ? best + ' of the twelve places win all three stars. Tap one to watch its raid.' : 'Tap a question mark to land the army there. Can you find a place that wins all three stars?';
+      else if (!ended) say.textContent = 'The black dots are the Giants. Which building do they reach first?';
+      else say.textContent = result(R.runs[state.i]) + '. ' + (reveal.all ? best + ' of the twelve places win all three.' : 'You have found ' + n + ' of the ' + best + ' places that win all three stars.');
+    }
     function show(t) {
-      var D = runs[state.i];
-      var s = drawBattle(v, D, t);
-      slider.value = String(D.seconds ? 100 * t / D.seconds : 0);
+      var D = runs[state.i], s = { destruction: 0, stars: 0 }, end = 0;
+      if (D) { s = drawBattle(v, D, t); end = D.seconds; }
+      else { clear(v.L.units); clear(v.L.shots); layout.forEach(function (b, j) { setBuildingHp(v, j, 100); }); }
+      var ended = !!D && t >= end - 1e-6;
+      slider.value = String(end ? 100 * t / end : 0);
       counter.textContent = t.toFixed(1) + ' s';
-      cursor.setAttribute('x1', gx(Math.min(t, D.seconds))); cursor.setAttribute('x2', gx(Math.min(t, D.seconds)));
+      cursor.setAttribute('x1', gx(Math.min(t, end))); cursor.setAttribute('x2', gx(Math.min(t, end)));
       clear(score);
       score.appendChild(h('span', { class: 'pct', text: s.destruction + '%' }));
       score.appendChild(stars(s.stars));
-      score.appendChild(h('span', { class: 'time', text: t >= D.seconds - 1e-6 ? 'final, ' + D.run.seconds.toFixed(0) + ' s' + (D.run.ended ? ', ended by hand' : '') : 'at ' + t.toFixed(0) + ' s' }));
+      score.appendChild(h('span', { class: 'time', text: ended ? 'final, ' + end.toFixed(0) + ' s' + (D.run.ended ? ', ended by hand' : '') : 'at ' + t.toFixed(0) + ' s' }));
+      // A raid that hasn't been watched to the end draws its curve as it goes.
+      if (D) curves[state.i].setAttribute('points', (state.known[state.i] || ended ? lines[state.i] : lines[state.i].slice(0, Math.floor(t / D.dt) + 1)).join(' '));
+      if (ended && !state.known[state.i]) { state.known[state.i] = true; paintPoints(); }
+      if (ended !== state.ended) { state.ended = ended; tell(ended); if (D) pick.show(state.i, state.known[state.i] ? result(D.run) : 'not tried yet'); }
     }
     function select(i, autoplay) {
       state.i = i;
-      runs.forEach(function (D, j) {
-        D.dot.setAttribute('class', 'pt s' + D.run.stars + (j === i ? ' on' : ''));
-        curves[j].setAttribute('class', j === i ? 'this' : 'other');
-      });
+      state.ended = null;
       chart.appendChild(curves[i]);
       chart.appendChild(cursor);
-      var r = R.runs[i];
-      var result = r.stars + (r.stars === 1 ? ' star, ' : ' stars, ') + r.destruction + '% in ' + r.seconds.toFixed(0) + ' s';
-      where.textContent = 'Result from here: ' + result;
-      pick.show(i, result);
+      paintPoints();
       clock.stop();
-      clock.seek(0);
-      if (autoplay && !REDUCE) clock.play();
+      if (autoplay && !REDUCE) { clock.seek(0); clock.play(); } else clock.seek(autoplay ? runs[i].seconds : 0);
     }
 
+    var reveal = h('button', { class: 'btn', type: 'button', onclick: function () {
+      var on = !reveal.all;
+      state.known = {};
+      if (on) R.runs.forEach(function (r, i) { state.known[i] = true; });
+      else { clock.stop(); state.i = -1; }
+      paintPoints();
+      state.ended = null;
+      if (on && state.i < 0) tell(false); else clock.seek(on ? clock.state.t : 0);
+      if (!on) pick.show(0, 'not tried yet');
+    } });
     var speedTabs = tabs('Speed', [['2', '2×'], ['4', '4×'], ['8', '8×']], '4', function (s) { clock.state.speed = Number(s); });
+    body.appendChild(say);
     body.appendChild(h('div', { class: 'two' }, [
       h('div', { class: 'col' }, [v.el, h('div', { class: 'transport' }, [clock.button, slider, counter])]),
       h('div', { class: 'col' }, [
-        score, pick.el, where, chart,
-        h('div', { class: 'fig-controls', style: 'margin:0' }, [h('span', { class: 'fig-num', text: 'Speed' }), speedTabs.el]),
+        score, pick.el, chart,
+        h('div', { class: 'fig-controls', style: 'margin:0' }, [reveal, h('span', { class: 'fig-num', text: 'Speed' }), speedTabs.el]),
         legend(TROOP_LEGEND), legend(BUILDING_LEGEND),
       ]),
     ]));
-    select(5, false);
+    paintPoints();
     show(0);
-    var played = false;
-    onView(v.el, function () { if (!played && !REDUCE) { played = true; clock.play(); } });
+    pick.show(0, 'not tried yet');
     pauseOffscreen(fig, clock);
 
     fig.coc = {
       set: function (o) {
-        if (o.point !== undefined) { played = true; select(Number(o.point), true); }
+        if (o.point !== undefined) select(Number(o.point), true);
+        if (o.reveal && !reveal.all) reveal.click();
       },
     };
   }
@@ -385,7 +431,7 @@
     layout.forEach(function (b) { if (b[0] === 'wall') walls[b[1] + ',' + b[2]] = 1; });
     // Open on a Giant route that breaks a wall: the thing the figure is about.
     var firstBreach = Math.max(0, P.routes.giant.findIndex(function (r) { return r.walls > 0; }));
-    var state = { troop: 'giant', i: firstBreach, t: 0, visible: false };
+    var state = { troop: 'giant', i: firstBreach, t: 0, visible: false, last: null, raf: 0 };
     var read = h('div', { class: 'ring-sum' });
     var pick = picker('Starting point', P.routes.giant.length, function (i) { state.i = i; drawOne(); });
     var faint = svg('g', {}, v.L.under), live = svg('g', {}, v.L.over), dots = svg('g', {}, v.L.pts);
@@ -422,16 +468,18 @@
     }
     // A troop walking the route, at a steady pace, again and again.
     function walk(now) {
-      if (!state.visible) return;
+      if (!state.visible) { state.last = null; return; }
+      var dt = state.last === null ? 0 : Math.max(0, Math.min(0.1, (now - state.last) / 1000));
+      state.last = now;
       var len = 0, seg = [];
       for (var i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); len += d; }
-      state.t = (state.t + 1 / 60 * 3) % (len + 2);
+      state.t = (state.t + dt * 3) % (len + 2);
       var at = Math.min(state.t, len), k = 0;
       while (k < seg.length && at > seg[k]) { at -= seg[k]; k++; }
       var p = k >= seg.length ? pts[pts.length - 1] : [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * at / (seg[k] || 1), pts[k][1] + (pts[k + 1][1] - pts[k][1]) * at / (seg[k] || 1)];
       walker.setAttribute('cx', p[0]); walker.setAttribute('cy', p[1]);
       walker.setAttribute('fill', state.troop === 'giant' ? 'var(--t-giant)' : state.troop === 'goblin' ? '#65a30d' : 'var(--t-barb)');
-      requestAnimationFrame(walk);
+      state.raf = requestAnimationFrame(walk);
     }
     function nearest(e) {
       var q = vlocal(v, e), routes = P.routes[state.troop], best = state.i, bd = Infinity;
@@ -441,7 +489,7 @@
     v.el.addEventListener('pointermove', nearest);
     v.el.addEventListener('pointerdown', nearest);
     v.el.style.cursor = 'crosshair';
-    onView(v.el, function () { if (!state.visible && !REDUCE) { state.visible = true; requestAnimationFrame(walk); } }, function () { state.visible = false; });
+    onView(v.el, function () { if (!state.visible && !REDUCE) { state.visible = true; cancelAnimationFrame(state.raf); state.raf = requestAnimationFrame(walk); } }, function () { state.visible = false; });
     var troopTabs = tabs('Troop', [['barbarian', 'Barbarian'], ['giant', 'Giant'], ['goblin', 'Goblin']], state.troop, function (t) { state.troop = t; drawAll(); });
     body.appendChild(h('div', { class: 'fig-controls' }, [troopTabs.el, h('span', { class: 'grow' }), read]));
     body.appendChild(v.el);
@@ -535,15 +583,19 @@
     var a = makeVillage(layout, 'The raid stepped every 0.05 s');
     var b = makeVillage(layout, 'The same raid stepped every 0.1 s');
     var capA = h('p', { class: 'cap' }), capB = h('p', { class: 'cap' });
+    var say = h('p', { class: 'coc-say', 'aria-live': 'polite' });
+    var follow = null;
     var end = Math.max(fine.seconds, coarse.seconds);
     var counter = h('span', { class: 'fig-num' });
     var slider = h('input', { type: 'range', min: '0', max: String(end), step: '0.05', 'aria-label': 'Battle time' });
     var clock = player(function (t) { show(t); }, function () { return end; });
     slider.addEventListener('input', function () { clock.stop(); clock.seek(Number(slider.value)); });
     function show(t) {
-      var sa = drawBattle(a, fine, Math.min(t, fine.seconds), { trails: 'a' });
-      var sb = drawBattle(b, coarse, Math.min(t, coarse.seconds), { trails: 'b' });
+      var sa = drawBattle(a, fine, Math.min(t, fine.seconds), { trails: 'a', follow: follow });
+      var sb = drawBattle(b, coarse, Math.min(t, coarse.seconds), { trails: 'b', follow: follow });
       slider.value = String(t);
+      drawTape(t);
+      tell(t);
       counter.textContent = t.toFixed(1) + ' s';
       capA.innerHTML = '';
       capA.appendChild(h('b', { text: 'Every 0.05 s' }));
@@ -552,6 +604,50 @@
       capB.appendChild(h('b', { text: 'Every 0.1 s' }));
       capB.appendChild(document.createTextNode((window.zhT ? '：' : ': ') + sb.destruction + '%' + (t >= coarse.seconds ? ', done at ' + T.coarse.seconds + ' s' : '')));
     }
+    // Where the followed troop is on each board, and how far apart the two are.
+    function tell(t) {
+      var text = 'Tap a troop on either board to follow it on both.';
+      if (follow) {
+        var p = unitAt(fine.byId[follow], Math.min(t, fine.seconds) / fine.dt), q = unitAt(coarse.byId[follow], Math.min(t, coarse.seconds) / coarse.dt);
+        var name = ['Barbarian', 'Archer', 'Giant'][fine.byId[follow].k];
+        if (!p || !q) text = 'This ' + name + ' has not landed yet. Press play.';
+        else if (p.hp <= 0 && q.hp <= 0) text = 'This ' + name + ' has fallen on both boards.';
+        else if (p.hp <= 0 || q.hp <= 0) text = 'This ' + name + ' has fallen on one board and is still fighting on the other.';
+        else text = 'This ' + name + ' is ' + Math.hypot(p.x - q.x, p.y - q.y).toFixed(1) + ' tiles from where it stands on the other board.';
+      }
+      if (say.textContent !== text) say.textContent = text;
+    }
+    [[a, fine], [b, coarse]].forEach(function (pair) {
+      var v = pair[0], D = pair[1];
+      v.el.style.cursor = 'crosshair';
+      v.el.addEventListener('click', function (e) {
+        var q = vlocal(v, e), f = Math.min(D.frames - 1, clock.state.t / D.dt), near = null, far = 2.5;
+        D.units.forEach(function (u) {
+          var p = unitAt(u, f), d = p && p.hp > 0 ? Math.hypot(p.x - q[0], p.y - q[1]) : Infinity;
+          if (d < far) { far = d; near = u.id; }
+        });
+        follow = near;
+        show(clock.state.t);
+      });
+    });
+    // The recording itself: a mark for every action and a line for every step.
+    var TW = 640, TH = 80, tape = svg('svg', { class: 'tape', viewBox: '0 0 ' + TW + ' ' + TH, role: 'img', 'aria-label': 'The whole recording: every action and every step, in order' });
+    var tx = function (t) { return 4 + (TW - 8) * t / end; }, KIND = { swordsman: 0, archer: 1, giant: 2 };
+    svg('text', { x: 4, y: 17 }, tape).textContent = T.replay.actions + ' actions';
+    svg('text', { x: 4, y: 76 }, tape).textContent = T.replay.steps + ' step sizes';
+    var d = '';
+    for (var k = 0; k < T.replay.steps; k++) d += 'M' + tx(k * 0.05).toFixed(1) + ' 46v9';
+    svg('path', { class: 'steps', d: d }, tape);
+    T.replay.at.forEach(function (at, i) {
+      var st = TROOP_STYLE[KIND[T.replay.kinds[i]]], x = tx(at * 0.05);
+      if (st) svg('rect', { x: x - 1.2, y: 26, width: 2.4, height: 12, fill: st.c }, tape);
+      else svg('rect', { class: 'end', x: x - 2, y: 22, width: 4, height: 16 }, tape);
+    });
+    var head = svg('line', { class: 'head', y1: 23, y2: 57 }, tape);
+    function drawTape(t) { head.setAttribute('x1', tx(Math.min(t, end))); head.setAttribute('x2', tx(Math.min(t, end))); }
+    function scrub(e) { clock.stop(); clock.seek((local(tape, e, TW, TH)[0] - 4) / (TW - 8) * end); }
+    tape.addEventListener('pointerdown', function (e) { tape.setPointerCapture(e.pointerId); scrub(e); });
+    tape.addEventListener('pointermove', function (e) { if (e.buttons) scrub(e); });
     var facts = h('dl', { class: 'facts' });
     [
       ['Steps', T.fine.ticks + ' against ' + T.coarse.ticks],
@@ -561,17 +657,21 @@
       ['Replayed from the recording', T.replayHash === T.fine.hash ? 'identical' : 'differs'],
       ['Recording', T.replay.actions + ' actions, ' + T.replay.steps + ' step sizes, ' + (T.replay.bytes / 1024).toFixed(1) + ' KB'],
     ].forEach(function (r) { facts.appendChild(h('div', {}, [h('dt', { text: r[0] }), h('dd', {}, [r[1]])])); });
+    body.appendChild(say);
     body.appendChild(h('div', { class: 'pair' }, [h('div', {}, [a.el, capA]), h('div', {}, [b.el, capB])]));
     body.appendChild(h('div', { class: 'transport', style: 'margin-top:12px' }, [clock.button, slider, counter]));
+    body.appendChild(tape);
+    body.appendChild(legend([TROOP_LEGEND[0], TROOP_LEGEND[2], TROOP_LEGEND[3]]));
     body.appendChild(facts);
     show(0);
     var played = false;
     onView(a.el, function () { if (!played && !REDUCE) { played = true; clock.play(); } });
     pauseOffscreen(fig, clock);
-    fig.coc = { set: function (o) { if (o.time !== undefined) { played = true; clock.stop(); clock.seek(Number(o.time)); } } };
+    fig.coc = { set: function (o) { if (o.unit !== undefined) follow = Number(o.unit); if (o.time !== undefined) { played = true; clock.stop(); clock.seek(Number(o.time)); } } };
   }
 
   // ---- Boot ------------------------------------------------------------------
+  var waiting = {}; // what a link asked of a figure that has no data yet
   function boot() {
     var ids = ['coc-raid', 'coc-paths', 'coc-sweep', 'coc-det'];
     var figs = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
@@ -581,7 +681,7 @@
       return r.json();
     }).then(function (data) {
       var builders = { 'coc-raid': raid, 'coc-paths': paths, 'coc-sweep': sweep, 'coc-det': determinism };
-      figs.forEach(function (fig) { builders[fig.id](fig, data); });
+      figs.forEach(function (fig) { builders[fig.id](fig, data); if (waiting[fig.id]) fig.coc.set(waiting[fig.id]); });
     }).catch(function (err) {
       console.error(err);
       figs.forEach(function (fig) { if (!fig.coc) window.figureFailed(fig); });
@@ -592,7 +692,8 @@
     var a = e.target.closest && e.target.closest('a.act');
     if (!a) return;
     var fig = document.querySelector(a.getAttribute('href'));
-    if (!fig || !fig.coc) return;
+    if (!fig) return;
+    if (!fig.coc) { waiting[fig.id] = Object.assign({}, a.dataset); return; }
     e.preventDefault();
     fig.coc.set(Object.assign({}, a.dataset));
     var r = fig.getBoundingClientRect();

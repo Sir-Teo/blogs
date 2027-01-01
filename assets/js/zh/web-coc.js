@@ -28,7 +28,13 @@ zhWords({
   'Destruction over time for each landing point': '每个落点的摧毁率随时间的变化',
   'at # s': '第 # 秒', 'final, # s': '结束，# 秒', 'final, # s, ended by hand': '结束，# 秒，手动结束',
   '# star, #% in # s': '#1 星，#2%，用时 #3 秒', '# stars, #% in # s': '#1 星，#2%，用时 #3 秒',
-  'Result from here: # star, #% in # s': '从这里进攻：#1 星，#2%，用时 #3 秒', 'Result from here: # stars, #% in # s': '从这里进攻：#1 星，#2%，用时 #3 秒',
+  'Tap a question mark to land the army there. Can you find a place that wins all three stars?': '点一个问号，让军队在那里下兵。你能找到拿满三星的位置吗？',
+  '# of the twelve places win all three stars. Tap one to watch its raid.': '十二个位置里有 # 个能拿满三星。点一个，看那场突袭。',
+  'The black dots are the Giants. Which building do they reach first?': '黑点是巨人。他们先走到哪座建筑？',
+  '# star, #% in # s. You have found # of the # places that win all three stars.': '#1 星，#2%，用时 #3 秒。能拿满三星的 #5 个位置，你找到了 #4 个。', '# stars, #% in # s. You have found # of the # places that win all three stars.': '#1 星，#2%，用时 #3 秒。能拿满三星的 #5 个位置，你找到了 #4 个。',
+  '# star, #% in # s. # of the twelve places win all three.': '#1 星，#2%，用时 #3 秒。十二个位置里有 #4 个能拿满三星。', '# stars, #% in # s. # of the twelve places win all three.': '#1 星，#2%，用时 #3 秒。十二个位置里有 #4 个能拿满三星。',
+  'Show all twelve results': '显示全部十二个结果', 'Hide the results': '隐藏结果', 'Land here': '在这里下兵', '# of #, not tried yet': '第 #1 个，共 #2 个，还没试过',
+  '# of #, # star, #% in # s': '第 #1 个，共 #2 个，#3 星，#4%，用时 #5 秒', '# of #, # stars, #% in # s': '第 #1 个，共 #2 个，#3 星，#4%，用时 #5 秒',
 
   // 2. Routes through walls
   '{a}: routes from the edge': '{a}：从村庄边缘出发的路线', 'Starting point': '起点', 'Troop': '兵种',
@@ -48,6 +54,10 @@ zhWords({
   // 4. Every step, recorded
   'The raid stepped every # s': '每 # 秒一步的突袭', 'The same raid stepped every # s': '同一场突袭，每 # 秒一步', 'Every # s': '每 # 秒一步',
   '#%, done at # s': '#1%，第 #2 秒结束',
+  'Tap a troop on either board to follow it on both.': '在任意一边点一个兵，就能在两边同时跟着它。',
+  'This {a} has not landed yet. Press play.': '这个{a}还没下场。按播放。', 'This {a} has fallen on both boards.': '这个{a}在两边都倒下了。',
+  'This {a} has fallen on one board and is still fighting on the other.': '这个{a}在一边倒下了，在另一边还在打。', 'This {a} is # tiles from where it stands on the other board.': '这个{a}和它在另一边的位置相差 # 格。',
+  'The whole recording: every action and every step, in order': '完整的录像：按顺序排列的每个操作和每一步', '# actions': '# 个操作', '# step sizes': '# 个步长',
   'Steps': '步数', '# against #': '#1 对 #2', 'Battle length': '战斗时长', '# s against # s': '#1 秒对 #2 秒', 'Final state hash': '最终状态的哈希',
   'Same input, run again': '同样的输入再跑一次', 'Replayed from the recording': '用录像重放', 'identical': '完全相同', 'differs': '不同',
   'Recording': '录像', '# actions, # step sizes, # KB': '#1 个操作，#2 个步长，#3 KB'

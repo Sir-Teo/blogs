@@ -24,12 +24,14 @@ figures replay recordings instead of running the simulation in the page.
 ## Prose tied to the shipped data
 
 - Ember Keep: point 4 (northeast) is wiped out at 37%; point 6 takes three
-  stars in 42 s. The raid figure opens on point 6.
+  stars in 42 s. Six of the twelve points take
+  three stars (1, 2, 6, 7, 8 and 11). The raid figure opens with nothing landed.
 - Routes: Giants go through a wall from 20 of 64 points; Barbarians from none (two of
   them reach the Air Sweeper through a gap).
 - Sweep: the Air army three-stars villages 1–8, then falls off.
 - Determinism: a 16 s raid recorded as 45 actions and 317 steps, 9,860 bytes.
   At 10.4 s the 0.05 s run is at 40% and the 0.1 s run at 50%.
+  The first Giant (unit 42) is 0.1 tiles apart in the two runs at 2 s and 3.1 at 10.4 s.
 - Recording sizes not in the JSON, measured as `JSON.stringify(replay).length`
   at web-coc `bbd7508c`: 14,077 to 23,173 bytes for the twelve Ember Keep raids,
   the largest being the 131 s one from point 5.
