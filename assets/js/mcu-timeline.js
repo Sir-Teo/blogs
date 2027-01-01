@@ -91,10 +91,14 @@
 
   // The map comes first; the descriptions are a second, larger file, fetched once the reader turns to the map or the list.
   const load = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  // A link pressed before the map is ready goes to the figure at once and does its work later.
+  let early = null;
+  const hold = ev => { const a = ev.target.closest('a[data-mt]'); if (!a) return; ev.preventDefault(); early = a; fig.scrollIntoView(); };
+  document.addEventListener('click', hold);
   load(fig.dataset.src)
     .then(D => window.inTurn(() => { new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); return D; }))   // the first date loads the browser's date formats
-    .then(D => window.inTurn(() => start(D)))
-    .catch(e => { const l = fig.querySelector('.mt-loading'); if (l) l.remove(); window.figureFailed(fig); console.error(e); });
+    .then(D => window.inTurn(() => { start(D); document.removeEventListener('click', hold); if (early) early.click(); }))
+    .catch(e => { document.removeEventListener('click', hold); const l = fig.querySelector('.mt-loading'); if (l) l.remove(); window.figureFailed(fig); console.error(e); });
 
   function start(D) {
     /* ------------------------------------------------------------- model */
@@ -1046,7 +1050,7 @@
     document.addEventListener('click', ev => {
       const a = ev.target.closest('a[data-mt]'); if (!a) return; ev.preventDefault(); const [c, v] = a.dataset.mt.split(':');
       const r = stage.getBoundingClientRect(); if (r.top < -80 || r.bottom > innerHeight + 120) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-      st.grow = 1; play(false); if (rp) replay();
+      st.grow = 1; play(false); if (rp) replay(); if (!lib.hidden) library(false);      // an open list would cover what the link points at
       if (c !== 'told' && c !== 'replay' && st.told < PRE) setTold(shield ? PRE : LAST);   // a rewound slider would hide what the link points at
       if (c === 'follow') { select(null); if (st.tm) view(0); follow('who', v); } else if (c === 'title') { select(null); if (st.tm) view(0); follow('src', v); } else if (c === 'go') { follow(null); if (st.tm) view(0); st.tz = Math.max(st.tz, small ? 16 : 24); select(v); } else if (c === 'fly') { follow(null); view(1); select(v || 'cave'); } else if (c === 'told') { select(null); follow(null); if (st.tm) view(0); setTold(srcIdx[v]); fit(); } else if (c === 'replay') replay(); else if (c === 'titles') library(true, 'titles'); else if (c === 'worlds' || c === 'tales') library(true, c); else if (c === 'tale') openTale(v); else if (c === 'story') openStory(v || ''); else if (c === 'web') { select(null); follow(null); if (st.tm) view(0); st.web = 1; $('.mt-web').setAttribute('aria-pressed', 'true'); relayout = true; fit(); } else if (c === 'group') { follow(null); openGroup(v); } else if (c === 'reality') { select(null); if (st.tm) view(0); follow('strand', v); } else if (c === 'all') { select(null); follow(null); if (st.tm) view(0); setTold(shield ? PRE : LAST); fit(); }
     });

@@ -29,7 +29,18 @@
     if (!response.ok) throw Error(response.status);
     return response.json();
   }
+  // A link pressed before the atlas is ready goes to the figure at once and opens its story later.
+  let early=null;
+  const hold = e => {
+    const link=e.target.closest('a.act[href="#teyvat"]');
+    if(!link) return;
+    e.preventDefault();
+    early=link;
+    root.scrollIntoView();
+  };
+  document.addEventListener('click',hold);
   Promise.all([load(root.dataset.src),load(root.dataset.quests)]).then(start).catch(error => {
+    document.removeEventListener('click',hold);
     console.error(error);
     for (const fig of [root,document.getElementById('gnoses')]) {
       if (!fig) continue;
@@ -612,6 +623,8 @@
     filter();
     openLink();
     root.classList.add('ready');
+    document.removeEventListener('click',hold);
+    if(early) early.click();
     window.whenNear(document.getElementById('gnoses'), buildGnoses);
     new ResizeObserver(drawSky).observe(map);
     new ResizeObserver(revealRow).observe(list);

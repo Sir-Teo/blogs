@@ -49,7 +49,7 @@
     { "provider": "openai", "model": "GPT-6 Luna", "tier": "Fast", "input": 0.10, "cachedInput": 0.01, "output": 0.50, "notes": "Free & ChatGPT Go default model" },
     { "provider": "google", "model": "Gemini 4 Carbon", "tier": "Frontier", "input": 4.00, "cachedInput": 0.20, "output": 20.00, "notes": "Standard rate from Dec 1, 2026" },
     { "provider": "google", "model": "Gemini 4 Neon", "tier": "High", "input": 3.00, "cachedInput": 0.15, "output": 15.00, "notes": "1M context; Pro & Antigravity default" },
-    { "provider": "google", "model": "Gemini 4 Hydrogen", "tier": "Workhorse", "input": 1.50, "cachedInput": 0.15, "output": 7.50, "notes": "Google AI Plus primary model" },
+    { "provider": "google", "model": "Gemini 4 Hydrogen", "tier": "Workhorse", "input": 1.50, "cachedInput": 0.075, "output": 7.50, "notes": "Google AI Plus primary model" },
     { "provider": "google", "model": "Gemini 3.8 Flash", "tier": "Fast", "input": 0.75, "cachedInput": 0.075, "output": 3.75, "notes": "Batch 50% off ($0.375/$1.875)" }
   ],
   "plans": [
@@ -79,8 +79,8 @@
         "health": 0.00,
         "home": 0.00,
         "homeLabel": "Basic",
-        "colab": 0.00,
-        "colabUnits": 0
+        "colab": 5.00,
+        "colabUnits": 50
       },
       "media": {
         "flowCredits": 200,
@@ -101,18 +101,19 @@
         "altMax": null
       },
       "totals": {
-        "hard": 3.99,
-        "real": 56.99,
-        "max": 181.99
+        "hard": 8.99,
+        "real": 61.99,
+        "max": 186.99
       },
       "perks": [
         "400 GB shared Google One cloud storage",
         "2× free Gemini limits on Gemini 4 Hydrogen",
         "200 monthly Google Flow video credits",
+        "50 Colab compute units/mo",
         "Gemini in Gmail & Google Vids + Chrome auto-browse (select regions)"
       ],
       "caveats": [
-        "No API credits, YouTube Premium, Health/Home Premium, or Colab units",
+        "No API credits, YouTube Premium, or Health/Home Premium",
         "Cannot purchase one-time AI credit top-ups"
       ]
     },

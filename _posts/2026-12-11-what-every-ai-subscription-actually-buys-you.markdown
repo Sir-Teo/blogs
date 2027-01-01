@@ -17,6 +17,14 @@ styles:
 scripts:
   - /assets/js/ai-subscriptions.js
 ---
+Which of these do you already pay for? Tap them, and see what each AI plan would really cost you.
+
+<figure class="fig wide ais ais-open" id="ai-bills" data-ais="bills" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 560px">
+  <div class="ais-body"></div>
+  <figcaption>US list prices on December 11, 2026. Each plan’s fee, minus the bills it would replace. The red mark is the full fee, and green means the plan replaces more than it costs. API credits only pay for that company’s own API. Pro 500 runs off the scale.</figcaption>
+</figure>
+
+Tap <a class="act" href="#ai-bills" data-do="google">storage, YouTube, Health, Home and Colab</a> and Google’s $19.99 plan leaves you $38.97 a month ahead. Tap <a class="act" href="#ai-bills" data-do="api">$200 of API calls</a> and four plans from Anthropic and OpenAI drop to nothing. Now try to make Claude Pro or ChatGPT Plus move.
 
 I pay for AI subscriptions every month, and after pulling apart my [OpenAI export]({{ site.baseurl }}{% post_url 2026-11-15-reading-my-own-openai-export %}) and [Google export]({{ site.baseurl }}{% post_url 2026-11-24-reading-my-own-google-export %}) I started wondering what all those monthly fees are actually buying. On paper the plans look comparable: a budget tier, a $20 tier, a $100 tier, a $200 tier. Once you open the receipts, though, the numbers get weird fast.
 
@@ -26,7 +34,7 @@ A $19.99 [Google AI Pro](https://gemini.google/subscriptions/) plan ships with $
 
 <figure class="fig wide ais" id="ai-landscape" data-ais="landscape" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 501px">
   <div class="ais-body"></div>
-  <figcaption>Draggable 3D Value Cube plotting all twelve plans across monthly price (X, log), compute and media value (Y, log), and hard retail bundle floor (Z). Drag to orbit the space, click any sphere to inspect its receipt, or switch to the 2D Frontier and Stacked Bars views.</figcaption>
+  <figcaption>Each ball is a plan. The floor of the cube has the monthly price (X) and the value of its compute and media (Y), both on log scales. Height is the hard retail floor (Z). Drag to turn the cube, or tap a ball to see its receipt. 2D Frontier and Stacked Bars show the same plans flat.</figcaption>
 </figure>
 
 The easiest way to fool yourself on AI pricing is to lump cash-equivalent perks and theoretical rate limits into one number. I kept them in three separate buckets instead. The **hard retail floor** only counts things you could otherwise buy off the shelf for a published price: API credits, cloud storage at the standard $5 per terabyte consumer rate, YouTube Premium, Google Health Premium, Google Home Premium, and [Google Colab](https://colab.research.google.com/signup) GPU units. On top of that sits **realistic power use** (what an active daily user actually burns across media and coding agents), and above that sits the **max cap ceiling** (exhausting every quota at official API list prices).
@@ -39,7 +47,7 @@ If you want to read exact return multiples at a glance, flip to the <a class="ac
 
 <figure class="fig wide ais" id="ai-anatomy" data-ais="anatomy" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 464px">
   <div class="ais-body"></div>
-  <figcaption>Animated Sankey flows showing how each subscription fee multiplies into individual perks and compute pools inside a price bracket. Hover any plan or category to isolate its flow, or test the sensitivity switches for Google’s legacy $10/TB storage list prices and Ultra’s half-price Veo 3.1 Lite credit rate.</figcaption>
+  <figcaption>The fee is on the left and what it buys is on the right, one price tier at a time. <span class="only-hover">Point at</span><span class="only-touch">Tap</span> a plan or a category to follow its money. From the $100 tier up, two switches try Google’s old $10/TB storage prices and Ultra’s half-price Veo 3.1 Lite clips.</figcaption>
 </figure>
 
 Watching the money fan out inside a single price tier makes the bundling gap hard to unsee. Start on the <a class="act" href="#ai-anatomy" data-do="20-hard">$20 tier with Hard Floor</a> turned on. Claude Pro and ChatGPT Plus have nothing flowing out at all. Google AI Pro splits one $19.99 pipe into six separate retail streams: $10 in Gemini API credits, 5 TB of family cloud storage ($24.99, the same $5 per terabyte Apple charges for the iCloud+ storage that holds my [Apple Photos library]({{ site.baseurl }}{% post_url 2026-12-01-reading-my-own-apple-photos-library %})), YouTube Premium Lite ($8.99), Google Health Premium ($9.99), Google Home Premium Standard ($10), and 200 Colab GPU units ($19.98).
@@ -52,12 +60,12 @@ The weirdest mismatch is down in the <a class="act" href="#ai-anatomy" data-do="
 
 <figure class="fig wide ais" id="ai-compute" data-ais="compute" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 486px">
   <div class="ais-body"></div>
-  <figcaption>Weekly quota telemetry scaled to monthly API spend (sqrt axis so $20 and $500 tiers share one frame). Faded tubes show the uncached ceiling; solid bars track your effective spend as you drag utilization and prompt cache hit rate. Vertical notches mark plans with a five-hour lockout wall.</figcaption>
+  <figcaption>A month of each plan’s quota, priced at API rates. The square-root axis lets $20 and $500 plans share one frame. The pale bar is the ceiling with no caching. The solid bar is what you’d actually use, and it follows the two sliders. The red mark is the fee. Notches mark plans with a five-hour limit.</figcaption>
 </figure>
 
 On paper, a $20 Claude Pro plan returning $737 of API compute (37×) or a $200 Google Ultra 20x plan returning $9,483 (47× in compute alone) sounds too good to be true. Those numbers come from independent quota trackers like [Wokey](https://wokey.ai/) and Remy running real accounts against official uncached API rate cards: roughly $170 a week on Claude Pro (25.9 million tokens), $53 a week on ChatGPT Plus (6.4 million tokens), $121 a week on Google AI Pro’s Neon and Hydrogen pool, $1,590 a week on Claude Ultra, and $2,190 a week on Google Ultra 20x inside Antigravity.
 
-In practice, you never capture the full uncached ceiling. You sleep, you have meetings, and even heavy days usually sit around 30 to 45 percent of the theoretical 24/7 burn rate. More importantly, coding agents re-read the same repo context on almost every turn, and **prompt caching** (reusing an already-processed prefix on the server) knocks cached input reads down by 90 to 97.5 percent across all three providers.
+In practice, you never capture the full uncached ceiling. You sleep, you have meetings, and even heavy days usually sit around 30 to 45 percent of it. Coding agents also re-read the same repo context on almost every turn, and **prompt caching** (reusing an already-processed prefix on the server) cuts the price of those reads by 90 to 97.5 percent across all three providers.
 
 Snap the sliders to <a class="act" href="#ai-compute" data-do="uncached">Uncached Max</a> and then drop back to <a class="act" href="#ai-compute" data-do="cached-agent">Normal Dev (35% / 75%)</a>. Claude Pro’s $737 ceiling compresses to $175 in real cached API spend, and Google Ultra 20x drops from $9,483 to $2,255. That’s still a massive 9× to 11× subsidy over paying per token, which is why serious coding-agent users almost always subscribe before touching a raw API key.
 
@@ -67,10 +75,10 @@ Two catches sit right inside those tubes. Click <a class="act" href="#ai-compute
 
 <figure class="fig wide ais" id="ai-rebate" data-ais="rebate" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 492px">
   <div class="ais-body"></div>
-  <figcaption>Live 12-month API burn tape comparing Anthropic and OpenAI’s monthly-expiring $200 credits against Google Ultra 20x’s $100 rollover bank. Amber segments evaporate at month-end; blue curved arcs carry unused Google credits forward into later months.</figcaption>
+  <figcaption>A year of API bills against two credits. At the top, the $200 from Anthropic or OpenAI, which expires every month. Below it, the $100 from Google Ultra 20x, which rolls over. Amber is credit that expired unused, and blue arcs carry leftover credit forward. <span class="only-hover">Point at</span><span class="only-touch">Tap</span> a month for its numbers.</figcaption>
 </figure>
 
-Once you cross $100 a month, the economics flip completely. Claude Max ($100) and Claude Ultra ($200) now hand back their full subscription price in Claude Platform API credits, and OpenAI does the same across ChatGPT Pro 100, Pro 200, and Pro 500. Google’s grants are smaller—$10 on AI Pro, $40 on Ultra 5x, and $100 on Ultra 20x, claimed inside Google AI Studio after a $5 prepay deposit.
+Once you cross $100 a month, the economics flip. Claude Max ($100) and Claude Ultra ($200) now hand back their full subscription price in Claude Platform API credits, and OpenAI does the same across ChatGPT Pro 100, Pro 200, and Pro 500. Google’s grants are smaller: $10 on AI Pro, $40 on Ultra 5x, and $100 on Ultra 20x, claimed inside Google AI Studio after a $5 prepay deposit.
 
 If your API bill is steady, the math is absurd. Click <a class="act" href="#ai-rebate" data-do="steady-200">Steady Dev ($200/mo, 0% variance)</a> and both Claude Ultra and ChatGPT Pro 200 drop to a net cost of $0 a month. Every chat tab, Claude Code session, and Codex Ultrafast run is effectively free because you were going to spend that $200 on the API anyway.
 
@@ -93,7 +101,7 @@ Try <a class="act" href="#ai-calculator" data-do="api-founder">Solo AI Founder</
 
 <figure class="fig wide ais" id="ai-matrix" data-ais="matrix" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 544px">
   <div class="ais-body"></div>
-  <figcaption>Every plan, dollar layer, API credit rule, and rate-limit policy in one place. Filter by company or click any column header to sort.</figcaption>
+  <figcaption>Every plan with its three values, API credit rule and five-hour limit. Filter by company, or tap a column header to sort. 12m credits roll over for a year, and 1m credits expire every month.</figcaption>
 </figure>
 
 Even a penny-accurate receipt leaves out software features that don’t have a standalone price tag. Filter to <a class="act" href="#ai-matrix" data-do="filter-anthropic">Anthropic</a> and you’re also getting native Excel and PowerPoint integration, Claude in Chrome, Cowork task hand-off, MCP connectors, and Fable 5.2 quotas on Max and Ultra. Filter to <a class="act" href="#ai-matrix" data-do="filter-openai">OpenAI</a> and you get 8× Ultrafast speeds (Codex on Pro 200; full Astra and Sol on Pro 500), overnight Pulse briefings, Maximum Deep Research, persistent sub-agents, and the ChatGPT Health medical sandbox. Filter to <a class="act" href="#ai-matrix" data-do="filter-google">Google</a> and you get Gemini inside Gmail, Docs, Sheets, and Slides, 1,500-page NotebookLM canvases, Project Mariner browser agents, Project Genie 3D worlds on Ultra, external coding-agent routing from Antigravity, six-person family sharing, and 10 percent Google Store cashback on plans with 2 TB or more.
@@ -103,7 +111,7 @@ Going through all twelve receipts changed how I think about picking a plan. I us
 <details class="ais-methods" markdown="1">
 <summary>Pricing sources, valuation formulas, telemetry assumptions, and JSON ledger</summary>
 
-All subscription tiers, included perks, and API rate cards reflect published US pricing as of December 11, 2026 across Anthropic (`claude.com`), OpenAI (`openai.com` / `chatgpt.com`), and Google (`gemini.google` / `one.google.com` / Google AI Studio). Google also sells AI Plus with 2 TB for $9.99 a month; I priced only the 400 GB version.
+All subscription tiers, included perks, and API rate cards reflect published US pricing as of December 11, 2026 across Anthropic (`claude.com`), OpenAI (`openai.com` / `chatgpt.com`), and Google (`gemini.google` / `one.google.com` / Google AI Studio). Google also sells AI Plus with 2 TB for $9.99 a month; I priced only the 400 GB version, which also comes with 50 Colab units a month ($5.00).
 
 **Hard Retail Floor formulas:** Direct API credits are valued at face value ($100/$200 on Claude Max/Ultra; $100/$200/$500 on ChatGPT Pro 100/200/500; $10/$40/$100 on Google AI Pro / Ultra 5x / Ultra 20x). Cloud storage is priced at $5.00 per TB per month—matching Apple iCloud+ (2 TB $9.99, 6 TB $29.99, 12 TB $59.99) and Google One’s former 5 TB standalone tier ($24.99)—yielding $24.99 for 5 TB, $99.99 for 20 TB, and $149.99 for 30 TB. The 400 GB on AI Plus is the exception: I set it at $3.99, a dollar above Google One’s $2.99 200 GB tier, because small tiers cost more per terabyte. Google’s legacy standalone 20 TB ($199.99) and 30 TB ($299.99) list prices are exposed as a sensitivity toggle in Figure 2 rather than folded into the baseline floor. Standalone consumer prices are $8.99/mo for YouTube Premium Lite, $26.99/mo for YouTube Premium Family (both US prices since the April 2026 increase), $9.99/mo for Google Health Premium, $10.00/mo and $20.00/mo for Google Home Premium Standard and Advanced, and $9.99 per 100 units ($49.99 per 500 units) for Google Colab Pay-As-You-Go compute units ($19.98 / $99.98 / $199.96 for 200 / 1,000 / 2,000 units; Colab Pro+ blended pricing at $49.99/600 units would be $16.66 / $83.32 / $166.63). Google Workspace AI is excluded from the Hard Floor to avoid double-counting storage bundled inside Workspace Business Standard ($14.00/mo annual, $16.80/mo flexible).
 

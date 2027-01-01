@@ -22,6 +22,72 @@ figure.fig.ais {
 figure.fig.ais.ready .ais-body { min-height: 0; }
 figure.fig.ais [hidden] { display: none !important; }
 
+/* ------------------------------------ opening figure: the bills you already pay.
+   It stands before the numbered figures, so the numbers in the text stay right. */
+.post-content figure.fig.ais-open { counter-increment: none; }
+.post-content figure.fig.ais-open > figcaption:is(figcaption, :lang(zh-CN))::before { content: none; }
+.ais-bills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ais-bills button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 17px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.2 var(--sans);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ais-bills button span { margin-left: 3px; color: var(--fg-3); }
+.ais-bills button:hover { border-color: var(--fg-3); }
+.ais-bills button[aria-pressed="true"] { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+.ais-bills button[aria-pressed="true"] span { color: inherit; opacity: 0.75; }
+.post-content .ais-say { min-height: 2.9em; margin: 12px 0 8px; font: 15px/1.45 var(--sans); color: var(--fg-2); }
+.ais-say b { color: var(--fg); font-weight: 600; }
+.ais-net-top {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6px 5px;
+  border-bottom: 1px solid var(--line);
+  font: 12px/1.3 var(--sans);
+  color: var(--fg-3);
+}
+.post-content .ais-net { margin: 0; padding: 0; list-style: none; }
+.post-content .ais-net li { margin: 0; padding: 0; transition: transform 0.45s ease; }
+.ais-net li::before { content: none; }
+.ais-net button {
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr) 78px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--fg);
+  font: 13px/1.2 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.ais-net button:hover { background: color-mix(in srgb, var(--fg-3) 6%, transparent); }
+.ais-net button[aria-pressed="true"] { background: var(--subtle); font-weight: 600; }
+.ais-net .n i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; }
+.ais-net .b { position: relative; height: 12px; overflow: hidden; }
+.ais-net .b i { position: absolute; top: 0; bottom: 0; }
+.ais-net .f { border-radius: 2px; background: var(--fg-3); opacity: 0.55; transition: left 0.45s ease, width 0.45s ease; }
+.ais-net .f.cut { -webkit-mask: linear-gradient(90deg, #000 94%, transparent 94% 95%, #000 95% 96.5%, transparent 96.5% 97.5%, #000 97.5%); mask: linear-gradient(90deg, #000 94%, transparent 94% 95%, #000 95% 96.5%, transparent 96.5% 97.5%, #000 97.5%); }
+.ais-net .t { width: 1.5px; background: var(--ai-red); }
+.ais-net .z { width: 1px; background: var(--fg-3); }
+.ais-net .v { font-family: var(--mono); font-size: 12.5px; text-align: right; white-space: nowrap; }
+.ais-net .v.good { color: var(--good); font-weight: 600; }
+@media (max-width: 760px) {
+  .ais-net button { grid-template-columns: 138px minmax(0, 1fr) 68px; gap: 8px; min-height: 34px; padding: 0 2px; }
+  .ais-net-top { padding-inline: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .post-content .ais-net li, .ais-net .f { transition: none; } }
+
 /* ----------------------------------------------------- single hairline header */
 .ais-head {
   display: flex;

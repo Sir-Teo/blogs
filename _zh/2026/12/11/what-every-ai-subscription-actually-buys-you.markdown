@@ -14,6 +14,14 @@ scripts:
   - /assets/js/ai-subscriptions.js
 words: [ai-subscriptions]
 ---
+下面这些，你现在已经在付钱的有哪些？点一点，看看每种 AI 套餐实际要你掏多少。
+
+<figure class="fig wide ais ais-open" id="ai-bills" data-ais="bills" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 560px">
+  <div class="ais-body"></div>
+  <figcaption>2026 年 12 月 11 日的美国标价。每种套餐的月费，减去它能替你省掉的账单。红线是原价，绿色表示省下的比月费还多。API 额度只能用在同一家公司的 API 上。Pro 500 超出了刻度。</figcaption>
+</figure>
+
+点一下<a class="act" href="#ai-bills" data-do="google">存储、YouTube、Health、Home 和 Colab</a>，Google $19.99 的套餐每月反而让你省下 $38.97。点一下<a class="act" href="#ai-bills" data-do="api">$200 的 API 调用</a>，Anthropic 和 OpenAI 有四种套餐降到 $0。再试试看，能不能让 Claude Pro 或 ChatGPT Plus 动一动。
 
 我每个月都在为 AI 订阅付钱。拆完自己的 [OpenAI 数据]({{ site.baseurl }}/zh{% post_url 2026-11-15-reading-my-own-openai-export %})和 [Google 数据]({{ site.baseurl }}/zh{% post_url 2026-11-24-reading-my-own-google-export %})之后，我开始好奇：这些月费到底买到了什么？表面上看，几家的套餐差不多：一个入门档，一个 $20 档，一个 $100 档，一个 $200 档。可一旦摊开账单细看，数字很快就变得离谱。
 
@@ -23,7 +31,7 @@ $19.99 的 [Google AI Pro](https://gemini.google/subscriptions/)，你一个字�
 
 <figure class="fig wide ais" id="ai-landscape" data-ais="landscape" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 501px">
   <div class="ais-body"></div>
-  <figcaption>可以拖动的 3D 价值立方体，十二种套餐都在里面。X 轴是月费（对数），Y 轴是算力和媒体价值（对数），Z 轴是零售保底价值。拖动可以旋转，点任意一个球可以看它的账单，也可以切换到 2D 前沿图和堆叠条形图。</figcaption>
+  <figcaption>每个球是一种套餐。立方体的底面上，X 轴是月费，Y 轴是算力和媒体价值，都用对数刻度；高度（Z 轴）是零售保底价值。拖动可以旋转，点一个球可以看它的账单。2D 前沿图和堆叠条形图画的是同样的套餐。</figcaption>
 </figure>
 
 给 AI 套餐算账，最容易骗到自己的，就是把等同现金的权益和理论上的用量上限加成一个数。我把它们分成三本账。**零售保底**只算那些本来就能按公开标价单独买到的东西：API 额度、按每 TB $5 的通行消费价计算的云存储、YouTube Premium、Google Health Premium、Google Home Premium，以及 [Google Colab](https://colab.research.google.com/signup) 的 GPU 计算单元。往上一层是**实际使用**，也就是一个每天都用的活跃用户在媒体生成和编程智能体上真正会用掉多少。再往上是**拉满上限**，也就是按官方 API 标价把所有配额全部用光。
@@ -36,7 +44,7 @@ $19.99 的 [Google AI Pro](https://gemini.google/subscriptions/)，你一个字�
 
 <figure class="fig wide ais" id="ai-anatomy" data-ais="anatomy" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 464px">
   <div class="ais-body"></div>
-  <figcaption>动态桑基图：在同一价位里，每份订阅费怎样放大成一项项权益和算力。把鼠标移到任意套餐或类别上，可以单独看它的流向。你也可以拨动两个假设开关：一个换成 Google 旧的 $10/TB 存储标价，一个换成 Ultra 半价的 Veo 3.1 Lite 点数。</figcaption>
+  <figcaption>左边是月费，右边是它换来的东西，每次看一个价位。<span class="only-hover">把鼠标移到</span><span class="only-touch">点一下</span>某个套餐或类别，可以单独看它的流向。从 $100 档起还有两个开关：一个换成 Google 旧的 $10/TB 存储标价，一个换成 Ultra 半价的 Veo 3.1 Lite 视频。</figcaption>
 </figure>
 
 看过钱在同一个价位里怎样散开，就很难再忽略各家捆绑的差距。先看<a class="act" href="#ai-anatomy" data-do="20-hard">打开“零售保底”的 $20 档</a>。Claude Pro 和 ChatGPT Plus 那边什么都没流出来。Google AI Pro 则把一根 $19.99 的管子分成六股：$10 的 Gemini API 额度；5 TB 家庭云存储（$24.99，也是每 TB $5，和苹果卖 iCloud+ 存储的价格一样，我的[苹果照片图库]({{ site.baseurl }}/zh{% post_url 2026-12-01-reading-my-own-apple-photos-library %})就放在那里）；YouTube Premium Lite（$8.99）；Google Health Premium（$9.99）；Google Home Premium Standard（$10）；还有 200 个 Colab GPU 计算单元（$19.98）。
@@ -49,7 +57,7 @@ $19.99 的 [Google AI Pro](https://gemini.google/subscriptions/)，你一个字�
 
 <figure class="fig wide ais" id="ai-compute" data-ais="compute" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 486px">
   <div class="ais-body"></div>
-  <figcaption>把每周配额的实测数据换算成每月的 API 花费（平方根轴，这样 $20 和 $500 的套餐才能放进同一张图）。浅色长条是无缓存时的上限，深色部分是实际用掉的价值，拖动利用率和提示词缓存命中率的滑块，它会跟着变。带竖向刻痕的套餐有五小时限制。</figcaption>
+  <figcaption>每种套餐一个月的配额，按 API 价格折算。用平方根轴，$20 和 $500 的套餐才能放进同一张图。浅色长条是无缓存时的上限，深色部分是你实际会用掉的，会跟着两个滑块变。红线是月费。带刻痕的套餐有五小时限制。</figcaption>
 </figure>
 
 纸面上，$20 的 Claude Pro 能换回 $737 的 API 算力（37×），$200 的 Google Ultra 20x 能换回 $9,483（单算力一项就有 47×），好得不像真的。这些数字来自 [Wokey](https://wokey.ai/) 和 Remy 这样的独立配额追踪服务。它们用真实账号去跑，再按官方不含缓存的 API 价目折算，每周大致是：Claude Pro $170（2590 万 token），ChatGPT Plus $53（640 万 token），Google AI Pro 的 Neon 和 Hydrogen 额度池 $121，Claude Ultra $1,590，Google Ultra 20x 在 Antigravity 里 $2,190。
@@ -64,7 +72,7 @@ $19.99 的 [Google AI Pro](https://gemini.google/subscriptions/)，你一个字�
 
 <figure class="fig wide ais" id="ai-rebate" data-ais="rebate" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 492px">
   <div class="ais-body"></div>
-  <figcaption>十二个月的 API 消耗记录：上面是 Anthropic 和 OpenAI 每月过期的 $200 额度，下面是 Google Ultra 20x 可以结转的 $100 额度。琥珀色部分到月底作废，蓝色弧线把没用完的 Google 额度带到后面的月份。</figcaption>
+  <figcaption>一年的 API 账单，对比两种额度：上面是 Anthropic 或 OpenAI 每月过期的 $200，下面是 Google Ultra 20x 可以结转的 $100。琥珀色是没用完就过期的额度，蓝色弧线把剩下的额度带到后面。<span class="only-hover">把鼠标移到</span><span class="only-touch">点一下</span>某个月，可以看当月的数字。</figcaption>
 </figure>
 
 月费一到 $100，账就完全换了一种算法。Claude Max（$100）和 Claude Ultra（$200）现在会把整份月费以 Claude Platform API 额度的形式还给你，OpenAI 的 ChatGPT Pro 100、Pro 200 和 Pro 500 也一样。Google 给得少一些：AI Pro $10，Ultra 5x $40，Ultra 20x $100，而且要先预存 $5，再到 Google AI Studio 里领取。
@@ -90,7 +98,7 @@ $506.93 的零售保底价值拿来当标题很好看，可如果你家没有 Ne
 
 <figure class="fig wide ais" id="ai-matrix" data-ais="matrix" data-src="{{ '/assets/data/ai-subscriptions/plans.json' | relative_url }}" style="--reserve: 544px">
   <div class="ais-body"></div>
-  <figcaption>所有套餐、各层价值、API 额度规则和用量限制都在这一张表里。可以按公司筛选，也可以点任意列标题排序。</figcaption>
+  <figcaption>每种套餐的三种价值、API 额度规则和五小时限制。可以按公司筛选，也可以点列标题排序。标“12 个月”的额度可以结转一年，标“当月”的每月过期。</figcaption>
 </figure>
 
 账单就算精确到分，也会漏掉那些没有单独标价的软件功能。筛选 <a class="act" href="#ai-matrix" data-do="filter-anthropic">Anthropic</a>，你还会得到原生的 Excel 和 PowerPoint 集成、Claude in Chrome、能把任务交出去的 Cowork、MCP 连接器，以及 Max 和 Ultra 上的 Fable 5.2 配额。筛选 <a class="act" href="#ai-matrix" data-do="filter-openai">OpenAI</a>，你会得到 8× 的 Ultrafast 速度（Pro 200 只限 Codex，Pro 500 则对 Astra 和 Sol 全面开放）、夜里自动备好的 Pulse 简报、最高档的 Deep Research、持久运行的子智能体，以及 ChatGPT Health 医疗沙盒。筛选 <a class="act" href="#ai-matrix" data-do="filter-google">Google</a>，你会得到 Gmail、Docs、Sheets 和 Slides 里的 Gemini，1,500 页的 NotebookLM 画布，Project Mariner 浏览器智能体，Ultra 上的 Project Genie 3D 世界，从 Antigravity 调度外部编程智能体的能力，六人家庭共享，以及 2 TB 及以上套餐在 Google Store 的 10% 返现。
@@ -100,7 +108,7 @@ $506.93 的零售保底价值拿来当标题很好看，可如果你家没有 Ne
 <details class="ais-methods" markdown="1">
 <summary>价格来源、估值公式、用量数据的假设和 JSON 账本</summary>
 
-所有订阅档位、附带权益和 API 价目，都以 2026 年 12 月 11 日 Anthropic（`claude.com`）、OpenAI（`openai.com` / `chatgpt.com`）和 Google（`gemini.google` / `one.google.com` / Google AI Studio）公布的美国价格为准。Google 还有一种带 2 TB 存储的 AI Plus，每月 $9.99，我只计算了 400 GB 的版本。
+所有订阅档位、附带权益和 API 价目，都以 2026 年 12 月 11 日 Anthropic（`claude.com`）、OpenAI（`openai.com` / `chatgpt.com`）和 Google（`gemini.google` / `one.google.com` / Google AI Studio）公布的美国价格为准。Google 还有一种带 2 TB 存储的 AI Plus，每月 $9.99，我只计算了 400 GB 的版本，它每月还附带 50 个 Colab 计算单元（$5.00）。
 
 **零售保底的算法：**直接发放的 API 额度按面值计算（Claude Max/Ultra 为 $100/$200；ChatGPT Pro 100/200/500 为 $100/$200/$500；Google AI Pro / Ultra 5x / Ultra 20x 为 $10/$40/$100）。云存储按每 TB 每月 $5.00 计价，与 Apple iCloud+（2 TB $9.99、6 TB $29.99、12 TB $59.99）以及 Google One 以前单独出售的 5 TB 档（$24.99）一致，由此得到 5 TB $24.99、20 TB $99.99、30 TB $149.99。AI Plus 的 400 GB 是例外：我定为 $3.99，比 Google One 的 200 GB 档（$2.99）高一美元，因为小容量档每 TB 的价格更高。Google 以前单独出售的 20 TB（$199.99）和 30 TB（$299.99）标价没有计入基线，而是做成图 2 里的一个开关。单买的消费价格如下：YouTube Premium Lite 每月 $8.99，YouTube Premium Family 每月 $26.99（两者都是 2026 年 4 月涨价后的美国价格）；Google Health Premium 每月 $9.99；Google Home Premium Standard 和 Advanced 每月分别为 $10.00 和 $20.00；Google Colab 按量付费的计算单元每 100 个 $9.99，每 500 个 $49.99（200 / 1,000 / 2,000 个分别为 $19.98 / $99.98 / $199.96；如果按 Colab Pro+ 每 600 个 $49.99 的折算价，则是 $16.66 / $83.32 / $166.63）。Google Workspace AI 不计入零售保底，免得和 Workspace Business Standard（年付每月 $14.00，灵活付费每月 $16.80）里附带的存储重复计算。
 
