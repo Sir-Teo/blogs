@@ -529,7 +529,7 @@
         ctx.fillStyle = C.fg;
         ctx.textAlign = 'left';
         const barTitle = 'Stored SafeTensors (49.23 GiB across 16 shards) vs. Colab L4 Limit (22.03 GiB)';
-        const oneLine = ctx.measureText(barTitle).width <= bw;
+        const oneLine = w >= 680 && ctx.measureText(barTitle).width <= bw;
         ctx.fillText(oneLine ? barTitle : 'Stored weights (49.23 GiB in 16 shards)', padL, by + 6);
         if (!oneLine) ctx.fillText('against the Colab L4 limit (22.03 GiB)', padL, by + 21);
 
@@ -625,7 +625,7 @@
           let last = performance.now();
           const tick = now => {
             if (!visible) { rafId = 0; return; }
-            animT += (now - last) / 1000;
+            animT += Math.max(0, now - last) / 1000;
             last = now;
             if (mode !== 'block') draw();
             rafId = requestAnimationFrame(tick);
@@ -1526,7 +1526,7 @@
       ], `
         <button type="button" data-jump="0" aria-pressed="false">Step 0 (noise)</button>
         <button type="button" data-jump="6" aria-pressed="false">Step 6 (0.969)</button>
-        <button type="button" data-jump="10" aria-pressed="false">Step 10→11 leap</button>
+        <button type="button" data-jump="11" aria-pressed="false">Step 10→11 leap</button>
         <button type="button" data-jump="12" aria-pressed="true">Step 12 (final)</button>
       `);
       const cbox = document.createElement('div');
@@ -1958,9 +1958,13 @@
 
     const hint = document.createElement('div');
     hint.className = 'pl-obs-hint';
-    hint.textContent = window.matchMedia('(hover: none)').matches
-      ? 'Drag to turn · pinch to zoom · tap a photo'
-      : 'Drag to orbit · scroll to zoom · click any generated photo for 4 cross-subject 512-d twins';
+    const noHover = window.matchMedia('(hover: none)').matches;
+    function setHint() {
+      const flat = curLayout === 'pca';
+      hint.textContent = noHover
+        ? (flat ? 'Pinch to zoom · tap a photo' : 'Drag to turn · pinch to zoom · tap a photo')
+        : (flat ? 'Scroll to zoom · click a photo' : 'Drag to turn · scroll to zoom · click a photo');
+    }
 
     const hud = document.createElement('div');
     hud.className = 'pl-obs-hud';
@@ -1979,6 +1983,7 @@
 
     // State
     let curLayout = 'galaxy';
+    setHint();
     let curLens = 'family';
     nameLayout();
     let morph = 1.0;
@@ -2141,7 +2146,7 @@
     function setLayout(key, customCam) {
       if (!LAYOUTS[key]) return;
       curLayout = key;
-      nameLayout();
+      nameLayout(); setHint();
       fromPos.set(curPos);
       toPos.set(LAYOUTS[key].arr);
       morph = reducedMotion ? 1.0 : 0.0;
@@ -2267,6 +2272,7 @@
       setLens(st.lens);
       pinSample(st.sample);
       tourBanner.hidden = false;
+      card.hidden = wrap.clientWidth < 620; // on a phone the banner and the card would hide the map between them
       tourBanner.innerHTML = `<div class="tb-step">GUIDED 3D TOUR · STOP ${i + 1} / ${TOUR_STOPS.length}</div><div class="tb-title">${esc(st.title)}</div><div class="tb-desc">${esc(st.desc)}</div>`;
       tourTimer = setTimeout(() => stepTour(i + 1), 5400);
     }
@@ -3132,7 +3138,7 @@
       'noise-frame': () => apis.noise && apis.noise.select('frame', 'curtain'),
       'noise-gate': () => apis.noise && apis.noise.select('gate', 'curtain'),
       'data-census': () => apis.data && apis.data.setTab('census'),
-      'data-p10': () => apis.data && apis.data.inspectCrop(60),
+      'data-p10': () => apis.data && apis.data.inspectCrop(57),
       'timeline-overlap': () => apis.timeline && apis.timeline.setZoom('overlap'),
       'timeline-restart': () => apis.timeline && apis.timeline.setZoom('restart'),
       'flow-split': () => apis.flow && apis.flow.setMode('split'),
@@ -3152,21 +3158,108 @@
       'ret-webp': () => apis.retrieval && apis.retrieval.selectCell(5, 0, 'webp'),
       'nbr-families': () => apis.neighbors && apis.neighbors.setMode('fam'),
     };
-    all('a.act[data-do]').forEach(a => {
-      a.addEventListener('click', ev => {
-        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
-        ev.preventDefault();
-        const targetId = (a.getAttribute('href') || '').replace(/^#/, '');
-        const el = targetId && document.getElementById(targetId);
-        if (el) el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-        const fn = actionsMap[a.dataset.do];
-        if (fn) fn();
-      });
-    });
+    doLink = name => { if (actionsMap[name]) actionsMap[name](); };
+    if (early) doLink(early);
   }
+
+  // A link pressed before the data is here still goes to its figure, and does its job once the figure can.
+  let doLink = null, early = '';
+  all('a.act[data-do]').forEach(a => {
+    a.addEventListener('click', ev => {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+      const el = document.getElementById((a.getAttribute('href') || '').slice(1));
+      if (!el) return;
+      ev.preventDefault();
+      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      if (doLink) doLink(a.dataset.do); else early = a.dataset.do;
+    });
+  });
 
   init().catch(err => {
     console.error('Photo-LoRA visualization init error:', err);
     all('figure.pl:not(.ready)').forEach(figureFailed);
   });
+})();
+
+// "Which one has seen my photos?", the first figure. The finished pictures come in one small sheet (pairs.webp, cut from
+// the trace strips by _tools/photo-finetune/pairs.py); the strips with all 13 states load only when the slider is used.
+(function () {
+  'use strict';
+  const fig = document.getElementById('pl-pair');
+  if (!fig) return;
+  const zh = /^zh/.test(document.documentElement.lang), L = (en, cn) => zh ? cn : en;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const src = fig.dataset.src, body = fig.querySelector('.plp-body');
+  // column in the sheet, index of the prompt, and whether the trained model is shown on the left
+  const PAIRS = [
+    [5, 160, 1, 'a train winding around a bend', '正在过弯的火车'], [3, 96, 0, 'a black cat on a windowsill', '窗台上的黑猫'],
+    [0, 0, 0, 'a red bicycle beside a brick wall', '砖墙边的红色自行车'], [1, 32, 1, 'a mountain lake edged with pines', '松林环绕的山间湖泊'],
+    [4, 128, 0, 'a reading chair beside a lamp', '台灯旁的阅读椅'], [2, 64, 1, 'a bowl of noodles with scallions', '撒了葱花的一碗面'],
+    [6, 192, 1, 'a scratched brass key on slate', '石板上有划痕的黄铜钥匙'], [7, 224, 0, 'a cyclist rounding a bend', '正在过弯的骑行者'],
+  ];
+  const load = url => new Promise((yes, no) => { const i = new Image(); i.onload = () => yes(i); i.onerror = () => no(new Error(url)); i.src = url; });
+  const strips = new Map();
+  const strip = id => { if (!strips.has(id)) { const p = Promise.all(['base', 'lora'].map(k => load(`${src}/traces/${k}-${id}.webp`))); p.catch(() => strips.delete(id)); strips.set(id, p); } return strips.get(id); };
+
+  load(`${src}/pairs.webp`).then(sheet => {
+    let at = 0, done = false, step = 12, right = 0, turn = 0, moved = false; // moved: the slider has been used on this pair
+    const ask = el('p', 'plp-prompt'), two = el('div', 'plp-two');
+    const panes = [0, 1].map(side => {
+      const b = el('button', 'plp-pane'), c = el('canvas'), t = el('span', 'plp-name');
+      b.type = 'button'; c.width = c.height = 512; c.setAttribute('aria-hidden', 'true'); b.append(c, t);
+      b.addEventListener('click', () => answer(side)); two.append(b); return { b, c, t };
+    });
+    const say = el('p', 'q-say'); say.setAttribute('role', 'status');
+    const slide = el('label', 'q-slide'), range = el('input');
+    range.type = 'range'; range.min = 0; range.max = 12; range.value = 12;
+    slide.append(el('span', '', L('Noise', '噪声')), range, el('span', '', L('Picture', '图片')));
+    const bar = el('div', 'q-bar'), next = el('button', 'q-go'), score = el('span', 'q-label');
+    next.type = 'button'; bar.append(next, score);
+    body.replaceChildren(ask, two, say, slide, bar);
+
+    const trained = side => (side === 0) === !!PAIRS[at][2];
+    async function draw() {
+      const mine = ++turn, [col, id] = PAIRS[at], k = step;
+      let from = null;
+      if (k < 12) {
+        try { from = await strip(id); } catch (e) { if (mine === turn) say.textContent = L('The steps could not load. Move the slider to try again.', '中间步骤没能加载。再拖一下滑块试试。'); return; }
+        if (mine !== turn) return;
+      }
+      panes.forEach((p, side) => {
+        const g = p.c.getContext('2d'), row = trained(side) ? 1 : 0;
+        if (from) g.drawImage(from[row], k * 256, 0, 256, 256, 0, 0, 512, 512); else g.drawImage(sheet, col * 256, row * 256, 256, 256, 0, 0, 512, 512);
+      });
+      if (!done || !moved) return;
+      if (k === 0) say.textContent = L('Before the first step. Both sides are the same noise.', '还没开始的时候，两边是同一片噪声。');
+      else say.textContent = k < 12 ? L(`After step ${k} of 12.`, `走完第 ${k} 步，共 12 步。`) : L('After the last step, the finished pictures.', '走完最后一步，就是成图。');
+    }
+    function show() {
+      const p = PAIRS[at];
+      ask.textContent = L(`“a photograph of ${p[3]}, eye-level framing in soft overcast light”`, `“一张照片：${p[4]}，平视取景，阴天柔光”`);
+      panes.forEach((x, side) => {
+        x.b.disabled = done; x.b.classList.toggle('mine', done && trained(side));
+        x.t.textContent = done ? (trained(side) ? L('Trained on my photos', '用我的照片训练过') : L('Never saw them', '没看过我的照片')) : side ? L('The right one', '右边这张') : L('The left one', '左边这张');
+      });
+      slide.style.visibility = done ? '' : 'hidden'; next.style.visibility = done ? '' : 'hidden';
+      next.textContent = at + 1 < PAIRS.length ? L('Next pair', '下一对') : L('Start again', '从头再来');
+      const n = at + (done ? 1 : 0); score.textContent = n ? L(`${right} of ${n} right`, `猜对 ${right} / ${n}`) : '';
+      if (!done) say.textContent = L('Which one comes from the model that has seen my photos? Tap it.', '哪一张出自看过我照片的模型？点它。');
+      draw();
+    }
+    function answer(side) {
+      if (done) return;
+      const ok = trained(side), left = trained(0);
+      done = true; if (ok) right++;
+      show();
+      say.textContent = L(`${ok ? 'Right' : 'No'}, the ${left ? 'left' : 'right'} one has seen my photos. Drag the slider back to the noise that both started from.`, `${ok ? '对了' : '不对'}，${left ? '左' : '右'}边这张出自看过我照片的模型。把滑块拖回去，看看两边共同的起点。`);
+      next.focus({ preventScroll: true });
+    }
+    range.addEventListener('input', () => { step = Number(range.value); moved = true; range.setAttribute('aria-valuetext', L(`step ${step} of 12`, `第 ${step} 步，共 12 步`)); draw(); });
+    next.addEventListener('click', () => {
+      if (at + 1 < PAIRS.length) at++; else at = right = 0;
+      done = moved = false; step = 12; range.value = 12; show(); panes[0].b.focus({ preventScroll: true });
+    });
+    fig.classList.add('ready');
+    show();
+  }).catch(err => { console.error(err); window.figureFailed(fig); });
 })();

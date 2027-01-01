@@ -1160,3 +1160,14 @@ figure.fig.pl [hidden] {
 }
 
 @media (max-width: 380px) { .pl-legend span { white-space: normal; } }
+
+/* "Which one has seen my photos?", the first figure: one prompt, two pictures to choose from. */
+.plp-body { max-width: 620px; margin: 0 auto; }
+.post-content .quiet .plp-prompt { margin: 0 0 12px; color: var(--soft); font: 400 15px/1.45 var(--font-sans); }
+.plp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.quiet .plp-pane { display: block; min-width: 0; padding: 0; border: 0; background: none; text-align: left; }
+.plp-pane canvas { width: 100%; height: auto; aspect-ratio: 1; border-radius: 3px; }
+.plp-pane:not(:disabled):hover canvas { box-shadow: 0 0 0 2px var(--ink); } .plp-pane:disabled { color: var(--ink); cursor: default; }
+.plp-pane.mine canvas { box-shadow: 0 0 0 2px var(--one); }
+.plp-name { display: block; margin-top: 6px; color: var(--soft); font-size: 13px; line-height: 1.4; } .plp-pane.mine .plp-name { color: var(--one); font-weight: 500; }
+.plp .q-say { min-height: 3em; } .plp .q-slide { margin-top: 6px; } .plp .q-go { min-width: 112px; min-height: 44px; }

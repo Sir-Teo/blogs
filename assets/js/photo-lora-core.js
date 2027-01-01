@@ -1668,18 +1668,24 @@
     box.addEventListener('pointerdown', inspect);
     box.addEventListener('pointerleave', () => { hoverTime = null; draw(); });
 
+    // The line below the plot follows: the cache for the overlap, the training for the restart and the whole run.
+    function zoomTo(z) {
+      zoom = z;
+      hoverRow = z === 'overlap' ? 3 : 4;
+      hoverTime = null;
+      all('button[data-zoom]', ui.actions).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zoom === zoom)));
+      draw();
+    }
     all('button[data-zoom]', ui.actions).forEach(btn => {
       btn.onclick = () => {
-        zoom = btn.dataset.zoom;
-        all('button[data-zoom]', ui.actions).forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-        draw();
+        zoomTo(btn.dataset.zoom);
       };
     });
 
     observeWidth(box, draw);
     draw();
     return {
-      setZoom: z => { zoom = z; all('button[data-zoom]', ui.actions).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zoom === zoom))); draw(); },
+      setZoom: zoomTo,
     };
   }
 
