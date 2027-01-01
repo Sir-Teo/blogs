@@ -128,7 +128,7 @@
     const shell = makeShell(fig, 'Monthly visits, spend and marketing pushes', [
       { cls: 'blue', label: 'Home (45)' },
       { cls: 'amber', label: 'Road (26)' },
-      { cls: 'hollow', label: 'Dormant pushes (83)' },
+      { cls: 'pale', label: 'Dormant pushes (83)' },
       { cls: 'teal', label: 'Cum. spend ($667.85)' },
     ], [
       { key: 'replay17', label: '▶ Replay 17s', cls: 'accent', pressed: false },

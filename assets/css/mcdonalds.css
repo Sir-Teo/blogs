@@ -55,6 +55,7 @@ figure.fig.mcd [hidden] { display: none !important; }
 .mcd-legend .amber i { background: var(--m-amber); }
 .mcd-legend .red i { background: var(--m-red); }
 .mcd-legend .ink i { background: var(--fg); }
+.mcd-legend .pale i { border-radius: 2px; background: var(--m-amber); opacity: 0.35; }
 .mcd-legend .hollow i { background: var(--bg); border: 1.5px solid var(--fg-2); }
 
 /* Minimalist pill actions (at most 1–3 per figure) */
