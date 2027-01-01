@@ -114,8 +114,9 @@
 
   function stream(fig) {
     var body = mount(fig);
-    var state = { speed: 70, latency: 1.6, adaptive: false, k: 0, playing: false };
-    var sim;
+    var state = { speed: 70, latency: 2.5, adaptive: false, k: 0, playing: false, run: 0 };
+    var sim, seen = false;
+    var say = h('p', { class: 'gta-say', 'aria-live': 'polite' });
     var W, H;
     var road = svg('svg', { class: 'road', role: 'img', 'aria-label': 'Top-down view of the car, its loaded window and the next one' });
     var TW, TH = 58, TP = { l: 8, r: 8 };
@@ -135,6 +136,10 @@
         ['Windows loaded', String(sim.installs.length)],
         ['Holds', sim.holds + (sim.holds ? ', ' + sim.held.toFixed(1) + ' s' : '')],
       ]));
+      say.textContent = sim.holds
+        ? 'The car stops ' + sim.holds + (sim.holds === 1 ? ' time' : ' times') + ' and stands still for ' + sim.held.toFixed(1) + ' of 60 seconds.'
+        : 'The car never stops. Every new circle arrives in time.';
+      if (W) { drawMap(); markMap(); }
       state.k = Math.min(state.k, sim.frames.length - 1);
       if (!state.playing && W) draw(state.k);
     }
@@ -171,12 +176,49 @@
       svg('text', { class: f.held ? 'st held' : 'st', x: X(f.x), y: cy + 30, 'text-anchor': 'middle' }, road).textContent = f.held ? 'held' : f.pend !== null ? 'loading' : '';
       if (timeline.cursor) { timeline.cursor.setAttribute('x1', timeline.gx(f.t)); timeline.cursor.setAttribute('x2', timeline.gx(f.t)); }
     }
+    // Every speed against every loading time, each a full minute of driving.
+    // A cell is red by the share of the minute the car stood still.
+    var maps = {}, MH = 168, MP = { l: 34, r: 8, t: 6, b: 22 }, V0 = 10, V1 = 80, DV = 5, L0 = 0.2, L1 = 4, DL = 0.2;
+    var map = svg('svg', { class: 'chart map', role: 'img', 'aria-label': 'Speed across, loading time up. Red marks the pairs at which the car has to stop.' });
+    var cells = svg('g', {}, map), marker = svg('circle', { class: 'knob', r: 6 }, map), drawn = '';
+    var mapX = function (v) { return MP.l + (W - MP.l - MP.r) * (v - V0 + DV / 2) / (V1 - V0 + DV); };
+    var mapY = function (l) { return MH - MP.b - (MH - MP.t - MP.b) * (l - L0 + DL / 2) / (L1 - L0 + DL); };
+    function drawMap() {
+      var key = state.adaptive + ' ' + W;
+      if (key === drawn) return;
+      drawn = key;
+      var m = maps[state.adaptive];
+      if (!m) {
+        m = maps[state.adaptive] = [];
+        for (var v = V0; v <= V1; v += DV) for (var l = L0; l <= L1 + 1e-9; l += DL) m.push([v, l, driveSim(v, l, state.adaptive).held / 60]);
+      }
+      clear(cells);
+      var cw = mapX(V0 + DV) - mapX(V0), ch = mapY(L0) - mapY(L0 + DL);
+      m.forEach(function (c) {
+        svg('rect', { class: c[2] ? 'held' : 'clean', x: mapX(c[0]) - cw / 2, y: mapY(c[1]) - ch / 2, width: cw - 1, height: ch - 1, style: c[2] ? 'fill-opacity:' + Math.min(0.9, 0.18 + c[2] * 1.1).toFixed(2) : null }, cells);
+      });
+      [1, 2, 3, 4].forEach(function (l) { svg('text', { x: MP.l - 6, y: mapY(l) + 3.5, 'text-anchor': 'end' }, cells).textContent = l + ' s'; });
+      [20, 40, 60, 80].forEach(function (v) { svg('text', { x: v === 80 ? W - MP.r : mapX(v), y: MH - 6, 'text-anchor': v === 80 ? 'end' : 'middle' }, cells).textContent = v + ' m/s'; });
+      svg('text', { class: 'zl', x: mapX(28), y: mapY(1.2), 'text-anchor': 'middle' }, cells).textContent = 'never stops';
+      svg('text', { class: 'zl', x: mapX(66), y: mapY(3.3), 'text-anchor': 'middle' }, cells).textContent = 'has to wait';
+    }
+    function markMap() { marker.setAttribute('cx', mapX(Math.max(V0, state.speed))); marker.setAttribute('cy', mapY(state.latency)); }
+    function pickOnMap(e) {
+      var p = local(map, e, W, MH), v = V0 - DV / 2 + (p[0] - MP.l) / (W - MP.l - MP.r) * (V1 - V0 + DV), l = L0 - DL / 2 + (MH - MP.b - p[1]) / (MH - MP.t - MP.b) * (L1 - L0 + DL);
+      speedS.set(Math.round(Math.max(V0, Math.min(V1, v))));
+      latS.set(Math.round(Math.max(L0, Math.min(L1, l)) * 10) / 10);
+    }
+    map.addEventListener('pointerdown', function (e) { seen = true; map.setPointerCapture(e.pointerId); pickOnMap(e); });
+    map.addEventListener('pointermove', function (e) { if (e.buttons) pickOnMap(e); });
+    map.addEventListener('pointerup', function () { state.k = 0; run(); });
+
+    // Each run has its own number, so pressing again never leaves two clocks going.
     function run() {
       if (REDUCE) { state.k = sim.frames.length - 1; draw(state.k); return; }
       state.playing = true;
-      var last = performance.now();
+      var mine = ++state.run, last = performance.now();
       function tick(now) {
-        if (!state.playing) return;
+        if (!state.playing || mine !== state.run) return;
         var adv = Math.max(1, Math.round((now - last) / 1000 * 30)); // three simulated seconds per real second
         if (now - last < 30) { requestAnimationFrame(tick); return; }
         last = now;
@@ -194,17 +236,48 @@
       draw(state.k);
     });
 
+    body.appendChild(say);
     body.appendChild(h('div', { class: 'fig-controls' }, [speedS.el, latS.el]));
     body.appendChild(h('div', { class: 'fig-controls' }, [leadTabs.el, h('span', { class: 'grow' }), play]));
     body.appendChild(road);
     body.appendChild(timeline);
     body.appendChild(h('div', { class: 'key' }, [
-      h('span', {}, [h('i', { class: 'k-win' }), 'loaded window']), h('span', {}, [h('i', { class: 'k-hold' }), 'hold line']),
+      h('span', {}, [h('i', { class: 'k-win' }), 'loaded']), h('span', {}, [h('i', { class: 'k-hold' }), 'hold line']),
       h('span', {}, [h('i', { class: 'k-pend' }), 'loading']), h('span', {}, [h('i', { class: 'k-tick' }), 'window arrives']),
       h('span', {}, [h('i', { class: 'k-held' }), 'held']),
     ]));
+    body.appendChild(map);
     body.appendChild(factsBox);
 
+    restart();
+    onWidth(function (small) {
+      W = small ? 340 : 640; H = small ? 170 : 300; TW = W;
+      resize(road, W, H);
+      resize(timeline, TW, TH);
+      resize(map, W, MH);
+      drawTimeline();
+      draw(state.k);
+      drawMap();
+      markMap();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { if (es[0].isIntersecting && !seen) { seen = true; run(); } }, { threshold: 0.5 }).observe(road);
+    }
+
+    fig.gta = {
+      set: function (o) {
+        seen = true;
+        if (o.speed) speedS.set(Number(o.speed));
+        if (o.latency) latS.set(Number(o.latency));
+        if (o.lead) leadTabs.set(o.lead);
+        state.k = 0;
+        run();
+      },
+    };
+  }
+
+  function measured(fig) {
+    var body = mount(fig);
     // What the port's own probe measured in the game (from its notes): window
     // load times and holds on a scripted 90-second drive, before and after the
     // streaming fixes. The times are the worker's alone.
@@ -230,31 +303,7 @@
       });
     }
     body.appendChild(meas);
-
-    restart();
-    onWidth(function (small) {
-      W = small ? 340 : 640; H = small ? 170 : 300; TW = W;
-      resize(road, W, H);
-      resize(timeline, TW, TH);
-      drawTimeline();
-      draw(state.k);
-      drawMeasured(small);
-    });
-    var seen = false;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { if (es[0].isIntersecting && !seen) { seen = true; run(); } }, { threshold: 0.5 }).observe(road);
-    }
-
-    fig.gta = {
-      set: function (o) {
-        seen = true;
-        if (o.speed) speedS.set(Number(o.speed));
-        if (o.latency) latS.set(Number(o.latency));
-        if (o.lead) leadTabs.set(o.lead);
-        state.k = 0;
-        run();
-      },
-    };
+    onWidth(drawMeasured);
   }
 
   // =========================================================================
@@ -395,7 +444,7 @@
       var last = performance.now(), acc = 0;
       function tick(now) {
         if (!playing) return;
-        acc += now - last; last = now;
+        acc += Math.max(0, now - last); last = now;
         while (acc >= state.frame) { acc -= state.frame; nextFrame(); }
         if (thread.terminated) { stop(); return; }
         requestAnimationFrame(tick);
@@ -536,7 +585,7 @@
       state.running = true;
       var last = performance.now(), quiet = 0;
       function tick(now) {
-        var dt = Math.min(0.05, (now - last) / 1000);
+        var dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
         last = now;
         for (var i = 0; i < 4; i++) step(dt / 4);
         draw();
@@ -852,7 +901,7 @@
         var t0 = performance.now();
         (function demo(now) {
           if (state.dragging) return;
-          var t = (now - t0) / 1000;
+          var t = Math.max(0, (now - t0) / 1000);
           state.x = t < 2.4 ? Math.sin(Math.min(1, t / 2.4) * Math.PI) * 0.7 : 0;
           draw();
           if (t < 2.4) requestAnimationFrame(demo);
@@ -864,7 +913,7 @@
 
   // ---- Boot ------------------------------------------------------------------
   function boot() {
-    var builders = { 'gta-stream': stream, 'gta-vm': vmFigure, 'gta-traffic': traffic, 'gta-res': resolution, 'gta-dxt': dxt, 'gta-steer': steering };
+    var builders = { 'gta-stream': stream, 'gta-measured': measured, 'gta-vm': vmFigure, 'gta-traffic': traffic, 'gta-res': resolution, 'gta-dxt': dxt, 'gta-steer': steering };
     Object.keys(builders).forEach(function (id) {
       var fig = document.getElementById(id);
       if (!fig) return;

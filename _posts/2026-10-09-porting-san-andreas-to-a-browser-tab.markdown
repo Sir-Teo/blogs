@@ -26,7 +26,11 @@ scripts:
   - /assets/js/web-gta.js
 ---
 
-What happens if you drive faster than your phone can load the road?
+What happens if you drive faster than your phone can load the road? On this one, each circle of map takes 2.5 seconds to arrive, and the car keeps having to wait. Lower **Speed** until it never stops.
+
+<figure class="fig" id="gta-stream">
+<figcaption>The blue circle has loaded, and the dashed grey one is on its way. If the car crosses the dotted line first, it has to wait. The map underneath covers every speed and loading time, and darker red means more waiting. Tap it to try one. The road is made up. The code that decides when to load and when to wait is the port's own.</figcaption>
+</figure>
 
 I ran into that problem building **web-gta**, a port of *Grand Theft Auto: San Andreas* that runs in a browser tab. It runs the original mission scripts and streams the game’s 900 MB world as you drive. At highway speed the browser has to get the next stretch of road ready before the car gets there.
 
@@ -81,26 +85,26 @@ Most gameplay is ported from `gta-reversed`, the community's C++ reconstruction 
 
 ## Streaming the map
 
-<figure class="fig" id="gta-stream">
-<figcaption>Change how long each stretch of road takes to load. The region follower runs for a minute on a made-up road with that load time fixed. The strip below shows the real game on the same scripted 90-second drive before and after the fixes.</figcaption>
-</figure>
+The circles in the figure at the top are how the world arrives. I call them windows: 180 units of full detail, surrounded by low-detail models out to 1,000 units. A small state machine, the region follower, watches a point just ahead of the car. Once that point drifts 30% of a radius from the current window's center, it asks the worker for the next window. If the car gets 85% of the way to the edge before the new window arrives, the game pauses on a *streaming hold* rather than let CJ drive off the end of the collision mesh.
 
-The world arrives in windows: 180 units of full detail, surrounded by low-detail models out to 1,000 units. A small state machine, the region follower, watches a point just ahead of the car. Once that point drifts 30% of a radius from the current window's center, it asks the worker for the next window. If the car gets 85% of the way to the edge before the new window arrives, the game pauses on a *streaming hold* rather than let CJ drive off the end of the collision mesh.
-
-On the made-up straight road above, <a class="act" href="#gta-stream" data-speed="70" data-latency="2" data-lead="fixed">at 70 m/s with 2-second windows</a>, each window lands just in time and the car never stops. <a class="act" href="#gta-stream" data-speed="70" data-latency="2.1" data-lead="fixed">At 2.1 seconds</a>, that extra tenth of a second pushes the car past the 85% line, and the holds start repeating.
+On that made-up road, <a class="act" href="#gta-stream" data-speed="70" data-latency="2" data-lead="fixed">at 70 m/s with 2-second windows</a>, each window lands just in time and the car never stops. <a class="act" href="#gta-stream" data-speed="70" data-latency="2.1" data-lead="fixed">At 2.1 seconds</a>, that extra tenth of a second pushes the car past the 85% line, and the holds start repeating.
 
 Players reported freezes on fast highways. I sent a car diagonally across the real map at 70 m/s on a scripted 90-second drive. It stopped 53 times and spent 28.6 seconds standing still.
 
+<figure class="fig" id="gta-measured">
+<figcaption>The real game on the same scripted 90-second drive, before and after the fixes. The dark bars show how long the worker spent on each window. Each red mark is one stop.</figcaption>
+</figure>
+
 Each time the streaming worker loaded a window, it decoded every model. Only then did it throw away the ones already in memory. I moved that check *before* decoding and cached the collision data. The worker went from 1.3–1.9 seconds per window to 60–350 milliseconds. That measures the worker alone. The time that matters to the driver runs from requesting a window to having it ready to drive on, and that takes longer.
 
-I changed how far ahead the follower looks, too. It used to look two seconds ahead. Now it measures how long a window takes to load and adds 0.8 seconds. Try <a class="act" href="#gta-stream" data-speed="70" data-latency="2.1" data-lead="adaptive">the figure's second tab</a>. Even the 2.1-second windows arrive in time.
+I changed how far ahead the follower looks, too. It used to look two seconds ahead. Now it measures how long a window takes to load and adds 0.8 seconds. Try <a class="act" href="#gta-stream" data-speed="70" data-latency="2.1" data-lead="adaptive">the figure's second tab</a>. Even the 2.1-second windows arrive in time. It only buys a little at this speed, because the follower never looks more than 144 units ahead. <a class="act" href="#gta-stream" data-speed="70" data-latency="2.2" data-lead="adaptive">At 2.2 seconds</a> the holds are back. Loading faster is what clears the road.
 
 With both fixes, the car stopped just once on that same drive, for 1.4 seconds at the start. A second scripted drive, a loop through Los Santos, caught a leak of Rapier physics bodies that every unit test had missed.
 
 ## Running the original scripts
 
 <figure class="fig wide" id="gta-vm">
-<figcaption>The port's script decoder and interpreter on a six-instruction script assembled for this page. Below, the port's census of the 1,570 commands the original scripts use, as of 8 October 2026.</figcaption>
+<figcaption>Press Step to run one instruction, or tap a line to see the bytes it's made of. The port's own decoder and interpreter run a six-instruction script assembled for this page. The bar at the bottom counts how the port handled the 1,570 commands the original scripts use, as of 8 October 2026.</figcaption>
 </figure>
 
 San Andreas's story missions, side jobs, cutscene timing, and ambient events are all compiled into Rockstar's SCM bytecode: `main.scm` plus roughly two hundred mission scripts loaded on demand. web-gta runs that original bytecode. Each script thread steps through instructions (a two-byte opcode followed by type-tagged arguments) until it reaches a `WAIT`, then sleeps until the game clock catches up. <a class="act" href="#gta-vm" data-wait="1000" data-play="1">Set the wait to a full second</a> and the thread spends nearly all its time asleep, which is what most of the game's background threads are doing at any moment.
@@ -128,7 +132,7 @@ A desktop open-world game in a mobile browser hits three limits at once: how man
 On <a class="act" href="#gta-res" data-kind="gpu" data-base="45">a phone limited by its GPU</a>, stepping down to 85% brings back smooth frames immediately. On <a class="act" href="#gta-res" data-kind="cpu" data-base="45">a phone limited by its CPU</a>, fewer pixels make no difference, so the controller undoes the step after one window and backs off, waiting twice as long before each retry rather than blurring the screen for nothing.
 
 <figure class="fig" id="gta-dxt">
-<figcaption>One 8-byte DXT1 block through the port's decoder, to 32-bit colour and to the 16 bits a phone gets. The two endpoint colours and the sixteen indices are the whole block; click an index to change it. The strip counts only the DXT1 textures: with the rest, the total around Grove Street went from about 108 MB to 62 MB.</figcaption>
+<figcaption>One 8-byte DXT1 block through the port's decoder, to 32-bit colour and to the 16 bits a phone gets. The two endpoint colours and the sixteen indices are the whole block; press an index to change it. The strip counts only the DXT1 textures: with the rest, the total around Grove Street went from about 108 MB to 62 MB.</figcaption>
 </figure>
 
 The PC release stores textures in DXT, a compressed format few mobile GPUs can read directly, so the port decodes them on the CPU as each texture is uploaded to the GPU. Decoding DXT1, the format most of the world's textures use, to 16-bit colour (`RGB5A1`: five bits per channel and one for transparency) instead of 32-bit halves its memory: around Grove Street, from 93 MB to 46 MB. <a class="act" href="#gta-dxt" data-swap="1">Swap the block's two endpoint colours</a> to see DXT1's transparency mode switch on: when the first endpoint is no larger than the second (`c0 <= c1`), index `3` means transparent.

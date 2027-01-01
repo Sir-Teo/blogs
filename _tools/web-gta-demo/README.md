@@ -24,7 +24,9 @@ catching the interpreter's watchdog error.
 These follow from the port's code, so they change only if that code does:
 
 - Streaming at 70 m/s with the figure's toy loop: no holds with 2.0 s windows,
-  holds from 2.1 s.
+  holds from 2.1 s. Looking ahead by loading time moves that to 2.2 s, no more,
+  because the follower caps its look-ahead at 80% of the radius (144 units).
+- The top figure opens at 2.5 s and 70 m/s: 23 holds, 10.2 s of the minute.
 - Braking at cruise 20, cars 4.8 long: stop below a 5.8-unit gap (centre to
   centre), crawl at 1 from 5.8 to 7.8, stop from 7.8 to 8.8. So a follower
   stopped 8.5 behind stays put and one placed 7.5 behind creeps up to 5.8.

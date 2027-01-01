@@ -57,6 +57,13 @@
 .chart.measured .held { fill: none; stroke: var(--held); stroke-width: 2.2; }
 .chart.sizes { margin-top: 14px; }
 
+/* One sentence that says what is on show. */
+.post-content .fig .gta-say { min-height: 3em; margin: 0 0 8px; font: 400 15px/1.5 var(--sans); color: var(--fg); }
+@media (min-width: 621px) { .post-content .fig .gta-say { min-height: 1.5em; } }
+.chart.map { margin-top: 18px; cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.chart.map .clean { fill: var(--accent); fill-opacity: 0.09; }
+.chart.map .knob { cursor: inherit; }
+
 /* -------------------------------------------------------------- stream */
 .road { display: block; width: 100%; height: auto; }
 .road .bg { fill: var(--road); }
