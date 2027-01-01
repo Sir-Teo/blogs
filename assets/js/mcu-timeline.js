@@ -680,7 +680,7 @@
     }
     function tick(now_) {
       raf = 0; if (!vis) return;
-      const dt = Math.min((now_ - t0) / 1000, .05); t0 = now_; T += dt;
+      const dt = Math.min(Math.max(now_ - t0, 0) / 1000, .05); t0 = now_; T += dt;      // a frame can be stamped earlier than the press that asked for it
       const k = reduce ? 1 : 1 - Math.exp(-dt * 7), ap = (o, a, b, e) => { const d = o[b] - o[a]; if (Math.abs(d) > e) { o[a] += d * k; dirty = true; } else o[a] = o[b]; };
       if (!st.open) st.tx = clamp(st.tx, minX(), maxX()); ap(st, 'x', 'tx', .002); ap(st, 'z', 'tz', .002);
       if (st.m !== st.tm) { const s = reduce ? 1 : dt / 1.25; st.m = st.tm > st.m ? Math.min(st.m + s, st.tm) : Math.max(st.m - s, st.tm); dirty = true; if (st.m === st.tm) bitmaps.clear(); }
