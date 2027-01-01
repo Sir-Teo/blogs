@@ -153,7 +153,7 @@
   }
 
   // =========================================================================
-  // Figure 2: 24-Film Frame-Barcode Atlas (#ev-atlas)
+  // Figure 3: 24-Film Frame-Barcode Atlas (#ev-atlas)
   // =========================================================================
   function initAtlas(fig, data) {
     var body = mount(fig);
@@ -542,6 +542,7 @@
       ['3', '3 · √2 hole'],
       ['4', '4 · Newton'],
     ], '1', function (v) {
+      if (racing) { race(Number(v)); return; }
       stopPlay();
       var baseT = BEAT_SHOWCASE_EN[Number(v)];
       tCur = langMode === 'en' ? baseT : mapTimeEnToZh(baseT);
@@ -554,7 +555,8 @@
       ['en', 'EN 2:25'],
       ['zh', '中文 2:31'],
     ], langMode, function (v) {
-      if (v === langMode) return;
+      if (racing) endRace();
+      if (v === langMode) { renderScore(); return; }
       tCur = v === 'zh' ? mapTimeEnToZh(tCur) : mapTimeZhToEn(tCur);
       langMode = v;
       renderScore();
@@ -562,8 +564,12 @@
     });
 
     var readoutEl = h('span', { class: 'fig-num' });
+    var raceBtn = h('button', { type: 'button', class: 'btn score-race', text: 'Race both languages', onclick: function () {
+      race(Math.max(1, segs[currentSegIndex(tCur, langMode)][5]));
+    } });
 
     body.appendChild(h('div', { class: 'fig-controls' }, [
+      raceBtn,
       playBtn,
       beatTabs.el,
       langTabs.el,
@@ -578,12 +584,21 @@
       role: 'img',
       'aria-label': 'Live Manim vector canvas for Contraction (Analysis, Built Part 4)'
     });
+    var mainSvg = stageSvg;
     var pipCanvas = h('canvas', { width: 384, height: 216, role: 'img' });
     var pipLabel = h('span', { text: '4K render', 'aria-hidden': 'true' });
     var pipWrap = h('div', { class: 'score-pip', title: 'Actual 2160p60 frame rendered by Manim' }, [pipCanvas, pipLabel]);
 
     var stageScroll = h('div', { class: 'score-scroll', tabindex: '0', role: 'region', 'aria-label': 'Scene drawing, scrolls sideways on small screens' }, [stageSvg]);
-    body.appendChild(h('div', { class: 'score-stage' }, [stageScroll, pipWrap]));
+    var stageEl = h('div', { class: 'score-stage' }, [stageScroll, pipWrap]);
+    body.appendChild(stageEl);
+    // The race: one stage per language, started together
+    var raceSvgs = ['en', 'zh'].map(function (l) {
+      return svg('svg', { class: 'score-canvas', viewBox: '0 0 760 428', role: 'img', 'aria-label': l === 'en' ? 'The scene at the pace of the English voice' : 'The scene at the pace of the Chinese voice' });
+    });
+    var raceTags = [h('p', {}), h('p', {})];
+    var raceEl = h('div', { class: 'score-pair', hidden: '' }, raceSvgs.map(function (v, i) { return h('div', {}, [v, raceTags[i]]); }));
+    body.appendChild(raceEl);
 
     // Karaoke word-synced subtitle bar
     var karaokeEl = h('div', { class: 'score-karaoke' });
@@ -592,7 +607,7 @@
     // Dual-language 82-segment timeline
     var tlSvg = svg('svg', { class: 'score-timeline' });
     body.appendChild(tlSvg);
-    var tlW = fitWidth(tlSvg, function () { buildTimelineStatic(); renderScore(); });
+    var tlW = fitWidth(tlSvg, function () { buildTimelineStatic(); if (!racing) renderScore(); });
 
     var legendEl = h('div', { class: 'legend', style: 'margin-top:6px' }, [
       h('span', {}, [h('i', { style: 'background:var(--play-col)' }), 'self.play() · 57 segments, 58.6 s in both languages']),
@@ -1075,7 +1090,7 @@
       var seg = segs[si];
 
       readoutEl.textContent = fmtPrecise(tCur) + ' / ' + fmtPrecise(maxDur) +
-        ' · #' + si + ' ' + seg[4];
+        ' · ' + (seg[4] === 'play' ? 'drawing' : 'waiting');
       setSlider(tlSvg, tCur, maxDur, fmtClock(tCur) + ', ' + (seg[4] === 'play' ? 'animation' : 'wait') + ' ' + si);
 
       drawManimStage(te);
@@ -1122,7 +1137,10 @@
         karaokeEl.appendChild(span);
       });
 
-      // Update playhead on dual timeline
+      drawHead(te, tz);
+    }
+    // The playhead joins the same moment on both tracks
+    function drawHead(te, tz) {
       if (playheadGroup) {
         clear(playheadGroup);
         var W = tlW(), padL = 58, padR = 14;
@@ -1142,7 +1160,7 @@
 
     function tick(now) {
       if (!playing) return;
-      var dt = Math.min(0.1, (now - lastTs) / 1000);
+      var dt = clamp((now - lastTs) / 1000, 0, 0.1);
       lastTs = now;
       var maxDur = langMode === 'en' ? score.en_duration : score.zh_duration;
       tCur += dt;
@@ -1154,7 +1172,61 @@
       renderScore();
       if (playing) rafId = requestAnimationFrame(tick);
     }
+    // Both languages from the start of one part, four times as fast
+    var RACE_SPEED = 4, racing = null;
+    function race(beat) {
+      stopPlay();
+      var mine = segs.filter(function (x) { return x[5] === beat; }), add = function (col, kind) {
+        return mine.reduce(function (n, x) { return n + (!kind || x[4] === kind ? x[col] : 0); }, 0);
+      };
+      racing = { beat: beat, from: [mine[0][0], mine[0][2]], dur: [add(1), add(3)], play: add(1, 'play'), wait: [add(1, 'wait'), add(3, 'wait')], t0: null, drawn: [false, false] };
+      stageEl.hidden = true;
+      raceEl.hidden = false;
+      beatTabs.set(String(beat), true);
+      raceBtn.textContent = 'Race again';
+      clear(karaokeEl);
+      karaokeEl.appendChild(h('span', { text: 'Same drawing, two voices, four times as fast.' }));
+      rafId = requestAnimationFrame(raceFrame);
+    }
+    function raceFrame(now) {
+      if (!racing) return;
+      if (racing.t0 === null) racing.t0 = now;
+      var t = REDUCE ? 1e6 : Math.max(0, now - racing.t0) / 1000 * RACE_SPEED, over = true;
+      var at = racing.dur.map(function (d, i) {
+        var v = Math.min(t, d);
+        if (v < d) over = false;
+        if (!racing.drawn[i]) {
+          racing.drawn[i] = v >= d;
+          stageSvg = raceSvgs[i];
+          var local = racing.from[i] + Math.min(v, d - 0.02);
+          drawManimStage(i ? mapTimeZhToEn(local) : local);
+          raceTags[i].textContent = (i ? 'Chinese' : 'English') + ', ' + v.toFixed(1) + ' s' + (v >= d ? ', done' : '');
+        }
+        return racing.from[i] + v;
+      });
+      stageSvg = mainSvg;
+      drawHead(at[0], at[1]);
+      readoutEl.textContent = '';
+      if (!over) { rafId = requestAnimationFrame(raceFrame); return; }
+      var out = 'The drawing took ' + racing.play.toFixed(1) + ' s in both. The waiting took ' + racing.wait[0].toFixed(1) + ' s in English and ' + racing.wait[1].toFixed(1) + ' s in Chinese.';
+      clear(karaokeEl);
+      karaokeEl.appendChild(h('span', { text: out }));
+      announce(out);
+    }
+    // Back to one stage, at the end of the part that was raced
+    function endRace() {
+      if (!racing) return;
+      var b = racing.beat;
+      racing = null;
+      if (rafId) cancelAnimationFrame(rafId);
+      stageEl.hidden = false;
+      raceEl.hidden = true;
+      raceBtn.textContent = 'Race both languages';
+      tCur = langMode === 'en' ? BEAT_SHOWCASE_EN[b] : mapTimeEnToZh(BEAT_SHOWCASE_EN[b]);
+    }
+
     function startPlay() {
+      endRace();
       // If sitting at a beat's showcase timestamp, start playing from the beginning of that beat so the build-up animates
       var te = langMode === 'en' ? tCur : mapTimeZhToEn(tCur);
       var si = currentSegIndex(te, 'en');
@@ -1177,6 +1249,7 @@
     // Timeline scrubbing
     scrubber(tlSvg, 'Position in the scene', function (e) {
       stopPlay();
+      endRace();
       var rect = tlSvg.getBoundingClientRect();
       var y = (e.clientY - rect.top) / rect.height * 112;
       var maxT = Math.max(score.en_duration, score.zh_duration);
@@ -1188,6 +1261,7 @@
       renderScore();
     }, function (n) {
       stopPlay();
+      endRace();
       tCur += n;
       updateBeatTabHighlight();
       renderScore();
@@ -1195,12 +1269,14 @@
 
     buildTimelineStatic();
     renderScore();
-    onFramesReady(renderScore);
+    onFramesReady(function () { if (!racing) renderScore(); });
 
     // Prose action links: <a class="act" href="#ev-score" data-beat="3" data-lang="zh">
     document.querySelectorAll('a.act[href="#ev-score"]').forEach(function (a) {
       a.addEventListener('click', function () {
         stopPlay();
+        if (a.hasAttribute('data-race')) { race(Number(a.getAttribute('data-race'))); return; }
+        endRace();
         var nl = a.getAttribute('data-lang');
         if (nl && nl !== langMode) {
           langMode = nl;
@@ -1247,8 +1323,8 @@
     var selectedRule = lex.rules[0];
 
     var modeTabs = tabs('View mode', [
-      ['palette', 'Semantic colors (' + pal.tokens.length + ' of ' + pal.total_tokens + ')'],
-      ['lexicon', 'IPA lexicon (' + lex.rules.length + ' of ' + lex.total_rules + ')'],
+      ['palette', 'Colors (' + pal.tokens.length + ' of ' + pal.total_tokens + ')'],
+      ['lexicon', 'Pronunciation (' + lex.rules.length + ' of ' + lex.total_rules + ')'],
     ], viewMode, function (v) {
       viewMode = v;
       renderView();
@@ -1282,7 +1358,6 @@
       if (viewMode === 'palette' && selectedToken) {
         var t = selectedToken;
         var ratio = wcagContrastVsManimBg(t.hex);
-        var grade = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'AA Large';
 
         // Mini #0E1117 Manim stage preview
         var pSvg = svg('svg', { viewBox: '0 0 250 74', role: 'img', 'aria-label': 'Manim dark stage preview for C.' + t.name });
@@ -1311,7 +1386,7 @@
           h('div', { class: 'pal-insp-head' }, [
             h('span', { class: 'pal-insp-title', style: 'color:' + t.hex, text: 'C.' + t.name }),
             h('span', { class: 'pal-insp-badge', text: t.hex }),
-            h('span', { class: 'pal-insp-badge', text: ratio.toFixed(1) + ':1 vs #0E1117 (' + grade + ')' }),
+            h('span', { class: 'pal-insp-badge', text: 'contrast ' + ratio.toFixed(1) + ':1' }),
             h('span', { class: 'pal-insp-badge', text: t.group }),
           ]),
           h('div', { class: 'pal-insp-desc', text: t.desc }),
@@ -1327,8 +1402,8 @@
         var r = selectedRule;
         var pSvg2 = svg('svg', { viewBox: '0 0 250 74', role: 'img', 'aria-label': 'G2P to IPA override preview' });
         svg('rect', { x: 0, y: 0, width: 250, height: 74, rx: 5, fill: '#0e1117', stroke: 'rgba(255,255,255,0.12)' }, pSvg2);
-        svg('text', { x: 14, y: 24, fill: '#f87171', font: '500 11.5px var(--sans)' }, pSvg2).textContent = 'Default G2P:  ' + r.wrong;
-        svg('text', { x: 14, y: 44, fill: '#4ade80', font: '600 12px var(--sans)' }, pSvg2).textContent = 'IPA override: ' + r.right;
+        svg('text', { x: 14, y: 24, fill: '#f87171', font: '500 11.5px var(--sans)' }, pSvg2).textContent = 'Without it: ' + r.wrong;
+        svg('text', { x: 14, y: 44, fill: '#4ade80', font: '600 12px var(--sans)' }, pSvg2).textContent = 'With the rule: ' + r.right;
         svg('text', { x: 14, y: 63, fill: '#9aa4b2', font: '11px var(--mono)' }, pSvg2).textContent = r.ipa;
 
         var meta2 = h('div', { class: 'pal-insp-meta' }, [
@@ -1485,7 +1560,7 @@
         type: 'checkbox',
         onchange: function (e) { showMask = e.target.checked; drawCanvases(); }
       }),
-      '320×180 diff mask',
+      'Show only the lit pixels',
     ]);
 
     var commitReadout = h('span', { class: 'fig-num' });
@@ -1689,6 +1764,14 @@
   var srcUrl = figs[0].getAttribute('data-src');
   var inits = { 'ev-atlas': initAtlas, 'ev-score': initScore, 'ev-palette': initPalette, 'ev-qa': initQa };
   var started = false;
+  // A link pressed before its figure is ready is pressed again once it is.
+  var live = {}, waiting = null;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.act'), id = a && (a.getAttribute('href') || '').slice(1);
+    if (!id || !inits[id] || live[id]) return;
+    waiting = a;
+    start();
+  });
 
   function start() {
     if (started) return;
@@ -1700,7 +1783,12 @@
         return r.json();
       })
       .then(function (data) {
-        return window.inTurns(figs, function (fig) { if (inits[fig.id]) inits[fig.id](fig, data); });
+        return window.inTurns(figs, function (fig) {
+          if (!inits[fig.id]) return;
+          inits[fig.id](fig, data);
+          live[fig.id] = true;
+          if (waiting && waiting.getAttribute('href') === '#' + fig.id) { var a = waiting; waiting = null; a.click(); }
+        });
       })
       .catch(function (err) {
         console.error('explainer-videos figures failed to load:', err);

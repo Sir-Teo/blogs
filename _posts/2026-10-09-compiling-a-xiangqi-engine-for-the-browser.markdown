@@ -25,19 +25,17 @@ scripts:
   - /assets/js/web-xiangqi.js
 ---
 
-If you play chess, xiangqi (Chinese chess) looks familiar for about a minute. Then a piece standing next to your horse stops it from moving. A cannon jumps over a piece to capture. And when the same position comes round again, you have to work out who forced the repetition before you can call it a draw.
+If you play chess, xiangqi (Chinese chess) looks familiar for about a minute. Then a piece standing next to your horse stops it from moving. A cannon jumps over a piece to capture. And when the same position comes round again, you have to work out who forced the repetition before you can call it a draw. Two pieces stand next to the horse below. Where can it go?
+
+<figure class="fig" id="xq-rules" style="--reserve: 490px">
+<figcaption>Dots mark the moves web-xiangqi allows, crosses the ones it rules out. Press a cross to see a ring around the piece in the way. After the horse, pick up any piece.</figcaption>
+</figure>
 
 I built **web-xiangqi** to analyze positions and review games with Pikafish, the strongest open-source xiangqi engine. It’s a C++ fork of Stockfish for a nine-by-ten board with a river across the middle and a palace at each end. I compiled it to WebAssembly and serve its 53.7 MB neural network from a static host. The boards below run the app’s own rules and notation code. The evaluations come from the same build of Pikafish that ships with the app.
 
-This post describes the app as of October 2026. Since December it has run a newer Pikafish with a 50.3 MB network, six cores and Emscripten 7.0.5, and it asks the engine to rule on repetitions.
-
 ## The rules
 
-<figure class="fig" id="xq-rules">
-<figcaption>Pick up a piece. Dots mark the moves web-xiangqi allows, crosses the ones it rules out. Point at a cross or tap it to see a ring around any piece in the way.</figcaption>
-</figure>
-
-Try these four rules on the board above. They can trip you up even if you play chess every day.
+Four rules can trip you up even if you play chess every day. Press one to set it up on the board above.
 
 - <a class="act" href="#xq-rules" data-preset="horse">A horse's leg can be blocked</a> by a piece on the straight step before its diagonal turn.
 - <a class="act" href="#xq-rules" data-preset="elephant">An elephant's eye can be blocked</a> at the midpoint of its two-point diagonal, and elephants may never cross the river.
@@ -125,6 +123,8 @@ With Emscripten `6.0.2`, Pikafish would answer `uci` and then hang. I never got 
 
 Beside the 700 KB core sits `pikafish.nnue`, a 53.7 MB weight file that makes up 97.6% of a first visit's download. It's already Zstandard-compressed, so gzipping it on the server makes it 8.8 KB *larger*. Browsers won't keep a response that big in their ordinary HTTP cache, so the app's service worker stores the network in Cache Storage itself. The same service worker attaches the two cross-origin isolation headers GitHub Pages can't send, which is what unlocks threads: an eight-thread search runs at 3.7 million nodes a second, against 414,000 on one.
 
+This post describes the app as of October 2026. Since December it has run a newer Pikafish with a 50.3 MB network, six cores and Emscripten 7.0.5, and it asks the engine to rule on repetitions.
+
 ## The halfmove clock
 
 <figure class="fig" id="xq-clock" style="--reserve: 360px" data-src="{{ '/assets/data/web-xiangqi-demo.json' | relative_url }}">
@@ -143,7 +143,7 @@ Early versions of web-xiangqi wrote `0` into the clock of every FEN they sent an
 <figcaption>Step through both loops and compare the verdicts after each move. Where do web-xiangqi and Pikafish disagree?</figcaption>
 </figure>
 
-Repetition is where xiangqi breaks hardest from chess. Repeating a position three times isn't an automatic draw: the result depends on *who is forcing the loop*. A player who gives check on every move of a cycle loses unless they deviate, and so does a player who endlessly chases an unprotected piece.
+Repetition is where xiangqi differs most from chess. Repeating a position three times isn't an automatic draw: the result depends on *who is forcing the loop*. A player who gives check on every move of a cycle loses unless they deviate, and so does a player who endlessly chases an unprotected piece.
 
 The app's own TypeScript catches <a class="act" href="#xq-repetition" data-line="check" data-move="5">perpetual check</a> as soon as the cycle forms, since every recorded move already carries a check flag. It deliberately doesn't guess at <a class="act" href="#xq-repetition" data-line="chase" data-move="11">perpetual chase</a>. Deciding whether a move legally "chases" means knowing which piece became newly attacked, whether it's defended, and a tangle of exceptions for pinned pieces, generals, and soldiers. As the source comments put it, guessing would be worse than saying nothing. So the app calls an unverified loop a draw *unless a chase is involved*, and the WebAssembly patch exposes Pikafish's internal `rulejudge` command, which rules correctly on both lines above.
 

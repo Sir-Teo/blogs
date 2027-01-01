@@ -61,6 +61,7 @@
 }
 
 /* Space held until each figure mounts, caption included */
+#tv-walk { --reserve: 720px; }
 #tv-map { --reserve: 800px; }
 #tv-workbench { --reserve: 950px; }
 #tv-bridges { --reserve: 1270px; }
@@ -360,20 +361,20 @@
   margin-bottom: 10px;
 }
 .tv-presets .tv-pill {
-  padding: 2.5px 6px;
-  font-size: 10.5px;
-  gap: 4px;
+  padding: 4px 9px;
+  font-size: 12px;
+  gap: 5px;
 }
 .tv-pill {
   display: inline-flex;
   align-items: center;
   gap: 4.5px;
-  padding: 2.5px 6.5px;
+  padding: 4px 9px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
   background: var(--bg);
   color: var(--fg-2);
-  font: 11px/1.35 var(--sans);
+  font: 12px/1.35 var(--sans);
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
@@ -396,14 +397,14 @@
   flex: none;
 }
 .tv-search {
-  padding: 2.5px 8px;
+  padding: 4px 9px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
   background: var(--bg);
   color: var(--fg);
-  font: 10.75px/1.35 var(--sans);
-  width: 116px;
-  flex: 0 1 116px;
+  font: 12px/1.35 var(--sans);
+  width: 130px;
+  flex: 0 1 130px;
   min-width: 88px;
 }
 .tv-spacer { flex: 1; }
@@ -510,10 +511,8 @@
   min-width: 0;
 }
 .tv-lin-hdr {
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--fg-3);
   margin-bottom: 2px;
 }
@@ -668,59 +667,19 @@
   color: var(--fg-2);
 }
 
-/* 77-step chain view */
-.tv-chain-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.tv-skyline-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.tv-chain-panel > .tv-scroll { margin-bottom: 0; }
-.tv-chain-box {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--subtle);
-}
-.tv-chain-box-hdr {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 11.75px;
-  color: var(--fg-2);
-}
-.tv-chain-ribbon {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3.5px;
-}
-.tv-chain-step {
-  padding: 2px 5.5px;
-  border: 1px solid var(--line-2);
-  border-radius: 4px;
-  background: var(--bg);
-  font: 10.5px/1.3 var(--mono);
-  color: var(--fg-2);
-  cursor: pointer;
-  transition: transform 0.1s, border-color 0.1s;
-}
-.tv-chain-step:hover {
-  color: var(--fg);
-  border-color: var(--fg-3);
-}
-.tv-chain-step.active {
-  background: var(--fg);
-  color: var(--bg);
-  border-color: var(--fg) !important;
-  font-weight: 600;
-}
+/* Figure 1: one chain, walked. The names come from quiet.css. */
+.tw-head { min-height: 74px; }
+.post-content .tw-name { margin: 0; max-width: 34em; color: var(--ink); font: 500 19px/1.3 var(--font-sans); }
+.post-content .tw-where { margin-top: 3px; }
+.tw-map { width: 100%; height: 400px; cursor: ew-resize; touch-action: pan-y; }
+.tw-go { min-width: 84px; }
+#tv-walk .q-tabs { margin-top: 4px; }
+.tw-list { columns: 2; column-gap: 28px; margin: 0; padding: 0 0 6px; font-size: 13.5px; list-style-position: inside; color: var(--faint); }
+.post-content .tw-list li { margin: 0; break-inside: avoid; }
+.tw-list button { display: inline; min-height: 32px; padding: 4px 2px; border: 0; background: none; color: var(--soft); text-align: left; }
+.tw-list button:hover { color: var(--ink); } .tw-list button[aria-current="step"] { color: var(--one); font-weight: 500; }
+@media (max-width: 640px) { .tw-head { min-height: 92px; } .tw-list { columns: 1; } .tw-list button { min-height: 38px; } .tw-map { height: 380px; } }
+.tv-test { margin-top: 6px; font-size: 12.5px; color: var(--fg-3); } .tv-test summary { min-height: 30px; cursor: pointer; } .tv-hits { font-size: 12.5px; color: var(--fg-3); }
 
 /* ------------------------------------------- Figure 3: 13-Field Workbench */
 .tv-field-bar {
@@ -960,7 +919,7 @@
 .tv-audit-canvas {
   display: block;
   width: 100%;
-  height: auto;
+  height: 205px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--c-panel);
@@ -1011,14 +970,14 @@
   .tv-flow-row { min-height: 36px; }
 
   /* Long rows scroll sideways instead of wrapping into a wall of buttons. */
-  .tv-field-bar, .tv-bridge-pills, .tv-chain-ribbon {
+  .tv-field-bar, .tv-bridge-pills {
     flex-wrap: nowrap;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     padding-bottom: 4px;
   }
-  .tv-field-btn, .tv-bridge-pills .tv-pill, .tv-chain-step { flex: none; }
-  .tv-chain-step { min-height: 36px; padding-inline: 9px; font-size: 12px; }
+  .tv-field-btn, .tv-bridge-pills .tv-pill { flex: none; }
+  .tv-search { font-size: 16px; }
 }
 
 @media (max-width: 480px) { .arch .el { font-size: 11.5px; } }

@@ -16,6 +16,17 @@ zhWords({
   'The Opera Game’s # positions, # + # + # + #': '歌剧院对局的 # 个局面，分成 # + # + # + #',
 
   // Grading one move
+  '# of #. You were level. This move loses a pawn.': '第 #1 题，共 #2 题。原本势均力敌，这一步丢了一个兵。',
+  '# of #. You were a rook up. This move loses a pawn.': '第 #1 题，共 #2 题。原本多一个车，这一步丢了一个兵。',
+  '# of #. You were level. This move loses three pawns.': '第 #1 题，共 #2 题。原本势均力敌，这一步丢了三个兵。',
+  '# of #. You were ten pawns up. This move loses three.': '第 #1 题，共 #2 题。原本领先十个兵，这一步丢了三个。',
+  '# of #. You were nine and a half pawns down. This move lets them force mate.': '第 #1 题，共 #2 题。原本落后九个半兵，这一步让对方可以强行将杀。',
+  'What would you call it?': '你会给它什么评语？', 'Your verdict': '你的评语', 'Next question': '下一题', 'Start again': '从头再来', 'Guess five moves': '猜五步棋',
+  'Yes, {a}. Chances of winning: #% before, #% after.': '对，{a}。赢棋机会：走棋前 #%，走棋后 #%。',
+  'web-chess says {a}. Chances of winning: #% before, #% after.': 'web-chess 的评级是{a}。赢棋机会：走棋前 #%，走棋后 #%。',
+  'Yes, {a}. Chances of winning: #% before, #% after. You got # of #.': '对，{a}。赢棋机会：走棋前 #%，走棋后 #%。#4 题里你答对了 #3 题。',
+  'web-chess says {a}. Chances of winning: #% before, #% after. You got # of #.': 'web-chess 的评级是{a}。赢棋机会：走棋前 #%，走棋后 #%。#4 题里你答对了 #3 题。',
+  'Drag either dot along the curve to try other moves.': '沿曲线拖动任意一个圆点，试试别的棋步。',
   'Winning chances against the engine score, with the positions before and after a move': '引擎分数对应的赢棋机会，标出一步棋之前和之后的局面',
   'pawns, for the side moving': '走棋方的分数（兵）', 'Score before the move': '走棋前的分数', 'Score after the move': '走棋后的分数',
   'before': '前', 'after': '后', '# pawns': '# 个兵', '# points': '# 个百分点', 'more': '更多',

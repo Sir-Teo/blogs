@@ -60,6 +60,9 @@
 .xb .preview { fill: none; stroke: var(--accent); stroke-width: 0.06; stroke-dasharray: 0.12 0.08; }
 .xb .target.cap { fill: none; stroke: var(--accent); stroke-width: 0.07; }
 .xb .no { stroke: var(--xq-no); stroke-width: 0.06; stroke-linecap: round; }
+.xb .ask { fill: #fff; fill-opacity: 0.85; stroke: var(--accent); stroke-width: 0.05; }
+.xb .ask-t { fill: var(--accent); font: 600 0.36px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.btns .btn[hidden] { display: none; }
 .xb .blocker { fill: none; stroke: var(--xq-no); stroke-width: 0.06; stroke-dasharray: 0.12 0.09; }
 .xb .arrow { fill: var(--xq-move); pointer-events: none; }
 .xb .arrow.best { fill: rgba(5, 150, 105, 0.82); }

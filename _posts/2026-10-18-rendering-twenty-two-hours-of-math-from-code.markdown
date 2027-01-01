@@ -23,11 +23,33 @@ scripts:
   - /assets/js/explainer-videos.js
 ---
 
-The same scene lasts 144.8 seconds in English and 151.3 in Chinese. Every animation takes exactly the same time in both versions. The difference is in the pauses.
+The same scene lasts 144.8 seconds in English and 151.3 in Chinese. Every animation takes the same time in both versions. The difference is in the pauses. <a class="act" href="#ev-score" data-race="2">Race the two</a> and see which one waits longer.
+
+<figure class="fig wide" id="ev-score" style="--reserve: 940px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
+<figcaption>The scene <code>Contraction</code>, redrawn in your browser from the finished film's timings. Blue is drawing: 57 animations, 58.6 s in both languages. Amber is waiting: 25 pauses, and 16 of them stretch or shrink to fit the voice. The other 9 are short and fixed. Drag along the two bars to look at any moment.</figcaption>
+</figure>
 
 I make long films about math, physics, machine learning and markets with a Python project I call **explainer-videos**. So far I've made 24 films, with 16.4 hours in English and another 5.6 in Chinese. Thirteen of them are on [my YouTube channel](https://www.youtube.com/@teozeng3999), from [the Navier–Stokes equations](https://youtu.be/ULc5slvLoew) to [how large language models work](https://youtu.be/o0ENWGEVJm0).
 
 I keep the source code in Git and leave the video files out. Python generates every frame, equation, simulation and subtitle with [Manim Community](https://www.manim.community/). I synthesize the narration locally. When I change a line of dialogue, the next build adjusts the timing for me.
+
+## The voice is the clock
+
+I don't write timings into a scene. The narration carries inline `<bookmark mark='...'/>` tags. `VoiceoverScene` takes them out before the speech is made, and notes the moment the next word starts:
+
+```py
+with self.voiceover(
+    "<bookmark mark='a'/> To solve cosine of x equals x, just iterate ... "
+    "<bookmark mark='b'/> On the graph, bounce between the curve and the diagonal ..."
+) as vo:
+    self.play(FadeIn(head[0]), Create(ax), Create(dg), FadeIn(dl))
+    vo.wait_until("a")
+    self.play(Create(cg), FadeIn(cl))
+    vo.wait_until("b")
+    self.play(Create(web), run_time=4.0, rate_func=linear)
+```
+
+Compare <a class="act" href="#ev-score" data-beat="1" data-lang="en">the English cobweb</a> with <a class="act" href="#ev-score" data-beat="1" data-lang="zh">the Chinese render</a>. Each `self.play()` draws for the same time in both. Each `vo.wait_until()` waits for the voice, so I can reuse the scene code without cutting the film again. In the <a class="act" href="#ev-score" data-race="2">proof</a>, the Chinese voice takes 6.5 seconds longer. In <a class="act" href="#ev-score" data-race="4">Newton's method</a> it finishes first.
 
 ## A film is a package
 
@@ -80,37 +102,15 @@ Now `tools/build.py` gives every worker a separate TeX directory and caps the ca
 
 Each strip above squeezes a whole film into 300 thin slices of color, so you can see its structure before pressing play. Look for <a class="act" href="#ev-atlas" data-film="navier_stokes" data-sample="5">the blue and orange wake behind a cylinder at Re = 40</a> in *Navier–Stokes*; <a class="act" href="#ev-atlas" data-film="riemann" data-sample="5">the rainbow arrows of the sixth-power residue symbol</a> in [*The Riemann Hypothesis*](https://youtu.be/1vG6NoYvbN4); or <a class="act" href="#ev-atlas" data-film="llm" data-sample="2">an orange attention matrix from GPT-2</a> in *How LLMs Work*.
 
-## The voice is the clock
-
-<figure class="fig wide" id="ev-score" style="--reserve: 910px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
-<figcaption><code>Contraction</code> (<code>videos/analysis/analysis4/s05_contraction.py</code>) rendered in English (144.8 s) and Chinese (151.3 s) from the same scene class. The 57 <code>self.play()</code> segments run for the same 58.6 s in both languages. Of the 25 waits between them, 16 stretch or contract to fit the speech (11 <code>vo.wait_until()</code> holds and 5 waits for a line to end), and 9 are short fixed pauses.</figcaption>
-</figure>
-
-Scenes don't hard-code the timing of the narration. Instead, the narration carries inline `<bookmark mark='...'/>` tags. `VoiceoverScene` strips them out before synthesizing the speech and records the moment the next word starts:
-
-```py
-with self.voiceover(
-    "<bookmark mark='a'/> To solve cosine of x equals x, just iterate ... "
-    "<bookmark mark='b'/> On the graph, bounce between the curve and the diagonal ..."
-) as vo:
-    self.play(FadeIn(head[0]), Create(ax), Create(dg), FadeIn(dl))
-    vo.wait_until("a")
-    self.play(Create(cg), FadeIn(cl))
-    vo.wait_until("b")
-    self.play(Create(web), run_time=4.0, rate_func=linear)
-```
-
-Compare <a class="act" href="#ev-score" data-beat="1" data-lang="en">the English cobweb</a> with <a class="act" href="#ev-score" data-beat="1" data-lang="zh">the Chinese render</a>. Watch the pauses between strokes. Each `self.play()` takes the same time in both versions. The waits at `vo.wait_until()` adjust to the voice, so I can reuse the scene code without cutting the film again.
-
 ## One color per concept, one rule per word
 
 <figure class="fig wide" id="ev-palette" style="--reserve: 1340px" data-src="{{ '/assets/data/explainer-videos-demo.json' | relative_url }}">
-<figcaption>The 222 semantic color tokens in <code>explainer/style.py</code> (referenced 11,085 times across 705 Python files) and the 513 regex-to-IPA pronunciation rules in <code>explainer/tts.py</code> (firing 2,808 times across the narration corpus). The figure shows the most-used tokens in each group and a sample of the rules.</figcaption>
+<figcaption>Press a color to see what it stands for, or switch to pronunciation. There are 222 named colors, used 11,085 times across 705 Python files, and 513 pronunciation rules, which fire 2,808 times across all the narration. The figure shows the most-used colors in each group and a sample of the rules.</figcaption>
 </figure>
 
 Scenes rarely write a raw hex color. A concept that recurs gets a named role in `explainer/style.py`, so it keeps one color across a whole series: <a class="act" href="#ev-palette" data-mode="palette" data-group="Analysis, Built" data-token="EPS">tolerance bands in gold (`C.EPS`) and holes in coral (`C.HOLE`)</a> throughout *Analysis, Built*, or <a class="act" href="#ev-palette" data-mode="palette" data-group="Language Models & RL" data-token="QUERY">queries, keys, values, and attention</a> throughout the machine learning films.
 
-Pronunciation works the same way. A lexicon of 513 rules feeds phonetic spellings to the Kokoro voice so that <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="Poisson">`Poisson`</a> is never read as "poison", the differential <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="dy">`dy`</a> never becomes "die", and <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="F = m a">`F = m a`</a> stays two letters instead of "Emma".
+Pronunciation works the same way. A list of 513 rules gives the Kokoro voice phonetic spellings, so that <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="Poisson">`Poisson`</a> is never read as "poison", the differential <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="dy">`dy`</a> never becomes "die", and <a class="act" href="#ev-palette" data-mode="lexicon" data-rule="F = m a">`F = m a`</a> stays two letters instead of "Emma".
 
 ## Hunting dead air
 
@@ -118,7 +118,7 @@ Pronunciation works the same way. A lexicon of 513 rules feeds phonetic spelling
 <figcaption>Four scenes where a <code>vo.wait_until()</code> hold sat before the drawing call instead of after it. The solid line is measured from the render after the fix, two frames a second at <code>320×180</code>, counting pixels that differ from <code>#0E1117</code>. The dashed line and the “before” pictures are reconstructed from the old code and its bookmark times, not re-rendered.</figcaption>
 </figure>
 
-Checking twenty-two hours of 4K footage by watching it doesn't scale. `tools/dead_air.py` streams each render through `ffmpeg`, samples four frames a second at 320×180, and measures how much of each one differs from the dark background. Any stretch of 1.5 seconds or more where under 0.30% of the pixels are lit gets flagged. In Part 3 of *Analysis, Built*, it caught 3.5 seconds of blank screen at the start of a section.
+Checking twenty-two hours of 4K footage by eye would take twenty-two hours. `tools/dead_air.py` reads each render through `ffmpeg`, samples four frames a second at 320×180, and measures how much of each one differs from the dark background. Any stretch of 1.5 seconds or more where under 0.30% of the pixels are lit gets flagged. In Part 3 of *Analysis, Built*, it caught 3.5 seconds of blank screen at the start of a section.
 
 The usual cause was one line in the wrong place: a `vo.wait_until()` placed *before* the `self.play()` it was meant to follow, so the drawing waited for a bookmark several sentences later while the screen sat nearly empty. Later parts of *AI, Built*, still in production, had the same mistake. The old code held <a class="act" href="#ev-qa" data-case="balance">a bare title for 12.4 seconds before a router-load replay</a>, <a class="act" href="#ev-qa" data-case="width">two lines of labels for 14.5 seconds before a scaling card</a>, and <a class="act" href="#ev-qa" data-case="steering">a title for 8.0 seconds before a chain-of-thought schematic</a>.
 

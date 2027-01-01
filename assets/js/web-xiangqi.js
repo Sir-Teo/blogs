@@ -278,7 +278,10 @@
     var record = h('div', { class: 'record', 'aria-live': 'polite' });
     var note = h('p', { class: 'fig-note' });
 
+    // Guess first: the horse's jumps are hidden until each is pressed.
+    var quiz = null;
     function load(key) {
+      quiz = null;
       var p = PRESETS[key];
       game = { board: boardFromFen(p.fen), side: p.fen.split(' ')[1], sel: p.select ? sq(p.select) : null, history: [], say: p.say };
       state.hover = null;
@@ -345,13 +348,20 @@
       })(f, r);
       paintInfo(t);
     }
+    function seen(m) { return !quiz || quiz.seen[m.file + ',' + m.rank]; }
     function drawOverlay(t) {
       clear(board.L.over);
-      t.legal.forEach(function (m) {
+      if (quiz) t.legal.concat(t.blocked).forEach(function (m) {
+        if (seen(m)) return;
+        var q = XY(m.file, m.rank);
+        svg('circle', { class: 'ask', cx: q[0], cy: q[1], r: 0.3 }, board.L.over);
+        svg('text', { class: 'ask-t', x: q[0], y: q[1] }, board.L.over).textContent = '?';
+      });
+      t.legal.filter(seen).forEach(function (m) {
         var xy = XY(m.file, m.rank);
         svg('circle', { class: 'target' + (m.capture ? ' cap' : ''), cx: xy[0], cy: xy[1], r: m.capture ? 0.47 : 0.12 }, board.L.over);
       });
-      t.blocked.forEach(function (m) {
+      t.blocked.filter(seen).forEach(function (m) {
         var xy = XY(m.file, m.rank), s = 0.13;
         svg('path', { class: 'no', d: 'M' + (xy[0] - s) + ' ' + (xy[1] - s) + 'L' + (xy[0] + s) + ' ' + (xy[1] + s) + 'M' + (xy[0] + s) + ' ' + (xy[1] - s) + 'L' + (xy[0] - s) + ' ' + (xy[1] + s) }, board.L.over);
       });
@@ -363,6 +373,7 @@
       }
     }
     function hoverAt(f, r, t) {
+      if (quiz && !quiz.seen[f + ',' + r]) return;
       var legal = t.legal.filter(function (m) { return m.file === f && m.rank === r; })[0];
       var blocked = t.blocked.filter(function (m) { return m.file === f && m.rank === r; })[0];
       state.hover = legal ? { legal: true, file: f, rank: r } : blocked || null;
@@ -371,6 +382,14 @@
     }
     function clickAt(f, r, t) {
       var p = game.board[r][f];
+      if (quiz) {
+        var hitOk = t.legal.some(function (m) { return m.file === f && m.rank === r; }), hitNo = t.blocked.some(function (m) { return m.file === f && m.rank === r; });
+        if (!hitOk && !hitNo) return;
+        if (!quiz.seen[f + ',' + r]) { quiz.seen[f + ',' + r] = 1; if (hitOk) quiz.ok++; else quiz.no++; }
+        hoverAt(f, r, t);
+        if (quiz.ok === t.legal.length) endQuiz(quiz.no === 0 ? 'All ' + quiz.ok + ', with no wrong guess.' : 'All ' + quiz.ok + ', with ' + quiz.no + (quiz.no === 1 ? ' wrong guess.' : ' wrong guesses.'));
+        return;
+      }
       var legal = t.legal.filter(function (m) { return m.file === f && m.rank === r; })[0];
       if (legal) {
         var uci = X.squareToUci(game.sel.file, game.sel.rank) + X.squareToUci(f, r);
@@ -397,10 +416,30 @@
       render();
     }
 
+    function startQuiz() {
+      load('horse');
+      quiz = { seen: {}, ok: 0, no: 0 };
+      showBtn.hidden = false;
+      render();
+    }
+    function endQuiz(text) {
+      quiz = null;
+      game.say = text + ' Now move the horse, or pick one of the four rules below.';
+      state.hover = null;
+      render();
+    }
+
     function paintInfo(t) {
+      showBtn.hidden = !quiz;
+      againBtn.hidden = !!quiz;
       var sideName = game.side === 'w' ? 'Red' : 'Black';
       clear(say);
-      if (game.sel) {
+      if (quiz) {
+        say.appendChild(document.createTextNode('Where can this horse jump?'));
+        say.appendChild(h('span', { class: 'sub', text: quiz.ok + quiz.no
+          ? quiz.ok + ' of ' + t.legal.length + ' moves found' + (quiz.no ? ', ' + quiz.no + ' refused' : '')
+          : 'Press every ? you think it can reach. ' + t.legal.length + ' of the ' + (t.legal.length + t.blocked.length) + ' are legal.' }));
+      } else if (game.sel) {
         var p = game.board[game.sel.rank][game.sel.file];
         say.appendChild(document.createTextNode(cap(NAMES[p.toUpperCase()]) + ' on ' + X.squareToUci(game.sel.file, game.sel.rank) + ': ' +
           t.legal.length + (t.legal.length === 1 ? ' move' : ' moves') + (t.blocked.length ? ', ' + t.blocked.length + ' refused' : '')));
@@ -409,7 +448,7 @@
       } else {
         say.appendChild(document.createTextNode(sideName + ' to move'));
       }
-      if (game.say) say.appendChild(h('span', { class: 'sub', text: game.say }));
+      if (game.say && !quiz) say.appendChild(h('span', { class: 'sub', text: game.say }));
 
       clear(names);
       var hv = state.hover;
@@ -431,7 +470,7 @@
           names.appendChild(h('dd', { class: st[0] === 'chinese' ? 'big cjk' : 'big', text: moveText(lastMove.board, lastMove.uci, st[0]) }));
         });
         note.textContent = '';
-      } else if (game.sel && t.legal.length) {
+      } else if (game.sel && t.legal.length && !quiz) {
         // Nothing hovered: name one of the selected piece's moves, the
         // central cannon when it is on offer.
         var from = X.squareToUci(game.sel.file, game.sel.rank);
@@ -465,12 +504,16 @@
 
     var styleTabs = tabs('Notation', STYLES, state.style, function (v) { state.style = v; render(); });
     var pieceTabs = tabs('Pieces', [['traditional', 'Characters'], ['letters', 'Letters']], state.pieces, function (v) { state.pieces = v; render(); });
+    var showBtn = h('button', { class: 'btn', type: 'button', text: 'Show me', onclick: function () { endQuiz('The horse can’t pass a piece on its first, straight step.'); } });
+    var againBtn = h('button', { class: 'btn', type: 'button', text: 'Guess the horse again', onclick: startQuiz });
     body.appendChild(h('div', { class: 'fig-controls' }, [styleTabs.el, pieceTabs.el]));
     body.appendChild(h('div', { class: 'rules' }, [
       h('div', {}, [board.el, note]),
       h('div', { class: 'side' }, [
         say, names, record,
         h('div', { class: 'btns' }, [
+          showBtn,
+          againBtn,
           h('button', { class: 'btn', type: 'button', text: 'Undo', onclick: function () {
             var m = game.history.pop();
             if (!m) return;
@@ -480,10 +523,11 @@
         ]),
       ]),
     ]));
-    load('start');
+    startQuiz();
 
     fig.xq = {
       set: function (o) {
+        if (quiz) load('start');
         if (o.preset) load(o.preset);
         if (o.play) {
           o.play.split(' ').forEach(function (uci) {
@@ -569,7 +613,7 @@
       sweepBtn.setIcon('pause');
       var t0 = performance.now();
       (function tick(now) {
-        state.k = Math.min(120, Math.round((now - t0) / 1000 * 32));
+        state.k = Math.max(0, Math.min(120, Math.round((now - t0) / 1000 * 32))); // a slow frame can be stamped before the press
         render();
         if (state.k < 120) sweeping = requestAnimationFrame(tick);
         else { sweeping = null; sweepBtn.setIcon('play'); }
@@ -935,15 +979,20 @@
       return res.json();
     }).then(function (data) {
       var builders = { 'xq-clock': clock, 'xq-repetition': repetition, 'xq-review': review };
-      return window.inTurns(figs, function (fig) { builders[fig.id](fig, data); });
+      return window.inTurns(figs, function (fig) {
+        builders[fig.id](fig, data);
+        if (waiting && waiting.getAttribute('href') === '#' + fig.id) { var a = waiting; waiting = null; a.click(); }
+      });
     }, function () { figs.forEach(window.figureFailed); });
   }
 
+  var waiting = null;
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.act');
     if (!a) return;
     var fig = document.querySelector(a.getAttribute('href'));
-    if (!fig || !fig.xq) return;
+    if (!fig || fig.id.indexOf('xq-') !== 0) return;
+    if (!fig.xq) { waiting = a; return; } // pressed again once the figure is ready
     e.preventDefault();
     fig.xq.set(Object.assign({}, a.dataset));
     var r = fig.getBoundingClientRect();

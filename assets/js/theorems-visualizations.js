@@ -137,6 +137,8 @@
     }, { passive: false });
   }
 
+  var FONT = getComputedStyle(document.body).fontFamily || 'sans-serif';
+
   function isDark() {
     return document.documentElement.dataset.theme === 'dark';
   }
@@ -161,6 +163,20 @@
     document.head.appendChild(s);
   }
 
+  // Some idea names hold a little TeX.
+  var TEX = /\$[^$]+\$/;
+  function setName(el, name) {
+    if (TEX.test(name) && window.katex) el.innerHTML = window.TheoremsVizCore.inlineHTML(name);
+    else el.textContent = name;
+    return el;
+  }
+  // The same for a canvas, where only characters can be drawn.
+  function flatName(name) {
+    if (!TEX.test(name)) return name;
+    var signs = { R: 'ℝ', infty: '∞', pi: 'π', Gamma: 'Γ', Omega: 'Ω', sum: 'Σ', prod: 'Π', int: '∫', sqrt: '√', theta: 'θ', lambda: 'λ', alpha: 'α', setminus: '∖', le: '≤', equiv: '≡', log: 'log', dim: 'dim', hat: '', in: '∈', mathbf: '', mathcal: '', mathscr: '', frac: '' };
+    return name.replace(/\$/g, '').replace(/\\([A-Za-z]+) ?/g, function (m, w) { return signs[w] === undefined ? '' : signs[w]; }).replace(/[{}\\]/g, '');
+  }
+
   function rich(str) {
     if (window.TheoremsVizCore && window.TheoremsVizCore.richHTML) {
       return window.TheoremsVizCore.richHTML(str || '');
@@ -177,6 +193,194 @@
     window.dispatchEvent(new Event('themechange'));
     themeListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
   });
+
+  // =========================================================================
+  // Figure 1: the longest chain under an idea, walked one idea at a time (#tv-walk)
+  // =========================================================================
+  var WALKS = [
+    ['cplx-13.9', 'Quantum search'],
+    ['qchem-3.12', 'The color of gold'],
+    ['psych-3.9', 'How loud a sound feels'],
+    ['pchem-3.3', 'A perfect heat engine'],
+    ['geog-4.4', 'Greenland on a map'],
+    ['soc-1.2', 'A city that segregates'],
+  ];
+  function initWalk(fig, data) {
+    var body = mountFig(fig);
+    var nodes = data.nodes, cols = data.collections, zh = window.zhT || function (t) { return t; };
+    var maxD = data.totals.maxDepth, total = nodes.length;
+    var calm = SCROLL === 'auto';
+    var indexById = Object.create(null);
+    var perCol = cols.map(function () { return new Uint16Array(maxD + 1); }), perDepth = new Uint16Array(maxD + 1);
+    nodes.forEach(function (nd, i) {
+      indexById[cols[nd[1]].id + '-' + nd[0]] = i;
+      perCol[nd[1]][nd[4]]++;
+      perDepth[nd[4]]++;
+    });
+    // One longest chain: from each idea step back to a dependency exactly one level down.
+    function chainTo(idx) {
+      if (idx === data.longestChain[data.longestChain.length - 1]) return data.longestChain;
+      var out = [idx];
+      while (nodes[out[0]][4]) {
+        var want = nodes[out[0]][4] - 1;
+        out.unshift(nodes[out[0]][7].find(function (d) { return nodes[d][4] === want; }));
+      }
+      return out;
+    }
+
+    var target = WALKS[0], chain = [], rows = [], rowOf = [], pos = 0, timer = 0, started = 0, from = 0;
+    var nameEl = h('p', { class: 'tw-name' }), whereEl = h('p', { class: 'q-label tw-where' });
+    var canvas = h('canvas', { class: 'tw-map', role: 'img' });
+    var go = h('button', { type: 'button', class: 'q-go tw-go', text: 'Walk', onclick: toggle });
+    var range = h('input', { type: 'range', min: 0, value: 0, 'aria-label': 'Step along the chain', oninput: function () { stop(); show(+range.value); } });
+    var tabsEl = h('div', { class: 'q-tabs', role: 'group', 'aria-label': 'Where to walk' });
+    var tabBtns = WALKS.map(function (w) {
+      var b = h('button', { type: 'button', text: w[1], onclick: function () { choose(w); play(); } });
+      tabsEl.appendChild(b);
+      return b;
+    });
+    var listSum = h('summary'), list = h('ol', { class: 'tw-list' });
+    var more = h('details', { class: 'q-more' }, [listSum, list]);
+    body.appendChild(h('div', { class: 'tw-head' }, [nameEl, whereEl]));
+    body.appendChild(canvas);
+    body.appendChild(h('div', { class: 'q-bar' }, [go, h('label', { class: 'q-slide' }, [range])]));
+    body.appendChild(tabsEl);
+    body.appendChild(more);
+
+    function choose(w) {
+      stop();
+      target = w;
+      chain = chainTo(indexById[w[0]]);
+      rows = [];
+      rowOf = chain.map(function (i) {
+        var c = nodes[i][1];
+        if (rows.indexOf(c) < 0) rows.push(c);
+        return rows.indexOf(c);
+      });
+      range.max = chain.length - 1;
+      tabBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(WALKS[i] === w)); });
+      listSum.textContent = 'All ' + chain.length + ' ideas in this chain';
+      clear(list);
+      chain.forEach(function (i, k) {
+        list.appendChild(h('li', {}, [setName(h('button', { type: 'button', onclick: function () { stop(); show(k); } }), nodes[i][8])]));
+      });
+      show(0);
+    }
+    function show(k) {
+      pos = Math.max(0, Math.min(chain.length - 1, k));
+      var i = chain[pos], end = pos === chain.length - 1;
+      setName(nameEl, nodes[i][8]);
+      whereEl.textContent = end
+        ? 'Idea ' + chain.length + ' of ' + chain.length + '. Counting every branch, it rests on ' + nodes[i][5].toLocaleString('en-US') + (nodes[i][5] === 1 ? ' idea.' : ' ideas.')
+        : 'Idea ' + (pos + 1) + ' of ' + chain.length + ' · ' + cols[nodes[i][1]].title;
+      range.value = pos;
+      range.setAttribute('aria-valuetext', 'Idea ' + (pos + 1) + ' of ' + chain.length + ': ' + nodes[i][8]);
+      list.childNodes.forEach(function (li, n) { li.firstChild.setAttribute('aria-current', n === pos ? 'step' : 'false'); });
+      draw();
+    }
+    function stop() {
+      cancelAnimationFrame(timer);
+      timer = 0;
+      go.textContent = 'Walk';
+    }
+    function play() {
+      stop();
+      if (pos >= chain.length - 1) show(0);
+      if (calm) return show(chain.length - 1);
+      go.textContent = 'Stop';
+      from = pos;
+      started = 0;
+      timer = requestAnimationFrame(frame);
+    }
+    function toggle() { if (timer) stop(); else play(); }
+    function frame(now) {
+      if (!started) started = now;
+      var step = Math.max(130, Math.min(700, 7000 / chain.length));
+      var k = from + Math.floor(Math.max(0, now - started) / step);
+      if (k > pos) show(k);
+      if (pos >= chain.length - 1) return stop();
+      timer = requestAnimationFrame(frame);
+    }
+
+    var x0 = 8, colW = 8;
+    function draw() {
+      var W = canvas.clientWidth, H = canvas.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (!W || !H) return;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+      var c = canvas.getContext('2d'), font = getComputedStyle(canvas).fontFamily || 'sans-serif', small = W < 500;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, W, H);
+      colW = (W - 2 * x0) / (maxD + 1);
+      var histH = 46, base = H - 20, top = 8, area = H - histH - 46 - top;
+      var rowH = Math.min(46, area / rows.length);
+      var X = function (k) { return x0 + (k + 0.5) * colW; }, Y = function (r) { return top + (r + 0.68) * rowH; };
+      // where the other ideas of each subject sit
+      rows.forEach(function (ci, r) {
+        c.fillStyle = '#eceae7';
+        for (var d = 0; d <= maxD; d++) {
+          var n = perCol[ci][d];
+          if (n) { var bh = Math.min(rowH * 0.5, 2 + Math.sqrt(n) * 1.8); c.fillRect(x0 + d * colW, Y(r) - bh / 2, Math.max(1, colW - 1), bh); }
+        }
+      });
+      // every idea in the atlas, by depth
+      var most = Math.max.apply(null, perDepth);
+      for (var d = 0; d <= maxD; d++) {
+        var b = perDepth[d] / most * histH;
+        c.fillStyle = d === pos ? '#0155bf' : '#d3d0cb';
+        c.fillRect(x0 + d * colW, base - b, Math.max(1, colW - 1), b);
+      }
+      c.font = '400 12px ' + font;
+      c.fillStyle = '#757270';
+      c.textBaseline = 'alphabetic';
+      c.textAlign = 'right';
+      c.fillText(zh(small ? 'All 6,684 ideas, by depth' : 'All 6,684 ideas, by the length of the chain under them'), W - x0, base - histH + 8);
+      c.textAlign = 'left';
+      c.fillText(zh('depends on nothing'), x0, H - 5);
+      c.textAlign = 'right';
+      c.fillText(zh('77 ideas deep'), W - x0, H - 5);
+      // the chain: what is ahead, then what has been walked
+      function line(a, b, color, w) {
+        if (b <= a) return;
+        c.beginPath();
+        c.moveTo(X(a), Y(rowOf[a]));
+        for (var k = a + 1; k <= b; k++) c.lineTo(X(k), Y(rowOf[k]));
+        c.strokeStyle = color; c.lineWidth = w; c.lineJoin = 'round'; c.stroke();
+      }
+      line(pos, chain.length - 1, '#b9b6b1', 1.5);
+      line(0, pos, '#0155bf', 2.5);
+      // names of the subjects, each above the place where the chain enters it
+      c.font = '400 12.5px ' + font;
+      rows.forEach(function (ci, r) {
+        var a = rowOf.indexOf(r), name = zh(cols[ci].title), tw = c.measureText(name).width, x = X(a) + (r ? 7 : -2);
+        if (x + tw > W - x0) x = Math.max(x0, X(a) - 9 - tw);
+        c.textAlign = 'left';
+        c.fillStyle = a <= pos ? '#282828' : '#757270';
+        c.fillText(name, x, Y(r) - 8 - (r ? 0 : 1));
+      });
+      c.beginPath(); c.arc(X(chain.length - 1), Y(rowOf[chain.length - 1]), 4, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#757270'; c.lineWidth = 1.5; c.stroke();
+      c.beginPath(); c.arc(X(pos), Y(rowOf[pos]), 6, 0, 7); c.fillStyle = '#0155bf'; c.fill();
+      canvas.setAttribute('aria-label', 'A chain of ' + chain.length + ' ideas through ' + rows.length + ' subjects, now at idea ' + (pos + 1) + ', ' + nodes[chain[pos]][8] + '.');
+    }
+    function scrub(e) {
+      var r = canvas.getBoundingClientRect();
+      stop();
+      show(Math.round((e.clientX - r.left - x0) / (colW || 1) - 0.5));
+    }
+    var down = false;
+    canvas.addEventListener('pointerdown', function (e) { if (e.button > 0) return; down = true; canvas.setPointerCapture(e.pointerId); scrub(e); });
+    canvas.addEventListener('pointermove', function (e) { if (down) scrub(e); });
+    ['pointerup', 'pointercancel'].forEach(function (t) { canvas.addEventListener(t, function () { down = false; }); });
+    new ResizeObserver(draw).observe(canvas);
+    choose(WALKS[0]);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+
+    return {
+      act: function (el) {
+        choose(WALKS.find(function (w) { return w[0] === el.dataset.to; }) || WALKS[0]);
+        play();
+      },
+    };
+  }
 
   // =========================================================================
   // Figure 2: 6,684-Idea Dependency Atlas (#tv-map)
@@ -258,9 +462,8 @@
     var cone = traceCone(selectedIdx);
 
     var modeTabs = tabs('Graph view', [
-      ['atlas', 'Dependency atlas (6,684)'],
-      ['flows', 'Cross-field links (804)'],
-      ['chain', '77-step depth skyline'],
+      ['atlas', 'Every idea (6,684)'],
+      ['flows', 'Links between fields (804)'],
     ], viewMode, function (v) {
       viewMode = v;
       renderViewMode();
@@ -280,19 +483,17 @@
     var announce = announcer(body);
     var atlasPane = h('div');
     var flowsPane = h('div', { style: 'display:none' });
-    var chainPane = h('div', { style: 'display:none' });
     body.appendChild(atlasPane);
     body.appendChild(flowsPane);
-    body.appendChild(chainPane);
 
     // ---- Pane 1: Interactive Atlas Canvas + 3-column Lineage ----
     var WORKHORSES = [
-      ['pma-1.5', 'pma-1.5 Order'],
-      ['pma-4.19', 'pma-4.19 Compact'],
-      ['ladr-7.29', 'ladr-7.29 Spectral'],
-      ['rca-9.13', 'rca-9.13 Plancherel'],
-      ['mech-5.4', 'mech-5.4 Action'],
-      ['cplx-13.9', 'cplx-13.9 Grover'],
+      ['pma-1.5', 'Order on a set'],
+      ['pma-4.19', 'Uniform continuity'],
+      ['ladr-7.29', 'Spectral theorem'],
+      ['rca-9.13', 'Plancherel'],
+      ['mech-5.4', 'Least action'],
+      ['cplx-13.9', 'Quantum search'],
     ];
 
     var presetButtons = [];
@@ -320,17 +521,28 @@
       placeholder: 'Find idea…',
       'aria-label': 'Find idea in dependency graph',
     });
+    // Typing jumps to the first match; Enter goes on to the next one.
+    var hits = [], hitAt = 0, hitEl = h('span', { class: 'tv-hits', role: 'status' });
+    function showHit() {
+      hitEl.textContent = hits.length ? (hitAt + 1) + ' / ' + hits.length : 'No match';
+      if (hits.length) selectNode(hits[hitAt], false);
+    }
     searchInput.addEventListener('input', function () {
       var q = searchInput.value.trim().toLowerCase();
-      if (q.length < 2) return;
-      for (var i = 0; i < N; i++) {
-        if (idOf[i].toLowerCase() === q || nodes[i][8].toLowerCase().indexOf(q) !== -1) {
-          selectNode(i, false);
-          break;
-        }
-      }
+      hits = [];
+      hitAt = 0;
+      if (q.length < 2) { hitEl.textContent = ''; return; }
+      for (var i = 0; i < N; i++) if (idOf[i].toLowerCase() === q) hits.unshift(i); else if (nodes[i][8].toLowerCase().indexOf(q) !== -1) hits.push(i);
+      showHit();
+    });
+    searchInput.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !hits.length) return;
+      e.preventDefault();
+      hitAt = (hitAt + 1) % hits.length;
+      showHit();
     });
     presetsRow.appendChild(h('span', { class: 'tv-spacer' }));
+    presetsRow.appendChild(hitEl);
     presetsRow.appendChild(searchInput);
     atlasPane.appendChild(presetsRow);
 
@@ -338,16 +550,16 @@
     var hudBadge = h('div', { class: 'tv-map-badge' });
     var zoomInBtn = h('button', { type: 'button', class: 'btn', text: '+', title: 'Zoom in', 'aria-label': 'Zoom in', onclick: function () { zoomBy(1.35); } });
     var zoomOutBtn = h('button', { type: 'button', class: 'btn', text: '−', title: 'Zoom out', 'aria-label': 'Zoom out', onclick: function () { zoomBy(1 / 1.35); } });
-    var fitConeBtn = h('button', { type: 'button', class: 'btn', text: 'Fit cone', onclick: function () { fitToCone(); } });
-    var resetBtn = h('button', { type: 'button', class: 'btn', text: 'Full atlas', onclick: function () { fitFullAtlas(); } });
+    var fitConeBtn = h('button', { type: 'button', class: 'btn', text: 'Zoom to links', onclick: function () { fitToCone(); } });
+    var resetBtn = h('button', { type: 'button', class: 'btn', text: 'Whole map', onclick: function () { fitFullAtlas(); } });
 
     var legendEl = h('div', { class: 'tv-map-legend' }, [
-      h('span', {}, [h('span', { class: 'tv-dot', style: '--c:#d97706' }), 'Prerequisites (ancestors)']),
-      h('span', {}, [h('span', { class: 'tv-dot', style: '--c:#2563eb' }), 'Downstream reach (descendants)']),
+      h('span', {}, [h('span', { class: 'tv-dot', style: '--c:#d97706' }), 'What it rests on']),
+      h('span', {}, [h('span', { class: 'tv-dot', style: '--c:#2563eb' }), 'What rests on it']),
       h('span', { style: 'color:var(--fg-3)' }, [
         window.matchMedia('(hover: none)').matches
-          ? 'Two fingers move and zoom · tap a node'
-          : 'Drag to pan · scroll to zoom · click any node',
+          ? 'Two fingers move and zoom · tap a dot'
+          : 'Drag to move · scroll to zoom · click a dot',
       ]),
     ]);
 
@@ -610,7 +822,7 @@
       ctx.globalAlpha = 1;
 
       // 5. Callout pill on the focused node (auto-flips below if near top HUD)
-      var labelStr = idOf[focusIdx] + ' · ' + nodes[focusIdx][8];
+      var labelStr = idOf[focusIdx] + ' · ' + flatName(nodes[focusIdx][8]);
       if (labelStr.length > 48) labelStr = labelStr.slice(0, 46) + '…';
       ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
       var tw = ctx.measureText(labelStr).width + 16;
@@ -631,10 +843,9 @@
       var nd = nodes[focusIdx];
       var colMeta = cols[nd[1]];
       hudBadge.innerHTML =
-        '<b>' + idOf[focusIdx] + '</b> · depth <b>' + nd[4] +
-        '</b> · <span style="color:' + (dark ? '#fbbf24' : '#8a5700') + '"><b>' + nd[5] +
-        '</b> ancestors</span> · <span style="color:' + fColors[colMeta.fieldIdx] + '"><b>' +
-        nd[6].toLocaleString() + '</b> descendants</span>';
+        '<span style="color:' + (dark ? '#fbbf24' : '#8a5700') + '">rests on <b>' + nd[5].toLocaleString('en-US') +
+        '</b></span> · <span style="color:' + fColors[colMeta.fieldIdx] + '">holds up <b>' +
+        nd[6].toLocaleString('en-US') + '</b></span>';
     }
 
     function renderLineage() {
@@ -659,20 +870,20 @@
         }, [
           h('span', { class: 'tv-dot', style: '--c:' + fc }),
           h('code', { text: idOf[idx] }),
-          h('span', { text: nodes[idx][8] }),
+          setName(h('span'), nodes[idx][8]),
         ]);
       }
 
       var leftList = h('div', { class: 'tv-lin-list' });
       if (!directDeps.length) {
-        leftList.appendChild(h('div', { style: 'font-size:12px;color:var(--fg-3);padding:4px 0', text: 'Root axiom / definition (depth 0 — no prerequisites)' }));
+        leftList.appendChild(h('div', { style: 'font-size:12px;color:var(--fg-3);padding:4px 0', text: 'Nothing. The chain starts here.' }));
       } else {
         directDeps.slice(0, 5).forEach(function (d) { leftList.appendChild(makeNodeBtn(d)); });
       }
 
       var rightList = h('div', { class: 'tv-lin-list' });
       if (!directChildren.length) {
-        rightList.appendChild(h('div', { style: 'font-size:12px;color:var(--fg-3);padding:4px 0', text: 'Frontier node (0 direct dependents in written graph)' }));
+        rightList.appendChild(h('div', { style: 'font-size:12px;color:var(--fg-3);padding:4px 0', text: 'Nothing yet. The chain ends here.' }));
       } else {
         directChildren.slice(0, 5).forEach(function (chIdx) { rightList.appendChild(makeNodeBtn(chIdx)); });
       }
@@ -707,31 +918,31 @@
             h('span', { class: 'tv-wb-badge', text: kindName + ' ' + idStr }),
             h('span', { text: colMeta.title }),
           ]),
-          h('div', { class: 'tv-lin-title', text: nd[8] }),
+          setName(h('div', { class: 'tv-lin-title' }), nd[8]),
           h('div', { class: 'tv-lin-stats' }, [
-            h('div', { class: 'tv-lin-stat', html: '<b>' + nd[4] + '</b>Logical depth' }),
-            h('div', { class: 'tv-lin-stat', html: '<b>' + nd[5].toLocaleString() + '</b>Prerequisites' }),
-            h('div', { class: 'tv-lin-stat', html: '<b>' + nd[6].toLocaleString() + '</b>Descendants' }),
+            h('div', { class: 'tv-lin-stat', html: '<b>' + nd[4] + '</b>Longest chain below' }),
+            h('div', { class: 'tv-lin-stat', html: '<b>' + nd[5].toLocaleString() + '</b>Rests on' }),
+            h('div', { class: 'tv-lin-stat', html: '<b>' + nd[6].toLocaleString() + '</b>Holds up' }),
           ]),
         ]),
         actions,
       ]);
 
       linContainer.appendChild(h('div', { class: 'tv-lin-col' }, [
-        h('div', { class: 'tv-lin-hdr', text: 'Direct prerequisites (' + directDeps.length + ')' }),
+        h('div', { class: 'tv-lin-hdr', text: directDeps.length > 5 ? 'Builds on ' + directDeps.length + ', the 5 deepest' : 'Builds on ' + directDeps.length }),
         leftList,
       ]));
       linContainer.appendChild(centerCol);
       linContainer.appendChild(h('div', { class: 'tv-lin-col' }, [
-        h('div', { class: 'tv-lin-hdr', text: 'Direct dependents (' + directChildren.length + ')' }),
+        h('div', { class: 'tv-lin-hdr', text: directChildren.length > 5 ? 'Used by ' + directChildren.length + ', the 5 busiest' : 'Used by ' + directChildren.length }),
         rightList,
       ]));
     }
 
     function describeSelection() {
       var nd = nodes[selectedIdx];
-      return idOf[selectedIdx] + ', ' + nd[8] + ': ' + nd[5].toLocaleString() + ' prerequisites and ' +
-        nd[6].toLocaleString() + ' descendants';
+      return idOf[selectedIdx] + ', ' + nd[8] + ': ' + nd[5].toLocaleString() + ' ideas below it and ' +
+        nd[6].toLocaleString() + ' above';
     }
 
     function labelMap() {
@@ -1010,7 +1221,7 @@
         var exBox = h('div', { class: 'tv-flow-ex' }, [
           h('div', {
             style: 'font-weight:600;color:var(--fg);margin-bottom:6px',
-            text: 'Sample cross-field dependencies (' + selFlow.written + ' links, ' + selFlow.total + ' counting planned ideas):',
+            text: 'Some of these ' + selFlow.written + ' links (' + selFlow.total + ' with planned ideas):',
           }),
         ]);
         selFlow.examples.forEach(function (ex) {
@@ -1027,7 +1238,7 @@
             },
           }, [
             h('code', { text: ex[0] + ' → ' + ex[2] }),
-            h('span', { text: ex[1] + ' → ' + ex[3] }),
+            h('span', { text: flatName(ex[1]) + ' → ' + flatName(ex[3]) }),
           ]);
           exBox.appendChild(btn);
         });
@@ -1037,216 +1248,11 @@
       flowsPane.appendChild(h('div', { class: 'tv-flows-grid' }, [chordSvg, barsCol]));
     }
 
-    // ---- Pane 3: 77-Step Depth Skyline & Longest Chain ----
-    var activeChainPos = 76; // Default to Grover's algorithm at depth 76
-
-    // The slider outlives redraws, or dragging it would stop after one step.
-    var chainPanel = null, chainSlider = null, chainDepthEl = null;
-
-    function renderChainPane() {
-      var dark = isDark();
-      var chain = data.longestChain; // 77 node indices
-      var maxD = data.totals.maxDepth; // 76
-
-      // Stacked depth skyline SVG
-      var skySvg = svg('svg', {
-        class: 'tv-skyline-svg',
-        viewBox: '0 0 760 210',
-        role: 'img',
-        'aria-label': 'Distribution of all 6,684 ideas by logical depth from 0 to 76',
-      });
-
-      var padL = 40, padR = 16, padT = 22, padB = 26;
-      var plotW = 760 - padL - padR, plotH = 210 - padT - padB;
-      var colTotals = new Array(maxD + 1).fill(0);
-      var peakDepth = 0, peakCount = 0;
-      for (var d = 0; d <= maxD; d++) {
-        for (var f = 0; f < fields.length; f++) colTotals[d] += data.depthByField[f][d];
-        if (colTotals[d] > peakCount) {
-          peakCount = colTotals[d];
-          peakDepth = d;
-        }
-      }
-      var maxCount = Math.max.apply(null, colTotals);
-      var barW = plotW / (maxD + 1);
-
-      // Horizontal grid lines
-      [0, 100, 200, 300].forEach(function (yVal) {
-        if (yVal > maxCount) return;
-        var y = padT + plotH - (yVal / maxCount) * plotH;
-        svg('line', { x1: padL, y1: y, x2: 760 - padR, y2: y, stroke: dark ? '#26262c' : '#ececea', 'stroke-width': 1 }, skySvg);
-        svg('text', { x: padL - 6, y: y, fill: dark ? '#71717a' : '#8a8a8a', 'font-size': '10', 'text-anchor': 'end', 'dominant-baseline': 'central' }, skySvg).textContent = yVal;
-      });
-      svg('text', {
-        x: padL,
-        y: 12,
-        fill: dark ? '#8a8a92' : '#71717a',
-        'font-size': '10',
-        'font-weight': '600',
-      }, skySvg).textContent = 'Ideas per logical depth d (stacked by 13 fields · peak at d=' + peakDepth + ' with ' + peakCount + ' ideas)';
-
-      for (var depth = 0; depth <= maxD; depth++) {
-        var x = padL + depth * barW;
-        var yAcc = padT + plotH;
-        for (var fi = 0; fi < fields.length; fi++) {
-          var cnt = data.depthByField[fi][depth];
-          if (!cnt) continue;
-          var bh = (cnt / maxCount) * plotH;
-          yAcc -= bh;
-          var rect = svg('rect', {
-            x: (x + 0.6).toFixed(1),
-            y: yAcc.toFixed(1),
-            width: Math.max(1.5, barW - 1.2).toFixed(1),
-            height: bh.toFixed(1),
-            fill: fields[fi].color[dark ? 1 : 0],
-            style: 'cursor:pointer',
-          }, skySvg);
-          (function (dep) {
-            rect.addEventListener('click', function () {
-              activeChainPos = dep;
-              renderChainPane();
-            });
-          })(depth);
-        }
-        if (depth % 10 === 0 || depth === maxD) {
-          svg('text', {
-            x: (x + barW / 2).toFixed(1),
-            y: 210 - 8,
-            fill: dark ? '#a1a1aa' : '#545454',
-            'font-size': '10',
-            'text-anchor': 'middle',
-          }, skySvg).textContent = 'd=' + depth;
-        }
-      }
-
-      // Highlight cursor at activeChainPos
-      var cx = padL + (activeChainPos + 0.5) * barW;
-      svg('line', {
-        x1: cx.toFixed(1),
-        y1: padT - 2,
-        x2: cx.toFixed(1),
-        y2: padT + plotH,
-        stroke: dark ? '#ffffff' : '#111111',
-        'stroke-width': 1.6,
-        'stroke-dasharray': '3,2',
-      }, skySvg);
-
-      var curNodeIdx = chain[activeChainPos];
-      var curNode = nodes[curNodeIdx];
-      var curCol = cols[curNode[1]];
-      var curField = fields[curCol.fieldIdx];
-
-      var stepCard = h('div', { class: 'tv-step-bar' }, [
-        h('div', { class: 'tv-step-note' }, [
-          h('div', { style: 'display:flex;align-items:center;gap:8px;margin-bottom:3px' }, [
-            h('span', { class: 'tv-dot', style: '--c:' + curField.color[dark ? 1 : 0] }),
-            h('b', { text: 'Step ' + (activeChainPos + 1) + ' / ' + chain.length + ' (depth ' + activeChainPos + ') · ' + idOf[curNodeIdx] + ' — ' + curNode[8] }),
-          ]),
-          h('div', {
-            style: 'font-size:12.5px;color:var(--fg-2)',
-            text: curCol.title + ' (' + curField.title + ') · ' + curNode[5] + ' transitive prerequisites · ' + curNode[6].toLocaleString() + ' downstream descendants · ' + colTotals[activeChainPos] + ' total atlas ideas at depth ' + activeChainPos,
-          }),
-        ]),
-        h('button', {
-          type: 'button',
-          class: 'btn',
-          onclick: function () {
-            modeTabs.set('atlas');
-            selectNode(curNodeIdx, false);
-          },
-          text: 'Inspect in map',
-        }),
-      ]);
-
-      var ribbon = h('div', { class: 'tv-chain-ribbon' });
-      chain.forEach(function (nIdx, pos) {
-        var fCol = fields[fieldIdxOfNode[nIdx]].color[dark ? 1 : 0];
-        var pill = h('button', {
-          type: 'button',
-          class: 'tv-chain-step' + (pos === activeChainPos ? ' active' : ''),
-          title: 'Depth ' + pos + ': ' + nodes[nIdx][8],
-          style: pos === activeChainPos ? '' : 'border-bottom:2px solid ' + fCol,
-          onclick: function () { activeChainPos = pos; renderChainPane(); },
-          text: idOf[nIdx],
-        });
-        ribbon.appendChild(pill);
-      });
-
-      // Runs of the chain by field, e.g. Math (45: pma → rca → fa)
-      var runs = [];
-      chain.forEach(function (nIdx) {
-        var fIdx = fieldIdxOfNode[nIdx], colId = cols[nodes[nIdx][1]].id;
-        var run = runs[runs.length - 1];
-        if (!run || run.field !== fIdx) runs.push(run = { field: fIdx, n: 0, cols: [] });
-        run.n++;
-        if (run.cols.indexOf(colId) < 0) run.cols.push(colId);
-      });
-      var runsHtml = runs.map(function (run) {
-        return '<b style="color:' + fields[run.field].color[dark ? 1 : 0] + '">' + fields[run.field].short +
-          '</b> (' + run.n + ': ' + run.cols.join(' → ') + ')';
-      }).join(' → ');
-
-      var chainBox = h('div', { class: 'tv-chain-box' }, [
-        h('div', { class: 'tv-chain-box-hdr' }, [
-          h('span', { text: 'Longest dependency chain (77 ideas):' }),
-          h('span', { html: runsHtml }),
-        ]),
-        ribbon,
-      ]);
-
-      var skyBox = scrollBox(skySvg, 'Ideas by depth', chainPanel ? scrollLeftOf(chainPanel, '.tv-scroll') : 0, cx / 760);
-
-      if (!chainPanel) {
-        chainSlider = h('input', {
-          type: 'range',
-          min: 0,
-          max: chain.length - 1,
-          value: activeChainPos,
-          'aria-label': 'Dependency chain step',
-          oninput: function (e) {
-            activeChainPos = +e.target.value;
-            renderChainPane();
-          },
-        });
-        chainDepthEl = h('span', { style: 'font-family:var(--mono);font-size:11.5px;color:var(--fg-2);white-space:nowrap' });
-        chainPanel = h('div', { class: 'tv-chain-panel' }, [
-          skyBox.el,
-          h('div', { class: 'tv-slider-row' }, [
-            h('span', { style: 'font-size:12.5px;color:var(--fg-2);white-space:nowrap', text: 'Scrub 77-step chain:' }),
-            chainSlider,
-            chainDepthEl,
-          ]),
-          stepCard,
-          chainBox,
-        ]);
-        chainPane.appendChild(chainPanel);
-      } else {
-        var ribbonLeft = scrollLeftOf(chainPanel, '.tv-chain-ribbon');
-        chainPanel.children[0].replaceWith(skyBox.el);
-        chainPanel.children[2].replaceWith(stepCard);
-        chainPanel.children[3].replaceWith(chainBox);
-        ribbon.scrollLeft = ribbonLeft;
-      }
-      skyBox.settle();
-      chainSlider.value = activeChainPos;
-      chainSlider.setAttribute('aria-valuetext', 'Step ' + (activeChainPos + 1) + ', ' + idOf[curNodeIdx] + ', ' + curNode[8]);
-      chainDepthEl.textContent = 'd = ' + activeChainPos + ' / ' + maxD;
-
-      // Below the wrapping width the ribbon is one scrolling row.
-      var pill = ribbon.children[activeChainPos];
-      var offset = pill.offsetLeft - ribbon.offsetLeft;
-      if (offset < ribbon.scrollLeft || offset + pill.offsetWidth > ribbon.scrollLeft + ribbon.clientWidth) {
-        ribbon.scrollLeft = offset - (ribbon.clientWidth - pill.offsetWidth) / 2;
-      }
-    }
-
     function renderViewMode() {
       atlasPane.style.display = viewMode === 'atlas' ? '' : 'none';
       flowsPane.style.display = viewMode === 'flows' ? '' : 'none';
-      chainPane.style.display = viewMode === 'chain' ? '' : 'none';
       if (viewMode === 'atlas') drawAtlas();
-      else if (viewMode === 'flows') renderFlowsPane();
-      else if (viewMode === 'chain') renderChainPane();
+      else renderFlowsPane();
     }
 
     labelMap();
@@ -1275,10 +1281,6 @@
           activeFlowField = el.dataset.field;
           activeFlowIdx = 0;
           renderFlowsPane();
-        }
-        if (el.dataset.step !== undefined) {
-          activeChainPos = +el.dataset.step;
-          renderChainPane();
         }
       },
     };
@@ -1335,7 +1337,7 @@
     body.appendChild(cardEl);
 
     function codeLabel(it) {
-      return (showCode ? 'Hide' : 'Show') + ' viz(v) source (' + (it.lines > 26 ? 'first 26 of ' : '') + it.lines + ' lines)';
+      return (showCode ? 'Hide' : 'Show') + ' the code (' + (it.lines > 26 ? 'first 26 of ' : '') + it.lines + ' lines)';
     }
 
     function mountActiveViz() {
@@ -1383,6 +1385,10 @@
             var segBtns = vizHost.querySelectorAll('.seg button');
             if (segBtns[presetOpts.seg]) segBtns[presetOpts.seg].click();
           }
+          if (presetOpts.press !== undefined) {
+            var plain = Array.from(vizHost.querySelectorAll('.viz-controls button')).filter(function (b) { return !b.closest('.seg'); });
+            if (plain[presetOpts.press]) plain[presetOpts.press].click();
+          }
           if (presetOpts.toggle !== undefined) {
             var togLabels = vizHost.querySelectorAll('.ctl-toggle label');
             if (togLabels[presetOpts.toggle]) togLabels[presetOpts.toggle].click();
@@ -1400,11 +1406,8 @@
 
       clear(footEl);
       var apiTags = h('div', { class: 'tv-api-tags' }, [
-        h('span', { style: 'margin-right:4px', text: 'depth ' + it.depth + ' · ' + it.anc + ' anc · ' + it.desc.toLocaleString() + ' desc · runtime:' }),
+        h('span', { style: 'margin-right:4px', text: 'Rests on ' + it.anc.toLocaleString('en-US') + ' ideas, holds up ' + it.desc.toLocaleString('en-US') }),
       ]);
-      (it.apis || []).forEach(function (a) {
-        apiTags.appendChild(h('span', { class: 'tv-api-tag', text: a }));
-      });
 
       var codeBtn = h('button', {
         type: 'button',
@@ -1423,7 +1426,7 @@
       footEl.appendChild(codeBtn);
       clear(codeEl);
       codeEl.appendChild(h('a', { href: SOURCE_BASE + it.file, target: '_blank', rel: 'noopener', text: 'Full file on GitHub ↗' }));
-      codeEl.appendChild(document.createTextNode('\n// ' + it.file + ' (' + it.id + ')\n' + it.code));
+      codeEl.appendChild(document.createTextNode('\n// ' + it.file + ' (' + it.id + ')\n' + ((it.apis || []).length ? '// uses ' + it.apis.join(', ') + '\n' : '') + it.code));
     }
 
     function loadItem(id, presetOpts) {
@@ -1456,6 +1459,7 @@
         var id = el.dataset.item || 'pma-4.19';
         var opts = {};
         if (el.dataset.seg !== undefined) opts.seg = +el.dataset.seg;
+        if (el.dataset.press !== undefined) opts.press = +el.dataset.press;
         if (el.dataset.toggle !== undefined) opts.toggle = +el.dataset.toggle;
         if (el.dataset.slider !== undefined) opts.slider = el.dataset.slider;
         loadItem(id, opts);
@@ -1931,7 +1935,7 @@
   }
 
   // =========================================================================
-  // Figure 5: Auditing 6,621 Canvases & Primary-Source Numerics (#tv-audit)
+  // Figure 6: Auditing 6,621 Canvases & Primary-Source Numerics (#tv-audit)
   // =========================================================================
   function initAudit(fig, data) {
     var body = mountFig(fig);
@@ -1944,9 +1948,9 @@
     var selS = 0.45; // selection coefficient for Bürger/Felsenstein logit audit
 
     var caseTabs = tabs('Verification case', [
-      ['radon', 'Fourier CT slice (imaging-3.4)'],
-      ['popgen', 'Discrete logit (popgen-4.2)'],
-      ['harness', 'Headless gate (check.mjs)'],
+      ['radon', 'A scan with too few detectors'],
+      ['popgen', 'How fast a gene spreads'],
+      ['harness', 'Checks on every idea'],
     ], activeCase, function (v) {
       activeCase = v;
       renderCaseBox();
@@ -1965,12 +1969,16 @@
     var caseBox = h('div', { class: 'tv-case-box' });
     body.appendChild(h('div', { class: 'tv-audit-grid' }, [covBox, caseBox]));
 
+    function testNote(file, tex) {
+      return h('details', { class: 'tv-test' }, [h('summary', { text: 'What the test checks' }), h('div', { html: rich(tex) }), h('code', { text: file })]);
+    }
+
     function renderCovBox() {
       clear(covBox);
       var dark = isDark();
       covBox.appendChild(h('div', {
         style: 'font-size:13px;font-weight:600;color:var(--fg)',
-        text: '85 collections across 13 fields (6,684 written vs 6,890 planned)',
+        text: 'Written so far (solid) and planned (pale), by field',
       }));
 
       var rowsEl = h('div', { class: 'tv-cov-rows' });
@@ -2008,18 +2016,19 @@
       if (activeCase === 'radon') {
         caseBox.appendChild(h('div', {
           style: 'font-size:13.5px;font-weight:600;color:var(--fg);margin-bottom:3px',
-          text: 'verification-imaging-radon.test.mjs — Bessel slice quadrature & negative-kx conjugacy',
+          text: 'What a row of detectors gets wrong',
         }));
         caseBox.appendChild(h('div', {
           style: 'font-size:12.5px;color:var(--fg-2);line-height:1.45',
-          html: rich('Tests the finite-$N_d$ detector DFT of an ellipse phantom against the exact analytical Bessel slice $2J_1(\\omega)/\\omega$ and verifies Hermitian conjugacy $F(-k_x) = F^*(k_x)$ across the 2D Fourier grid.'),
+          text: 'The green line is the exact answer for a round object. The dashed line is what the detectors report. Right of the red line they sit too far apart to tell one pattern from another.',
         }));
+        caseBox.appendChild(testNote('verification-imaging-radon.test.mjs', 'Tests the finite-$N_d$ detector DFT of an ellipse phantom against the exact analytical Bessel slice $2J_1(\\omega)/\\omega$ and verifies Hermitian conjugacy $F(-k_x) = F^*(k_x)$ across the 2D Fourier grid.'));
 
         var cv = h('canvas', { class: 'tv-audit-canvas', width: 420, height: 205, role: 'img' });
         caseBox.appendChild(cv);
 
         var sliderRow = h('div', { class: 'tv-slider-row' }, [
-          h('span', { style: 'color:var(--fg-2);white-space:nowrap', html: rich('Detectors $N_d$:') }),
+          h('span', { style: 'color:var(--fg-2);white-space:nowrap', text: 'Detectors' }),
           h('input', {
             type: 'range',
             min: 8,
@@ -2038,7 +2047,7 @@
 
         function drawRadon() {
           var dpr = Math.min(2, window.devicePixelRatio || 1);
-          var W = 420, H = 205;
+          var W = cv.clientWidth || 420, H = 205;
           cv.width = W * dpr;
           cv.height = H * dpr;
           var ctx = cv.getContext('2d');
@@ -2066,7 +2075,7 @@
             ctx.lineTo(padL + pw, py);
             ctx.stroke();
             ctx.fillStyle = dark ? '#71717a' : '#8a8a8a';
-            ctx.font = '500 9.5px -apple-system, sans-serif';
+            ctx.font = '500 11px ' + FONT;
             ctx.textAlign = 'right';
             ctx.fillText(yv.toFixed(1), padL - 5, py + 3);
           });
@@ -2085,8 +2094,8 @@
             ctx.stroke();
             ctx.setLineDash([]);
             ctx.fillStyle = dark ? '#f87171' : '#dc2626';
-            ctx.font = '600 9.5px -apple-system, sans-serif';
-            ctx.fillText('Nyquist ω_N = ' + nyq.toFixed(1) + ' (aliasing above)', Math.min(W - 158, Math.max(padL + 4, nyqX + 5)), padT + ph - 6);
+            ctx.font = '600 11px ' + FONT;
+            ctx.fillText('Nyquist limit ' + nyq.toFixed(1), Math.min(W - 108, Math.max(padL + 4, nyqX + 5)), padT + ph - 6);
           }
 
           // Exact Bessel 2*J1(w)/w analytical curve vs finite N_d detector sum on [-L, L]
@@ -2146,44 +2155,45 @@
           ctx.setLineDash([]);
 
           // Top legend inside canvas
-          ctx.font = '600 10px -apple-system, sans-serif';
+          ctx.font = '600 11.5px ' + FONT;
           ctx.fillStyle = dark ? '#4ade80' : '#087353';
-          ctx.fillText('— Exact 2J₁(ω)/ω', padL + 4, 15);
+          ctx.fillText('Exact', padL + 4, 15);
           ctx.fillStyle = dftCol;
-          ctx.fillText('--- N_d = ' + ndVal + ' detector DFT (max err ' + maxErr.toFixed(3) + ')', padL + 108, 15);
+          ctx.fillText(ndVal + ' detectors, off by up to ' + maxErr.toFixed(2), padL + 56, 15);
 
           // X-axis ticks
           ctx.fillStyle = dark ? '#8a8a92' : '#71717a';
-          ctx.font = '500 9.5px -apple-system, sans-serif';
+          ctx.font = '500 11px ' + FONT;
           [0, 5, 10, 15, 20].forEach(function (wv) {
             var tx = padL + (wv / wMax) * pw;
             ctx.fillText('ω=' + wv, tx - 10, H - 7);
           });
 
           var lbl = caseBox.querySelector('#tv-nd-lbl');
-          if (lbl) lbl.textContent = 'N_d = ' + ndVal + ' · ω_N = ' + nyq.toFixed(1);
+          if (lbl) lbl.textContent = String(ndVal);
           cv.setAttribute('aria-label', 'Exact Fourier slice against a ' + ndVal + '-detector estimate: largest error ' + maxErr.toFixed(3) + ', Nyquist limit ' + nyq.toFixed(1) + '.');
           footNote.innerHTML = rich(
-            '**Bessel quadrature error:** $' + maxErr.toFixed(3) +
-            '$ at $N_d = ' + ndVal + '$ · **largest imaginary part** left in the suite’s $64\\times 64$ reconstruction: $0.18$ without the $-k_x$ conjugate, $4\\times 10^{-16}$ with it.'
+            'The other bug left imaginary numbers of up to $0.18$ in a picture that should have none. With the missing half put back they fall to $4\\times 10^{-16}$.'
           );
         }
+        new ResizeObserver(drawRadon).observe(caseBox.querySelector('canvas'));
         drawRadon();
       } else if (activeCase === 'popgen') {
         caseBox.appendChild(h('div', {
           style: 'font-size:13.5px;font-weight:600;color:var(--fg);margin-bottom:3px',
-          text: 'verification-popgen-selection.test.mjs — Exact discrete logit slope ln(1+s) vs weak-selection s',
+          text: 'An exact rule and its shortcut',
         }));
         caseBox.appendChild(h('div', {
           style: 'font-size:12.5px;color:var(--fg-2);line-height:1.45',
-          html: rich('In discrete haploid selection $p_{t+1} = \\frac{(1+s)p_t}{1+sp_t}$, log-odds $\\ln\\!\\big(\\frac{p_t}{1-p_t}\\big)$ grows linearly with exact slope $\\ln(1+s)$ per generation; using slope $s$ overestimates fixation speed.'),
+          text: 'A gene gives its carriers an advantage s. The green line counts generation by generation. The dashed line uses the textbook shortcut, which runs ahead when s is large.',
         }));
+        caseBox.appendChild(testNote('verification-popgen-selection.test.mjs', 'In discrete haploid selection $p_{t+1} = \\frac{(1+s)p_t}{1+sp_t}$, log-odds $\\ln\\!\\big(\\frac{p_t}{1-p_t}\\big)$ grows linearly with exact slope $\\ln(1+s)$ per generation; using slope $s$ overestimates fixation speed.'));
 
         var cv2 = h('canvas', { class: 'tv-audit-canvas', width: 420, height: 205, role: 'img' });
         caseBox.appendChild(cv2);
 
         caseBox.appendChild(h('div', { class: 'tv-slider-row' }, [
-          h('span', { style: 'color:var(--fg-2);white-space:nowrap', html: rich('Selection $s$:') }),
+          h('span', { style: 'color:var(--fg-2);white-space:nowrap', text: 'Advantage s' }),
           h('input', {
             type: 'range',
             min: 0.05,
@@ -2201,7 +2211,7 @@
 
         function drawPopgen() {
           var dpr = Math.min(2, window.devicePixelRatio || 1);
-          var W = 420, H = 205;
+          var W = cv2.clientWidth || 420, H = 205;
           cv2.width = W * dpr;
           cv2.height = H * dpr;
           var ctx = cv2.getContext('2d');
@@ -2216,8 +2226,8 @@
           // Two side-by-side panels: Left = allele frequency p_t in [0,1]; Right = log-odds ln(p/(1-p))
           var padT = 26, padB = 24;
           var ph = H - padT - padB;
-          var L_x0 = 32, L_w = 166;
-          var R_x0 = 236, R_w = 168;
+          var L_x0 = 30, L_w = Math.round((W - 84) / 2);
+          var R_x0 = L_x0 + L_w + 40, R_w = W - R_x0 - 14;
 
           // Left panel grid (p_t in [0, 1])
           [0, 0.5, 1.0].forEach(function (pv) {
@@ -2230,7 +2240,7 @@
             ctx.stroke();
             ctx.setLineDash([]);
             ctx.fillStyle = dark ? '#71717a' : '#8a8a8a';
-            ctx.font = '500 9px -apple-system, sans-serif';
+            ctx.font = '500 11px ' + FONT;
             ctx.textAlign = 'right';
             ctx.fillText(pv.toFixed(1), L_x0 - 4, py + 3);
           });
@@ -2248,17 +2258,17 @@
             ctx.lineTo(R_x0 + R_w, py);
             ctx.stroke();
             ctx.fillStyle = dark ? '#71717a' : '#8a8a8a';
-            ctx.font = '500 9px -apple-system, sans-serif';
+            ctx.font = '500 11px ' + FONT;
             ctx.textAlign = 'right';
             ctx.fillText((lv > 0 ? '+' : '') + lv, R_x0 - 4, py + 3);
           });
           ctx.textAlign = 'left';
 
           // Panel titles
-          ctx.font = '600 10px -apple-system, sans-serif';
+          ctx.font = '600 11.5px ' + FONT;
           ctx.fillStyle = dark ? '#ececef' : '#111111';
-          ctx.fillText('Allele frequency p_t', L_x0, 15);
-          ctx.fillText('Log-odds ln(p_t / (1−p_t))', R_x0, 15);
+          ctx.fillText('Share with the gene', L_x0, 15);
+          ctx.fillText('The same, as log-odds', R_x0, 15);
 
           // Left panel curves: exact (green) vs weak-s ODE (dashed red)
           ctx.strokeStyle = dark ? '#4ade80' : '#087353';
@@ -2318,27 +2328,23 @@
 
           // X-axis labels
           ctx.fillStyle = dark ? '#8a8a92' : '#71717a';
-          ctx.font = '500 9px -apple-system, sans-serif';
-          ctx.fillText('t = 0 … 25 gen', L_x0 + 48, H - 7);
-          ctx.fillText('slope ln(1+s) vs s', R_x0 + 42, H - 7);
+          ctx.font = '500 11px ' + FONT;
+          ctx.fillText('25 generations', L_x0, H - 7);
+          ctx.fillText('25 generations', R_x0, H - 7);
 
           var tHalfExact = (0 - logit0) / exactRate;
           var tHalfWeak = (0 - logit0) / selS;
           var lbl = caseBox.querySelector('#tv-s-lbl');
-          if (lbl) lbl.textContent = 's=' + selS.toFixed(2) + ' · ln(1+s)=' + exactRate.toFixed(3);
+          if (lbl) lbl.textContent = selS.toFixed(2);
           cv2.setAttribute('aria-label', 'Allele frequency and log-odds over 25 generations at s = ' + selS.toFixed(2) + ': the exact model reaches one half after ' + tHalfExact.toFixed(1) + ' generations, the weak-selection shortcut after ' + tHalfWeak.toFixed(1) + '.');
-          popNote.innerHTML = rich(
-            '**Exact discrete slope** $\\ln(1+s) = ' + exactRate.toFixed(3) +
-            '$ ($t_{1/2} = ' + tHalfExact.toFixed(1) + '$ gen) vs **weak-selection ODE** slope $s = ' +
-            selS.toFixed(2) + '$ ($t_{1/2} = ' + tHalfWeak.toFixed(1) + '$ gen — **' +
-            (((selS - exactRate) / exactRate) * 100).toFixed(1) + '%** rate overestimate).'
-          );
+          popNote.textContent = 'Half the population has it after ' + tHalfExact.toFixed(1) + ' generations. The shortcut says ' + tHalfWeak.toFixed(1) + '.';
         }
+        new ResizeObserver(drawPopgen).observe(caseBox.querySelector('canvas'));
         drawPopgen();
       } else {
         caseBox.appendChild(h('div', {
           style: 'font-size:13.5px;font-weight:600;color:var(--fg);margin-bottom:6px',
-          text: 'scripts/check.mjs + tools/harness.html — Headless Chromium & strict TeX gate',
+          text: 'What is checked for every idea',
         }));
         var checks = [
           ['DAG & schema gate (scripts/lib.mjs)', 'Verifies all 6,684 written + 6,890 planned items for cycle-free deps, valid IDs, and primary-source paper metadata (0 errors).'],
@@ -2376,6 +2382,7 @@
   // Bootstrap & Prose Action Links (<a class="act" href="#tv-...">)
   // =========================================================================
   var INIT = {
+    'tv-walk': initWalk,
     'tv-map': initMap,
     'tv-workbench': initWorkbench,
     'tv-bridges': initBridges,

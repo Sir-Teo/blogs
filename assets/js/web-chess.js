@@ -355,6 +355,7 @@
         e.preventDefault();
         state[k] = Math.max(-LIM, Math.min(LIM, state[k] + step));
         note.textContent = '';
+        leaveQuiz();
         render();
       });
       return { k: k, c: c, t: t };
@@ -371,6 +372,7 @@
       var cp = (p[0] - P.l) / (W - P.l - P.r) * 2 * LIM - LIM;
       state[drag] = Math.round(Math.max(-LIM, Math.min(LIM, cp)) / 5) * 5;
       note.textContent = '';
+      leaveQuiz();
       render();
     }
 
@@ -426,11 +428,74 @@
         ' · ' + wb.toFixed(1) + '% → ' + wa.toFixed(1) + '% to win';
     }
     note.textContent = '';
-    body.appendChild(h('div', { class: 'grade' }, [h('div', {}, [chart, note]), h('div', {}, [raw.el, practical.el, verdict])]));
-    render();
+    var answerCol = h('div', { class: 'grade-answer' }, [raw.el, practical.el, verdict]);
+
+    // Guess first: five moves, graded by the app's own code once the reader has answered.
+    var opera = data.games.filter(function (x) { return x.id === 'opera'; })[0];
+    var ROUNDS = [
+      ['You were level. This move loses a pawn.', 0, -100],
+      ['You were a rook up. This move loses a pawn.', 500, 400],
+      ['You were level. This move loses three pawns.', 0, -300],
+      ['You were ten pawns up. This move loses three.', 1000, 700],
+      ['You were nine and a half pawns down. This move lets them force mate.', -opera.frames[29].eval.cp, -opera.frames[30].eval.cp],
+    ];
+    var at = 0, right = 0, asking = true;
+    var ask = h('p', { class: 'quiz-q' }), said = h('p', { class: 'quiz-a', role: 'status' });
+    var picks = h('div', { class: 'quiz-picks', role: 'group', 'aria-label': 'Your verdict' });
+    var nextBtn = h('button', { type: 'button', class: 'btn', onclick: function () {
+      if (at === ROUNDS.length - 1) { at = 0; right = 0; } else at++;
+      askRound();
+    } });
+    var pickBtns = ['good', 'inaccuracy', 'mistake', 'blunder'].map(function (q) {
+      var b = h('button', { type: 'button', class: 'btn', onclick: function () { answer(q); } }, [dot(q), LABELS[q]]);
+      b.q = q;
+      picks.appendChild(b);
+      return b;
+    });
+    function askRound() {
+      asking = true;
+      state.before = ROUNDS[at][1]; state.after = ROUNDS[at][2];
+      note.textContent = '';
+      ask.textContent = (at + 1) + ' of ' + ROUNDS.length + '. ' + ROUNDS[at][0];
+      said.textContent = 'What would you call it?';
+      pickBtns.forEach(function (b) { b.disabled = false; b.className = 'btn'; });
+      nextBtn.hidden = true;
+      answerCol.classList.add('hide');
+      render();
+    }
+    function graded() {
+      var wb = C.winPercentFromCp(state.before), wa = C.winPercentFromCp(state.after);
+      return { q: C.qualityForLoss(state.after - state.before, Math.max(0, wb - wa)), wb: wb, wa: wa };
+    }
+    function answer(q) {
+      var g = graded(), ok = g.q === q;
+      if (ok) right++;
+      asking = false;
+      pickBtns.forEach(function (b) { b.disabled = true; b.className = 'btn' + (b.q === g.q ? ' right' : b.q === q ? ' wrong' : ''); });
+      said.textContent = (ok ? 'Yes, ' : 'web-chess says ') + LABELS[g.q] + '. Chances of winning: ' + Math.round(g.wb) + '% before, ' + Math.round(g.wa) + '% after.' +
+        (at === ROUNDS.length - 1 ? ' You got ' + right + ' of ' + ROUNDS.length + '.' : '');
+      nextBtn.textContent = at === ROUNDS.length - 1 ? 'Start again' : 'Next question';
+      nextBtn.hidden = false;
+      answerCol.classList.remove('hide');
+    }
+    // Moving a dot, or a link in the text, shows the verdict without a guess.
+    function leaveQuiz() {
+      answerCol.classList.remove('hide');
+      if (!asking) return;
+      asking = false;
+      pickBtns.forEach(function (b) { b.disabled = true; });
+      said.textContent = 'Drag either dot along the curve to try other moves.';
+      nextBtn.textContent = at === 0 ? 'Guess five moves' : at === ROUNDS.length - 1 ? 'Start again' : 'Next question';
+      if (at === 0) at = -1;
+      nextBtn.hidden = false;
+    }
+    body.appendChild(h('div', { class: 'quiz' }, [ask, picks, h('div', { class: 'quiz-foot' }, [said, nextBtn])]));
+    body.appendChild(h('div', { class: 'grade' }, [h('div', {}, [chart, note]), answerCol]));
+    askRound();
 
     fig.wc = {
       set: function (o) {
+        leaveQuiz();
         if (o.game) {
           var g = data.games.filter(function (x) { return x.id === o.game; })[0];
           var ply = Number(o.ply), row = g.rows[ply - 1];
@@ -960,15 +1025,20 @@
     if (!figs.length) return;
     loadData(figs[0].getAttribute('data-src')).then(function (data) {
       var builders = { 'wc-grade': grade, 'wc-accuracy': accuracy, 'wc-review': review, 'wc-variety': variety };
-      return window.inTurns(figs, function (fig) { builders[fig.id](fig, data); });
+      return window.inTurns(figs, function (fig) {
+        builders[fig.id](fig, data);
+        if (waiting && waiting.getAttribute('href') === '#' + fig.id) { var a = waiting; waiting = null; a.click(); }
+      });
     }, function () { figs.forEach(function (fig) { window.figureFailed(fig); }); });
   }
 
+  var waiting = null;
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.act');
     if (!a) return;
     var fig = document.querySelector(a.getAttribute('href'));
-    if (!fig || !fig.wc) return;
+    if (!fig || fig.id.indexOf('wc-') !== 0) return;
+    if (!fig.wc) { waiting = a; return; } // pressed again once the figure is ready
     e.preventDefault();
     fig.wc.set(Object.assign({}, a.dataset));
     var r = fig.getBoundingClientRect();

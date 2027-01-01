@@ -5,6 +5,13 @@ zhWords({
   'Play or pause': '播放或暂停', 'First move': '回到开头', 'Previous move': '上一步', 'Next move': '下一步', 'Last move': '跳到最后', 'Move number': '步数',
 
   // The rules
+  'Where can this horse jump?': '这匹马能跳到哪里？', 'Press every ? you think it can reach. # of the # are legal.': '你觉得它能到的“?”，都点一下。#2 个里有 #1 个合法。',
+  '# of # moves found': '#2 种走法，找到了 #1 种', '# of # moves found, # refused': '#2 种走法，找到了 #1 种，另有 #3 处不能走',
+  'Show me': '告诉我', 'Guess the horse again': '再猜一次马',
+  'All #, with no wrong guess. Now move the horse, or pick one of the four rules below.': '# 种全找到了，一次也没猜错。现在可以走走这匹马，或者在下面四条规则里挑一条。',
+  'All #, with # wrong guess. Now move the horse, or pick one of the four rules below.': '#1 种全找到了，猜错 #2 次。现在可以走走这匹马，或者在下面四条规则里挑一条。',
+  'All #, with # wrong guesses. Now move the horse, or pick one of the four rules below.': '#1 种全找到了，猜错 #2 次。现在可以走走这匹马，或者在下面四条规则里挑一条。',
+  'The horse can’t pass a piece on its first, straight step. Now move the horse, or pick one of the four rules below.': '马先直走一格，那一格上有子就过不去。现在可以走走这匹马，或者在下面四条规则里挑一条。',
   'Xiangqi board': '象棋棋盘', 'Refused': '不能走',
   'General': '将（帅）', 'Advisor': '士（仕）', 'Elephant': '象（相）', 'Horse': '马', 'Chariot': '车', 'Cannon': '炮', 'Soldier': '兵（卒）',
   '{a} on {b}: 0 moves': '{b} 的{a}：没有走法', '{a} on {b}: 0 moves, # refused': '{b} 的{a}：没有走法，有 # 处不能走',
