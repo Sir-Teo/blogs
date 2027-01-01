@@ -23,7 +23,7 @@ I came out of *Avengers: Doomsday* this week wanting to see all of them at once,
 
 You don't need to have seen any of it. <a class="act" href="#mcu-timeline" data-mt="story:c1">The whole story is twelve short chapters</a>, about 20 minutes of reading from the Big Bang to this winter. The numbers in the text are the numbers on the map.
 
-*Doomsday* itself is behind a wall at the right-hand edge. Nothing on this page, including the search box and the text version, says what happens in it until you press the button. Everything older is spoiled.
+*Doomsday* itself is behind a wall at the right-hand edge. Nothing on this page, including the search box and the text version, says what happens in it until you press the button, and the last of the twelve chapters waits there too. Everything older is spoiled.
 
 <figure class="fig" id="mcu-timeline" data-src="{{ '/assets/data/mcu-timeline.json' | relative_url }}" data-text="{{ '/assets/data/mcu-timeline-text.json' | relative_url }}" style="--reserve: 760px">
   <div class="mt-loading">Loading the timeline…</div>

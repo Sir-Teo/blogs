@@ -21,7 +21,7 @@ words: [mcu]
 
 一部都没看过也没关系。<a class="act" href="#mcu-timeline" data-mt="story:c1">整个故事分成十二个短章</a>，从宇宙大爆炸讲到今年冬天，读完大约 20 分钟。文中的数字就是地图上的数字。
 
-《毁灭之日》的内容藏在最右边的一堵墙后面。在你按下按钮之前，这一页的任何地方都不会透露它的剧情，搜索框和文字版也一样。更早的作品则全部剧透。
+《毁灭之日》的内容藏在最右边的一堵墙后面。在你按下按钮之前，这一页的任何地方都不会透露它的剧情，搜索框和文字版也一样。十二章里的最后一章也等在墙后面。更早的作品则全部剧透。
 
 <figure class="fig" id="mcu-timeline" data-src="{{ '/assets/data/zh/mcu-timeline.json' | relative_url }}" data-text="{{ '/assets/data/zh/mcu-timeline-text.json' | relative_url }}" style="--reserve: 760px">
   <div class="mt-loading">正在加载时间线…</div>
