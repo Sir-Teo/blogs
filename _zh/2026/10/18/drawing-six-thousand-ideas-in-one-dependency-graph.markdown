@@ -11,7 +11,7 @@ excerpt: >-
   一开始，我只想给 Rudin 几本分析教材里的结论配上实时图。后来它长成了横跨 13 个领域的 6,684 个想法，每个都连着自己依赖的内容。这篇讲图是怎么建的，从图里能看出什么，还有几千个模拟怎样在没人盯着的情况下完成检查。
 links:
   - title: 在线图集
-    url: https://sir-teo.github.io/theorems-visualizations/#/
+    url: https://teozeng.dev/theorems-visualizations/#/
   - title: 源代码
     url: https://github.com/Sir-Teo/theorems-visualizations
 styles:

@@ -15,7 +15,7 @@ excerpt: >-
   up chess players, and the story of ten grandmaster games that never happened.
 links:
   - title: Live app
-    url: https://sir-teo.github.io/web-xiangqi/
+    url: https://teozeng.dev/web-xiangqi/
   - title: Source
     url: https://github.com/Sir-Teo/web-xiangqi
 styles:

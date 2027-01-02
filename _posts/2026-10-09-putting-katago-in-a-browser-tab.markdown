@@ -15,7 +15,7 @@ excerpt: >-
   neural-network port doesn't crash. It just plays slightly worse Go.
 links:
   - title: Live app
-    url: https://sir-teo.github.io/web-katrain/
+    url: https://teozeng.dev/web-katrain/
   - title: Source
     url: https://github.com/Sir-Teo/web-katrain
 styles:

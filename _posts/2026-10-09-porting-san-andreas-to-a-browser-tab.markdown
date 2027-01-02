@@ -15,7 +15,7 @@ excerpt: >-
   had already done and look further ahead.
 links:
   - title: Live game
-    url: https://sir-teo.github.io/web-gta/
+    url: https://teozeng.dev/web-gta/
   - title: Source
     url: https://github.com/Sir-Teo/web-gta
 styles:

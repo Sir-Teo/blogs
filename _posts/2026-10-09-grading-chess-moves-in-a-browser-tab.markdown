@@ -15,7 +15,7 @@ excerpt: >-
   without hanging its queen.
 links:
   - title: Live app
-    url: https://sir-teo.github.io/web-chess/
+    url: https://teozeng.dev/web-chess/
   - title: Source
     url: https://github.com/Sir-Teo/web-chess
 styles:

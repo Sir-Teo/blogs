@@ -12,9 +12,6 @@ excerpt: >-
   multi-agent trading desk behind it. The interesting work is the plumbing:
   keeping 138 tools inside a prompt budget, keeping the cache warm, and testing
   the agent loop without a model.
-links:
-  - title: Source
-    url: https://github.com/Sir-Teo/FinOS-AgentLab
 styles:
   - /assets/css/finos-agentlab.css
 scripts:

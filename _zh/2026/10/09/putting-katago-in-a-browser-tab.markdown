@@ -12,7 +12,7 @@ excerpt: >-
   KataGo 的神经网络和树搜索直接在浏览器标签页里跑，什么都不用装。难的是确认移植没出错：神经网络移植出了 bug，程序不会崩溃，只是棋会下得差一点点。
 links:
   - title: 在线试用
-    url: https://sir-teo.github.io/web-katrain/
+    url: https://teozeng.dev/web-katrain/
   - title: 源代码
     url: https://github.com/Sir-Teo/web-katrain
 styles:

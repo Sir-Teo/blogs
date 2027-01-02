@@ -9,7 +9,7 @@
   'use strict';
 
   var NS = 'http://www.w3.org/2000/svg';
-  var ATLAS_BASE = 'https://sir-teo.github.io/theorems-visualizations/';
+  var ATLAS_BASE = 'https://teozeng.dev/theorems-visualizations/';
   // The atlas commit the published data was checked against.
   var SOURCE_BASE = 'https://github.com/Sir-Teo/theorems-visualizations/blob/d9ed644293dadd74415dbcba58a447769f01da55/';
 

@@ -15,7 +15,7 @@ excerpt: >-
   checked without anyone looking at them.
 links:
   - title: Live atlas
-    url: https://sir-teo.github.io/theorems-visualizations/#/
+    url: https://teozeng.dev/theorems-visualizations/#/
   - title: Source
     url: https://github.com/Sir-Teo/theorems-visualizations
 styles:

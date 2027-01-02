@@ -31,7 +31,7 @@ Of the 72,771 pairs, **only one gave me a different winner**. Both shows are swi
 
 By one measure, *The Moon Represents My Heart* (月亮代表我的心) wins easily. It turned up on 53 shows, six more than *Ying Shan Hong*. I found it on [Happy Camp](https://www.mgtv.com/b/327224/6569713.html) with Xie Na and Zhang Yishan, and on [歌声与微笑](https://tv.cctv.com/2011/07/17/VIDEOKAyfSvLcChjtyOLImrH110717.shtml) with a choir.
 
-But a show can go back to the same song a lot. On 民歌中国 alone, I counted 26 covers of *Ying Shan Hong*, a [song from a 1974 film](https://heucec.hrbeu.edu.cn/2021/0414/c12161a267324/page.htm). I counted just five of *Moon* there. Take that show out and the lead shrinks by 21.
+But a show can go back to the same song a lot. On 民歌中国 alone, I counted 26 covers of *Ying Shan Hong*, a [song from a 1974 film](https://en.wikipedia.org/wiki/Sparkling_Red_Star). I counted just five of *Moon* there. Take that show out and the lead shrinks by 21.
 
 ## How to erase a lead of 29
 

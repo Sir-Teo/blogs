@@ -11,7 +11,7 @@ excerpt: >-
   浏览器标签页里的《圣安地列斯》：900 MB 的世界边开车边加载，原版任务脚本直接跑自己的字节码。有一次试驾，90 秒里停了 53 次。后来移植版学会了跳过做过的活，也学会了看得更远。
 links:
   - title: 在线试玩
-    url: https://sir-teo.github.io/web-gta/
+    url: https://teozeng.dev/web-gta/
   - title: 源代码
     url: https://github.com/Sir-Teo/web-gta
 styles:

@@ -11,7 +11,7 @@ excerpt: >-
   Stockfish 给局面打分，单位是百分之一个兵。拿它搜索一棵树正合适，拿它评判一个人就不对了。这篇文章讲 web-chess 怎样把引擎的数字变成棋手用得上的评语，又怎样故意下得差一点，却不会白送自己的后。
 links:
   - title: 在线试用
-    url: https://sir-teo.github.io/web-chess/
+    url: https://teozeng.dev/web-chess/
   - title: 源代码
     url: https://github.com/Sir-Teo/web-chess
 styles:

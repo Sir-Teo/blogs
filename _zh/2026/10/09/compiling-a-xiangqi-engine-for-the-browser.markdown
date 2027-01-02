@@ -12,7 +12,7 @@ excerpt: >-
   把最强的开源象棋引擎 Pikafish 编译成 WebAssembly，放在静态托管上。文中有几个能动手摆的棋盘，讲那些会绊倒国际象棋棋手的规则，还有十盘从未发生过的特级大师对局的故事。
 links:
   - title: 在线使用
-    url: https://sir-teo.github.io/web-xiangqi/
+    url: https://teozeng.dev/web-xiangqi/
   - title: 源代码
     url: https://github.com/Sir-Teo/web-xiangqi
 styles:

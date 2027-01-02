@@ -8,9 +8,6 @@ image: /assets/social/putting-a-trading-desk-behind-a-dashboard.png
 date: 2026-10-10 08:00:00 -0400
 excerpt: >-
   一个自己部署的金融工作台，每个页面都有 AI 助手，背后还有一个多智能体交易台。真正有意思的是底下的管道：怎样把 138 个工具塞进提示词预算，怎样让缓存一直有效，怎样不用模型就能测试智能体循环。
-links:
-  - title: 源代码
-    url: https://github.com/Sir-Teo/FinOS-AgentLab
 styles:
   - /assets/css/finos-agentlab.css
 scripts:
