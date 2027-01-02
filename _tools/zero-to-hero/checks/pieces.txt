@@ -1,0 +1,15 @@
+   1  10711 times  'e '
+   2   7355 times  's '
+   3   6696 times  'th'
+   4   5060 times  't '
+   5   4881 times  'in'
+ 200    185 times  '% '
+ 400     88 times  'lic'
+ 600     56 times  'of a '
+ 800     41 times  'start '
+355707 letters became 130965 pieces
+A_ can n on_ j um ps_ over_ a_ pi ec e_ to_ c ap t ure .
+st ra w ber r y
+12 3 4_ + _ 5 6 7 8_ = _ 6 9 12
+1071360 numbers to learn
+step 1000   2.44

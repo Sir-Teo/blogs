@@ -21,6 +21,7 @@ If a script splits a text into lines or words before it draws them, change the s
 - Say everything the English says and nothing more. Keep every number, name, unit, link and caveat.
 - Full-width punctuation （，。：；？！（）“”） in Chinese text. One space between Chinese and Latin letters or digits: “用 24 层模型”. No space next to punctuation. No italics.
 - Few 破折号 and few 的-chains. Avoid 进行, 作为一个, 被…所, 值得注意的是, 不仅…而且, “不是……而是……”, and 您 (use 你).
+- Comments in Python listings may be translated. The code around them may not change.
 - Keep product names, code, file names, identifiers and theorem names in Lean as they are. Use the Chinese name where one is common: 麦当劳, 多邻国, 勒布朗·詹姆斯, 国际象棋, 象棋 (xiangqi), 围棋, 部落冲突, 圣安地列斯, 原神, 漫威电影宇宙. Keep Minecraft, OpenAI, ChatGPT, Google, KataGo, Lean.
 - Labels in figures stay short. Chinese is usually narrower than English, so they fit.
 - Terms: figure 图; export 导出数据; dataset 数据集; model 模型; training 训练; inference 推理; token token; weights 权重; layer 层; embedding 嵌入; benchmark 基准测试; baseline 基线; confidence interval 置信区间; backtest 回测; theorem 定理; lemma 引理; proof 证明; axiom 公理; dependency 依赖; kernel (Lean) 内核; shader 着色器; frame 帧; engine 引擎; browser tab 浏览器标签页; Archive / log 记录.
@@ -64,6 +65,12 @@ If a script splits a text into lines or words before it draws them, change the s
 | the-story-of-genshin-impact | 一张图看懂《原神》的故事 |
 | two-typos-in-154-bytes | 154 字节的数字识别程序，敲错两次又对了 |
 | a-handwriting-reader-that-has-never-seen-handwriting | 一个从没见过手写字的手写识别器 |
+| counting-letters-until-they-talk | 数字母，数到它开口说话 |
+| teaching-a-number-which-way-to-move | 教一个数字该往哪边走 |
+| giving-every-letter-a-place-on-a-map | 给每个字母在地图上安个家 |
+| building-a-gpt-that-writes-like-this-blog | 造一个写得像这个博客的 GPT |
+| cutting-text-into-pieces-a-model-can-read | 把文字切成模型读得懂的小块 |
+| turning-autocomplete-into-an-assistant | 把自动补全变成助手 |
 
 ## The two databases
 

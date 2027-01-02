@@ -1,0 +1,2 @@
+[{"id":"none","part":0,"name":"Knows nothing","zh":"什么都不知道","bits":6.36,"say":"Every symbol is equally likely.","sayzh":"每个符号机会均等。","sample":""},
+{"id":"one","part":1,"name":"Counts, 1 letter","zh":"计数，记 1 个字母","bits":3.62,"say":"x","sayzh":"x","sample":"x"}]

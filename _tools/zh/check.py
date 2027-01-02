@@ -37,7 +37,8 @@ for en in sorted(glob.glob(ROOT + '/_posts/*.markdown')):
         if a != b: out.append(f'{key} differ: {a} / {b}')
     if ids(eb) != ids(zb): out.append('ids differ: ' + str(sorted(set(ids(eb)) ^ set(ids(zb)))))
     for name, rx in {'figures': r'<figure', 'data attributes': r'\sdata-(?!label|title|tip)[\w-]+(?:="[^"]*")?', 'code blocks': r'```.*?```', 'display math': r'\$\$.*?\$\$', 'outside links': r'https?://[^\s)"<>`\u3000-\u9fff\uff00-\uffef]+', 'hash links': r'\]\(#([^)]+)\)|href="#([^"]+)"', 'images': r'src="[^"]+"', 'posts linked': r'post_url [\w-]+'}.items():
-        a, b = (sorted(map(str, re.findall(rx, x.replace('/assets/data/zh/', '/assets/data/'), re.S))) for x in (eb, zb))
+        bare = lambda x: re.sub(r'```python\n.*?```', lambda m: re.sub(r'[ \t]+# .*', '', m[0]), x, flags=re.S)    # comments in Python may be translated
+        a, b = (sorted(map(str, re.findall(rx, bare(x.replace('/assets/data/zh/', '/assets/data/')), re.S))) for x in (eb, zb))
         if a != b:
             extra, lost = [x for x in b if x not in a][:3], [x for x in a if x not in b][:3]
             out.append(f'{name}: {len(a)} in English, {len(b)} in Chinese; lost {lost}, new {extra}')

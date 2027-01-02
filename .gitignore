@@ -26,3 +26,6 @@ _tools/nba-analytics/charts/
 
 # Personal values the privacy checks look for. Never commit: this repo is public.
 _tools/private/
+
+# Models that the programs in the "Language models from zero" posts leave behind; the site uses the .bin files.
+assets/data/zero/*.pt

@@ -50,3 +50,10 @@ proofs:
   title_zh: AI 找到的证明
   label_zh: AI 证明
   blurb_zh: 2026 年由 AI 系统回答的老问题：背后的人，以及你可以亲手试一试的想法。
+llm:
+  title: Language models from zero
+  label: LLMs
+  blurb: Six small programs, each fixing what the last one got wrong, from counting letters to a model that does what you ask.
+  title_zh: 从零开始的语言模型
+  label_zh: 语言模型
+  blurb_zh: 六个小程序，每一个都修好上一个的毛病：从数字母开始，到一个会照你说的做的模型。
