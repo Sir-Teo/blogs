@@ -158,7 +158,7 @@ Plenty is left. Nobody knows the fixed number, even for three petals. Erdős and
 
 Go back to the words and try again. You’ll still lose. We now know that a fixed factor per extra letter is enough to bound how long you can hold out. Nobody knows the best factor, even for three petals.
 
-<details markdown="1"><summary>For the record</summary>
+<details class="methods" markdown="1"><summary>For the record</summary>
 
 **The statement.** For each integer $$r \ge 3$$ there is a constant $$B_r$$ such that every family of distinct sets of size at most $$k$$ with no $$r$$-petal sunflower has at most $$B_r^k$$ members. One may take $$\log_2 B_r = C H^4 L^{5/2}$$ with $$H = \log_2(2r)$$, $$L = \log_2(2H)$$ and an absolute constant $$C$$ that the paper doesn't compute.
 

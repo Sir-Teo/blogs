@@ -143,7 +143,7 @@ I tried all 81 positions on every image. The worst spot was the top left, <a cla
 
 I can move the `0` one place to the right in the program and get away with it, as long as the `G` moves left. Move the 2 three places down on the page and I lose it. Some of the work that makes 154 bytes enough happened when someone centered the handwriting.
 
-<details markdown="1">
+<details class="methods" markdown="1">
 <summary>How I ran the tests and checked the arithmetic</summary>
 
 **Data.** I ran the [experiment script](https://github.com/Sir-Teo/blogs/tree/9eb61f473ad51db3ebc545a731d80b9f92023614/_tools/mnist) on the 10,000 test images in Keras’s MNIST archive, as unsigned bytes from 0 to 255. The literal snippet and a batched implementation agreed on every prediction. I tested the published string as given. I don’t know which examples informed its search, and I haven’t verified a size record.

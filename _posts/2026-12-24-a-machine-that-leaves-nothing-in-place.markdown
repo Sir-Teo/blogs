@@ -158,7 +158,7 @@ And the old theorems all stand. Every family of machines they cover still has it
 
 Go back to the ten rows and cut a single tie. The start can no longer reach the goal. In the real machine every one of those ties is almost weightless.
 
-<details markdown="1">
+<details class="methods" markdown="1">
 <summary>For the record: the exact statement, its status, and what I simplified</summary>
 
 **Statement.** There is a bounded linear operator $$T$$ on the complex Hilbert space $$\ell^2$$ whose only closed invariant subspaces are $$\{0\}$$ and $$\ell^2$$. The one constructed has $$\lVert T\rVert \le 1$$. "Machine" means bounded linear operator, and "room" means a closed invariant subspace other than those two. "Closed" matters, since without it the span of a vector and its images is always invariant. Equivalently, for all non-zero $$v, w$$ there is a polynomial $$q$$ with $$\langle q(T)v, w\rangle \neq 0$$. It is not claimed that the orbit of $$v$$ itself is dense, only its linear combinations.

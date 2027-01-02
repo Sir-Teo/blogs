@@ -60,7 +60,7 @@ layout: default
           <p class="post-index-summary">{{ post.summary | escape }}</p>
           {%- endif %}
           <p class="author-date post-index-meta">
-            {%- if sinfo %}{% if zh %}{{ sinfo.title_zh }}{% if sparts.size > 1 %} · 第 {{ part_num }} 篇，共 {{ sparts.size }} 篇{% endif %}{% else %}{{ sinfo.title | escape }}{% if sparts.size > 1 %} · Part {{ part_num }} of {{ sparts.size }}{% endif %}{% endif %} · {% endif -%}
+            {%- if sinfo %}{% if zh %}{{ sinfo.title_zh }}{% if sparts.size > 1 %} · 第&nbsp;{{ part_num }}&nbsp;篇，共&nbsp;{{ sparts.size }}&nbsp;篇{% endif %}{% else %}{{ sinfo.title | escape }}{% if sparts.size > 1 %} · Part&nbsp;{{ part_num }}&nbsp;of&nbsp;{{ sparts.size }}{% endif %}{% endif %} · {% endif -%}
             {%- if figs > 0 %}{% if zh %}{{ figs }} 张图{% else %}{{ figs }} {% if figs == 1 %}figure{% else %}figures{% endif %}{% endif %} · {% endif -%}
             {% if zh %}阅读约 {{ minutes }} 分钟{% else %}{{ minutes }} min read{% endif %}
           </p>
