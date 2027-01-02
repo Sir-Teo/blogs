@@ -1,4 +1,4 @@
-"""Collect the prose of every post published before this series into one plain text file.
+"""Collect the prose of every post published before the zero-to-hero post into one plain text file.
 
     bundle exec jekyll build && python3 _tools/zero-to-hero/corpus.py
 
@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SITE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"
 OUT = ROOT / "assets/data/zero/blog.txt"
-LAST = "2027-01-01"  # the series starts after this post
+LAST = "2027-01-01"  # the last day that counts
 KEEP = {"p", "h1", "h2", "h3", "h4", "li", "figcaption", "summary"}
 SKIP = {"script", "style", "pre", "svg", "noscript", "table", "nav", "aside", "button"}
 SWAP = {"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": " - ", "\u2212": "-", "\u2026": "...",

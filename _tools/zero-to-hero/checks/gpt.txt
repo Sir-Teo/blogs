@@ -1,3 +1,4 @@
 829266 numbers to learn
 step 1000   2.30
 step 2000   2.15
+step 3000   2.10

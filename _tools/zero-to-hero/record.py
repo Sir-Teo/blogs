@@ -1,4 +1,4 @@
-"""Extra runs whose results the figures of part 3 show. Needs PyTorch. Each run takes one or two minutes on one core.
+"""Extra runs whose results the figures of chapter 3 show. Needs PyTorch. Each run takes one or two minutes on one core.
 
     python3 _tools/zero-to-hero/record.py map|rates|fit OUT.json      then   record.py embed map.json rates.json fit.json
 """

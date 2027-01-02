@@ -1,4 +1,4 @@
-# Part 3 of "Language models from zero": https://teozeng.dev/blogs/2027/01/02/giving-every-letter-a-place-on-a-map.html
+# Chapter 3 of https://teozeng.dev/blogs/2027/01/02/building-a-language-model-zero-to-hero.html
 import math, torch
 import torch.nn.functional as F
 torch.manual_seed(1)

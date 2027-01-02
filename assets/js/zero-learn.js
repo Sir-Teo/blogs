@@ -1,4 +1,4 @@
-/* Part 2, learning. The first figure is the cost of one row with one free score. The third trains the whole table in the
+/* Chapter 2, learning. The first figure is the cost of one row with one free score. The third trains the whole table in the
    browser with the steps of learn.py, using the shortcut that the second one ends on: chance minus what happened. */
 (function () {
   'use strict';
@@ -94,5 +94,5 @@
       return o => { rate = o.rate || rate; run(); };
     }
   };
-  Z.start(make, 2);
+  Z.start(make);
 })();

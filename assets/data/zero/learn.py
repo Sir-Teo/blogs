@@ -1,4 +1,4 @@
-# Part 2 of "Language models from zero": https://teozeng.dev/blogs/2027/01/02/teaching-a-number-which-way-to-move.html
+# Chapter 2 of https://teozeng.dev/blogs/2027/01/02/building-a-language-model-zero-to-hero.html
 import math, random
 
 lines = open("blog.txt").read().split("\n")[:-1]

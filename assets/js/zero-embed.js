@@ -1,4 +1,4 @@
-/* Part 3, places. The map, the learning rates and the overfitting run are recorded by _tools/zero-to-hero/record.py.
+/* Chapter 3, places. The map, the learning rates and the overfitting run are recorded by _tools/zero-to-hero/record.py.
    The model in the second figure is the one embed.py trains, running in the browser. */
 (function () {
   'use strict';
@@ -71,5 +71,5 @@
       body.append(pic.host, bar(slide), voice.say, voice.heard); show(); return o => { i = o.best ? low : o.end ? last : o.i; show(); };
     })
   };
-  Z.start(make, 3);
+  Z.start(make);
 })();

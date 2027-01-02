@@ -1,4 +1,4 @@
-/* Part 4, attention. The first and third figures run the model that gpt.py trains. The arrows in the second are made up. */
+/* Chapter 4, attention. The first and third figures run the model that gpt.py trains. The arrows in the second are made up. */
 (function () {
   'use strict';
   const K = window.QuietKit, Z = window.ZeroKit, { L, el, button, bar, tabs, range, clamp, r1, num, word, line, dot, path, picture, handle, speaker, BLUE, RED, INK, GREY, LINE, HAIR } = K, { pct, quoted, named } = Z;
@@ -57,5 +57,5 @@
 
     'z4-parts'(body) { let go = null, asked = null; Z.get('gpt-parts.json', 'json').then(list => { go = Z.rows(body, list, { top: 6.5, label: L('Questions per letter on hidden paragraphs after 1,500 steps. Shorter is better.', '训练 1,500 步后，面对没见过的段落，平均每个字母要问几个是非题。越短越好。') }); if (asked) go(asked); }).catch(fail(body)); return o => { if (go) go(o); else asked = o; }; }
   };
-  Z.start(make, 4);
+  Z.start(make);
 })();

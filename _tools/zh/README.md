@@ -65,12 +65,7 @@ If a script splits a text into lines or words before it draws them, change the s
 | the-story-of-genshin-impact | 一张图看懂《原神》的故事 |
 | two-typos-in-154-bytes | 154 字节的数字识别程序，敲错两次又对了 |
 | a-handwriting-reader-that-has-never-seen-handwriting | 一个从没见过手写字的手写识别器 |
-| counting-letters-until-they-talk | 数字母，数到它开口说话 |
-| teaching-a-number-which-way-to-move | 教一个数字该往哪边走 |
-| giving-every-letter-a-place-on-a-map | 给每个字母在地图上安个家 |
-| building-a-gpt-that-writes-like-this-blog | 造一个写得像这个博客的 GPT |
-| cutting-text-into-pieces-a-model-can-read | 把文字切成模型读得懂的小块 |
-| turning-autocomplete-into-an-assistant | 把自动补全变成助手 |
+| building-a-language-model-zero-to-hero | 从零开始，造一个语言模型 |
 
 ## The two databases
 

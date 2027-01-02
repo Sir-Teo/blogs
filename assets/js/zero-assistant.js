@@ -1,4 +1,4 @@
-/* Part 6, the assistant. Three models from assistant.py run in the page: taught by examples, paid without a leash, and
+/* Chapter 6, the assistant. Three models from assistant.py run in the page: taught by examples, paid without a leash, and
    paid on one. Their replies here are made here. The curves in the third figure were recorded while the program ran. */
 (function () {
   'use strict';
@@ -19,7 +19,7 @@
       async function ask() {
         clearTimeout(timer); const me = ++run, k = kind, q = w; if (!q) return; page.replaceChildren(el('i', { class: 'zr-caret' })); let m;
         voice.set(L('Loading this model, about a megabyte…', '正在载入这个模型，约 1 MB……')); try { m = await model(k); } catch (e) { fail(body)(e); return; } if (me !== run) return; voice.set(L('Writing…', '正在写……'));
-        // The model from part 5 has no symbols for asking, so it gets the request in plain words.
+        // The model from pieces.py has no symbols for asking, so it gets the request in plain words.
         const V = m.cut.names.length, plain = `Write a sentence with the word ${q} in it.`, from = k === 'pieces' ? [0, ...m.cut.encode(plain + ' ')] : prompt(m, q), out = []; 
         const text = () => out.map(i => m.cut.names[i]).join(''), paint = done => page.replaceChildren(...(k === 'pieces' ? [el('span', { class: 'z6-plain' }, plain + ' ')] : []), ...marked(q, text()), done ? '' : el('i', { class: 'zr-caret' }));
         const tick = () => {
@@ -60,5 +60,5 @@
       body.append(tab, el('div', { class: 'z6-charts' }, a.host, b.host), bar(slide), voice.say, voice.heard, list); show(); return o => { if (o.on !== undefined) on = o.on; if (o.i !== undefined) i = o.i < 0 ? N : o.i; show(); };
     })
   };
-  Z.start(make, 6);
+  Z.start(make);
 })();

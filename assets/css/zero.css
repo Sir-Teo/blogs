@@ -1,4 +1,4 @@
-/* Language models from zero: what its six posts add to the quiet figures. */
+/* Building a language model, zero to hero: what it adds to the quiet figures. */
 .zr [hidden] { display: none !important; }
 .post-content .zr .zr-page { min-height: 5.6em; margin: 0 0 18px; color: var(--ink); font: 400 20px/1.5 var(--font-serif); overflow-wrap: anywhere; white-space: pre-wrap; }
 .zr .zr-page mark { background: var(--one-wash); color: inherit; border-radius: 3px; padding: 1px 0; } .zr .zr-page mark:empty { padding: 0; }
@@ -24,7 +24,7 @@
 .language-text div.highlight { margin-top: -.9rem; background: none; } .language-text div.highlight pre { padding: 1.6rem 1rem .2rem; background: none; border-left: 2px solid var(--code-gray, #ccc); border-left-color: #dedcd8; border-radius: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .language-text div.highlight::before { content: 'prints'; left: 1rem; top: .2rem; } html[lang^="zh"] .language-text div.highlight::before { content: '输出'; } .language-text .copy-code { display: none; }
 
-/* part 1 */
+/* chapter 1 */
 .zr .z1-pair { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 10px 32px; align-items: center; }
 .zr .z1-after { margin-top: 14px; } .zr .z1-after div { display: flex; align-items: center; gap: 8px; height: 26px; } .zr .z1-after span { width: 2.6em; font: 400 15px/1 var(--font-mono); } .zr .z1-after .small { color: var(--soft); font: 400 12px/1 var(--font-sans); } .zr .z1-after i { height: 10px; background: #c9c6c2; } .zr .z1-after .on i { background: var(--one); } .zr .z1-after b { color: var(--soft); font-weight: 400; font-size: 13px; }
 .zr .z1-letters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 0; margin: 10px 0 14px; } .zr .z1-word { display: inline-flex; align-items: flex-end; }
@@ -33,30 +33,30 @@
 .post-content .zr .z1-sample { min-height: 7.5em; margin: 12px 0 0; font-size: 18px; }
 @media (max-width: 700px) { .zr .z1-pair { grid-template-columns: minmax(0, 1fr); } .zr .z1-after { min-height: 104px; columns: 2; } .zr .z1-letter { width: 12px; } .zr .z1-letter i { width: 10px; } .zr .z1-letter span { font-size: 13px; } }
 
-/* part 2 */
+/* chapter 2 */
 .zr .z2-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; margin: 16px 0; } .zr .z2-maps canvas { width: 100%; aspect-ratio: 1; margin-top: 6px; }
 @media (max-width: 700px) { .zr .z2-maps { gap: 12px; } }
 @media (min-width: 701px) { .zr .z2-maps { max-width: 640px; } }
 
-/* part 3 */
+/* chapter 3 */
 .zr .z3-inside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px 40px; align-items: start; margin-bottom: 20px; }
 .zr .z3-six { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 6px; } .zr .z3-six div { display: flex; flex-direction: column; gap: 1px; } .zr .z3-six span { height: 26px; font: 400 17px/26px var(--font-mono); text-align: center; } .zr .z3-six i { height: 13px; }
 .zr .z3-inside canvas { width: 100%; margin-top: 8px; }
 @media (max-width: 700px) { .zr .z3-inside { grid-template-columns: minmax(0, 1fr); } }
 
-/* part 4 */
+/* chapter 4 */
 .zr .q-bar .z1-input { flex: 1 1 220px; width: auto; }
 .zr .z4-pair { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px 48px; align-items: end; margin-bottom: 12px; }
 .zr .z4-bars { display: flex; align-items: flex-end; gap: 6px; } .zr .z4-bars div { display: flex; flex: 1; flex-direction: column; align-items: center; min-width: 0; } .zr .z4-bars i { width: 100%; background: #c9c6c2; } .zr .z4-bars .on i { background: var(--one); } .zr .z4-bars b { color: var(--faint); font-size: 12px; font-weight: 400; } .zr .z4-bars span { height: 32px; font: 400 20px/32px var(--font-mono); } .zr .z4-now span { color: var(--one); }
 .zr .z4-text { display: flex; flex-wrap: wrap; margin-bottom: 6px; } .zr .z4-text button { min-width: 17px; height: 40px; padding: 0; border: 0; border-radius: 0; background: none; font: 400 20px/40px var(--font-mono); white-space: pre; } .zr .z4-text .on { box-shadow: inset 0 0 0 2px var(--ink); } .zr .z4-text .later { color: #bcb9b5; } .zr .z4-text .light { color: #fff; }
 @media (max-width: 700px) { .zr .z4-pair { grid-template-columns: minmax(0, 1fr); } .zr .z4-text button { min-width: 15px; font-size: 18px; } }
 
-/* part 5 */
+/* chapter 5 */
 .post-content .zr .z5-text { min-height: 4.4em; margin: 0 0 6px; font: 400 21px/1.9 var(--font-mono); overflow-wrap: anywhere; } .zr .z5-text span { border-radius: 4px; padding: 3px 0; } .zr .z5-text span:nth-child(odd) { background: var(--one-wash); } .zr .z5-text span:nth-child(even) { background: #eeece9; }
 .post-content .zr .z5-list { max-width: none; max-height: 260px; overflow: auto; font: 400 13px/1.9 var(--font-mono); white-space: pre-wrap; }
 @media (max-width: 700px) { .post-content .zr .z5-text { font-size: 17px; } }
 
-/* part 6 */
+/* chapter 6 */
 .zr .z6-plain { color: var(--faint); }
 .zr .z6-pieces { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 3px; margin-bottom: 14px; } .zr .z6-pieces div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 112px; } .zr .z6-pieces i { width: 100%; min-width: 10px; background: var(--one); }
 .zr .z6-pieces span { padding: 4px 1px 0; font: 400 16px/24px var(--font-mono); white-space: pre; } .zr .z6-pieces .free span { color: var(--faint); } .zr .z6-pieces .sign { font: 400 12px/24px var(--font-sans); padding: 4px 5px 0; }

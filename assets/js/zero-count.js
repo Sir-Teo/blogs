@@ -1,4 +1,4 @@
-/* Part 1, counting. Everything here is counted in the browser from blog.txt, the same way count.py does it. */
+/* Chapter 1, counting. Everything here is counted in the browser from blog.txt, the same way count.py does it. */
 (function () {
   'use strict';
   const K = window.QuietKit, Z = window.ZeroKit, { L, el, button, bar, tabs, clamp, r1, word, line, dot, block, path, picture, speaker, BLUE, RED, INK, GREY, LINE, HAIR, PALE, WARM } = K, { esc, pct, named, quoted } = Z;
@@ -78,5 +78,5 @@
       return o => { n = o.n; paint(); };
     }
   };
-  Z.start(make, 1);
+  Z.start(make);
 })();

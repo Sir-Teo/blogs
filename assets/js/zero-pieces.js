@@ -1,4 +1,4 @@
-/* Part 5, pieces. The list of merges comes from pieces.py. The browser cuts your text with it the way the program does,
+/* Chapter 5, pieces. The list of merges comes from pieces.py. The browser cuts your text with it the way the program does,
    and the third figure runs the GPT that was trained on the pieces. */
 (function () {
   'use strict';
@@ -32,5 +32,5 @@
       return o => writer.set(o);
     }); }
   };
-  Z.start(make, 5);
+  Z.start(make);
 })();

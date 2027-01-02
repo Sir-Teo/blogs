@@ -1,4 +1,4 @@
-"""Part 4's model with one part missing, and part 5's with other numbers of pieces. One core each, 10 to 20 minutes.
+"""Chapter 4's model with one part missing, and chapter 5's with other numbers of pieces. One core each, 10 to 20 minutes.
 
     python3 _tools/zero-to-hero/parts.py part NAME OUT.json      NAME: full nomask nolook nothink noplace noshort nonorm onehead
     python3 _tools/zero-to-hero/parts.py size N OUT.json         N: how many different pieces, 82 or more

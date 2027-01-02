@@ -1,9 +1,9 @@
-"""Run a program of the series and save the model it trained for the browser.
+"""Run one of the post's programs and save the model it trained for the browser.
 
     python3 _tools/zero-to-hero/export.py embed|gpt|pieces|assistant
 
 Writes assets/data/zero/<name>.bin: one byte per weight with one scale per row, vectors as 32-bit floats. assets/js/zero-kit.js
-reads it, and check.cjs compares the browser's numbers with the ones saved here in <name>.check.json (not published).
+reads it, and check.cjs compares the browser's numbers with the ones saved here in <name>.json in checks/.
 """
 import contextlib, json, os, runpy, struct, sys, torch
 from pathlib import Path

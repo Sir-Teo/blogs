@@ -1,5 +1,5 @@
-/* What the figures of "Language models from zero" share: the text of this blog, a counter that reads it, the trained
-   models of parts 3 to 6, the writing machine, and the ladder at the end of each part. Load it after quiet-kit.js.
+/* What the figures of "Building a language model, zero to hero" share: the text of this blog, a counter that reads it, the
+   trained models of chapters 3 to 6, the writing machine, and the ladder at the end. Load it after quiet-kit.js.
    The models come from _tools/zero-to-hero/export.py. They give the same numbers as the PyTorch programs in the posts. */
 (function () {
   'use strict';
@@ -50,7 +50,7 @@
   const softmax = x => { let top = -Infinity, sum = 0; for (const v of x) if (v > top) top = v; const p = new Float32Array(x.length); for (let i = 0; i < x.length; i++) sum += p[i] = Math.exp(x[i] - top); for (let i = 0; i < x.length; i++) p[i] /= sum; return p; };
   const gelu = x => { const z = Math.abs(x) / Math.SQRT2, t = 1 / (1 + .3275911 * z), erf = 1 - t * (.254829592 + t * (-.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z); return x * .5 * (1 + (x < 0 ? -erf : erf)); };
 
-  // Part 3: the last few letters, each with its coordinates, one layer of tanh, scores.
+  // Chapter 3: the last few letters, each with its coordinates, one layer of tanh, scores.
   function mlp(m) {
     const { memory: T, width: E, hidden: H, symbols } = m, V = symbols.length, number = new Map(symbols.map((c, i) => [c, i]));
     return { ...m, number, run(text) {
@@ -94,8 +94,8 @@
   }
   const heat = (scores, t) => softmax(t === 1 ? scores : scores.map(v => v / Math.max(t, .01)));
 
-  // ---- Pieces (parts 5 and 6) -----------------------------------------------
-  // The list of merges, oldest first, turns text into numbers the way the program in part 5 does.
+  // ---- Pieces (chapters 5 and 6) --------------------------------------------
+  // The list of merges, oldest first, turns text into numbers the way pieces.py does.
   function pieces(m) {
     const names = [...m.symbols], rank = new Map(); m.merges.forEach(([a, b], i) => { rank.set(a * 65536 + b, i); names.push(names[a] + names[b]); });
     const number = new Map(m.symbols.map((c, i) => [c, i]));
@@ -138,7 +138,7 @@
   }
 
   // ---- The ladder -----------------------------------------------------------
-  // Every model of the series on the same exam: 178 paragraphs that none of them saw. Numbers and samples are printed by the programs.
+  // Every model in the post on the same exam: 178 paragraphs that none of them saw. Numbers and samples are printed by the programs.
   const rungs = once(() => get('ladder.json', 'json'));
   // Rows with a name, a bar and a number. Press one to read about it. Each is { id, name, zh, bits, say, sayzh, sample, kind }.
   function rows(body, list, { label, top = 6.5, digits = 2, first }) {
@@ -148,13 +148,7 @@
     function pick(id) { for (const [r, b] of all) { b.setAttribute('aria-pressed', r.id === id); if (r.id === id) { voice.set(L(r.say, r.sayzh)); sample.textContent = r.sample; sample.hidden = !r.sample; } } }
     pick(first || list[0].id); return o => pick(o.id);
   }
-  const ladder = (body, list, now) => rows(body, list.map(r => ({ ...r, kind: r.part === now ? 'now' : r.part ? '' : 'ref' })), { first: (list.filter(r => r.part === now).pop() || list[list.length - 1]).id,
-    label: L('Yes-or-no questions per letter on paragraphs it has never seen. Shorter is better.', '面对没见过的段落，平均每个字母要问几个是非题。越短越好。') });
-
-  // Start the figures of a part, and the ladder with them.
-  function start(make, part) {
-    make['zr-ladder'] = (body, d) => ladder(body, d.rungs, part);
-    K.start(make, once(async () => { const [text, list] = await Promise.all([corpus(), rungs()]); return { ...text, rungs: list }; }));
-  }
+  const start = make => K.start(make, corpus);
+  K.start({ 'zr-ladder': (body, list) => rows(body, list, { first: list[list.length - 1].id, label: L('Yes-or-no questions per letter on paragraphs it has never seen. Shorter is better.', '面对没见过的段落，平均每个字母要问几个是非题。越短越好。') }) }, rungs);
   window.ZeroKit = { base, get, rows, once, esc, pct, named, quoted, dice, roll, corpus, weights, mlp, gpt, heat, softmax, pieces, writer, start };
 })();
