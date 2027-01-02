@@ -25,7 +25,7 @@
   ];
 
   const key = 'teo.star-hunt.v2';
-  const indexURL = document.querySelector('.site-name').href;
+  const indexURL = document.querySelector('[data-blog-home]').href;
   const star = '<path d="M12 1 Q13.5 10.5 23 12 Q13.5 13.5 12 23 Q10.5 13.5 1 12 Q10.5 10.5 12 1Z"/>';
   const points = [[36,85], [127,26], [222,71]];
 

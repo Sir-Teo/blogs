@@ -62,15 +62,20 @@
   <a class="skip" href="#main">{{ t.skip }}</a>
 
   <header class="site-header" id="site-header">
-    <a class="site-name" href="{{ home | relative_url }}">{% if page.neutral %}{{ t.notes }}{% else %}{{ site.title | escape }}{% endif %}</a>
-    {%- unless page.neutral %}
-    <nav class="top-nav" aria-label="{{ t.site_nav }}">
-      <a href="{{ home | relative_url }}"{% if page.layout == 'home' or page.layout == 'post' %} aria-current="page"{% endif %}>{{ t.writing }}</a>
+    {%- if page.neutral %}
+    <a class="site-name" href="{{ home | relative_url }}" data-blog-home>{{ t.notes }}</a>
+    {%- else %}
+    {%- comment %} Home, Blog and Gallery are the same three links on teozeng.dev and its gallery (Sir-Teo/sir-teo.github.io). Change all three together. {% endcomment %}
+    <a class="site-name" href="https://teozeng.dev/">{{ site.author.full_name | escape }}</a>
+    <div class="site-tools">
+    <nav class="site-nav" aria-label="{{ t.site_nav }}">
+      <a href="https://teozeng.dev/">{{ t.home }}</a>
+      <a href="{{ home | relative_url }}" data-blog-home aria-current="{% if page.layout == 'home' %}page{% else %}true{% endif %}">{{ t.blog }}</a>
+      <a href="https://teozeng.dev/gallery/">{{ t.gallery }}</a>
+    </nav>
+    <nav class="top-nav" aria-label="{{ t.blog }}">
       <a href="{{ home | relative_url }}#post-search">{{ t.search }}</a>
       <a href="{{ home | append: 'about/' | relative_url }}"{% if page.permalink contains 'about/' %} aria-current="page"{% endif %}>{{ t.about }}</a>
-      <a href="https://github.com/{{ site.github_username }}">GitHub</a>
-      <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
-      <a href="https://teozeng.dev">teozeng.dev</a>
       {%- if other %}
       <a class="lang-switch" href="{{ other | relative_url }}" hreflang="{% if zh %}en{% else %}zh-CN{% endif %}" lang="{% if zh %}en{% else %}zh-CN{% endif %}" aria-label="{{ t.switch_label }}">{{ t.switch }}</a>
       {%- endif %}
@@ -80,18 +85,17 @@
       <span></span>
       <span></span>
     </button>
-    {%- endunless %}
+    </div>
+    {%- endif %}
   </header>
 
   {%- unless page.neutral %}
   <div class="mobile-menu-overlay" id="mobile-menu" hidden>
     <nav class="mobile-nav" aria-label="{{ t.mobile_nav }}">
-      <a href="{{ home | relative_url }}"{% if page.layout == 'home' or page.layout == 'post' %} aria-current="page"{% endif %}>{{ t.writing }}</a>
       <a href="{{ home | relative_url }}#post-search">{{ t.search }}</a>
       <a href="{{ home | append: 'about/' | relative_url }}"{% if page.permalink contains 'about/' %} aria-current="page"{% endif %}>{{ t.about }}</a>
       <a href="https://github.com/{{ site.github_username }}">GitHub</a>
       <a href="https://www.youtube.com/@teozeng3999">YouTube</a>
-      <a href="https://teozeng.dev">teozeng.dev</a>
       {%- if other %}
       <a class="lang-switch" href="{{ other | relative_url }}" hreflang="{% if zh %}en{% else %}zh-CN{% endif %}" lang="{% if zh %}en{% else %}zh-CN{% endif %}" aria-label="{{ t.switch_label }}">{{ t.switch }}</a>
       {%- endif %}
@@ -143,7 +147,8 @@
         <div class="footer-col">
           <h2>{{ t.connect }}</h2>
           <ul>
-            <li><a href="https://teozeng.dev">teozeng.dev</a></li>
+            <li><a href="https://teozeng.dev/">{{ t.home }}</a></li>
+            <li><a href="https://teozeng.dev/gallery/">{{ t.gallery }}</a></li>
             <li><a href="https://github.com/{{ site.github_username }}">GitHub</a></li>
             <li><a href="https://www.youtube.com/@teozeng3999">YouTube</a></li>
             {%- if site.email %}
@@ -152,7 +157,7 @@
           </ul>
         </div>
       </div>
-      <p class="footer-copyright">{{ site.title | escape }} &copy; {{ site.time | date: "%Y" }}</p>
+      <p class="footer-copyright">&copy; {{ site.author.full_name | escape }}</p>
       {%- endif %}
     </footer>
   </div>

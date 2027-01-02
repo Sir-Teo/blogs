@@ -1,5 +1,8 @@
 # Words the layouts use, in each language.
 en:
+  home: Home
+  blog: Blog
+  gallery: Gallery
   writing: Writing
   search: Search
   about: About
@@ -33,6 +36,9 @@ en:
   switch_label: 阅读中文版
   description: Things I build, explained with figures you can play with.
 zh:
+  home: 首页
+  blog: 博客
+  gallery: 相册
   writing: 文章
   search: 搜索
   about: 关于

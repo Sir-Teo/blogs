@@ -391,10 +391,13 @@ svg :focus:not(:focus-visible) { outline: none; }
   color: var(--fg);
 }
 
-.top-nav {
+/* Home, Blog and Gallery stay in view at every width. The blog's own links
+   follow them, and fold into the menu on a phone. */
+.site-tools { display: flex; align-items: center; gap: clamp(8px, 2.5vw, 1.75rem); }
+.site-nav, .top-nav {
   display: flex;
   align-items: center;
-  gap: 1.2rem;
+  gap: clamp(13px, 4vw, 1.2rem);
   font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 400;
@@ -402,22 +405,33 @@ svg :focus:not(:focus-visible) { outline: none; }
 }
 
 @media (min-width: 769px) {
-  .top-nav { gap: 1.75rem; }
+  .site-nav, .top-nav { gap: 1.75rem; }
 }
+.top-nav { padding-left: 1.75rem; border-left: 1px solid var(--line-2); }
 
-.top-nav a {
-  color: var(--fg1);
+.site-nav a { padding: 10px 0; }
+.site-nav a, .top-nav a {
+  color: var(--fg4);
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.15s ease;
 }
 
-.top-nav a:hover {
+.site-nav a:hover, .top-nav a:hover {
   color: var(--brand-black);
 }
 
-.top-nav a[aria-current="page"] {
+.site-nav a[aria-current], .top-nav a[aria-current="page"] {
   color: var(--fg);
+}
+.site-nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+}
+@media (max-width: 355px) {
+  .site-name { font-size: 15px; letter-spacing: 1px; }
+  .site-nav { font-size: 14px; }
 }
 
 /* Mobile hamburger & full-screen menu overlay */

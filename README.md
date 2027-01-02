@@ -22,7 +22,9 @@ accent reserved for data, interactive affordances, and figures. All fonts are
 served from `assets/fonts/`, with their licences. The design lives in three
 places:
 
-- `_layouts/` (`default`, `home`, `post`, `page`): page structure. Post headers
+- `_layouts/` (`default`, `home`, `post`, `page`): page structure. The header's
+  Home, Blog and Gallery links are the same on teozeng.dev and its gallery, which
+  live in `Sir-Teo/sir-teo.github.io`; change them together. Post headers
   show date, figure count, reading time, and any `links:` from front matter.
   Index rows show date, title, series part, figure count, reading time, and
   a small drawing from the post.

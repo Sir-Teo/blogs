@@ -75,7 +75,7 @@
   // ---- Search shortcut ('/' from non-home pages jumps to home search) -----
   var searchInput = document.getElementById('post-search');
   if (!searchInput) {
-    var homeLink = document.querySelector('.site-name');
+    var homeLink = document.querySelector('[data-blog-home]');
     if (homeLink) {
       document.addEventListener('keydown', function (event) {
         if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.key !== '/') return;
